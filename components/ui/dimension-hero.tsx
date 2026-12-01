@@ -47,7 +47,8 @@ const CSS = `
 .dh-stage{transform:translateY(-12cqh);animation:dh-rise 1.9s cubic-bezier(.83,0,.17,1) 1.5s both}
 @keyframes dh-rise{from{transform:translateY(calc((1.5rem + 1.25rem * 1.1) / 2))}}
 .dh-head{font-size:clamp(40px,min(calc((100cqw - 3rem) / 6.5),24cqh),220px);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700}
-.dh-root[data-lifted] .dh-head,.dh-root[data-lifted] .dh-tag{visibility:hidden}
+.dh-float{translate:calc(var(--dh-fx,0) * 8px) calc(var(--dh-fy,0) * -5px);transition:translate 1.2s cubic-bezier(.16,1,.3,1)}
+.dh-root[data-lifted] .dh-float{opacity:var(--dh-flat,0)}
 .dh-word{display:inline-block;position:relative}
 .dh-text{display:inline-block;-webkit-text-fill-color:transparent;animation:dh-text 1s step-end var(--d) forwards,dh-drift .25s ease-out calc(var(--d) + .55s) both}
 .dh-word[data-side=left] .dh-text{transform-origin:left bottom}
@@ -64,7 +65,7 @@ const CSS = `
 @keyframes dh-fade{from{opacity:0;transform:translateY(8px)}}
 .dh-capsule{rotate:-30deg;animation:dh-rock 3.2s ease-in-out infinite}
 @keyframes dh-rock{50%{rotate:-12deg}}
-@media (prefers-reduced-motion:reduce){.dh-stage,.dh-text,.dh-text::before,.dh-tag,.dh-pill,.dh-capsule{animation:none}.dh-text{-webkit-text-fill-color:currentcolor}}
+@media (prefers-reduced-motion:reduce){.dh-float{translate:none}.dh-stage,.dh-text,.dh-text::before,.dh-tag,.dh-pill,.dh-capsule{animation:none}.dh-text{-webkit-text-fill-color:currentcolor}}
 `;
 
 const NOISE = `
@@ -146,7 +147,7 @@ void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 // mode 0: tiles flash the world through the page; mode 1: a radial wipe with a glowing edge, with the lifting letters drawn over the page outside it
 const COMP_FRAG = `
 uniform sampler2D tScene,tFlat;
-uniform float uAspect,uTime,uMode,uTile,uWipe,uPulse,uSeed;
+uniform float uAspect,uTime,uMode,uTile,uWipe,uPulse,uSeed,uLift;
 varying vec2 vUv;
 ${NOISE}
 vec3 split(vec2 uv,float c){
@@ -191,7 +192,7 @@ void main(){
     col+=vec3(.6,.85,1.)*band*1.8;
     mask=max(mask,band);
   }
-  vec4 lift=uMode<.5?vec4(0.):texture2D(tFlat,vUv);
+  vec4 lift=uMode<.5?vec4(0.):texture2D(tFlat,vUv)*uLift;
   gl_FragColor=vec4(col*mask+lift.rgb*(1.-mask),mask+lift.a*(1.-mask));
 }`;
 
@@ -251,6 +252,7 @@ function measure(root: HTMLElement) {
     fontSize: headStyle ? parseFloat(headStyle.fontSize) : 100,
     cap: headStyle ? capHeight(fontOf(headStyle), parseFloat(headStyle.fontSize)) : 72,
     headTop: head ? rel(head).y : 0,
+    headLeft: head ? rel(head).x : 0,
     ink: headStyle ? rgb(headStyle.color, [0, 0, 0]) : ([0, 0, 0] as Rgb),
     page,
     tag:
@@ -317,6 +319,7 @@ function createWorld(
       uWipe: { value: 0 },
       uPulse: { value: 0 },
       uSeed: { value: 322 },
+      uLift: { value: 1 },
     },
     blending: NoBlending,
     depthTest: false,
@@ -342,6 +345,7 @@ function createWorld(
   let owned: { dispose: () => void }[] = [];
   let placed: Placed[] = [];
   let headTop = 0;
+  let headLeft = 0;
   let k = 1;
   let ink: Rgb = [0, 0, 0];
   let edgeInk: Rgb = [0, 0, 0];
@@ -369,6 +373,7 @@ function createWorld(
     const halfW = (W * k) / 2;
     const snap = measure(root);
     headTop = snap.headTop;
+    headLeft = snap.headLeft;
     ink = snap.ink;
     edgeInk = snap.ink.map((c, i) => c * 0.55 + snap.page[i] * 0.45) as Rgb;
     tagInk = snap.tag?.ink ?? ink;
@@ -487,8 +492,11 @@ function createWorld(
 
   const onMove = (e: PointerEvent) => {
     const r = root.getBoundingClientRect();
-    aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    aim.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+    const out = e.type === "pointerleave";
+    aim.x = out ? 0 : ((e.clientX - r.left) / r.width) * 2 - 1;
+    aim.y = out ? 0 : 1 - ((e.clientY - r.top) / r.height) * 2;
+    root.style.setProperty("--dh-fx", aim.x.toFixed(3));
+    root.style.setProperty("--dh-fy", aim.y.toFixed(3));
   };
   const onWheel = (e: WheelEvent) => {
     if (phase !== "in" && phase !== "deep") return;
@@ -496,6 +504,7 @@ function createWorld(
     cam.flyTo = Math.min(DIST * 2.4, Math.max(-DIST * 0.2, cam.flyTo + e.deltaY * 0.01));
   };
   root.addEventListener("pointermove", onMove);
+  root.addEventListener("pointerleave", onMove);
   root.addEventListener("wheel", onWheel, { passive: false });
 
   const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -514,6 +523,10 @@ function createWorld(
     u.uWipe.value = phase === "in" ? ease((p - 0.12) / 0.85) : phase === "out" ? 1 - ease(p / 0.65) : 1;
     u.uPulse.value = phase === "tiles" ? 1 : lifting && !reduced ? Math.sin(Math.PI * p) : 0;
     time.value = reduced ? 0 : (now - born) / 1000;
+    // the two fonts never match exactly, so the page text and the flat 3d letters crossfade while both lie flat
+    const flat = phase === "in" ? clamp(p / 0.12) : phase === "out" ? 1 - clamp((p - 0.85) / 0.15) : 1;
+    u.uLift.value = flat;
+    root.style.setProperty("--dh-flat", String(1 - flat));
 
     // the camera opens dead on so the lift starts on the flat headline, and is back dead on before it lands
     const opening = phase === "in" || phase === "deep";
@@ -529,15 +542,17 @@ function createWorld(
     camera.position.set(DIST * Math.sin(cam.yaw) * cp, DIST * Math.sin(cam.pitch), DIST * Math.cos(cam.yaw) * cp - cam.fly);
     camera.lookAt(0, 0, -cam.fly);
 
-    // follow the headline while it is still rising on load
-    const head = root.querySelector(".dh-head");
-    const dy = head ? (head.getBoundingClientRect().top - root.getBoundingClientRect().top - headTop) * k : 0;
+    // follow the headline while it rises on load and floats with the cursor
+    const head = root.querySelector(".dh-head")?.getBoundingClientRect();
+    const box = root.getBoundingClientRect();
+    const dx = head ? (head.left - box.left - headLeft) * k : 0;
+    const dy = head ? (head.top - box.top - headTop) * k : 0;
     for (const item of placed) {
       // each letter peels off the page into its depth, scaled so the front view keeps reading as the headline
-      const m = phase === "in" ? ease((p - item.delay) / 0.55) : phase === "out" ? 1 - ease((p - 0.15 - item.delay) / 0.55) : 1;
+      const m = phase === "in" ? ease((p - item.delay) / 0.55) : phase === "out" ? 1 - ease((p - 0.1 - item.delay) / 0.55) : 1;
       const z = item.z * m;
       const f = (DIST - z) / DIST;
-      item.obj.position.set(item.x * f, (item.y - dy) * f, z);
+      item.obj.position.set((item.x + dx) * f, (item.y - dy) * f, z);
       item.obj.scale.set(item.sx * f, item.sy * f, Math.max(1e-3, item.sz * m) * f);
     }
 
@@ -606,6 +621,7 @@ function createWorld(
       cancelAnimationFrame(pending);
       ro.disconnect();
       root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onMove);
       root.removeEventListener("wheel", onWheel);
       for (const o of owned) o.dispose();
       for (const g of glyphs.values()) {
@@ -617,6 +633,7 @@ function createWorld(
       target.dispose();
       flatTarget.dispose();
       root.removeAttribute("data-lifted");
+      root.style.removeProperty("--dh-flat");
       renderer.dispose();
     },
   };
@@ -687,7 +704,7 @@ export function DimensionHero({
     >
       <style>{CSS}</style>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6">
-        <div className="dh-stage flex flex-col items-center">
+        <div className="dh-stage dh-float flex flex-col items-center">
           <h1
             aria-label={headline}
             className="dh-head text-center leading-[0.8] tracking-[-0.04em] text-balance select-none"
