@@ -225,6 +225,12 @@ function baseline(font: string, top: number, height: number) {
   return top + (height - ascent - descent) / 2 + ascent;
 }
 
+function capHeight(font: string, size: number) {
+  if (!probe) return size * 0.72;
+  probe.font = font;
+  return probe.measureText("H").actualBoundingBoxAscent;
+}
+
 function measure(root: HTMLElement) {
   const box = root.getBoundingClientRect();
   const rel = (el: Element) => {
@@ -243,6 +249,7 @@ function measure(root: HTMLElement) {
       return { text: el.textContent ?? "", ...r, base: headStyle ? baseline(fontOf(headStyle), r.y, r.h) : r.y + r.h * 0.8 };
     }),
     fontSize: headStyle ? parseFloat(headStyle.fontSize) : 100,
+    cap: headStyle ? capHeight(fontOf(headStyle), parseFloat(headStyle.fontSize)) : 72,
     headTop: head ? rel(head).y : 0,
     ink: headStyle ? rgb(headStyle.color, [0, 0, 0]) : ([0, 0, 0] as Rgb),
     page,
@@ -370,6 +377,10 @@ function createWorld(
     const rand = seeded(7);
     const res = font.data.resolution;
     edge.uniforms.uSweep.value = halfW;
+    const H3 = glyph("H").solid;
+    if (!H3.boundingBox) H3.computeBoundingBox();
+    // the 3d font's caps stand taller than the page font's, so match cap heights or the hand-off between them jumps
+    const height = (snap.cap / (H3.boundingBox?.max.y || 1)) * k;
 
     const place = (obj: Group | Mesh, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
       world.add(obj);
@@ -380,7 +391,6 @@ function createWorld(
       const chars = [...word.text];
       const advances = chars.map((c) => (font.data.glyphs[c]?.ha ?? res * 0.3) / res + TRACKING);
       const size = Math.min(word.w / (advances.reduce((a, b) => a + b, 0) - TRACKING), snap.fontSize * 1.2) * k;
-      const height = snap.fontSize * k;
       let pen = word.x * k - halfW;
       const base = WORLD_H / 2 - word.base * k;
       chars.forEach((c, i) => {
