@@ -22,6 +22,7 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "poster-sphere": dynamic(() => import("./poster-sphere"), { ssr: false }),
   "metal-button": dynamic(() => import("./metal-button"), { ssr: false }),
   "passkey-button": dynamic(() => import("./passkey-button"), { ssr: false }),
+  "pull-to-refresh": dynamic(() => import("./pull-to-refresh"), { ssr: false }),
   ...PRO_RECORDINGS,
 };
 
