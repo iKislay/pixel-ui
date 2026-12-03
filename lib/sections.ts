@@ -39,6 +39,7 @@ export const SECTIONS: Section[] = [
     group: "build",
     live: true,
     description: "Hand-drawn SVG charts: line, area, bar, donut, heatmap and sparkline.",
+    preview: "charts",
   },
   { id: "styles", label: "Styles", href: "/styles", group: "feel", live: false },
   {

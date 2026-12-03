@@ -26,6 +26,7 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "spider-cursor": dynamic(() => import("./spider-cursor"), { ssr: false }),
   "voice-bar": dynamic(() => import("./voice-bar"), { ssr: false }),
   primitives: dynamic(() => import("./primitives"), { ssr: false }),
+  charts: dynamic(() => import("./charts"), { ssr: false }),
   ...PRO_RECORDINGS,
 };
 
