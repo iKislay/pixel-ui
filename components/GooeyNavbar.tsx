@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -12,8 +12,9 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { NavbarActions } from "@/components/NavbarActions";
 import { CommandSearchBar } from "@/components/CommandSearchBar";
+import { CommandShelf } from "@/components/CommandShelf";
 import { cn } from "@/lib/utils";
-import { EXTRA_LINKS, NAV_LINKS, PRODUCT_LINKS } from "@/lib/sections";
+import { EXTRA_LINKS, NAV_LINKS, PRODUCTS } from "@/lib/sections";
 
 const desktopLink = (active: boolean) =>
   cn(
@@ -23,87 +24,47 @@ const desktopLink = (active: boolean) =>
       : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
   );
 
-function ProductsMenu({ pathname }: { pathname: string }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const active = PRODUCT_LINKS.some((link) => pathname.startsWith(link.href));
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("pointerdown", onPointerDown);
-    };
-  }, [open]);
+function ProductsPanel({
+  pathname,
+  onClose,
+}: {
+  pathname: string;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState(() =>
+    Math.max(0, PRODUCTS.findIndex((item) => pathname.startsWith(item.href))),
+  );
 
   return (
-    <div
-      ref={ref}
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+    <motion.div
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98, transition: { duration: 0.14 } }}
+      transition={reduceMotion ? { duration: 0.15 } : morphSpring}
+      style={{ transformOrigin: "top center" }}
+      id="products-panel"
+      className="pointer-events-auto absolute inset-x-0 top-full hidden pt-2.5 md:block"
     >
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className={cn(desktopLink(active || open), "flex items-center gap-1")}
-      >
-        Products
-        <svg
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={cn("size-3 transition-transform duration-200", open && "rotate-180")}
-        >
-          <path d="m3 4.5 3 3 3-3" />
-        </svg>
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            transition={softSpring}
-            className="absolute left-0 top-full z-50 w-44 pt-2"
-          >
-            <div className="flex flex-col gap-0.5 rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.04),0_24px_64px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_2px_4px_rgba(0,0,0,0.35),0_24px_64px_rgba(0,0,0,0.6)]">
-              {PRODUCT_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  role="menuitem"
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "rounded-xl px-3 py-2 text-sm transition-colors duration-150 ease-out",
-                    pathname.startsWith(link.href)
-                      ? "bg-black/[0.06] text-foreground dark:bg-white/10"
-                      : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      <div className="rounded-[30px] border border-black/[0.08] bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,0.04),0_24px_64px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_2px_4px_rgba(0,0,0,0.35),0_24px_64px_rgba(0,0,0,0.6)]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A1A0AB] dark:text-[#6E6D78]">
+          Suggestions
+        </p>
+        <CommandShelf
+          className="mt-3"
+          items={PRODUCTS}
+          active={active}
+          onActive={setActive}
+          onPick={(item) => {
+            onClose();
+            router.push(item.href);
+          }}
+          label="Products"
+          previewOnMobile={false}
+        />
+      </div>
+    </motion.div>
   );
 }
 
@@ -125,6 +86,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [productsOpen, setProductsOpen] = useState(false);
   const [menuFrame, setMenuFrame] = useState({ top: 0, right: 0, width: 0 });
   const navRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
@@ -149,6 +111,22 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!productsOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProductsOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setProductsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [productsOpen]);
 
   // the card grows out of the menu button until it spans the whole navbar row
   const toggleMenu = () => {
@@ -199,6 +177,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         layout={animateLayout}
         transition={spring}
         style={{ borderRadius: 9999 }}
+        onMouseLeave={() => setProductsOpen(false)}
         className={cn(
           // equal 1fr side columns squeezed the links and wrapped the brand once the nav grew to four links
           "relative z-10 flex w-full max-w-5xl items-center justify-between md:grid md:grid-cols-[auto_1fr_auto] md:gap-3 md:liquid-glass",
@@ -222,11 +201,42 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           </Link>
 
           <div className="hidden h-12 items-center md:flex">
-            <ProductsMenu pathname={pathname} />
+            <button
+              type="button"
+              aria-expanded={productsOpen}
+              aria-controls="products-panel"
+              onMouseEnter={() => setProductsOpen(true)}
+              // hover already opened it, so a toggle here would close it on the same click
+              onClick={() => setProductsOpen(true)}
+              className={cn(
+                desktopLink(
+                  productsOpen || PRODUCTS.some((item) => pathname.startsWith(item.href)),
+                ),
+                "flex items-center gap-1",
+              )}
+            >
+              Products
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+                className={cn(
+                  "size-3 transition-transform duration-200 motion-reduce:transition-none",
+                  productsOpen && "rotate-180",
+                )}
+              >
+                <path d="m3 4.5 3 3 3-3" />
+              </svg>
+            </button>
             {EXTRA_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
+                onMouseEnter={() => setProductsOpen(false)}
                 className={desktopLink(pathname === link.href)}
               >
                 {link.label}
@@ -256,6 +266,12 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         >
           <NavbarActions stars={stars} inNavbar variant="default" />
         </motion.div>
+
+        <AnimatePresence>
+          {productsOpen && (
+            <ProductsPanel pathname={pathname} onClose={() => setProductsOpen(false)} />
+          )}
+        </AnimatePresence>
 
         <motion.button
           layout={animateLayout}

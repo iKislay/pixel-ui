@@ -6,17 +6,48 @@ export type Section = {
   href: string;
   group: SectionGroup;
   live: boolean;
+  description?: string;
+  preview?: string;
 };
 
 // a section stays out of the nav and sitemap until it has something to show
 export const SECTIONS: Section[] = [
-  { id: "primitives", label: "Primitives", href: "/primitives", group: "build", live: true },
-  { id: "components", label: "Components", href: "/components", group: "build", live: true },
+  {
+    id: "primitives",
+    label: "Primitives",
+    href: "/primitives",
+    group: "build",
+    live: true,
+    description: "Small, accessible building blocks: buttons, inputs, selects, dialogs and menus.",
+  },
+  {
+    id: "components",
+    label: "Components",
+    href: "/components",
+    group: "build",
+    live: true,
+    description: "Animated React components built with Tailwind CSS and Motion. Install any with the shadcn CLI.",
+    preview: "audio-chat-room",
+  },
   { id: "blocks", label: "Blocks", href: "/blocks", group: "build", live: false },
   { id: "screens", label: "Screens", href: "/screens", group: "build", live: false },
-  { id: "charts", label: "Charts", href: "/charts", group: "build", live: true },
+  {
+    id: "charts",
+    label: "Charts",
+    href: "/charts",
+    group: "build",
+    live: true,
+    description: "Hand-drawn SVG charts: line, area, bar, donut, heatmap and sparkline.",
+  },
   { id: "styles", label: "Styles", href: "/styles", group: "feel", live: false },
-  { id: "sounds", label: "Sounds", href: "/sounds", group: "feel", live: true },
+  {
+    id: "sounds",
+    label: "Sounds",
+    href: "/sounds",
+    group: "feel",
+    live: true,
+    description: "UI sounds made in code, not audio files. Tap to hear one, retune it, copy its code.",
+  },
   { id: "haptics", label: "Haptics", href: "/haptics", group: "feel", live: false },
   { id: "effects", label: "Effects", href: "/effects", group: "feel", live: false },
   { id: "studio", label: "Studio", href: "/studio", group: "studio", live: false },
@@ -27,11 +58,19 @@ export const sectionFor = (href: string) =>
 
 export const liveSections = SECTIONS.filter((section) => section.live);
 
-export const PRODUCT_LINKS = liveSections.map(({ label, href }) => ({ label, href }));
+export const PRODUCTS = liveSections.map(({ label, href, description, preview }) => ({
+  name: label,
+  href,
+  description,
+  registry: preview,
+}));
 
 export const EXTRA_LINKS = [
   { label: "MCP", href: "/mcp" },
   { label: "Pricing", href: "/pricing" },
 ];
 
-export const NAV_LINKS = [...PRODUCT_LINKS, ...EXTRA_LINKS];
+export const NAV_LINKS = [
+  ...liveSections.map(({ label, href }) => ({ label, href })),
+  ...EXTRA_LINKS,
+];
