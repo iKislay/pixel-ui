@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { fetchStarCount } from "@/lib/github";
+import BadgeMarquee from "@/components/BadgeMarquee";
 import HeroCta from "@/components/HeroCta";
 import HeroIntro from "@/components/HeroIntro";
 import ComponentsShowcase from "@/components/ComponentsShowcase";
@@ -100,6 +101,7 @@ export default async function Home() {
         </header>
         <Faq items={FAQ} />
       </section>
+      <BadgeMarquee className="pb-16 md:pb-20" />
       <Footer />
     </>
   );
