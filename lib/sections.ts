@@ -19,6 +19,7 @@ export const SECTIONS: Section[] = [
     group: "build",
     live: true,
     description: "Small, accessible building blocks: buttons, inputs, selects, dialogs and menus.",
+    preview: "primitives",
   },
   {
     id: "components",
