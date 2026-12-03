@@ -49,6 +49,7 @@ export const SECTIONS: Section[] = [
     group: "feel",
     live: true,
     description: "UI sounds made in code, not audio files. Tap to hear one, retune it, copy its code.",
+    preview: "sounds",
   },
   { id: "haptics", label: "Haptics", href: "/haptics", group: "feel", live: false },
   { id: "effects", label: "Effects", href: "/effects", group: "feel", live: false },
