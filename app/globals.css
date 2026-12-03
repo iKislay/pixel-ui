@@ -210,6 +210,13 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
+  --animate-marquee-x: marquee-x 40s linear infinite;
+
+  @keyframes marquee-x {
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer base {
