@@ -8,7 +8,7 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import Recording from "@/components/recordings";
+import { CommandShelf } from "@/components/CommandShelf";
 import Tag from "@/components/Tag";
 import {
   CATEGORY_LABELS,
@@ -458,106 +458,29 @@ export default function CommandMenu({
                     </p>
                   </motion.div>
                 ) : (
-                  <motion.div
-                    variants={rise}
-                    className="mt-3 grid gap-4 sm:grid-cols-[200px_1fr]"
-                  >
-                    <div
-                      ref={shelfRef}
-                      id="command-menu-shelf"
-                      role="listbox"
-                      aria-label={shelfTitle}
-                      className="no-scrollbar flex max-h-[184px] flex-col gap-0.5 overflow-y-auto sm:max-h-[372px]"
-                    >
-                      {results.map((item, index) => {
-                        const selected = index === active;
-                        return (
-                          <div
-                            key={item.href}
-                            id={`command-item-${item.href}`}
-                            role="option"
-                            aria-selected={selected}
-                            data-index={index}
-                            onMouseEnter={() => setActive(index)}
-                            onClick={() => go(item)}
-                            className={cn(
-                              "relative flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 text-[14px] font-semibold transition-colors duration-200",
-                              selected
-                                ? "text-black dark:text-white"
-                                : "text-[#868593]",
-                            )}
-                          >
-                            {selected && (
-                              <motion.span
-                                layoutId="command-row"
-                                transition={reduceMotion ? { duration: 0 } : softSpring}
-                                className="absolute inset-0 rounded-xl bg-[#F4F4F9] dark:bg-[#2C2C2E]"
-                              />
-                            )}
-                            <span className="relative truncate">
-                              <Highlight text={item.name} query={query} />
-                            </span>
-                            {(isNew(item) || item.pro) && (
-                              <span className="relative ml-auto flex shrink-0 gap-1">
-                                {isNew(item) && (
-                                  <span className="rounded-full bg-brand px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
-                                    New
-                                  </span>
-                                )}
-                                {item.pro && <Tag tone="pro" />}
+                  <motion.div variants={rise} className="mt-3">
+                    <CommandShelf
+                      items={results}
+                      active={active}
+                      onActive={setActive}
+                      onPick={go}
+                      label={shelfTitle}
+                      listRef={shelfRef}
+                      listbox
+                      renderName={(item) => <Highlight text={item.name} query={query} />}
+                      renderBadges={(item) =>
+                        (isNew(item) || item.pro) && (
+                          <>
+                            {isNew(item) && (
+                              <span className="rounded-full bg-brand px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                                New
                               </span>
                             )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="order-first min-w-0 sm:order-none">
-                      <div
-                        onClick={() => go(activeItem)}
-                        className="relative aspect-4/3 cursor-pointer overflow-hidden rounded-[20px] bg-[#F4F4F9] dark:bg-[#121212]"
-                      >
-                        <AnimatePresence initial={false}>
-                          {activeItem && (
-                            <motion.div
-                              key={activeItem.href}
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.18, ease: "easeOut" }}
-                              className="absolute inset-0"
-                            >
-                              <Recording slug={activeItem.registry} playing />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-
-                      <div className="mt-3 h-10 overflow-hidden px-1">
-                        <AnimatePresence mode="wait" initial={false}>
-                          {activeItem?.description && (
-                            <motion.p
-                              key={activeItem.href}
-                              initial={
-                                reduceMotion
-                                  ? { opacity: 0 }
-                                  : { opacity: 0, y: 6, filter: "blur(4px)" }
-                              }
-                              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                              exit={
-                                reduceMotion
-                                  ? { opacity: 0 }
-                                  : { opacity: 0, y: -6, filter: "blur(4px)" }
-                              }
-                              transition={{ duration: 0.16, ease: "easeOut" }}
-                              className="line-clamp-2 text-[13px] font-medium text-[#868593]"
-                            >
-                              {activeItem.description}
-                            </motion.p>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    </div>
+                            {item.pro && <Tag tone="pro" />}
+                          </>
+                        )
+                      }
+                    />
                   </motion.div>
                 )}
               </motion.div>
