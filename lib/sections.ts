@@ -27,8 +27,11 @@ export const sectionFor = (href: string) =>
 
 export const liveSections = SECTIONS.filter((section) => section.live);
 
-export const NAV_LINKS = [
-  ...liveSections.map(({ label, href }) => ({ label, href })),
+export const PRODUCT_LINKS = liveSections.map(({ label, href }) => ({ label, href }));
+
+export const EXTRA_LINKS = [
   { label: "MCP", href: "/mcp" },
   { label: "Pricing", href: "/pricing" },
 ];
+
+export const NAV_LINKS = [...PRODUCT_LINKS, ...EXTRA_LINKS];

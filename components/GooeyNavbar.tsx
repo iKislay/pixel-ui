@@ -13,8 +13,99 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { NavbarActions } from "@/components/NavbarActions";
 import { CommandSearchBar } from "@/components/CommandSearchBar";
 import { cn } from "@/lib/utils";
-import { NAV_LINKS } from "@/lib/sections";
+import { EXTRA_LINKS, NAV_LINKS, PRODUCT_LINKS } from "@/lib/sections";
 
+const desktopLink = (active: boolean) =>
+  cn(
+    "rounded-full px-3.5 py-1.5 text-sm transition-all duration-150 ease-out",
+    active
+      ? "bg-black/[0.08] text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8)] dark:bg-white/15 dark:text-white dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]"
+      : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
+  );
+
+function ProductsMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const active = PRODUCT_LINKS.some((link) => pathname.startsWith(link.href));
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className={cn(desktopLink(active || open), "flex items-center gap-1")}
+      >
+        Products
+        <svg
+          viewBox="0 0 12 12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={cn("size-3 transition-transform duration-200", open && "rotate-180")}
+        >
+          <path d="m3 4.5 3 3 3-3" />
+        </svg>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            initial={{ opacity: 0, y: -6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+            transition={softSpring}
+            className="absolute left-0 top-full z-50 w-44 pt-2"
+          >
+            <div className="flex flex-col gap-0.5 rounded-2xl border border-black/[0.08] bg-white p-1.5 shadow-[0_2px_4px_rgba(0,0,0,0.04),0_24px_64px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_2px_4px_rgba(0,0,0,0.35),0_24px_64px_rgba(0,0,0,0.6)]">
+              {PRODUCT_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "rounded-xl px-3 py-2 text-sm transition-colors duration-150 ease-out",
+                    pathname.startsWith(link.href)
+                      ? "bg-black/[0.06] text-foreground dark:bg-white/10"
+                      : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
 const pill = "rounded-full liquid-glass";
 
@@ -131,16 +222,12 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           </Link>
 
           <div className="hidden h-12 items-center md:flex">
-            {NAV_LINKS.map((link) => (
+            <ProductsMenu pathname={pathname} />
+            {EXTRA_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-sm transition-all duration-150 ease-out",
-                  pathname === link.href
-                    ? "bg-black/[0.08] text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.8)] dark:bg-white/15 dark:text-white dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)]"
-                    : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
-                )}
+                className={desktopLink(pathname === link.href)}
               >
                 {link.label}
               </Link>
