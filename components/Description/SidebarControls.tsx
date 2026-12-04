@@ -579,7 +579,6 @@ const BADGE_CONTROLS = [
   { name: "variant", title: "Variant", options: ["soft", "solid", "outline"], fallback: "soft" },
   { name: "size", title: "Size", options: ["sm", "md", "lg"], fallback: "md" },
   { name: "icon", title: "Icon", options: ["show", "hide"], fallback: "show" },
-  { name: "dot", title: "Live dot", options: ["show", "hide"], fallback: "hide" },
 ];
 
 function BadgeControls() {

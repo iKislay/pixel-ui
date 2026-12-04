@@ -51,7 +51,6 @@ export type BadgeProps = Omit<
   tone?: keyof typeof TONES;
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
-  dot?: boolean;
   icon?: ReactNode;
   children?: ReactNode;
 };
@@ -80,14 +79,13 @@ export function Badge({
   tone = "neutral",
   variant = "soft",
   size = "md",
-  dot = false,
   icon,
   className,
   children,
   ...props
 }: BadgeProps) {
   const reduce = useReducedMotion() ?? false;
-  const iconOnly = !!icon && !dot && (children === undefined || children === null || children === "");
+  const iconOnly = !!icon && (children === undefined || children === null || children === "");
   const count = typeof children === "number" ? String(Math.max(0, Math.floor(children))) : null;
   const inner = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number>();
@@ -119,18 +117,6 @@ export function Badge({
       {...props}
     >
       <span ref={inner} className={cn("relative inline-flex h-full shrink-0 items-center", iconOnly ? SIZES[size].square : SIZES[size].inner)}>
-        {dot && (
-          <span className="relative flex size-1.5 shrink-0" aria-hidden>
-            {!reduce && (
-              <motion.span
-                className="absolute inset-0 rounded-full bg-current"
-                animate={{ scale: [1, 2.8], opacity: [0.5, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: [0.2, 0.6, 0.35, 1] }}
-              />
-            )}
-            <span className="relative size-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" />
-          </span>
-        )}
         <AnimatePresence mode="popLayout" initial={false}>
           {icon && (
             <motion.span

@@ -29,7 +29,7 @@ function Settings() {
           <CardTitle>Notifications</CardTitle>
           <CardDescription>Choose what reaches you.</CardDescription>
         </div>
-        <Badge tone="brand" dot>
+        <Badge tone="brand">
           3 new
         </Badge>
       </div>

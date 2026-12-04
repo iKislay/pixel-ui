@@ -351,13 +351,11 @@ function BadgeDemo() {
   const [variant] = usePreviewControl("variant", "soft");
   const [size] = usePreviewControl("size", "md");
   const [icon] = usePreviewControl("icon", "show");
-  const [dot] = usePreviewControl("dot", "hide");
 
   const look = {
     tone: tone as BadgeProps["tone"],
     variant: variant as BadgeProps["variant"],
     size: size as BadgeProps["size"],
-    dot: dot === "show",
   };
   const iconed = (node: ReactNode) => (icon === "show" ? node : undefined);
 

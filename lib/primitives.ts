@@ -671,7 +671,7 @@ export function Demo() {
     category: "display",
     description: "A small glossy label that morphs when its text, tone or count changes.",
     interaction:
-      "Change what it says and the badge springs to its new width while the old text blurs up and away and the new text rises in. Its tint crossfades between tones. Numbers roll digit by digit like an odometer. The live dot glows and gives off a slow breath, and icons pop in and out. Honors prefers-reduced-motion: text and digits swap in place, the width snaps and the dot holds still.",
+      "Change what it says and the badge springs to its new width while the old text blurs up and away and the new text rises in. Its tint crossfades between tones. Numbers roll digit by digit like an odometer. Icons pop in and out. Honors prefers-reduced-motion: text and digits swap in place and the width snaps.",
     props: [
       {
         name: "tone",
@@ -703,12 +703,6 @@ export function Demo() {
         description: "20, 24 or 28 pixels tall.",
       },
       {
-        name: "dot",
-        type: "boolean",
-        default: "false",
-        description: "Shows a glowing, breathing dot before the text, for live status.",
-      },
-      {
         name: "icon",
         type: "ReactNode",
         description: "An icon before the label that pops in and out when it changes. With no label it makes a square icon badge; give that an aria-label.",
@@ -724,7 +718,7 @@ export function Demo() {
 
 export function Demo({ live }: { live: boolean }) {
   return (
-    <Badge tone={live ? "success" : "warning"} dot={live}>
+    <Badge tone={live ? "success" : "warning"}>
       {live ? "Live" : "Deploying"}
     </Badge>
   )
