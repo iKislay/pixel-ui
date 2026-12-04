@@ -577,9 +577,9 @@ function PosterSphereControls() {
 
 const BADGE_CONTROLS = [
   { name: "variant", title: "Variant", options: ["soft", "solid", "outline"], fallback: "soft" },
-  { name: "size", title: "Size", options: ["sm", "md", "lg"], fallback: "lg" },
-  { name: "icon", title: "Icon", options: ["none", "check", "spark", "alert"], fallback: "none" },
-  { name: "dot", title: "Live dot", options: ["off", "on"], fallback: "off" },
+  { name: "size", title: "Size", options: ["sm", "md", "lg"], fallback: "md" },
+  { name: "icon", title: "Icon", options: ["show", "hide"], fallback: "show" },
+  { name: "dot", title: "Live dot", options: ["show", "hide"], fallback: "hide" },
 ];
 
 function BadgeControls() {
