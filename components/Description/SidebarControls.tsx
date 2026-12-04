@@ -575,6 +575,23 @@ function PosterSphereControls() {
   );
 }
 
+const BADGE_CONTROLS = [
+  { name: "variant", title: "Variant", options: ["soft", "solid", "outline"], fallback: "soft" },
+  { name: "size", title: "Size", options: ["sm", "md", "lg"], fallback: "lg" },
+  { name: "icon", title: "Icon", options: ["none", "check", "spark", "alert"], fallback: "none" },
+  { name: "dot", title: "Live dot", options: ["off", "on"], fallback: "off" },
+];
+
+function BadgeControls() {
+  return (
+    <div className="flex flex-col gap-5">
+      {BADGE_CONTROLS.map((c) => (
+        <PosterSphereOption key={c.name} {...c} />
+      ))}
+    </div>
+  );
+}
+
 function WavePicker({ name, title, options }: { name: string; title: string; options: readonly string[] }) {
   const [value, setValue] = usePreviewControl(name, options[0]);
   return (
@@ -805,6 +822,7 @@ export default function SidebarControls({
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}
       {pathname === "/components/voice-glow" && <VoiceGlowControls />}
       {pathname === "/components/metal-button" && <MetalControls />}
+      {pathname === "/primitives/badge" && <BadgeControls />}
       {takesEffect(pathname) && <ChartEffectControls />}
 
       <ColorSwatches showLabel />

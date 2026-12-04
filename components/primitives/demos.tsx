@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import {
   ALargeSmall,
   Archive,
@@ -8,6 +8,7 @@ import {
   ArrowUp,
   Bold,
   Braces,
+  Check,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -28,9 +29,11 @@ import {
   Reply,
   Share,
   SmilePlus,
+  Sparkles,
   Table,
   TextCursorInput,
   Trash2,
+  TriangleAlert,
   Underline,
   X,
   ZoomIn,
@@ -49,7 +52,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { Popover } from "@/components/ui/popover";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { usePreviewControl } from "@/components/preview/PreviewControls";
 import { Avatar, AvatarGroup } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -335,15 +339,37 @@ const DEPLOY = [
   { label: "Live", tone: "success" },
 ] as const;
 
+const BADGE_ICONS: Record<string, ReactNode> = {
+  check: <Check />,
+  spark: <Sparkles />,
+  alert: <TriangleAlert />,
+};
+
 function BadgeDemo() {
   const [count, setCount] = useState(18);
   const [stage, setStage] = useState(0);
-  const step = DEPLOY[stage];
+  const [tone, setTone] = usePreviewControl("tone", "neutral");
+  const [variant] = usePreviewControl("variant", "soft");
+  const [size] = usePreviewControl("size", "lg");
+  const [icon] = usePreviewControl("icon", "none");
+  const [dot] = usePreviewControl("dot", "off");
+
+  const next = () => {
+    const at = (stage + 1) % DEPLOY.length;
+    setStage(at);
+    setTone(DEPLOY[at].tone);
+  };
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <Badge size="lg" tone={step.tone} variant="soft" dot={step.tone === "success"}>
-        {step.label}
+      <Badge
+        tone={tone as BadgeProps["tone"]}
+        variant={variant as BadgeProps["variant"]}
+        size={size as BadgeProps["size"]}
+        icon={BADGE_ICONS[icon]}
+        dot={dot === "on"}
+      >
+        {DEPLOY[stage].label}
       </Badge>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Badge tone="brand" variant="solid">
@@ -352,16 +378,19 @@ function BadgeDemo() {
         <Badge tone="success" variant="solid" dot>
           Online
         </Badge>
-        <Badge tone="warning" variant="outline">
+        <Badge tone="brand" icon={<Sparkles />}>
+          New
+        </Badge>
+        <Badge tone="warning" variant="outline" icon={<TriangleAlert />}>
           Beta
         </Badge>
-        <Badge tone="danger">Failed</Badge>
+        <Badge tone="success" icon={<Check />} aria-label="Verified" />
         <Badge variant="outline" size="sm">
           v2.4
         </Badge>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" variant="secondary" onClick={() => setStage((s) => (s + 1) % DEPLOY.length)}>
+        <Button size="sm" variant="secondary" onClick={next}>
           Next stage
         </Button>
         <Button size="sm" variant="secondary" onClick={() => setCount((c) => c + 7)}>
