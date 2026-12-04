@@ -1,19 +1,56 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const TONES = {
-  neutral: "bg-foreground/[0.07] text-foreground/70",
-  brand: "bg-brand/15 text-brand",
-  success: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-  warning: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-  danger: "bg-red-500/15 text-red-600 dark:text-red-400",
+  neutral: {
+    soft: "bg-foreground/[0.06] text-foreground/75 ring-foreground/[0.09]",
+    solid: "from-neutral-700 to-neutral-900 text-white ring-black/40 dark:from-neutral-100 dark:to-neutral-300 dark:text-neutral-900 dark:ring-white/40",
+    outline: "text-foreground/75 ring-foreground/20",
+  },
+  brand: {
+    soft: "bg-brand/[0.12] text-brand ring-brand/25",
+    solid: "from-[#3884FF] to-[#096EFF] text-white ring-[#045EDE]/80",
+    outline: "text-brand ring-brand/45",
+  },
+  success: {
+    soft: "bg-emerald-500/[0.12] text-emerald-700 ring-emerald-500/25 dark:text-emerald-400",
+    solid: "from-emerald-500 to-emerald-600 text-white ring-emerald-700/70",
+    outline: "text-emerald-700 ring-emerald-500/45 dark:text-emerald-400",
+  },
+  warning: {
+    soft: "bg-amber-500/[0.14] text-amber-700 ring-amber-500/30 dark:text-amber-400",
+    solid: "from-amber-300 to-amber-400 text-amber-950 ring-amber-600/60",
+    outline: "text-amber-700 ring-amber-500/50 dark:text-amber-400",
+  },
+  danger: {
+    soft: "bg-red-500/[0.12] text-red-600 ring-red-500/25 dark:text-red-400",
+    solid: "from-red-500 to-red-600 text-white ring-red-700/70",
+    outline: "text-red-600 ring-red-500/45 dark:text-red-400",
+  },
 };
 
-export type BadgeProps = Omit<ComponentProps<"span">, "children"> & {
+const VARIANTS = {
+  soft: "shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
+  solid: "bg-linear-to-b shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.14)]",
+  outline: "bg-transparent",
+};
+
+const SIZES = {
+  sm: { root: "h-5 rounded-[8px] text-[11px] [&_svg]:size-3", inner: "gap-1 px-2" },
+  md: { root: "h-6 rounded-[10px] text-xs [&_svg]:size-3.5", inner: "gap-1.5 px-2.5" },
+  lg: { root: "h-7 rounded-[12px] text-[13px] [&_svg]:size-4", inner: "gap-1.5 px-3" },
+};
+
+export type BadgeProps = Omit<
+  ComponentProps<"span">,
+  "children" | "onDrag" | "onDragStart" | "onDragEnd" | "onAnimationStart"
+> & {
   tone?: keyof typeof TONES;
+  variant?: keyof typeof VARIANTS;
+  size?: keyof typeof SIZES;
   dot?: boolean;
   children?: ReactNode;
 };
@@ -38,38 +75,83 @@ function Digit({ value, reduce }: { value: number; reduce: boolean }) {
   );
 }
 
-export function Badge({ tone = "neutral", dot = false, className, children, ...props }: BadgeProps) {
+export function Badge({
+  tone = "neutral",
+  variant = "soft",
+  size = "md",
+  dot = false,
+  className,
+  children,
+  ...props
+}: BadgeProps) {
   const reduce = useReducedMotion() ?? false;
   const count = typeof children === "number" ? String(Math.max(0, Math.floor(children))) : null;
+  const inner = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number>();
+
+  // the badge springs to the width of whatever it now says instead of snapping
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setWidth(el.offsetWidth));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const spring = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 420, damping: 34 };
 
   return (
-    <span
+    <motion.span
       data-slot="badge"
+      initial={false}
+      animate={width === undefined ? undefined : { width }}
+      transition={spring}
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold whitespace-nowrap tabular-nums [corner-shape:squircle] [&_svg]:size-3",
-        TONES[tone],
+        "relative inline-flex shrink-0 overflow-hidden align-middle font-semibold tracking-[-0.005em] whitespace-nowrap tabular-nums ring-1 ring-inset transition-[color,background-color,box-shadow,--tw-gradient-from,--tw-gradient-to] duration-300 [corner-shape:squircle] motion-reduce:transition-none",
+        SIZES[size].root,
+        VARIANTS[variant],
+        TONES[tone][variant],
         className,
       )}
       {...props}
     >
-      {dot && (
-        <span className="relative flex size-1.5" aria-hidden>
-          <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60 motion-reduce:hidden" />
-          <span className="relative size-1.5 rounded-full bg-current" />
-        </span>
-      )}
-      {count !== null ? (
-        <>
-          <span className="sr-only">{count}</span>
-          <span aria-hidden className="inline-flex">
-            {count.split("").map((d, i) => (
-              <Digit key={count.length - i} value={Number(d)} reduce={reduce} />
-            ))}
+      <span ref={inner} className={cn("relative inline-flex h-full shrink-0 items-center", SIZES[size].inner)}>
+        {dot && (
+          <span className="relative flex size-1.5 shrink-0" aria-hidden>
+            {!reduce && (
+              <motion.span
+                className="absolute inset-0 rounded-full bg-current"
+                animate={{ scale: [1, 2.8], opacity: [0.5, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: [0.2, 0.6, 0.35, 1] }}
+              />
+            )}
+            <span className="relative size-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" />
           </span>
-        </>
-      ) : (
-        children
-      )}
-    </span>
+        )}
+        {count !== null ? (
+          <>
+            <span className="sr-only">{count}</span>
+            <span aria-hidden className="inline-flex">
+              {count.split("").map((d, i) => (
+                <Digit key={count.length - i} value={Number(d)} reduce={reduce} />
+              ))}
+            </span>
+          </>
+        ) : (
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={typeof children === "string" ? children : "content"}
+              className="inline-flex items-center gap-[inherit]"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: "60%", filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: "-60%", filter: "blur(3px)" }}
+              transition={reduce ? { duration: 0.12 } : { type: "spring", stiffness: 480, damping: 34 }}
+            >
+              {children}
+            </motion.span>
+          </AnimatePresence>
+        )}
+      </span>
+    </motion.span>
   );
 }

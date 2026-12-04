@@ -669,34 +669,52 @@ export function Demo() {
   primitive("badge", {
     name: "Badge",
     category: "display",
-    description: "A small tinted label whose counts roll like an odometer.",
+    description: "A small glossy label that morphs when its text, tone or count changes.",
     interaction:
-      "A quiet, tinted label. Give it a number and each digit rolls to its new value when the count changes. The optional live dot gives off a slow ping. Honors prefers-reduced-motion: digits switch at once and the dot holds still.",
+      "Change what it says and the badge springs to its new width while the old text blurs up and away and the new text rises in. Its tint crossfades between tones. Numbers roll digit by digit like an odometer. The live dot glows and gives off a slow breath. Honors prefers-reduced-motion: text and digits swap in place, the width snaps and the dot holds still.",
     props: [
       {
         name: "tone",
         type: '"neutral" | "brand" | "success" | "warning" | "danger"',
         default: '"neutral"',
         options: ["neutral", "brand", "success", "warning", "danger"],
-        description: "The tint.",
+        description: "The color.",
+      },
+      {
+        name: "variant",
+        type: '"soft" | "solid" | "outline"',
+        default: '"soft"',
+        options: ["soft", "solid", "outline"],
+        description: "A tinted fill with a hairline edge, a glossy gradient, or the edge alone.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        default: '"md"',
+        options: ["sm", "md", "lg"],
+        description: "20, 24 or 28 pixels tall.",
       },
       {
         name: "dot",
         type: "boolean",
         default: "false",
-        description: "Shows a pinging dot before the text, for live status.",
+        description: "Shows a glowing, breathing dot before the text, for live status.",
       },
       {
         name: "children",
         type: "ReactNode",
-        description: "The label. A whole number rolls digit by digit when it changes.",
+        description: "The label. A whole number rolls digit by digit; a string morphs into the next one.",
       },
       classNameProp,
     ],
     usage: `import { Badge } from "@/components/ui/badge"
 
-export function Demo({ unread }: { unread: number }) {
-  return <Badge tone="brand">{unread}</Badge>
+export function Demo({ live }: { live: boolean }) {
+  return (
+    <Badge tone={live ? "success" : "warning"} dot={live}>
+      {live ? "Live" : "Deploying"}
+    </Badge>
+  )
 }`,
   }),
   primitive("avatar", {
