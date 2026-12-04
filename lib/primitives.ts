@@ -80,7 +80,7 @@ export function Demo() {
     released: "2026-12-04",
     description: "A floating bar of actions, toggles, menus and fields, horizontal or upright.",
     interaction:
-      "Point along the bar and one soft highlight glides from action to action. Press and an action dips under your finger; toggles like bold spring a filled tile in and out. Menu carets flip while their menu is open. The bar is a single tab stop: arrow keys, Home and End move through it, and fields keep their arrows for the caret. On small screens labelled actions can shrink to their icons. Honors prefers-reduced-motion: the highlight jumps and nothing scales.",
+      "Point along the bar and one soft highlight glides from action to action. Press and an action dips under your finger; toggles like bold spring a filled tile in and out. Menu carets flip while their menu is open. In a field the placeholder rolls up as you start typing and back down when you delete it all; when the text is sent or cleared it rises away and the placeholder rises in after it. The bar is a single tab stop: arrow keys, Home and End move through it, and fields keep their arrows for the caret. On small screens labelled actions can shrink to their icons. Honors prefers-reduced-motion: the highlight jumps, nothing scales and text only fades.",
     props: [
       {
         name: "orientation",
@@ -123,7 +123,7 @@ export function Demo() {
       {
         name: "ToolbarInput",
         type: "ComponentProps<\"input\">",
-        description: "A borderless field that fills the spare width, for search or comments.",
+        description: "A borderless field that fills the spare width, for search or comments. Its placeholder and cleared text animate; control value to clear it on send.",
       },
       { name: "className", type: "string", description: "Merged onto the bar. Other props go to its root." },
     ],

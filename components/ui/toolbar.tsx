@@ -291,19 +291,67 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<"div">)
   );
 }
 
-export function ToolbarInput({ className, ...props }: ComponentProps<"input">) {
+export function ToolbarInput({ className, placeholder, defaultValue, onChange, ...props }: ComponentProps<"input">) {
   const { size } = useContext(ToolbarContext);
+  const reduce = useReducedMotion() ?? false;
+  const [inner, setInner] = useState(String(defaultValue ?? ""));
+  const value = props.value !== undefined ? String(props.value) : inner;
+  const [seen, setSeen] = useState(value);
+  const [edited, setEdited] = useState(value);
+  const [sent, setSent] = useState<{ text: string; id: number } | null>(null);
+
+  // emptied without a keystroke means it was sent or cleared, so the old text flies off
+  if (seen !== value) {
+    setSeen(value);
+    setSent(seen && !value && edited !== value ? { text: seen, id: (sent?.id ?? 0) + 1 } : null);
+  }
+
+  const roll = { type: "spring" as const, stiffness: 520, damping: 34 };
+  const off = (y: string) => (reduce ? { opacity: 0 } : { opacity: 0, y, filter: "blur(3px)" });
+  const text = "pointer-events-none absolute inset-0 flex items-center overflow-hidden px-2 whitespace-nowrap";
 
   return (
-    <input
-      data-slot="toolbar-input"
-      data-toolbar-item=""
-      className={cn(
-        "relative min-w-0 flex-1 bg-transparent px-2 font-normal text-foreground outline-hidden placeholder:text-foreground/40",
-        SIZES[size].item,
-        className,
+    <span className={cn("relative flex min-w-0 flex-1 overflow-hidden", SIZES[size].item)}>
+      <AnimatePresence initial={false}>
+        {!value && placeholder && (
+          <motion.span
+            key="placeholder"
+            aria-hidden
+            initial={off(sent ? "70%" : "-70%")}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={off("-70%")}
+            transition={{ ...roll, delay: sent && !reduce ? 0.08 : 0 }}
+            className={cn(text, "text-foreground/40")}
+          >
+            {placeholder}
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {sent && (
+        <motion.span
+          key={sent.id}
+          aria-hidden
+          initial={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          animate={off("-90%")}
+          transition={roll}
+          className={cn(text, "text-foreground")}
+        >
+          {sent.text}
+        </motion.span>
       )}
-      {...props}
-    />
+      <input
+        data-slot="toolbar-input"
+        data-toolbar-item=""
+        aria-label={props["aria-label"] ?? placeholder}
+        defaultValue={props.value === undefined ? defaultValue : undefined}
+        onChange={(event) => {
+          setInner(event.target.value);
+          setEdited(event.target.value);
+          onChange?.(event);
+        }}
+        className={cn("relative h-full w-full min-w-0 bg-transparent px-2 font-normal text-foreground outline-hidden", className)}
+        {...props}
+      />
+    </span>
   );
 }
