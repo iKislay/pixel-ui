@@ -671,13 +671,21 @@ export function Demo() {
     category: "display",
     description: "A small glossy label that morphs when its text, tone or count changes.",
     interaction:
-      "Change what it says and the badge springs to its new width while the old text blurs up and away and the new text rises in. Its tint crossfades between tones. Numbers roll digit by digit like an odometer. The live dot glows and gives off a slow breath. Honors prefers-reduced-motion: text and digits swap in place, the width snaps and the dot holds still.",
+      "Change what it says and the badge springs to its new width while the old text blurs up and away and the new text rises in. Its tint crossfades between tones. Numbers roll digit by digit like an odometer. The live dot glows and gives off a slow breath, and icons pop in and out. Honors prefers-reduced-motion: text and digits swap in place, the width snaps and the dot holds still.",
     props: [
       {
         name: "tone",
         type: '"neutral" | "brand" | "success" | "warning" | "danger"',
         default: '"neutral"',
         options: ["neutral", "brand", "success", "warning", "danger"],
+        control: "swatch",
+        optionColors: {
+          neutral: "#737373",
+          brand: "#4785FF",
+          success: "#10b981",
+          warning: "#f59e0b",
+          danger: "#ef4444",
+        },
         description: "The color.",
       },
       {
@@ -699,6 +707,11 @@ export function Demo() {
         type: "boolean",
         default: "false",
         description: "Shows a glowing, breathing dot before the text, for live status.",
+      },
+      {
+        name: "icon",
+        type: "ReactNode",
+        description: "An icon before the label that pops in and out when it changes. With no label it makes a square icon badge; give that an aria-label.",
       },
       {
         name: "children",

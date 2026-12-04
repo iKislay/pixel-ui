@@ -39,9 +39,9 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: { root: "h-5 rounded-[8px] text-[11px] [&_svg]:size-3", inner: "gap-1 px-2" },
-  md: { root: "h-6 rounded-[10px] text-xs [&_svg]:size-3.5", inner: "gap-1.5 px-2.5" },
-  lg: { root: "h-7 rounded-[12px] text-[13px] [&_svg]:size-4", inner: "gap-1.5 px-3" },
+  sm: { root: "h-5 rounded-[8px] text-[11px] [&_svg]:size-3", inner: "gap-1 px-2", square: "w-5 justify-center" },
+  md: { root: "h-6 rounded-[10px] text-xs [&_svg]:size-3.5", inner: "gap-1.5 px-2.5", square: "w-6 justify-center" },
+  lg: { root: "h-7 rounded-[12px] text-[13px] [&_svg]:size-4", inner: "gap-1.5 px-3", square: "w-7 justify-center" },
 };
 
 export type BadgeProps = Omit<
@@ -52,6 +52,7 @@ export type BadgeProps = Omit<
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
   dot?: boolean;
+  icon?: ReactNode;
   children?: ReactNode;
 };
 
@@ -80,11 +81,13 @@ export function Badge({
   variant = "soft",
   size = "md",
   dot = false,
+  icon,
   className,
   children,
   ...props
 }: BadgeProps) {
   const reduce = useReducedMotion() ?? false;
+  const iconOnly = !!icon && !dot && (children === undefined || children === null || children === "");
   const count = typeof children === "number" ? String(Math.max(0, Math.floor(children))) : null;
   const inner = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number>();
@@ -115,7 +118,7 @@ export function Badge({
       )}
       {...props}
     >
-      <span ref={inner} className={cn("relative inline-flex h-full shrink-0 items-center", SIZES[size].inner)}>
+      <span ref={inner} className={cn("relative inline-flex h-full shrink-0 items-center", iconOnly ? SIZES[size].square : SIZES[size].inner)}>
         {dot && (
           <span className="relative flex size-1.5 shrink-0" aria-hidden>
             {!reduce && (
@@ -128,6 +131,21 @@ export function Badge({
             <span className="relative size-1.5 rounded-full bg-current shadow-[0_0_6px_currentColor]" />
           </span>
         )}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {icon && (
+            <motion.span
+              key="icon"
+              className="inline-flex shrink-0"
+              aria-hidden
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, filter: "blur(2px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, filter: "blur(2px)" }}
+              transition={reduce ? { duration: 0.12 } : { type: "spring", stiffness: 560, damping: 30 }}
+            >
+              {icon}
+            </motion.span>
+          )}
+        </AnimatePresence>
         {count !== null ? (
           <>
             <span className="sr-only">{count}</span>
