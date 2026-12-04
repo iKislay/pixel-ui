@@ -74,6 +74,77 @@ export function Demo() {
   return <Button status={status} onClick={save}>Save changes</Button>
 }`,
   }),
+  primitive("toolbar", {
+    name: "Toolbar",
+    category: "buttons",
+    released: "2026-12-04",
+    description: "A floating bar of actions, toggles, menus and fields, horizontal or upright.",
+    interaction:
+      "Point along the bar and one soft highlight glides from action to action. Press and an action dips under your finger; toggles like bold spring a filled tile in and out. Menu carets flip while their menu is open. The bar is a single tab stop: arrow keys, Home and End move through it, and fields keep their arrows for the caret. On small screens labelled actions can shrink to their icons. Honors prefers-reduced-motion: the highlight jumps and nothing scales.",
+    props: [
+      {
+        name: "orientation",
+        type: '"horizontal" | "vertical"',
+        default: '"horizontal"',
+        options: ["horizontal", "vertical"],
+        description: "Lays the bar out in a row or a column. Arrow keys and separators follow it.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        default: '"md"',
+        options: ["sm", "md", "lg"],
+        description: "Actions are 28, 36 or 44 pixels tall.",
+      },
+      {
+        name: "variant",
+        type: '"floating" | "flat"',
+        default: '"floating"',
+        options: ["floating", "flat"],
+        description: "A raised surface with a soft shadow, or a quiet tinted one.",
+      },
+      {
+        name: "collapse",
+        type: "boolean",
+        default: "false",
+        description: "Below the sm breakpoint, labelled actions show only their icon. The label stays for screen readers.",
+      },
+      feedbackProp('"press" | "toggle"'),
+      {
+        name: "ToolbarButton",
+        type: "ComponentProps<\"button\"> & { icon?: ReactNode; pressed?: boolean; onPressedChange?: (pressed: boolean) => void; caret?: boolean; tooltip?: ReactNode }",
+        description: "One action. Children become its label; without them it is a square icon button. Setting pressed makes it a toggle.",
+      },
+      {
+        name: "ToolbarSeparator",
+        type: "ComponentProps<\"div\">",
+        description: "A short hairline between groups, turned to suit the bar.",
+      },
+      {
+        name: "ToolbarInput",
+        type: "ComponentProps<\"input\">",
+        description: "A borderless field that fills the spare width, for search or comments.",
+      },
+      { name: "className", type: "string", description: "Merged onto the bar. Other props go to its root." },
+    ],
+    usage: `import { useState } from "react"
+import { Bold, Italic, Link } from "lucide-react"
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar"
+
+export function Demo() {
+  const [bold, setBold] = useState(false)
+  const [italic, setItalic] = useState(false)
+
+  return (
+    <Toolbar aria-label="Formatting">
+      <ToolbarButton icon={<Bold />} tooltip="Bold" pressed={bold} onPressedChange={setBold} />
+      <ToolbarButton icon={<Italic />} tooltip="Italic" pressed={italic} onPressedChange={setItalic} />
+      <ToolbarSeparator />
+      <ToolbarButton icon={<Link />}>Link</ToolbarButton>
+    </Toolbar>
+  )
+}`,
+  }),
   primitive("input", {
     name: "Input",
     category: "inputs",
