@@ -591,6 +591,28 @@ function ToolbarDemo() {
   );
 }
 
+function ToolbarCard() {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Toolbar aria-label="Insert">
+        <ToolbarButton icon={<ImageIcon />} aria-label="Image" />
+        <ToolbarButton icon={<Table />} aria-label="Table" />
+        <ToolbarButton icon={<Plus />} aria-label="More" />
+        <ToolbarSeparator />
+        <ToolbarButton icon={<MessageCircle />}>Comment</ToolbarButton>
+      </Toolbar>
+      <Toolbar aria-label="Formatting">
+        <ToolbarButton icon={<Bold />} aria-label="Bold" pressed />
+        <ToolbarButton icon={<Italic />} aria-label="Italic" pressed={false} />
+        <ToolbarButton icon={<Underline />} aria-label="Underline" pressed={false} />
+        <ToolbarButton icon={<Braces />} aria-label="Code" pressed={false} />
+        <ToolbarSeparator />
+        <ToolbarButton icon={<Link />} aria-label="Link" />
+      </Toolbar>
+    </div>
+  );
+}
+
 function SkeletonDemo() {
   const [loading, setLoading] = useState(true);
 
@@ -639,7 +661,12 @@ export const DEMOS: Record<string, ComponentType> = {
   "toolbar": ToolbarDemo,
 };
 
-export default function PrimitiveDemo({ slug }: { slug: string }) {
-  const Demo = DEMOS[slug];
+// demos too large for a gallery card get a smaller stand-in there
+const CARDS: Record<string, ComponentType> = {
+  toolbar: ToolbarCard,
+};
+
+export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {
+  const Demo = (card && CARDS[slug]) || DEMOS[slug];
   return Demo ? <Demo /> : null;
 }

@@ -13,7 +13,7 @@ export default function PrimitiveCard({ item, preview }: { item: ComponentItem; 
       style={{ cornerShape: "squircle" } as React.CSSProperties}
     >
       <div inert className="pointer-events-none flex w-full scale-[0.85] items-center justify-center px-8 select-none">
-        {preview ?? (item.registry && <PrimitiveDemo slug={item.registry} />)}
+        {preview ?? (item.registry && <PrimitiveDemo slug={item.registry} card />)}
       </div>
 
       <Link
