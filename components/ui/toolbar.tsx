@@ -171,7 +171,7 @@ export function Toolbar({
           track(null);
         }}
         className={cn(
-          "relative inline-flex max-w-full items-center [corner-shape:squircle] [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
+          "relative inline-flex max-w-full items-center [corner-shape:squircle] focus-within:z-10 hover:z-10 [&_svg]:shrink-0 [&_svg]:stroke-[1.75]",
           orientation === "vertical" && "flex-col",
           SIZES[size].root,
           SURFACES[variant],
