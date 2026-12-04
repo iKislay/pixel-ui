@@ -1,7 +1,41 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
-import { Archive, ArrowRight, ChevronDown, Copy, Plus, Share, Trash2 } from "lucide-react";
+import {
+  ALargeSmall,
+  Archive,
+  ArrowRight,
+  ArrowUp,
+  Bold,
+  Braces,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Image as ImageIcon,
+  Italic,
+  Lightbulb,
+  Link,
+  List,
+  ListChecks,
+  ListOrdered,
+  Maximize2,
+  MessageCircle,
+  MessageCirclePlus,
+  Minus,
+  Palette,
+  Pencil,
+  Plus,
+  Reply,
+  Share,
+  SmilePlus,
+  Table,
+  TextCursorInput,
+  Trash2,
+  Underline,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { Button, type ButtonStatus } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -21,6 +55,8 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Toolbar, ToolbarButton, ToolbarInput, ToolbarSeparator } from "@/components/ui/toolbar";
+import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
   const [status, setStatus] = useState<ButtonStatus>("idle");
@@ -390,6 +426,171 @@ function ProgressDemo() {
   );
 }
 
+const FIND_TEXT =
+  "A toolbar holds actions. This toolbar glides; that toolbar toggles. Every toolbar is one tab stop, each toolbar reads arrows, and a toolbar can stand upright. Toolbar.";
+
+function FindBar() {
+  const [query, setQuery] = useState("toolbar");
+  const [index, setIndex] = useState(1);
+  const [dir, setDir] = useState(1);
+  const total = query.trim() ? FIND_TEXT.toLowerCase().split(query.trim().toLowerCase()).length - 1 : 0;
+  const step = (by: number) => {
+    if (!total) return;
+    setDir(by);
+    setIndex((i) => (i + by + total) % total);
+  };
+
+  return (
+    <Toolbar aria-label="Find in page" className="min-w-0 flex-1 basis-72">
+      <ToolbarInput
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setIndex(0);
+        }}
+        onKeyDown={(event) => event.key === "Enter" && step(event.shiftKey ? -1 : 1)}
+        aria-label="Find"
+        placeholder="Find"
+      />
+      <span className="flex shrink-0 overflow-hidden px-1.5 text-[15px] text-foreground/45 tabular-nums" aria-live="polite">
+        <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+          <motion.span
+            key={total ? index : "none"}
+            custom={dir}
+            variants={{ from: (d: number) => ({ y: `${d * 100}%`, opacity: 0 }), to: { y: 0, opacity: 1 }, out: (d: number) => ({ y: `${d * -100}%`, opacity: 0 }) }}
+            initial="from"
+            animate="to"
+            exit="out"
+            transition={{ type: "spring", stiffness: 520, damping: 36 }}
+          >
+            {total ? index + 1 : 0}
+          </motion.span>
+        </AnimatePresence>
+        /{total}
+      </span>
+      <ToolbarButton icon={<ChevronUp />} tooltip="Previous" disabled={!total} onClick={() => step(-1)} />
+      <ToolbarButton icon={<ChevronDown />} tooltip="Next" disabled={!total} onClick={() => step(1)} />
+      <ToolbarButton icon={<X />} tooltip="Clear" onClick={() => setQuery("")} />
+    </Toolbar>
+  );
+}
+
+function CommentBar() {
+  const [text, setText] = useState("");
+
+  return (
+    <Toolbar aria-label="New comment" className="min-w-0 flex-1 basis-72">
+      <MessageCirclePlus aria-hidden className="ml-2 text-foreground/75" />
+      <ToolbarInput
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => event.key === "Enter" && setText("")}
+        placeholder="Add a comment"
+        aria-label="Comment"
+      />
+      <ToolbarButton
+        icon={<ArrowUp />}
+        aria-label="Send"
+        disabled={!text.trim()}
+        onClick={() => setText("")}
+        className="rounded-full enabled:bg-brand enabled:text-brand-foreground"
+      />
+    </Toolbar>
+  );
+}
+
+function ToolbarDemo() {
+  const [marks, setMarks] = useState<Record<string, boolean>>({ bold: true });
+  const toggle = (mark: string) => ({
+    pressed: !!marks[mark],
+    onPressedChange: (on: boolean) => setMarks((m) => ({ ...m, [mark]: on })),
+  });
+
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-3">
+      <div className="flex flex-wrap items-start gap-3">
+        <Toolbar aria-label="Insert">
+          <ToolbarButton icon={<ImageIcon />} tooltip="Image" />
+          <ToolbarButton icon={<Table />} tooltip="Table" />
+          <ToolbarButton icon={<Plus />} tooltip="More" />
+          <ToolbarSeparator />
+          <ToolbarButton icon={<MessageCircle />}>Comment</ToolbarButton>
+        </Toolbar>
+        <Toolbar orientation="vertical" aria-label="Size">
+          <ToolbarButton icon={<Plus />} tooltip="Larger" />
+          <ToolbarSeparator />
+          <ToolbarButton icon={<Minus />} tooltip="Smaller" />
+        </Toolbar>
+        <Toolbar orientation="vertical" aria-label="Zoom">
+          <ToolbarButton icon={<ZoomIn />} tooltip="Zoom in" />
+          <ToolbarSeparator />
+          <ToolbarButton icon={<ZoomOut />} tooltip="Zoom out" />
+          <ToolbarSeparator />
+          <ToolbarButton icon={<Maximize2 />} tooltip="Fit" />
+        </Toolbar>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <CommentBar />
+        <Toolbar aria-label="Annotate">
+          <ToolbarButton icon={<Pencil />} tooltip="Draw" />
+          <ToolbarSeparator />
+          <ToolbarButton icon={<MessageCirclePlus />} tooltip="Comment" />
+        </Toolbar>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <FindBar />
+        <Toolbar aria-label="Thread">
+          <ToolbarButton>
+            Reply <Reply />
+          </ToolbarButton>
+        </Toolbar>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <Toolbar aria-label="Ask AI" collapse>
+          <ToolbarButton icon={<TextCursorInput />}>Improve</ToolbarButton>
+          <ToolbarButton icon={<Lightbulb />}>Explain</ToolbarButton>
+        </Toolbar>
+        <Toolbar aria-label="Selection" collapse>
+          <ToolbarButton icon={<Pencil />}>Edit</ToolbarButton>
+          <ToolbarSeparator />
+          <ToolbarButton icon={<MessageCirclePlus />}>Comment</ToolbarButton>
+        </Toolbar>
+      </div>
+      <Toolbar aria-label="Formatting" className="self-start">
+        <ToolbarButton icon={<MessageCircle />} tooltip="Comment" className="max-sm:hidden" />
+        <ToolbarButton icon={<SmilePlus />} tooltip="React" className="max-sm:hidden" />
+        <ToolbarSeparator className="max-sm:hidden" />
+        <DropdownMenu
+          trigger={<ToolbarButton icon={<ALargeSmall />} caret aria-label="Text style" />}
+          items={[{ label: "Text" }, { label: "Heading 1" }, { label: "Heading 2" }, { label: "Quote" }]}
+        />
+        <ToolbarSeparator />
+        <ToolbarButton icon={<Bold />} tooltip="Bold" {...toggle("bold")} />
+        <ToolbarButton icon={<Italic />} tooltip="Italic" {...toggle("italic")} />
+        <ToolbarButton icon={<Underline />} tooltip="Underline" {...toggle("underline")} />
+        <ToolbarButton icon={<Braces />} tooltip="Code" {...toggle("code")} />
+        <span className="contents max-sm:hidden">
+          <DropdownMenu
+            trigger={<ToolbarButton icon={<Palette />} caret aria-label="Color" />}
+            items={["Default", "Blue", "Green", "Red"].map((label) => ({ label }))}
+          />
+          <ToolbarSeparator />
+          <DropdownMenu
+            trigger={<ToolbarButton icon={<List />} caret aria-label="List" />}
+            items={[
+              { label: "Bulleted", icon: <List /> },
+              { label: "Numbered", icon: <ListOrdered /> },
+              { label: "Checklist", icon: <ListChecks /> },
+            ]}
+          />
+        </span>
+        <ToolbarSeparator />
+        <ToolbarButton icon={<Link />} tooltip="Link" />
+      </Toolbar>
+    </div>
+  );
+}
+
 function SkeletonDemo() {
   const [loading, setLoading] = useState(true);
 
@@ -435,6 +636,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "separator": SeparatorDemo,
   "progress": ProgressDemo,
   "skeleton": SkeletonDemo,
+  "toolbar": ToolbarDemo,
 };
 
 export default function PrimitiveDemo({ slug }: { slug: string }) {
