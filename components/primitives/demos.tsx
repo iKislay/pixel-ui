@@ -328,23 +328,46 @@ function DropdownMenuDemo() {
   );
 }
 
+const DEPLOY = [
+  { label: "Queued", tone: "neutral" },
+  { label: "Building", tone: "brand" },
+  { label: "Checks pending", tone: "warning" },
+  { label: "Live", tone: "success" },
+] as const;
+
 function BadgeDemo() {
   const [count, setCount] = useState(18);
+  const [stage, setStage] = useState(0);
+  const step = DEPLOY[stage];
 
   return (
     <div className="flex flex-col items-center gap-6">
+      <Badge size="lg" tone={step.tone} variant="soft" dot={step.tone === "success"}>
+        {step.label}
+      </Badge>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Badge>Draft</Badge>
-        <Badge tone="brand">{count}</Badge>
-        <Badge tone="success" dot>
-          Live
+        <Badge tone="brand" variant="solid">
+          {count}
         </Badge>
-        <Badge tone="warning">Pending</Badge>
+        <Badge tone="success" variant="solid" dot>
+          Online
+        </Badge>
+        <Badge tone="warning" variant="outline">
+          Beta
+        </Badge>
         <Badge tone="danger">Failed</Badge>
+        <Badge variant="outline" size="sm">
+          v2.4
+        </Badge>
       </div>
-      <Button size="sm" variant="secondary" onClick={() => setCount((c) => c + 7)}>
-        New messages
-      </Button>
+      <div className="flex gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setStage((s) => (s + 1) % DEPLOY.length)}>
+          Next stage
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => setCount((c) => c + 7)}>
+          New messages
+        </Button>
+      </div>
     </div>
   );
 }
