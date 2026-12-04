@@ -291,6 +291,56 @@ export function ToolbarSeparator({ className, ...props }: ComponentProps<"div">)
   );
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// letters roll one after another; the whole line stays under about half a second however long it is
+function Roll({
+  text,
+  from = -1,
+  delay = 0,
+  leaving = false,
+  reduce,
+  className,
+}: {
+  text: string;
+  from?: number;
+  delay?: number;
+  leaving?: boolean;
+  reduce: boolean;
+  className?: string;
+}) {
+  const step = reduce ? 0 : Math.min(0.03, 0.45 / Math.max(text.length, 1));
+  const off = (dir: number) => (reduce ? { opacity: 0 } : { opacity: 0, y: `${dir * 110}%`, filter: "blur(3px)" });
+
+  return (
+    <motion.span
+      aria-hidden
+      className={className}
+      initial={leaving ? "shown" : "from"}
+      animate={leaving ? "gone" : "shown"}
+      exit="gone"
+      variants={{
+        shown: { transition: { staggerChildren: step, delayChildren: delay } },
+        gone: { transition: { staggerChildren: step } },
+      }}
+    >
+      {[...text].map((char, i) => (
+        <motion.span
+          key={i}
+          className="inline-block whitespace-pre"
+          variants={{
+            from: off(from),
+            shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: reduce ? 0.15 : 0.55, ease: EASE } },
+            gone: { ...off(-1), transition: { duration: reduce ? 0.12 : 0.42, ease: EASE } },
+          }}
+        >
+          {char}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
+}
+
 export function ToolbarInput({ className, placeholder, defaultValue, onChange, ...props }: ComponentProps<"input">) {
   const { size } = useContext(ToolbarContext);
   const reduce = useReducedMotion() ?? false;
@@ -306,39 +356,23 @@ export function ToolbarInput({ className, placeholder, defaultValue, onChange, .
     setSent(seen && !value && edited !== value ? { text: seen, id: (sent?.id ?? 0) + 1 } : null);
   }
 
-  const roll = { type: "spring" as const, stiffness: 520, damping: 34 };
-  const off = (y: string) => (reduce ? { opacity: 0 } : { opacity: 0, y, filter: "blur(3px)" });
   const text = "pointer-events-none absolute inset-0 flex items-center overflow-hidden px-2 whitespace-nowrap";
 
   return (
     <span className={cn("relative flex min-w-0 flex-1 overflow-hidden", SIZES[size].item)}>
       <AnimatePresence initial={false}>
         {!value && placeholder && (
-          <motion.span
+          <Roll
             key="placeholder"
-            aria-hidden
-            initial={off(sent ? "70%" : "-70%")}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={off("-70%")}
-            transition={{ ...roll, delay: sent && !reduce ? 0.08 : 0 }}
+            text={placeholder}
+            from={sent ? 1 : -1}
+            delay={sent ? 0.12 : 0}
+            reduce={reduce}
             className={cn(text, "text-foreground/40")}
-          >
-            {placeholder}
-          </motion.span>
+          />
         )}
       </AnimatePresence>
-      {sent && (
-        <motion.span
-          key={sent.id}
-          aria-hidden
-          initial={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          animate={off("-90%")}
-          transition={roll}
-          className={cn(text, "text-foreground")}
-        >
-          {sent.text}
-        </motion.span>
-      )}
+      {sent && <Roll key={sent.id} text={sent.text} leaving reduce={reduce} className={cn(text, "text-foreground")} />}
       <input
         data-slot="toolbar-input"
         data-toolbar-item=""
