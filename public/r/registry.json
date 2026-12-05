@@ -625,6 +625,7 @@
       "description": "A portrait that sharpens in as it loads, with tinted initials, status and stacked groups.",
       "dependencies": [
         "motion",
+        "lucide-react",
         "@radix-ui/react-slot"
       ],
       "registryDependencies": [

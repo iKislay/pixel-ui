@@ -729,7 +729,7 @@ export function Demo({ live }: { live: boolean }) {
     category: "display",
     description: "A portrait that sharpens in as it loads, with tinted initials, status and stacked groups.",
     interaction:
-      "The photo loads lazily and sharpens in from a soft blur; hover and it eases a little closer. Until it arrives, or if it fails, the person's initials sit on a tint picked from their name. A status dot pops in and springs between colors as the status changes. In a group the portraits overlap; point at the group and they fan apart, the one under the pointer lifts and its name appears. Initials, rings and dots scale with the avatar, so any size reads well. Honors prefers-reduced-motion: the photo fades and nothing moves.",
+      "The photo loads lazily and sharpens in from a soft blur; hover and it eases a little closer. Until it arrives, or if it fails, the person's initials sit on a tint picked from their name. Each status idles in its own way: online sends out a soft double ping, away rocks a crescent moon, busy beats like a heart and offline holds still as a hollow ring. Hover the dot for its name. With onStatusChange, click it and the options roll out one by one along the curve of the frame; pick one and the rest fall away while it slides back along the curve and lands as the new dot. Arrow keys move between options and Escape folds them back. In a group the portraits overlap; point at the group and they fan apart, the one under the pointer lifts and its name appears. Initials, rings and dots scale with the avatar, so any size reads well. Honors prefers-reduced-motion: the photo fades, the dot holds still and the options appear in place.",
     props: [
       {
         name: "name",
@@ -766,6 +766,11 @@ export function Demo({ live }: { live: boolean }) {
         description: "Shows a status dot and adds it to the label.",
       },
       {
+        name: "onStatusChange",
+        type: '(status: "online" | "away" | "busy" | "offline") => void',
+        description: "Makes the status dot a button that opens the status options around the avatar. Called with the one picked.",
+      },
+      {
         name: "ring",
         type: "boolean",
         default: "false",
@@ -778,16 +783,22 @@ export function Demo({ live }: { live: boolean }) {
       },
       classNameProp,
     ],
-    usage: `import { Avatar, AvatarGroup } from "@/components/ui/avatar"
+    usage: `import { useState } from "react"
+import { Avatar, AvatarGroup, type AvatarStatus } from "@/components/ui/avatar"
 
 export function Demo() {
+  const [status, setStatus] = useState<AvatarStatus>("online")
+
   return (
-    <AvatarGroup max={3}>
-      <Avatar name="Mira Okafor" src="/mira.jpg" status="online" />
-      <Avatar name="Theo Lindqvist" src="/theo.jpg" />
-      <Avatar name="Ana Ruiz" />
-      <Avatar name="Kenji Mori" />
-    </AvatarGroup>
+    <div className="flex items-center gap-6">
+      <Avatar name="Mira Okafor" src="/mira.jpg" size="lg" status={status} onStatusChange={setStatus} />
+      <AvatarGroup max={3}>
+        <Avatar name="Theo Lindqvist" src="/theo.jpg" />
+        <Avatar name="Ana Ruiz" />
+        <Avatar name="Kenji Mori" />
+        <Avatar name="Sade Bello" />
+      </AvatarGroup>
+    </div>
   )
 }`,
   }),
