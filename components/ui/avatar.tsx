@@ -25,7 +25,7 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from "motion/react";
-import { BellOff, EyeOff, Moon, Radio } from "lucide-react";
+import { CircleIcon, MinusCircleIcon, MoonIcon } from "@phosphor-icons/react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -37,31 +37,71 @@ const SIZES = {
   xl: "size-22",
 };
 
-// orbit is how far the dot's centre sits from the avatar's, edge how far the frame reaches at the diagonal; both as a share of the width
+// corner is each shape's corner radius as a share of the width and how round that corner is: 1 is circular, 0.5 a squircle
 const SHAPES = {
-  circle: { mask: "rounded-full", dot: "right-[2%] bottom-[2%]", orbit: 0.48, edge: 0.5 },
-  squircle: { mask: "rounded-[38%] [corner-shape:squircle]", dot: "-right-[3%] -bottom-[3%]", orbit: 0.55, edge: 0.56 },
-  square: { mask: "rounded-[24%]", dot: "-right-[5%] -bottom-[5%]", orbit: 0.58, edge: 0.62 },
-};
+  circle: { mask: "rounded-full", corner: [0.5, 1] },
+  squircle: { mask: "rounded-[38%] [corner-shape:squircle]", corner: [0.38, 0.5] },
+  square: { mask: "rounded-[24%]", corner: [0.24, 1] },
+} as const;
 
 const STATUS = {
-  online: { label: "Online", icon: Radio, fill: "bg-emerald-500", bubble: "from-emerald-400 to-emerald-600", mark: "outline-emerald-500" },
-  away: { label: "Away", icon: Moon, fill: "bg-amber-400", bubble: "from-amber-300 to-amber-500", mark: "outline-amber-400" },
-  busy: { label: "Busy", icon: BellOff, fill: "bg-red-500", bubble: "from-red-400 to-red-600", mark: "outline-red-500" },
-  offline: {
-    label: "Offline",
-    icon: EyeOff,
-    fill: "bg-neutral-400 dark:bg-neutral-500",
-    bubble: "from-neutral-300 to-neutral-500",
-    mark: "outline-neutral-400",
-  },
-};
+  online: { label: "Online", icon: CircleIcon, weight: "fill", color: "text-emerald-500" },
+  away: { label: "Away", icon: MoonIcon, weight: "fill", color: "text-amber-400" },
+  busy: { label: "Busy", icon: MinusCircleIcon, weight: "fill", color: "text-red-500" },
+  offline: { label: "Offline", icon: CircleIcon, weight: "bold", color: "text-neutral-400 dark:text-neutral-500" },
+} as const;
 
 export type AvatarStatus = keyof typeof STATUS;
 const ORDER = Object.keys(STATUS) as AvatarStatus[];
 const DIAGONAL = Math.PI / 4;
-const GAP = 6;
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+type Shape = keyof typeof SHAPES;
+type Path = { points: [number, number][]; lengths: number[] };
+
+// the point where a ray from the centre leaves the avatar's frame, found by halving
+function rim(shape: Shape, width: number, angle: number): [number, number] {
+  const [share, roundness] = SHAPES[shape].corner;
+  const r = share * width;
+  const straight = width / 2 - r;
+  const power = 2 / roundness;
+  const inside = (x: number, y: number) => {
+    if (Math.abs(x) > width / 2 || Math.abs(y) > width / 2) return false;
+    const qx = Math.abs(x) - straight;
+    const qy = Math.abs(y) - straight;
+    return qx <= 0 || qy <= 0 || (qx / r) ** power + (qy / r) ** power <= 1;
+  };
+  let lo = 0;
+  let hi = width;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (inside(Math.cos(angle) * mid, Math.sin(angle) * mid)) lo = mid;
+    else hi = mid;
+  }
+  return [Math.cos(angle) * lo, Math.sin(angle) * lo];
+}
+
+// the frame as a polyline starting at the bottom right diagonal and climbing the right side
+function trace(shape: Shape, width: number): Path {
+  const points: [number, number][] = [];
+  const lengths: number[] = [];
+  for (let i = 0; i <= 240; i++) {
+    const point = rim(shape, width, DIAGONAL - (i / 240) * Math.PI * 2);
+    const last = points[i - 1];
+    lengths.push(last ? lengths[i - 1] + Math.hypot(point[0] - last[0], point[1] - last[1]) : 0);
+    points.push(point);
+  }
+  return { points, lengths };
+}
+
+function along({ points, lengths }: Path, distance: number): [number, number] {
+  const d = Math.min(Math.max(distance, 0), lengths[lengths.length - 1]);
+  let i = 1;
+  while (i < lengths.length - 1 && lengths[i] < d) i++;
+  const span = lengths[i] - lengths[i - 1] || 1;
+  const t = (d - lengths[i - 1]) / span;
+  return [points[i - 1][0] + (points[i][0] - points[i - 1][0]) * t, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * t];
+}
 
 const TINTS = [
   "from-sky-300/40 to-blue-500/30 text-blue-700 dark:text-blue-200",
@@ -73,7 +113,6 @@ const TINTS = [
 ];
 
 type Size = keyof typeof SIZES;
-type Shape = keyof typeof SHAPES;
 
 const GroupContext = createContext<{ size?: Size; shape?: Shape; grouped: boolean }>({ grouped: false });
 
@@ -110,53 +149,53 @@ function Hint({ show, below = false, children }: { show: boolean; below?: boolea
   );
 }
 
-// each status idles in its own way: online pings, away rocks a crescent, busy beats, offline holds still
-function StatusFace({ status, reduce }: { status: AvatarStatus; reduce: boolean }) {
-  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.25 } };
+// one face for the dot and the picker, so they match at any size; online pings, away rocks, busy beats, offline holds still
+function StatusFace({ status, reduce, idle = true }: { status: AvatarStatus; reduce: boolean; idle?: boolean }) {
+  const look = STATUS[status];
+  const Icon = look.icon;
+  const moving = idle && !reduce;
 
   return (
-    <>
-      {status === "online" &&
-        !reduce &&
+    <span className="relative block size-full rounded-full bg-background">
+      {moving &&
+        status === "online" &&
         [0, 0.35].map((delay) => (
           <motion.span
             key={delay}
             aria-hidden
-            className="absolute inset-0 rounded-full border-[1.5px] border-emerald-500"
+            className="absolute inset-[10%] rounded-full border-[1.5px] border-emerald-500"
             initial={{ scale: 1, opacity: 0 }}
-            animate={{ scale: [1, 2.6], opacity: [0.75, 0] }}
+            animate={{ scale: [1, 2.4], opacity: [0.7, 0] }}
             transition={{ duration: 1.6, delay, repeat: Infinity, repeatDelay: 1.4, ease: [0.2, 0.6, 0.35, 1] }}
           />
         ))}
-      <motion.span
-        aria-hidden
-        className={cn("relative block size-full rounded-full ring-[max(2px,5cqw)] ring-background transition-colors duration-300", STATUS[status].fill)}
-        animate={!reduce && status === "busy" ? { scale: [1, 1.2, 1, 1.12, 1] } : { scale: 1 }}
-        transition={
-          !reduce && status === "busy"
-            ? { duration: 1.1, times: [0, 0.18, 0.36, 0.54, 1], repeat: Infinity, repeatDelay: 1.3, ease: "easeInOut" }
-            : { duration: 0.2 }
-        }
-      >
-        <AnimatePresence initial={false}>
-          {status === "away" && (
-            <motion.span key="away" {...fade} className="absolute inset-0 overflow-hidden rounded-full">
-              <motion.span
-                className="absolute inset-0"
-                animate={reduce ? undefined : { rotate: [-22, 22] }}
-                transition={{ duration: 2.6, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }}
-              >
-                <span className="absolute -top-[14%] -left-[14%] size-[70%] rounded-full bg-background" />
-              </motion.span>
-            </motion.span>
-          )}
-          {status === "busy" && (
-            <motion.span key="busy" {...fade} className="absolute top-1/2 left-1/2 h-[22%] w-[56%] -translate-1/2 rounded-full bg-white" />
-          )}
-          {status === "offline" && <motion.span key="offline" {...fade} className="absolute inset-[27%] rounded-full bg-background" />}
-        </AnimatePresence>
-      </motion.span>
-    </>
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={status}
+          aria-hidden
+          className="absolute inset-[10%]"
+          initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }}
+          animate={
+            moving && status === "busy"
+              ? { opacity: 1, scale: [1, 1.16, 1, 1.1, 1] }
+              : moving && status === "away"
+                ? { opacity: 1, scale: 1, rotate: [-16, 16] }
+                : { opacity: 1, scale: 1, rotate: 0 }
+          }
+          exit={{ opacity: 0, scale: reduce ? 1 : 0.6 }}
+          transition={
+            moving && status === "busy"
+              ? { opacity: { duration: 0.2 }, scale: { duration: 1.1, times: [0, 0.18, 0.36, 0.54, 1], repeat: Infinity, repeatDelay: 1.3, ease: "easeInOut" } }
+              : moving && status === "away"
+                ? { opacity: { duration: 0.2 }, scale: { duration: 0.3 }, rotate: { duration: 2.6, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" } }
+                : { duration: 0.3, ease: EASE }
+          }
+        >
+          {/* phosphor draws its circle at 104 of 256, so the glyph is grown to fill the face */}
+          <Icon weight={look.weight} className={cn("absolute -inset-[11.5%] size-[123%]", look.color)} />
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
 
@@ -164,118 +203,122 @@ type Phase = "open" | "closing" | "picking" | "landed";
 
 function StatusOption({
   status,
-  index,
+  slot,
+  count,
   phase,
   pick,
-  current,
-  width,
+  path,
+  dot,
   opt,
-  shape,
+  gap,
   reduce,
   onPick,
   onSettled,
 }: {
   status: AvatarStatus;
-  index: number;
+  slot: number;
+  count: number;
   phase: Phase;
   pick?: AvatarStatus;
-  current: AvatarStatus;
-  width: number;
+  path: Path;
+  dot: number;
   opt: number;
-  shape: Shape;
+  gap: number;
   reduce: boolean;
   onPick: (status: AvatarStatus) => void;
   onSettled: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [hover, setHover] = useState(false);
-  const s = SHAPES[shape];
-  const look = STATUS[status];
-  const Icon = look.icon;
-  const home = { angle: DIAGONAL, radius: width * s.orbit, scale: Math.max(8, width * 0.28) / opt };
-  const reach = width * s.edge + GAP + opt / 2;
-  const slot = { angle: DIAGONAL - index * ((opt + GAP) / reach), radius: reach };
-
-  const angle = useMotionValue(home.angle);
-  const radius = useMotionValue(home.radius);
-  const scale = useMotionValue(home.scale);
-  const opacity = useMotionValue(0);
-  // moving by angle and radius keeps every bubble on the curve of the frame instead of cutting across it
-  const x = useTransform(() => Math.cos(angle.get()) * radius.get());
-  const y = useTransform(() => Math.sin(angle.get()) * radius.get());
+  const home = dot / opt;
+  // the current status starts as the dot and shrinks to the list size; the rest wait under it at that size
+  const distance = useMotionValue(0);
+  const scale = useMotionValue(slot === 0 ? home : 1);
+  const opacity = useMotionValue(slot === 0 ? 1 : 0);
+  const x = useTransform(() => along(path, distance.get())[0]);
+  const y = useTransform(() => along(path, distance.get())[1]);
 
   useEffect(() => {
     const runs: AnimationPlaybackControls[] = [];
-    const spring = (delay: number, stiffness = 260, damping = 26) =>
+    const spring = (delay: number, stiffness = 240, damping = 26) =>
       reduce ? { duration: 0, delay: 0 } : { type: "spring" as const, stiffness, damping, delay };
     const go = (value: MotionValue<number>, to: number, transition: object) => {
       const run = animate(value, to, transition);
       runs.push(run);
       return run;
     };
-    const travel = (to: { angle: number; radius: number; scale: number }, delay: number, stiffness?: number, damping?: number) =>
-      Promise.all([
-        go(angle, to.angle, spring(delay, stiffness, damping)),
-        go(radius, to.radius, spring(delay, stiffness, damping)),
-        go(scale, to.scale, spring(delay, stiffness, damping)),
-      ]);
-    const count = ORDER.length;
+    const slide = (to: number, delay: number, stiffness?: number, damping?: number) => go(distance, to, spring(delay, stiffness, damping));
+    const resize = (to: number, delay: number) => go(scale, to, spring(delay, 420, 30));
+    const shrink = reduce ? 0 : 0.16;
+    const step = reduce ? 0 : 0.08;
 
+    // the dot shrinks first, then the others leave it one by one; picking runs it backwards: slide home small, then grow
     if (phase === "open") {
-      const delay = reduce ? 0 : index * 0.07;
-      travel({ ...slot, scale: 1 }, delay);
-      go(opacity, 1, { duration: 0.2, delay });
-      if (status === current) ref.current?.focus({ preventScroll: true });
-    } else if (phase === "closing") {
-      const delay = reduce ? 0 : (count - 1 - index) * 0.06;
-      travel(home, delay, 320, 30).then(() => index === 0 && onSettled());
-      go(opacity, 0, { duration: 0.16, delay: delay + (reduce ? 0 : 0.14) });
-    } else if (phase === "picking" && pick) {
-      if (status === pick) {
-        travel(home, reduce ? 0 : 0.16, 240, 26).then(onSettled);
+      if (slot === 0) {
+        resize(1, 0);
+        ref.current?.focus({ preventScroll: true });
       } else {
-        const delay = reduce ? 0 : Math.abs(index - ORDER.indexOf(pick)) * 0.04;
-        go(scale, 0.2, { duration: 0.22, delay, ease: EASE });
-        go(opacity, 0, { duration: 0.18, delay, ease: EASE });
+        const delay = shrink + (slot - 1) * step;
+        slide(slot * (opt + gap), delay);
+        go(opacity, 1, { duration: 0.18, delay });
+      }
+    } else if (phase === "closing") {
+      if (slot === 0) {
+        resize(home, (count - 1) * step + shrink).then(onSettled);
+      } else {
+        const delay = (count - 1 - slot) * step;
+        slide(0, delay, 300, 30);
+        go(opacity, 0, { duration: 0.16, delay: delay + (reduce ? 0 : 0.14) });
+      }
+    } else if (phase === "picking") {
+      if (status === pick) {
+        slide(0, reduce ? 0 : 0.14, 240, 28).then(() => resize(home, 0).then(onSettled));
+      } else {
+        go(scale, 0.2, { duration: 0.22, ease: EASE });
+        go(opacity, 0, { duration: 0.2, ease: EASE });
       }
     } else if (phase === "landed" && status === pick) {
-      go(opacity, 0, { duration: 0.3, ease: EASE });
+      go(opacity, 0, { duration: 0.28, ease: EASE });
     }
     return () => runs.forEach((run) => run.stop());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
-
-  const lifted = (phase === "picking" || phase === "landed") && status === pick;
 
   return (
     <motion.button
       ref={ref}
       type="button"
       role="menuitemradio"
-      aria-checked={status === current}
-      aria-label={look.label}
+      aria-checked={slot === 0}
+      aria-label={STATUS[status].label}
       tabIndex={-1}
       onClick={() => phase === "open" && onPick(status)}
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
       onFocus={(event) => setHover(event.currentTarget.matches(":focus-visible"))}
       onBlur={() => setHover(false)}
-      style={{ x, y, scale, opacity, width: opt, height: opt, marginLeft: -opt / 2, marginTop: -opt / 2, zIndex: lifted ? 20 : 5 }}
-      className="pointer-events-auto absolute top-1/2 left-1/2 cursor-pointer rounded-full outline-hidden"
+      style={{
+        x,
+        y,
+        scale,
+        opacity,
+        width: opt,
+        height: opt,
+        marginLeft: -opt / 2,
+        marginTop: -opt / 2,
+        zIndex: status === pick ? count + 1 : count - slot,
+      }}
+      className="pointer-events-auto absolute top-1/2 left-1/2 cursor-pointer rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
     >
       <motion.span
-        whileHover={reduce || phase !== "open" ? undefined : { scale: 1.12 }}
+        whileHover={reduce || phase !== "open" ? undefined : { scale: 1.1 }}
         whileTap={reduce || phase !== "open" ? undefined : { scale: 0.9 }}
         transition={{ type: "spring", stiffness: 500, damping: 22 }}
-        className={cn(
-          "flex size-full items-center justify-center rounded-full bg-linear-to-b text-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.35)] ring-2 ring-background",
-          look.bubble,
-          status === current && cn("outline-[1.5px] outline-offset-2", look.mark),
-        )}
+        className="block size-full rounded-full shadow-[0_4px_12px_-4px_rgba(0,0,0,0.3)]"
       >
-        <Icon className="size-[46%]" strokeWidth={2.25} />
+        <StatusFace status={status} reduce={reduce} idle={false} />
       </motion.span>
-      <Hint show={hover && phase === "open"}>{look.label}</Hint>
+      <Hint show={hover && phase === "open"}>{STATUS[status].label}</Hint>
     </motion.button>
   );
 }
@@ -296,9 +339,10 @@ function StatusDot({
   onOpenChange: (open: boolean) => void;
 }) {
   const [hover, setHover] = useState(false);
-  const [menu, setMenu] = useState<{ phase: Phase; pick?: AvatarStatus; width: number } | null>(null);
+  const [menu, setMenu] = useState<{ phase: Phase; pick?: AvatarStatus; width: number; path: Path } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const look = STATUS[status];
+  // the dot sits exactly on the frame at the bottom right diagonal
+  const [cx, cy] = rim(shape, 1, DIAGONAL);
 
   const close = (refocus = false) => {
     setMenu((m) => (m?.phase === "open" ? { ...m, phase: "closing" } : m));
@@ -322,7 +366,7 @@ function StatusDot({
       setTimeout(() => {
         setMenu(null);
         onOpenChange(false);
-      }, reduce ? 0 : 320);
+      }, reduce ? 0 : 300);
     } else {
       setMenu(null);
       onOpenChange(false);
@@ -345,23 +389,28 @@ function StatusDot({
   };
 
   const width = menu?.width ?? 0;
-  const opt = Math.min(36, Math.max(26, width * 0.44));
+  const dot = Math.max(10, width * 0.3);
+  // options are a size down from the dot, which scales with the avatar, so small avatars get small options
+  const opt = Math.max(10, dot * 0.72);
+  const gap = Math.max(3, width * 0.07);
+  const list = [status, ...ORDER.filter((option) => option !== status)];
 
   return (
     <>
       {menu && (
-        <div role="menu" aria-label="Set status" onKeyDown={keys} className="pointer-events-none absolute inset-0">
-          {ORDER.map((option, index) => (
+        <div role="menu" aria-label="Set status" onKeyDown={keys} className="pointer-events-none absolute inset-0 z-20">
+          {list.map((option, slot) => (
             <StatusOption
               key={option}
               status={option}
-              index={index}
+              slot={slot}
+              count={list.length}
               phase={menu.phase}
               pick={menu.pick}
-              current={status}
-              width={width}
+              path={menu.path}
+              dot={dot}
               opt={opt}
-              shape={shape}
+              gap={gap}
               reduce={reduce}
               onPick={(pick) => setMenu({ ...menu, phase: "picking", pick })}
               onSettled={settled}
@@ -371,35 +420,37 @@ function StatusDot({
       )}
       <motion.span
         initial={reduce ? { opacity: 0 } : { scale: 0 }}
-        animate={reduce ? { opacity: 1 } : { scale: 1 }}
+        animate={{ scale: 1, opacity: menu && menu.phase !== "landed" ? 0 : 1 }}
         exit={reduce ? { opacity: 0 } : { scale: 0 }}
         whileHover={onChange && !reduce && !menu ? { scale: 1.15 } : undefined}
         whileTap={onChange && !reduce ? { scale: 0.85 } : undefined}
-        transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 520, damping: 22 }}
+        transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 520, damping: 24, opacity: { duration: 0.12 } }}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
-        className={cn("absolute z-10 size-[28%] min-h-2 min-w-2", SHAPES[shape].dot)}
+        style={{ left: `${50 + cx * 100}%`, top: `${50 + cy * 100}%` }}
+        className="absolute z-10 size-[30%] min-h-2.5 min-w-2.5 -translate-1/2"
       >
         <StatusFace status={status} reduce={reduce} />
         {onChange && (
           <button
             ref={trigger}
             type="button"
-            aria-label={`Status: ${look.label}. Change status`}
+            aria-label={`Status: ${STATUS[status].label}. Change status`}
             aria-haspopup="menu"
             aria-expanded={!!menu}
             onFocus={(event) => setHover(event.currentTarget.matches(":focus-visible"))}
             onBlur={() => setHover(false)}
             onClick={() => {
               if (menu) return close();
-              setMenu({ phase: "open", width: root.current?.offsetWidth ?? 64 });
+              const box = root.current?.offsetWidth ?? 64;
+              setMenu({ phase: "open", width: box, path: trace(shape, box) });
               onOpenChange(true);
             }}
             className="absolute -inset-1.5 cursor-pointer rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand"
           />
         )}
         <Hint show={hover && !menu} below>
-          {look.label}
+          {STATUS[status].label}
         </Hint>
       </motion.span>
     </>
