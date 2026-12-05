@@ -622,13 +622,21 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A squircle portrait with initials as a fallback and an optional status dot.",
+      "description": "A portrait that sharpens in as it loads, with tinted initials, status and stacked groups.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot"
+      ],
       "registryDependencies": [
         "utils"
       ],
       "files": [
         {
           "path": "components/ui/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/tooltip.tsx",
           "type": "registry:ui"
         }
       ]

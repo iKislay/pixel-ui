@@ -727,36 +727,68 @@ export function Demo({ live }: { live: boolean }) {
   primitive("avatar", {
     name: "Avatar",
     category: "display",
-    description: "A squircle portrait with initials as a fallback and an optional status dot.",
+    description: "A portrait that sharpens in as it loads, with tinted initials, status and stacked groups.",
     interaction:
-      "The photo fades in once it loads. Until then, or if it fails, the person's initials show on a soft blue tile. A colored dot in the corner shows whether they are online.",
+      "The photo loads lazily and sharpens in from a soft blur; hover and it eases a little closer. Until it arrives, or if it fails, the person's initials sit on a tint picked from their name. A status dot pops in and springs between colors as the status changes. In a group the portraits overlap; point at the group and they fan apart, the one under the pointer lifts and its name appears. Initials, rings and dots scale with the avatar, so any size reads well. Honors prefers-reduced-motion: the photo fades and nothing moves.",
     props: [
       {
         name: "name",
         type: "string",
         required: true,
-        description: "The person's name. It gives the initials and the accessible label.",
+        description: "The person's name. It gives the initials, the tint and the accessible label.",
       },
-      { name: "src", type: "string", description: "The photo URL." },
+      { name: "src", type: "string", description: "The photo URL. Loaded lazily unless priority is set." },
+      { name: "srcSet", type: "string", description: "Sharper photos for high density screens, for example a 1x and a 2x URL." },
+      {
+        name: "priority",
+        type: "boolean",
+        default: "false",
+        description: "Loads the photo right away at high priority, for avatars above the fold.",
+      },
       {
         name: "size",
-        type: '"sm" | "md" | "lg"',
+        type: '"xs" | "sm" | "md" | "lg" | "xl"',
         default: '"md"',
-        options: ["sm", "md", "lg"],
-        description: "32, 44 or 64 pixels square.",
+        options: ["xs", "sm", "md", "lg", "xl"],
+        description: "24, 32, 44, 64 or 88 pixels square. A size class in className also works, responsive ones included.",
+      },
+      {
+        name: "shape",
+        type: '"squircle" | "circle" | "square"',
+        default: '"squircle"',
+        options: ["squircle", "circle", "square"],
+        description: "The outline of the portrait. The status dot sits to suit it.",
       },
       {
         name: "status",
-        type: '"online" | "away" | "offline"',
-        options: ["online", "away", "offline"],
+        type: '"online" | "away" | "busy" | "offline"',
+        options: ["online", "away", "busy", "offline"],
         description: "Shows a status dot and adds it to the label.",
+      },
+      {
+        name: "ring",
+        type: "boolean",
+        default: "false",
+        description: "Draws a brand ring around the portrait, for the current user or a selection.",
+      },
+      {
+        name: "AvatarGroup",
+        type: 'ComponentProps<"div"> & { max?: number; size?: Size; shape?: Shape; tooltips?: boolean }',
+        description: "Overlaps its avatars and counts the rest past max, 4 by default. Size and shape apply to every avatar; tooltips show names on hover and are on by default.",
       },
       classNameProp,
     ],
-    usage: `import { Avatar } from "@/components/ui/avatar"
+    usage: `import { Avatar, AvatarGroup } from "@/components/ui/avatar"
 
 export function Demo() {
-  return <Avatar name="Mira Okafor" src="/mira.jpg" status="online" />
+  return (
+    <AvatarGroup max={3}>
+      <Avatar name="Mira Okafor" src="/mira.jpg" status="online" />
+      <Avatar name="Theo Lindqvist" src="/theo.jpg" />
+      <Avatar name="Ana Ruiz" />
+      <Avatar name="Kenji Mori" />
+    </AvatarGroup>
+  )
 }`,
   }),
   primitive("card", {
