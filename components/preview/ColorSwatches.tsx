@@ -60,7 +60,7 @@ export default function ColorSwatches({
             aria-label={`Set ${prop.name} to ${option}`}
             aria-pressed={selected}
             title={option}
-            className={`h-7 w-7 cursor-pointer rounded-xl shadow-xl transition-transform duration-150  ${
+            className={`h-7 w-7 shrink-0 cursor-pointer rounded-xl shadow-xl transition-transform duration-150  ${
               selected
                 ? "ring-2 ring-neutral-700 ring-offset-1 ring-offset-background"
                 : ""
@@ -92,7 +92,7 @@ export default function ColorSwatches({
   return (
     <Squircle
       {...SQUIRCLE}
-      className={`border-apple flex items-center gap-2.5 ${className}`}
+      className={`border-apple flex flex-wrap items-center gap-2.5 px-3.5 py-3 ${className}`}
     >
       {swatches}
     </Squircle>
