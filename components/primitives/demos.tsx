@@ -59,7 +59,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { Avatar, AvatarGroup, type AvatarProps } from "@/components/ui/avatar";
+import { Avatar, AvatarGroup, type AvatarProps, type AvatarStatus } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
@@ -400,14 +400,13 @@ const PEOPLE = [
   { name: "Ravi Nair", photo: "1506794778202-cad84cf45f1d" },
   { name: "Iris Novak", photo: "1544005313-94ddf0286df2" },
 ];
-const STATUSES = ["online", "away", "busy", "offline"] as const;
 const AVATAR_PX = { sm: 32, md: 44, lg: 64, xl: 88 };
 
 const portrait = (id: string, px: number) =>
   `https://images.unsplash.com/photo-${id}?w=${px}&h=${px}&fit=crop&crop=faces&auto=format&q=75`;
 
 function AvatarDemo() {
-  const [shift, setShift] = useState(0);
+  const [statuses, setStatuses] = useState<AvatarStatus[]>(["online", "away", "busy", "offline"]);
   const [shape] = usePreviewControl("shape", "squircle");
   const [size] = usePreviewControl("size", "lg");
   const [status] = usePreviewControl("status", "show");
@@ -426,7 +425,8 @@ function AvatarDemo() {
             {...photo(person.photo)}
             {...look}
             ring={ring === "show" && i === 0}
-            status={status === "show" ? STATUSES[(i + shift) % STATUSES.length] : undefined}
+            status={status === "show" ? statuses[i] : undefined}
+            onStatusChange={(next) => setStatuses((all) => all.map((value, at) => (at === i ? next : value)))}
           />
         ))}
       </div>
@@ -435,9 +435,6 @@ function AvatarDemo() {
           <Avatar key={person.name} name={person.name} {...photo(person.photo)} />
         ))}
       </AvatarGroup>
-      <Button size="sm" variant="secondary" onClick={() => setShift((n) => n + 1)}>
-        Change status
-      </Button>
     </div>
   );
 }
