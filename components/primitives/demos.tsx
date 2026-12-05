@@ -417,7 +417,7 @@ function AvatarDemo() {
 
   return (
     <div className="flex flex-col items-center gap-8">
-      <div className="flex flex-wrap items-end justify-center gap-4">
+      <div className="flex flex-wrap items-end justify-center gap-x-12 gap-y-10">
         {PEOPLE.slice(0, 4).map((person, i) => (
           <Avatar
             key={person.name}
