@@ -103,7 +103,7 @@ function trace(shape: Shape, width: number, offset = 0): Path {
 // options are a size down from the dot, which scales with the avatar, so small avatars get small options
 function measure(width: number) {
   const dot = Math.max(10, width * 0.3);
-  const opt = Math.max(10, dot * 0.72);
+  const opt = Math.max(12, dot * 0.85);
   const pad = Math.max(2, width * 0.03);
   return { dot, opt, pad, gap: Math.max(3, width * 0.06), offset: opt / 2 + pad + 1 };
 }
