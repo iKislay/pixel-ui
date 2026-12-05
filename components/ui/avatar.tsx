@@ -81,17 +81,31 @@ function rim(shape: Shape, width: number, angle: number): [number, number] {
   return [Math.cos(angle) * lo, Math.sin(angle) * lo];
 }
 
-// the frame as a polyline starting at the bottom right diagonal and climbing the right side
-function trace(shape: Shape, width: number): Path {
-  const points: [number, number][] = [];
-  const lengths: number[] = [];
-  for (let i = 0; i <= 240; i++) {
-    const point = rim(shape, width, DIAGONAL - (i / 240) * Math.PI * 2);
-    const last = points[i - 1];
-    lengths.push(last ? lengths[i - 1] + Math.hypot(point[0] - last[0], point[1] - last[1]) : 0);
-    points.push(point);
+// the frame as a polyline from the bottom right diagonal up the right side, pushed out along its normal by offset
+function trace(shape: Shape, width: number, offset = 0): Path {
+  const edge = Array.from({ length: 241 }, (_, i) => rim(shape, width, DIAGONAL - (i / 240) * Math.PI * 2));
+  const points = edge.map(([x, y], i): [number, number] => {
+    const [ax, ay] = edge[(i + 239) % 240];
+    const [bx, by] = edge[(i + 1) % 240];
+    let nx = by - ay;
+    let ny = ax - bx;
+    if (nx * x + ny * y < 0) [nx, ny] = [-nx, -ny];
+    const n = Math.hypot(nx, ny) || 1;
+    return [x + (nx / n) * offset, y + (ny / n) * offset];
+  });
+  const lengths = new Array<number>(points.length).fill(0);
+  for (let i = 1; i < points.length; i++) {
+    lengths[i] = lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
   }
   return { points, lengths };
+}
+
+// options are a size down from the dot, which scales with the avatar, so small avatars get small options
+function measure(width: number) {
+  const dot = Math.max(10, width * 0.3);
+  const opt = Math.max(10, dot * 0.72);
+  const pad = Math.max(2, width * 0.03);
+  return { dot, opt, pad, gap: Math.max(3, width * 0.06), offset: opt / 2 + pad + 1 };
 }
 
 function along({ points, lengths }: Path, distance: number): [number, number] {
@@ -201,6 +215,64 @@ function StatusFace({ status, reduce, idle = true }: { status: AvatarStatus; red
 
 type Phase = "open" | "closing" | "picking" | "landed";
 
+// a capsule along the outside track that draws out behind the options and back in with them
+function Track({
+  path,
+  phase,
+  reach,
+  thickness,
+  count,
+  reduce,
+}: {
+  path: Path;
+  phase: Phase;
+  reach: number;
+  thickness: number;
+  count: number;
+  reduce: boolean;
+}) {
+  const length = useMotionValue(0);
+  const opacity = useMotionValue(0);
+  const d = useTransform(() => {
+    const end = length.get();
+    const inner = path.points.filter((_, i) => path.lengths[i] < end);
+    const [x, y] = along(path, end);
+    return `M${[...inner, [x, y]].map((p) => p.join(",")).join("L")}`;
+  });
+
+  useEffect(() => {
+    const time = (base: number) => (reduce ? 0 : base);
+    const runs =
+      phase === "open"
+        ? [
+            animate(opacity, 1, { duration: time(0.18), delay: time(0.08) }),
+            animate(length, reach, { duration: time(0.32 + (count - 2) * 0.08), delay: time(0.16), ease: EASE }),
+          ]
+        : phase === "closing" || phase === "picking"
+          ? [
+              animate(length, 0, { duration: time(0.3 + (phase === "closing" ? (count - 2) * 0.07 : 0)), ease: EASE }),
+              animate(opacity, 0, { duration: time(0.18), delay: time(phase === "closing" ? (count - 1) * 0.08 + 0.1 : 0.3) }),
+            ]
+          : [];
+    return () => runs.forEach((run) => run.stop());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  return (
+    <svg aria-hidden width="0" height="0" className="absolute top-1/2 left-1/2 overflow-visible drop-shadow-[0_3px_8px_rgba(0,0,0,0.18)]">
+      <motion.path
+        d={d}
+        style={{ opacity }}
+        fill="none"
+        strokeWidth={thickness}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-popover"
+      />
+    </svg>
+  );
+}
+
 function StatusOption({
   status,
   slot,
@@ -208,6 +280,7 @@ function StatusOption({
   phase,
   pick,
   path,
+  origin,
   dot,
   opt,
   gap,
@@ -221,6 +294,7 @@ function StatusOption({
   phase: Phase;
   pick?: AvatarStatus;
   path: Path;
+  origin: [number, number];
   dot: number;
   opt: number;
   gap: number;
@@ -235,8 +309,10 @@ function StatusOption({
   const distance = useMotionValue(0);
   const scale = useMotionValue(slot === 0 ? home : 1);
   const opacity = useMotionValue(slot === 0 ? 1 : 0);
-  const x = useTransform(() => along(path, distance.get())[0]);
-  const y = useTransform(() => along(path, distance.get())[1]);
+  // lift 0 is the dot on the frame, 1 is the track just outside it, so nothing covers the photo
+  const lift = useMotionValue(slot === 0 ? 0 : 1);
+  const x = useTransform(() => origin[0] + (along(path, distance.get())[0] - origin[0]) * lift.get());
+  const y = useTransform(() => origin[1] + (along(path, distance.get())[1] - origin[1]) * lift.get());
 
   useEffect(() => {
     const runs: AnimationPlaybackControls[] = [];
@@ -249,13 +325,15 @@ function StatusOption({
     };
     const slide = (to: number, delay: number, stiffness?: number, damping?: number) => go(distance, to, spring(delay, stiffness, damping));
     const resize = (to: number, delay: number) => go(scale, to, spring(delay, 420, 30));
+    const settle = (out: boolean, delay: number) =>
+      Promise.all([resize(out ? 1 : home, delay), go(lift, out ? 1 : 0, spring(delay, 380, 30))]);
     const shrink = reduce ? 0 : 0.16;
     const step = reduce ? 0 : 0.08;
 
     // the dot shrinks first, then the others leave it one by one; picking runs it backwards: slide home small, then grow
     if (phase === "open") {
       if (slot === 0) {
-        resize(1, 0);
+        settle(true, 0);
         ref.current?.focus({ preventScroll: true });
       } else {
         const delay = shrink + (slot - 1) * step;
@@ -264,7 +342,7 @@ function StatusOption({
       }
     } else if (phase === "closing") {
       if (slot === 0) {
-        resize(home, (count - 1) * step + shrink).then(onSettled);
+        settle(false, (count - 1) * step + shrink).then(onSettled);
       } else {
         const delay = (count - 1 - slot) * step;
         slide(0, delay, 300, 30);
@@ -272,7 +350,9 @@ function StatusOption({
       }
     } else if (phase === "picking") {
       if (status === pick) {
-        slide(0, reduce ? 0 : 0.14, 240, 28).then(() => resize(home, 0).then(onSettled));
+        slide(0, reduce ? 0 : 0.14, 240, 28)
+          .then(() => settle(false, 0))
+          .then(onSettled);
       } else {
         go(scale, 0.2, { duration: 0.22, ease: EASE });
         go(opacity, 0, { duration: 0.2, ease: EASE });
@@ -339,7 +419,13 @@ function StatusDot({
   onOpenChange: (open: boolean) => void;
 }) {
   const [hover, setHover] = useState(false);
-  const [menu, setMenu] = useState<{ phase: Phase; pick?: AvatarStatus; width: number; path: Path } | null>(null);
+  const [menu, setMenu] = useState<{
+    phase: Phase;
+    pick?: AvatarStatus;
+    width: number;
+    path: Path;
+    origin: [number, number];
+  } | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   // the dot sits exactly on the frame at the bottom right diagonal
   const [cx, cy] = rim(shape, 1, DIAGONAL);
@@ -388,17 +474,14 @@ function StatusDot({
     }
   };
 
-  const width = menu?.width ?? 0;
-  const dot = Math.max(10, width * 0.3);
-  // options are a size down from the dot, which scales with the avatar, so small avatars get small options
-  const opt = Math.max(10, dot * 0.72);
-  const gap = Math.max(3, width * 0.07);
+  const { dot, opt, gap, pad } = measure(menu?.width ?? 0);
   const list = [status, ...ORDER.filter((option) => option !== status)];
 
   return (
     <>
       {menu && (
         <div role="menu" aria-label="Set status" onKeyDown={keys} className="pointer-events-none absolute inset-0 z-20">
+          <Track path={menu.path} phase={menu.phase} reach={(list.length - 1) * (opt + gap)} thickness={opt + pad * 2} count={list.length} reduce={reduce} />
           {list.map((option, slot) => (
             <StatusOption
               key={option}
@@ -408,6 +491,7 @@ function StatusDot({
               phase={menu.phase}
               pick={menu.pick}
               path={menu.path}
+              origin={menu.origin}
               dot={dot}
               opt={opt}
               gap={gap}
@@ -443,7 +527,12 @@ function StatusDot({
             onClick={() => {
               if (menu) return close();
               const box = root.current?.offsetWidth ?? 64;
-              setMenu({ phase: "open", width: box, path: trace(shape, box) });
+              setMenu({
+                phase: "open",
+                width: box,
+                path: trace(shape, box, measure(box).offset),
+                origin: rim(shape, box, DIAGONAL),
+              });
               onOpenChange(true);
             }}
             className="absolute -inset-1.5 cursor-pointer rounded-full outline-hidden focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand"
