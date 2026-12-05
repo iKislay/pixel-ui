@@ -59,7 +59,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { Avatar, AvatarGroup } from "@/components/ui/avatar";
+import { Avatar, AvatarGroup, type AvatarProps } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
@@ -390,22 +390,54 @@ function BadgeDemo() {
   );
 }
 
+const PEOPLE = [
+  { name: "Lena Fox", photo: "1494790108377-be9c29b29330" },
+  { name: "Kai Moreno", photo: "1507003211169-0a1dd7228f2d" },
+  { name: "Priya Shah", photo: "1438761681033-6461ffad8d80" },
+  { name: "Sade Bello" },
+  { name: "Mateo Ruiz", photo: "1500648767791-00dcc994a43e" },
+  { name: "Zoe Park", photo: "1534528741775-53994a69daeb" },
+  { name: "Ravi Nair", photo: "1506794778202-cad84cf45f1d" },
+  { name: "Iris Novak", photo: "1544005313-94ddf0286df2" },
+];
+const STATUSES = ["online", "away", "busy", "offline"] as const;
+const AVATAR_PX = { sm: 32, md: 44, lg: 64, xl: 88 };
+
+const portrait = (id: string, px: number) =>
+  `https://images.unsplash.com/photo-${id}?w=${px}&h=${px}&fit=crop&crop=faces&auto=format&q=75`;
+
 function AvatarDemo() {
+  const [shift, setShift] = useState(0);
+  const [shape] = usePreviewControl("shape", "squircle");
+  const [size] = usePreviewControl("size", "lg");
+  const [status] = usePreviewControl("status", "show");
+  const [ring] = usePreviewControl("ring", "hide");
+  const px = AVATAR_PX[size as keyof typeof AVATAR_PX] ?? 64;
+  const look = { shape: shape as AvatarProps["shape"], size: size as AvatarProps["size"] };
+  const photo = (id?: string) => id && { src: portrait(id, px), srcSet: `${portrait(id, px)} 1x, ${portrait(id, px * 2)} 2x` };
+
   return (
     <div className="flex flex-col items-center gap-8">
-      <div className="flex items-end gap-4">
-        <Avatar name="Mira Okafor" size="lg" status="online" />
-        <Avatar name="Theo Lindqvist" status="away" />
-        <Avatar name="Ana Ruiz" size="sm" status="offline" />
+      <div className="flex flex-wrap items-end justify-center gap-4">
+        {PEOPLE.slice(0, 4).map((person, i) => (
+          <Avatar
+            key={person.name}
+            name={person.name}
+            {...photo(person.photo)}
+            {...look}
+            ring={ring === "show" && i === 0}
+            status={status === "show" ? STATUSES[(i + shift) % STATUSES.length] : undefined}
+          />
+        ))}
       </div>
-      <AvatarGroup max={4}>
-        <Avatar name="Mira Okafor" />
-        <Avatar name="Theo Lindqvist" />
-        <Avatar name="Ana Ruiz" />
-        <Avatar name="Kenji Mori" />
-        <Avatar name="Sade Bello" />
-        <Avatar name="Lena Fox" />
+      <AvatarGroup max={4} {...look}>
+        {PEOPLE.map((person) => (
+          <Avatar key={person.name} name={person.name} {...photo(person.photo)} />
+        ))}
       </AvatarGroup>
+      <Button size="sm" variant="secondary" onClick={() => setShift((n) => n + 1)}>
+        Change status
+      </Button>
     </div>
   );
 }

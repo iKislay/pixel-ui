@@ -581,6 +581,23 @@ const BADGE_CONTROLS = [
   { name: "icon", title: "Icon", options: ["show", "hide"], fallback: "show" },
 ];
 
+const AVATAR_CONTROLS = [
+  { name: "shape", title: "Shape", options: ["squircle", "circle", "square"], fallback: "squircle" },
+  { name: "size", title: "Size", options: ["sm", "md", "lg", "xl"], fallback: "lg" },
+  { name: "status", title: "Status", options: ["show", "hide"], fallback: "show" },
+  { name: "ring", title: "Ring", options: ["show", "hide"], fallback: "hide" },
+];
+
+function AvatarControls() {
+  return (
+    <div className="flex flex-col gap-5">
+      {AVATAR_CONTROLS.map((c) => (
+        <PosterSphereOption key={c.name} {...c} />
+      ))}
+    </div>
+  );
+}
+
 function BadgeControls() {
   return (
     <div className="flex flex-col gap-5">
@@ -822,6 +839,7 @@ export default function SidebarControls({
       {pathname === "/components/voice-glow" && <VoiceGlowControls />}
       {pathname === "/components/metal-button" && <MetalControls />}
       {pathname === "/primitives/badge" && <BadgeControls />}
+      {pathname === "/primitives/avatar" && <AvatarControls />}
       {takesEffect(pathname) && <ChartEffectControls />}
 
       <ColorSwatches showLabel />
