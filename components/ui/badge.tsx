@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { isValidElement, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +54,18 @@ export type BadgeProps = Omit<
   icon?: ReactNode;
   children?: ReactNode;
 };
+
+const iconIds = new WeakMap<object, string>();
+let nextIconId = 0;
+
+// keyed by component type so swapping one icon for another morphs instead of staying mounted
+function iconKey(icon: ReactNode) {
+  if (!isValidElement(icon)) return "icon";
+  if (icon.key !== null) return icon.key;
+  if (typeof icon.type === "string") return icon.type;
+  if (!iconIds.has(icon.type)) iconIds.set(icon.type, `icon-${nextIconId++}`);
+  return iconIds.get(icon.type)!;
+}
 
 // each digit is a column of 0 to 9 that springs to its number, so counts roll like an odometer
 function Digit({ value, reduce }: { value: number; reduce: boolean }) {
@@ -120,7 +132,7 @@ export function Badge({
         <AnimatePresence mode="popLayout" initial={false}>
           {icon && (
             <motion.span
-              key="icon"
+              key={iconKey(icon)}
               className="inline-flex shrink-0"
               aria-hidden
               initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, filter: "blur(2px)" }}
