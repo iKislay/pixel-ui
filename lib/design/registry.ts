@@ -17,6 +17,7 @@ export type PropDef =
   | { kind: "text-style"; name: string; label: string; default: string };
 
 // kept in the data and set by starters, but not offered in the inspector
+// text styles and sizes are fixed for now; drop hidden() on a prop to offer it again
 const hidden = (p: PropDef) => ({ ...p, hidden: true });
 export const editable = (p: PropDef) => !(p as { hidden?: boolean }).hidden;
 
@@ -161,9 +162,9 @@ export const DEFINITIONS: Definition[] = [
     ...component("dimension-hero", "block", "Heroes"),
     props: [
       text("headline", "Headline", "Draw outside the frame"),
-      textStyle("headlineStyle", "Headline style", "display"),
+      hidden(textStyle("headlineStyle", "Headline style", "display")),
       text("tagline", "Tagline", "Every flat page hides a little depth. The pill knows where."),
-      textStyle("taglineStyle", "Tagline style", "sans"),
+      hidden(textStyle("taglineStyle", "Tagline style", "sans")),
     ],
     events: ["exit"],
     flyInto: ["gallery-corridor", "poster-sphere"],
@@ -229,8 +230,7 @@ export const DEFINITIONS: Definition[] = [
     description: "Any words on the page, in any text style, with an optional effect.",
     props: [
       text("content", "Text", "Pixel perfect"),
-      textStyle("style", "Style", "display"),
-      // text size is fixed for now; starters still size headlines above body text
+      hidden(textStyle("style", "Style", "display")),
       hidden(pick("size", "Size", ["xl", "lg", "md", "sm"])),
       pick("effect", "Effect", TEXT_EFFECTS),
     ],
@@ -425,3 +425,6 @@ export const triggers = (d: Definition) =>
   d.level === "page" ? ["after-delay"] : d.level === "primitive" ? [...d.events, "tap"] : d.events;
 
 export const canFlyInto = (from: string, to: string) => !!definition(from)?.flyInto?.includes(to);
+
+// text styles show up in the library only while some slot lets you pick one
+export const textStylesOffered = DEFINITIONS.some((d) => d.props.some((p) => p.kind === "text-style" && editable(p)));

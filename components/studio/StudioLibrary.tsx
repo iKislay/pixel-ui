@@ -10,10 +10,10 @@ import { Segmented } from "@/components/studio/StudioInspector";
 import { Thumb } from "@/components/studio/thumb";
 import type { Drag, Selection } from "@/components/studio/StudioCanvas";
 import { canInsert, find, resolved, type Node, type Spot } from "@/lib/design/node";
-import { DEFINITIONS, FAMILIES, TEXT_STYLE_IDS, TEXT_STYLE_LABELS, definition, type Definition } from "@/lib/design/registry";
+import { DEFINITIONS, FAMILIES, TEXT_STYLE_IDS, TEXT_STYLE_LABELS, definition, textStylesOffered, type Definition } from "@/lib/design/registry";
 
 type Filter = "all" | "blocks" | "primitives" | "backgrounds" | "styles" | "sounds";
-const FILTERS: Filter[] = ["all", "blocks", "primitives", "backgrounds", "styles", "sounds"];
+const FILTERS = (["all", "blocks", "primitives", "backgrounds", "styles", "sounds"] as Filter[]).filter((f) => f !== "styles" || textStylesOffered);
 
 // heavy scenes are drawn as a sign rather than started up in a thumbnail
 const STILL = new Set(["dimension-hero", "gallery-corridor", "poster-sphere", "ascii-jellyfish", "ascii-butterflies"]);
@@ -101,7 +101,7 @@ function Assets({
     if (items.length) groups.push({ label: "Backgrounds", items });
   }
 
-  const styles = show("styles") ? TEXT_STYLE_IDS.filter((id) => hit(id, TEXT_STYLE_LABELS[id], "text style")) : [];
+  const styles = textStylesOffered && show("styles") ? TEXT_STYLE_IDS.filter((id) => hit(id, TEXT_STYLE_LABELS[id], "text style")) : [];
   const sounds = show("sounds") ? SOUND_NAMES.filter((n) => hit(n, "sound")) : [];
 
   return (
