@@ -7,25 +7,8 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 export type ThemeToggleProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  sound?: boolean;
+  onFeedback?: (event: "toggle") => void;
 };
-
-export function tick() {
-  try {
-    const ctx = new AudioContext();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(1600, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 0.04);
-    gain.gain.setValueAtTime(0.035, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.onended = () => void ctx.close();
-    osc.stop(ctx.currentTime + 0.06);
-  } catch {}
-}
 
 export function revealTheme(update: () => void, x: number, y: number) {
   const doc = document as Document & {
@@ -70,7 +53,7 @@ export function revealTheme(update: () => void, x: number, y: number) {
 export function ThemeToggle({
   className,
   onClick,
-  sound = true,
+  onFeedback,
   ...props
 }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -78,7 +61,7 @@ export function ThemeToggle({
   const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
-    if (sound) tick();
+    onFeedback?.("toggle");
 
     const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
 

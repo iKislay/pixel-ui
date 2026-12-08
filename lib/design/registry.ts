@@ -280,7 +280,6 @@ export const DEFINITIONS: Definition[] = [
   }),
   def({
     ...component("theme-toggle", "primitive", "Toggles", "toggle"),
-    props: [toggle("sound", "Built-in tick", true)],
     events: ["toggle"],
   }),
 

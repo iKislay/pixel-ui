@@ -206,9 +206,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       {s(props.label)}
     </label>
   ),
-  "theme-toggle": ({ props, fire }) => (
-    <ThemeToggle sound={props.sound === true} onClick={() => fire("toggle")} className="size-11 [&_svg]:size-5" />
-  ),
+  "theme-toggle": ({ fire }) => <ThemeToggle onFeedback={fire} className="size-11 [&_svg]:size-5" />,
 
   input: ({ props, fire }) => <Input label={s(props.label)} className="w-64" onFeedback={fire} />,
   textarea: ({ props, fire }) => (

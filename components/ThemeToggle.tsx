@@ -16,9 +16,9 @@ import { DistortionWave, snapshot, type DistortionWaveHandle } from "distortion-
 import {
   ThemeToggle as UiThemeToggle,
   revealTheme,
-  tick,
   type ThemeToggleProps,
 } from "@/components/ui/theme-toggle";
+import { feedback } from "@/lib/feedback";
 
 type Theme = "light" | "dark";
 
@@ -274,7 +274,6 @@ export default function ThemeToggle({
   onClick,
   onPointerDown,
   onKeyDown,
-  sound = true,
   ...props
 }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -305,7 +304,7 @@ export default function ThemeToggle({
     if (event.defaultPrevented || wave) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     event.preventDefault();
-    if (sound) tick();
+    feedback("tick");
 
     const source = event.currentTarget;
     const deadline = performance.now() + START_BUDGET;
@@ -363,7 +362,8 @@ export default function ThemeToggle({
     <>
       <UiThemeToggle
         {...props}
-        sound={sound}
+        // the site's own tick, for the reduced motion path the component toggles by itself
+        onFeedback={() => feedback("tick")}
         onClick={toggle}
         onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
           onPointerDown?.(event);
