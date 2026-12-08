@@ -1699,6 +1699,21 @@
       ]
     },
     {
+      "name": "month-calendar",
+      "type": "registry:ui",
+      "title": "Month Calendar",
+      "description": "A month at a glance, with events written on their days.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/month-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "file-card",
       "type": "registry:ui",
       "title": "File Card",

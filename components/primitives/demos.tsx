@@ -50,6 +50,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { NavItem } from "@/components/ui/nav-item";
+import { MonthCalendar } from "@/components/ui/month-calendar";
 import { Button, type ButtonStatus } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -799,6 +800,10 @@ function FileCardDemo() {
   );
 }
 
+function MonthCalendarDemo() {
+  return <MonthCalendar year={2026} month={12} today={9} events={[{ day: 13, title: "Review" }, { day: 18, title: "Offsite" }]} className="max-w-md" />;
+}
+
 function SearchFieldDemo() {
   return <SearchField shortcut="⌘K" className="w-64" />;
 }
@@ -856,6 +861,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "file-card": FileCardDemo,
   "list-item": ListItemDemo,
   "nav-item": NavItemDemo,
+  "month-calendar": MonthCalendarDemo,
 };
 
 // demos too large for a gallery card get a smaller stand-in there

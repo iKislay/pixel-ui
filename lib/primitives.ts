@@ -1141,6 +1141,27 @@ export function Demo() {
   return <IconTile label="Mail" tone="violet"><Mail /></IconTile>
 }`,
   }),
+  primitive("month-calendar", {
+    name: "Month Calendar",
+    category: "display",
+    released: "2026-12-09",
+    description: "A month at a glance, with events written on their days.",
+    interaction:
+      "Press a day to select it. Today wears a filled circle.",
+    props: [
+      { name: "year", type: "number", description: "The year shown." },
+      { name: "month", type: "number", description: "The month shown, from 1 to 12." },
+      { name: "events", type: "{ day: number; title: string }[]", description: "Written on their days." },
+      { name: "today", type: "number", description: "The day to mark, selected at first." },
+      { name: "onSelectDay", type: "(day: number) => void", description: "Called with the day pressed." },
+      feedbackProp('"select"'), classNameProp,
+    ],
+    usage: `import { MonthCalendar } from "@/components/ui/month-calendar"
+
+export function Demo() {
+  return <MonthCalendar year={2026} month={12} events={[{ day: 13, title: "Review" }]} />
+}`,
+  }),
   primitive("disclosure", {
     name: "Disclosure",
     category: "navigation",
