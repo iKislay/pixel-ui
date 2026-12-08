@@ -11,7 +11,9 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowDown,
   ArrowLeft,
@@ -102,6 +104,8 @@ type Board = {
   setDropAt: (id: string | null) => void;
   // in client pixels, null when nothing is being dragged
   setGuides: (lines: Line[] | null) => void;
+  // where toolbars are drawn, above everything on the board
+  layer: HTMLDivElement | null;
   // the viewport every frame is drawn at, so what sits on a page has the proportions it has in the preview
   w: number;
   screen: number;
@@ -216,12 +220,44 @@ function Knob({
       onPointerDown={onPointerDown}
       style={unscale ? UNSCALE : undefined}
       className={cn(
-        "grid size-5 cursor-crosshair place-items-center rounded-full border-2 border-brand shadow-md outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-brand/50",
-        linked ? "bg-brand text-brand-foreground" : "bg-popover text-brand",
+        "grid size-5 cursor-crosshair place-items-center rounded-full border-2 border-studio shadow-md outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-studio/50",
+        linked ? "bg-studio text-white" : "bg-popover text-studio",
       )}
     >
       <Plus className="size-3" strokeWidth={3} />
     </button>
+  );
+}
+
+// drawn over the whole board rather than inside the item, so no card or frame around it can clip it
+function Float({ id, inside = false, children }: { id: string; inside?: boolean; children: ReactNode }) {
+  const b = useBoard();
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    let raf = 0;
+    let last = "";
+    // the item moves with panning, zooming and its own layout, so it is followed every frame and only written when it moved
+    const follow = () => {
+      const el = document.querySelector(`[data-node="${id}"]`)?.getBoundingClientRect();
+      const box = b.layer?.getBoundingClientRect();
+      if (el && box && ref.current) {
+        const under = !inside && el.top - box.top < 56;
+        const x = inside ? el.left - box.left + 12 : el.left - box.left + el.width / 2;
+        const y = inside ? el.top - box.top + 12 : under ? el.bottom - box.top + 8 : el.top - box.top - 8;
+        const next = `translate(${x}px, ${y}px) translate(${inside ? "0, 0" : under ? "-50%, 0" : "-50%, -100%"})`;
+        if (next !== last) ref.current.style.transform = last = next;
+      }
+      raf = requestAnimationFrame(follow);
+    };
+    follow();
+    return () => cancelAnimationFrame(raf);
+  }, [id, inside, b.layer]);
+  if (!b.layer) return null;
+  return createPortal(
+    <div ref={ref} onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto absolute top-0 left-0">
+      {children}
+    </div>,
+    b.layer,
   );
 }
 
@@ -255,11 +291,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
 
   if (count > 1) {
     return (
-      <div
-        style={UNSCALE}
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute bottom-full left-1/2 z-50 origin-bottom -translate-x-1/2 pb-2"
-      >
+      <Float id={node.id}>
         <div className={CHIP}>
           <span className="px-1.5 text-xs font-semibold">{count} selected</span>
           <button type="button" aria-label="Group them (Ctrl G)" title="Group (Ctrl G)" onClick={b.actions.group} className={CHIP_BUTTON}>
@@ -274,24 +306,12 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
             <Trash2 className="size-3.5" />
           </button>
         </div>
-      </div>
+      </Float>
     );
   }
 
   return (
-    <div
-      style={UNSCALE}
-      onPointerDown={(e) => e.stopPropagation()}
-      className={cn(
-        "absolute z-50",
-        block
-          ? "top-3 left-3 origin-top-left"
-          : // near the top edge the frame would clip it, so it hangs below instead
-            node.place && node.place.y < 0.15
-            ? "top-full left-1/2 origin-top -translate-x-1/2 pt-2"
-            : "bottom-full left-1/2 origin-bottom -translate-x-1/2 pb-2",
-      )}
-    >
+    <Float id={node.id} inside={block}>
       <div className={CHIP}>
         {at?.parent && parentLevel !== "template" && (
           <button
@@ -357,7 +377,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
           <Trash2 className="size-3.5" />
         </button>
       </div>
-    </div>
+    </Float>
   );
 }
 
@@ -402,13 +422,13 @@ function EditorChrome({ node, def, free, className, style, children }: ChromePro
         "[outline-width:calc(2px/var(--z))]",
         flush ? "-outline-offset-2" : "rounded-xl outline-offset-4",
         selected
-          ? "z-20 outline-solid outline-brand"
+          ? "z-20 outline-solid outline-studio"
           : target
-            ? "outline-solid outline-brand/70"
+            ? "outline-solid outline-studio/70"
             : backdrop || page
               ? ""
-              : cn("outline-dashed outline-transparent", `${INNERMOST}:outline-brand/45`),
-        target && !selected && flush && "bg-brand/[0.03]",
+              : cn("outline-dashed outline-transparent", `${INNERMOST}:outline-studio/45`),
+        target && !selected && flush && "bg-studio/[0.03]",
         // hidden until an interaction shows it, so it is still there to edit
         !page && !backdrop && resolved(node).hidden === true && "opacity-40",
       )}
@@ -516,7 +536,7 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
         style={{ ...look.style, "--screen": `${b.screen}px` } as CSSProperties}
         className={cn(
           "relative overflow-hidden rounded-[18px] bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)] outline-offset-4 [outline-width:calc(2px/var(--z))]",
-          selected ? "outline-solid outline-brand" : "outline-solid outline-transparent",
+          selected ? "outline-solid outline-studio" : "outline-solid outline-transparent",
         )}
       >
         <NodeView node={page} />
@@ -638,6 +658,7 @@ export default function StudioCanvas({
   const [wire, setWire] = useState<Wire | null>(null);
   const [dropAt, setDropAt] = useState<string | null>(null);
   const [guides, setGuides] = useState<Line[] | null>(null);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
   const [anchors, setAnchors] = useState<Anchors>({ sources: {}, frames: {} });
   const pages = root.slots.pages ?? [];
 
@@ -839,7 +860,7 @@ export default function StudioCanvas({
     setGuides(r && lines ? lines.map((l) => ({ x1: l.x1 - r.left, y1: l.y1 - r.top, x2: l.x2 - r.left, y2: l.y2 - r.top })) : null);
   };
 
-  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, setGuides: showGuides, w: W, screen: SCREEN, actions, startWire };
+  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, setGuides: showGuides, layer, w: W, screen: SCREEN, actions, startWire };
 
   return (
     <BoardContext.Provider value={board}>
@@ -851,10 +872,11 @@ export default function StudioCanvas({
           }}
           onDragLeave={(e) => e.target === e.currentTarget && setDropAt(null)}
           style={{
+            "--studio": "var(--brand)",
             backgroundImage: "radial-gradient(circle, rgb(128 128 128 / 0.22) 1px, transparent 1.2px)",
             backgroundSize: `${24 * cam.z}px ${24 * cam.z}px`,
             backgroundPosition: `${cam.x}px ${cam.y}px`,
-          }}
+          } as CSSProperties}
           className={cn("relative size-full overflow-hidden select-none", hand && "cursor-grab active:cursor-grabbing")}
         >
           <div
@@ -920,6 +942,8 @@ export default function StudioCanvas({
               ))}
             </svg>
           )}
+
+          <div ref={setLayer} className="pointer-events-none absolute inset-0 z-[58]" />
 
           {hand && <div className="absolute inset-0 z-[60]" onPointerDown={pan} />}
 

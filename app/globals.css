@@ -188,6 +188,8 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-brand: var(--brand);
+  /* the studio's own chrome color, kept when a page on the board takes another accent */
+  --color-studio: var(--studio, var(--brand));
   --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
   --color-mercury: var(--mercury);
