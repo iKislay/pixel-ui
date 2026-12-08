@@ -1028,6 +1028,11 @@ export function Demo() {
         description: "The line under the headline. It also floats in the 3D view.",
       },
       {
+        name: "onFlyThrough",
+        type: "() => void",
+        description: "Called once when the reader scrolls on after flying to the far end of the 3D view, for handing off to the next section.",
+      },
+      {
         name: "className",
         type: "string",
         description: "Classes applied to the root. Give it a height; the headline scales to its width.",
