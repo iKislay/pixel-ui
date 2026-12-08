@@ -14,12 +14,12 @@ import {
 } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpLeft, Copy, GripVertical, Maximize, Minus, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { triggerLabel } from "@/components/studio/labels";
+import { ACTION_LABELS, triggerLabel } from "@/components/studio/labels";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
-import { BACK } from "@/lib/design/interaction";
-import { dropSpot, find, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
+import { actionOf, BACK } from "@/lib/design/interaction";
+import { dropSpot, find, resolved, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
 import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 import { snap, type Box, type Line } from "@/lib/design/snap";
 
@@ -355,6 +355,8 @@ function EditorChrome({ node, def, free, className, style, children }: ChromePro
               ? ""
               : cn("outline-dashed outline-transparent", `${INNERMOST}:outline-brand/45`),
         target && !selected && flush && "bg-brand/[0.03]",
+        // hidden until an interaction shows it, so it is still there to edit
+        !page && !backdrop && resolved(node).hidden === true && "opacity-40",
       )}
     >
       {children}
@@ -528,8 +530,13 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
         const from = anchors.sources[node.id];
         const frame = anchors.frames[link.to];
         const active = b.selection?.link === link.id;
-        if (!from || (link.to !== BACK && (!active || !frame))) return null;
-        const at = link.to === BACK ? { x: from.x + 30 / z, y: from.y } : noodle(from, frame, z).mid;
+        // anything that does not lead to a page is a chip beside its source, stacked when there are several
+        const local = !(link.to in anchors.frames);
+        if (!from || (!local && !active)) return null;
+        const row = node.links.filter((l) => !(l.to in anchors.frames)).indexOf(link);
+        const at = local ? { x: from.x + 30 / z, y: from.y + (row * 30) / z } : noodle(from, frame, z).mid;
+        const action = link.to === BACK ? "back" : actionOf(link);
+        const target = local && action !== "back" && action !== "close" && find(b.root, link.to)?.node;
         return (
           <button
             key={link.id}
@@ -538,12 +545,13 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
             style={{ left: at.x, top: at.y, ...UNSCALE }}
             className={cn(
               "absolute z-40 -translate-y-1/2 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shadow-md outline-none",
-              link.to === BACK ? "origin-left" : "-translate-x-1/2",
+              local ? "origin-left" : "-translate-x-1/2",
               active ? "btn-primary text-brand-foreground" : "bg-popover text-brand",
             )}
           >
             {triggerLabel(link.trigger)}
-            {link.to === BACK && " → Back"}
+            {local && ` → ${ACTION_LABELS[action]}`}
+            {target && target.id !== node.id && ` ${definition(target.kind)?.name}`}
           </button>
         );
       })}

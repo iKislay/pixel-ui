@@ -10,13 +10,13 @@ import { Slider } from "@/components/ui/slider";
 import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import SectionHeader from "@/components/preview/SectionHeader";
 import { cn } from "@/lib/utils";
-import { EASING_LABELS, TRANSITION_LABELS, triggerLabel } from "@/components/studio/labels";
+import { ACTION_LABELS, EASING_LABELS, TRANSITION_LABELS, triggerLabel } from "@/components/studio/labels";
 import { SOUND_NAMES, play } from "@/components/studio/sound";
 import { SCREEN, type Move } from "@/components/studio/StudioPreview";
 import { Thumb } from "@/components/studio/thumb";
 import type { Mode, Selection } from "@/components/studio/StudioCanvas";
-import { BACK, EASINGS, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
-import { find, resolved, slotLayout, type Node } from "@/lib/design/node";
+import { ACTIONS, actionOf, BACK, EASINGS, ON_ELEMENT, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
+import { find, resolved, slotLayout, walk, type Node } from "@/lib/design/node";
 import {
   DEFINITIONS,
   FAMILIES,
@@ -224,11 +224,27 @@ function MotionPreview({ move }: { move: Move }) {
 
 const pageName = (p: Node) => String(p.props.name ?? "Page");
 
+// a kind name, plus the words it shows so two buttons can be told apart
+const elementName = (n: Node) => {
+  const v = resolved(n);
+  const words = [v.content, v.label, v.headline, v.title].find((w) => typeof w === "string" && w);
+  const name = definition(n.kind)?.name ?? n.kind;
+  return words ? `${name}: ${String(words).slice(0, 24)}` : name;
+};
+
+// everything on a page an interaction can act on
+const elementsOf = (page?: Node) => {
+  const out: Node[] = [];
+  if (page) walk(page, (n) => n !== page && ["block", "primitive"].includes(definition(n.kind)?.level ?? "") && out.push(n));
+  return out;
+};
+
 function LinkCard({
   link,
   owner,
   pages,
   ownPage,
+  elements,
   open,
   onOpen,
   onChange,
@@ -238,6 +254,7 @@ function LinkCard({
   owner: Node;
   pages: Node[];
   ownPage?: string;
+  elements: Node[];
   open: boolean;
   onOpen: () => void;
   onChange: (patch: Partial<Interaction>) => void;
@@ -245,7 +262,11 @@ function LinkCard({
 }) {
   const def = definition(owner.kind);
   const back = link.to === BACK;
+  const action = back ? "back" : actionOf(link);
+  const onElement = ON_ELEMENT.includes(actionOf(link));
   const dest = pages.find((p) => p.id === link.to);
+  const element = elements.find((e) => e.id === link.to);
+  const moves = action === "navigate" || action === "back";
   // a fly-through only lands where the destination opens on a block this one can fly into
   const flyable = (page?: Node) => !!page && canFlyInto(owner.kind, page.slots.blocks?.[0]?.kind ?? "");
   const allowed = TRANSITIONS.filter((t) => t !== "fly-through" || flyable(dest));
@@ -259,7 +280,11 @@ function LinkCard({
       >
         <span className="shrink-0 font-semibold">{triggerLabel(link.trigger)}</span>
         <ArrowRight className="size-3 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">{back ? "Back" : dest && pageName(dest)}</span>
+        <span className="min-w-0 flex-1 truncate text-muted-foreground">
+          {ACTION_LABELS[action]}
+          {dest && ` ${pageName(dest)}`}
+          {element && ` ${element.id === owner.id ? "itself" : elementName(element)}`}
+        </span>
       </button>
     );
   }
@@ -279,17 +304,21 @@ function LinkCard({
       </Field>
 
       <Field label="Action">
-        <Segmented
-          label="Action"
-          options={["navigate", "back"]}
-          labels={{ navigate: "Go to page", back: "Back" }}
-          value={back ? "back" : "navigate"}
-          onChange={(v) => {
-            if (v === "back") onChange({ to: BACK, transition: link.transition === "fly-through" ? "dissolve" : link.transition });
-            else if (targets[0]) onChange({ to: targets[0].id });
+        <Select
+          aria-label="Action"
+          options={["navigate", "back", ...ACTIONS.filter((a) => a !== "navigate")].map((a) => ({ value: a, label: ACTION_LABELS[a] }))}
+          value={action}
+          onValueChange={(v) => {
+            const page = dest ?? targets[0];
+            const pick = element ?? (definition(owner.kind)?.level === "page" ? elements[0] : owner);
+            if (v === "back") onChange({ to: BACK, action: undefined, transition: link.transition === "fly-through" ? "dissolve" : link.transition });
+            else if (v === "close") onChange({ to: "", action: "close" });
+            else if ((v === "navigate" || v === "overlay") && page) onChange({ to: page.id, action: v === "overlay" ? "overlay" : undefined });
+            else if (pick) onChange({ to: pick.id, action: v as Interaction["action"] });
           }}
+          className="w-full"
         />
-        {!back && (
+        {(action === "navigate" || action === "overlay") && (
           <Select
             aria-label="Destination"
             options={targets.map((p) => ({ value: p.id, label: pageName(p) }))}
@@ -301,25 +330,39 @@ function LinkCard({
             className="w-full"
           />
         )}
-      </Field>
-
-      <Field label="Animation">
-        <Select
-          aria-label="Animation"
-          options={allowed.map((t) => ({ value: t, label: TRANSITION_LABELS[t] }))}
-          value={link.transition}
-          onValueChange={(transition) => onChange({ transition: transition as Interaction["transition"] })}
-          className="w-full"
-        />
-        {link.transition !== "instant" && <MotionPreview move={link} />}
-        {def?.flyInto && !allowed.includes("fly-through") && (
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Fly through needs a page that opens on {def.flyInto.map((k) => definition(k)?.name).join(" or ")}.
-          </p>
+        {onElement && (
+          <Select
+            aria-label="Element"
+            options={elements.map((e) => ({ value: e.id, label: e.id === owner.id ? `${elementName(e)} (itself)` : elementName(e) }))}
+            value={link.to}
+            onValueChange={(to) => onChange({ to })}
+            className="w-full"
+          />
+        )}
+        {onElement && action !== "scroll" && action !== "shake" && (
+          <p className="text-xs leading-relaxed text-muted-foreground">Turn on Starts hidden on an element to show it later.</p>
         )}
       </Field>
 
-      {link.transition !== "instant" && (
+      {moves && (
+        <Field label="Animation">
+          <Select
+            aria-label="Animation"
+            options={allowed.map((t) => ({ value: t, label: TRANSITION_LABELS[t] }))}
+            value={link.transition}
+            onValueChange={(transition) => onChange({ transition: transition as Interaction["transition"] })}
+            className="w-full"
+          />
+          {link.transition !== "instant" && <MotionPreview move={link} />}
+          {def?.flyInto && !allowed.includes("fly-through") && (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Fly through needs a page that opens on {def.flyInto.map((k) => definition(k)?.name).join(" or ")}.
+            </p>
+          )}
+        </Field>
+      )}
+
+      {moves && link.transition !== "instant" && (
         <>
           <Field label="Duration" value={`${link.duration}ms`}>
             <Slider aria-label="Duration" value={link.duration} min={50} max={2000} step={50} onValueChange={(duration) => onChange({ duration })} />
@@ -556,6 +599,7 @@ export default function StudioInspector({
               owner={node}
               pages={pages}
               ownPage={ownPage}
+              elements={elementsOf(pages.find((p) => p.id === ownPage))}
               open={selection?.link === l.id || node.links.length === 1}
               onOpen={() => actions.select(node.id, l.id)}
               onChange={(patch) => actions.setLink(node.id, l.id, patch)}

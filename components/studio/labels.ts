@@ -15,4 +15,17 @@ export const TRANSITION_LABELS: Record<string, string> = {
   "fly-through": "Fly through",
 };
 
+// "back" is go to page with the page that led here
+export const ACTION_LABELS: Record<string, string> = {
+  navigate: "Go to page",
+  back: "Go back",
+  overlay: "Open as overlay",
+  close: "Close overlay",
+  scroll: "Scroll to",
+  show: "Show",
+  hide: "Hide",
+  toggle: "Show or hide",
+  shake: "Shake",
+};
+
 export const EASING_LABELS: Record<string, string> = { "ease-out": "Out", "ease-in-out": "In out", spring: "Spring", linear: "Linear" };
