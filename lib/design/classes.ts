@@ -1,4 +1,4 @@
-import type { Value } from "@/lib/design/registry";
+import { isPart, type Definition, type Value } from "@/lib/design/registry";
 
 // layout classes shared by the board and the copied code, so the two cannot drift
 
@@ -21,6 +21,16 @@ export const CANVAS_HEIGHT: Record<string, string> = {
   tall: "h-[calc(var(--screen)*0.75)]",
   half: "h-[calc(var(--screen)*0.5)]",
 };
+
+// how a node sits in its parent: backgrounds fill it, blocks span it, placed items sit on their point, the rest keep their own size
+export const sitting = (def: Definition, free: boolean) =>
+  def.level === "background"
+    ? "absolute inset-0"
+    : free
+      ? "absolute -translate-x-1/2 -translate-y-1/2"
+      : isPart(def.level)
+        ? "relative w-fit max-w-full"
+        : "relative w-full";
 
 // list props hold one item per line
 export const lines = (v: Value | undefined) =>

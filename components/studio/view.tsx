@@ -3,7 +3,8 @@
 import { createContext, Suspense, useContext, type CSSProperties, type ReactNode } from "react";
 import { RENDERERS } from "@/components/studio/render";
 import { resolved, slotLayout, type Node } from "@/lib/design/node";
-import { definition, isPart, type Definition } from "@/lib/design/registry";
+import { sitting } from "@/lib/design/classes";
+import { definition, type Definition } from "@/lib/design/registry";
 import { atSize, type Size } from "@/lib/design/responsive";
 
 export type ChromeProps = {
@@ -30,16 +31,6 @@ const Plain = ({ className, style, children }: ChromeProps) => (
 const ViewContext = createContext<View>({ Chrome: Plain, fire: () => {} });
 
 export const ViewProvider = ViewContext.Provider;
-
-// how a node sits in its parent: backgrounds fill it, blocks span it, placed items sit on their point, the rest keep their own size
-const sitting = (def: Definition, free: boolean) =>
-  def.level === "background"
-    ? "absolute inset-0"
-    : free
-      ? "absolute -translate-x-1/2 -translate-y-1/2"
-      : isPart(def.level)
-        ? "relative w-fit max-w-full"
-        : "relative w-full";
 
 export function NodeView({ node: own, free = false }: { node: Node; free?: boolean }) {
   const { Chrome, fire, size = "desktop" } = useContext(ViewContext);
