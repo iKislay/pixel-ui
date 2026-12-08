@@ -29,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { ALIGN, CANVAS_HEIGHT, GAPS, JUSTIFY, lines, PADDING, SCREEN, TEXT_SIZES } from "@/lib/design/classes";
 import { runs } from "@/lib/design/markup";
 import type { Node } from "@/lib/design/node";
 import type { Value } from "@/lib/design/registry";
@@ -55,32 +56,6 @@ const s = (v: Value | undefined) => String(v ?? "");
 const n = (v: Value | undefined) => Number(v ?? 0);
 export const textStyle = (v: Value | undefined) => TEXT_STYLES[s(v) as TextStyle] ?? TEXT_STYLES.sans;
 
-// a block that fills the screen reads its height from --screen, set by the board frame or the preview
-const SCREEN = "h-[var(--screen)]";
-
-const TEXT_SIZES: Record<string, string> = {
-  xl: "text-[clamp(40px,7vw,88px)]",
-  lg: "text-[clamp(30px,4.5vw,56px)]",
-  md: "text-2xl",
-  sm: "text-base",
-};
-
-const GAPS: Record<string, string> = { sm: "gap-2", md: "gap-4", lg: "gap-8" };
-const ALIGN: Record<string, string> = { center: "items-center text-center", start: "items-start text-left", end: "items-end text-right" };
-const JUSTIFY: Record<string, string> = { center: "justify-center", start: "justify-start", end: "justify-end", between: "justify-between" };
-const PADDING: Record<string, string> = { sm: "px-6 py-12", md: "px-8 py-20", lg: "px-10 py-32" };
-const CANVAS_HEIGHT: Record<string, string> = {
-  screen: SCREEN,
-  tall: "h-[calc(var(--screen)*0.75)]",
-  half: "h-[calc(var(--screen)*0.5)]",
-};
-
-// list props hold one item per line
-const lines = (v: Value | undefined) =>
-  s(v)
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
 const options = (v: Value | undefined) => lines(v).map((label, i) => ({ value: `${i}`, label }));
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
