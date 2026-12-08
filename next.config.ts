@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
       "@pro/effects": existsSync("pro/effects/index.ts")
         ? "./pro/effects/index.ts"
         : "./lib/pro-fallback/effects.ts",
+      "@pro/sound": existsSync("pro/lib/sound.ts")
+        ? "./pro/lib/sound.ts"
+        : "./lib/pro-fallback/sound.ts",
     },
   },
   async headers() {
