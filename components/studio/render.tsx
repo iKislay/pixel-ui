@@ -4,17 +4,21 @@ import { lazy, type ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Caption, CaptionLink } from "@/components/ui/caption";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ComicGlitchText } from "@/components/ui/comic-glitch-text";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { MailSent } from "@/components/ui/mail-sent";
 import { OtpInput } from "@/components/ui/otp-input";
 import { PasskeyButton } from "@/components/ui/passkey-button";
 import { Popover } from "@/components/ui/popover";
 import { Progress } from "@/components/ui/progress";
+import { ProviderButton, type Provider } from "@/components/ui/provider-button";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { ResendTimer } from "@/components/ui/resend-timer";
 import { Select } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
@@ -25,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { runs } from "@/lib/design/markup";
 import type { Node } from "@/lib/design/node";
 import type { Value } from "@/lib/design/registry";
 
@@ -156,6 +161,21 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       </Text>
     );
   },
+  caption: ({ props, fire }) => (
+    <Caption size={s(props.size) as "sm" | "xs"} onFeedback={fire} className="max-w-72">
+      {runs(s(props.content)).map((run, i) =>
+        run.as === "link" ? (
+          <CaptionLink key={i} href="#" onClick={(e) => e.preventDefault()}>
+            {run.text}
+          </CaptionLink>
+        ) : run.as === "bold" ? (
+          <strong key={i}>{run.text}</strong>
+        ) : (
+          run.text
+        ),
+      )}
+    </Caption>
+  ),
 
   button: ({ props, fire }) => (
     <Button variant={s(props.variant) as "primary"} size={s(props.size) as "md"} status={s(props.status) as "idle"} onFeedback={fire}>
@@ -182,6 +202,15 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       onStatusChange={(status) => status !== "idle" && fire(status)}
       resetAfter={2400}
     />
+  ),
+
+  "provider-button": ({ props, fire }) => (
+    <ProviderButton provider={s(props.provider) as Provider} onFeedback={fire}>
+      {s(props.label) || undefined}
+    </ProviderButton>
+  ),
+  "resend-timer": ({ props, fire }) => (
+    <ResendTimer key={n(props.seconds)} seconds={n(props.seconds)} label={s(props.label) || undefined} onFeedback={fire} />
   ),
 
   switch: ({ props, fire }) => (
@@ -286,6 +315,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     );
   },
   separator: ({ props }) => <Separator label={s(props.label) || undefined} className="w-64" />,
+  "mail-sent": () => <MailSent />,
 
   tooltip: ({ props, fire }) => (
     <Tooltip content={s(props.content)} side={s(props.side) as "top"} onFeedback={fire}>

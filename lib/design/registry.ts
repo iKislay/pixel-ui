@@ -275,6 +275,11 @@ export const DEFINITIONS: Definition[] = [
     ],
     events: [],
   }),
+  def({
+    ...primitive("caption", "text", "Text"),
+    // [words] become links and **words** bold, so one line of text can carry both
+    props: [text("content", "Text", "By continuing, you agree to the [Terms] and [Privacy Policy]."), hidden(pick("size", "Size", ["sm", "xs"]))],
+  }),
 
   def({
     ...primitive("button", "button", "Buttons"),
@@ -299,6 +304,14 @@ export const DEFINITIONS: Definition[] = [
       pick("outcome", "Outcome", ["verifies", "fails"]),
     ],
     events: ["scanning", "verified", "error"],
+  }),
+  def({
+    ...primitive("provider-button", "button", "Buttons"),
+    props: [choice("/primitives/provider-button", "provider", "Provider"), text("label", "Label", "")],
+  }),
+  def({
+    ...primitive("resend-timer", "button", "Buttons"),
+    props: [range("seconds", "Seconds", 5, 120, 30, 5), text("label", "Label", "Resend")],
   }),
 
   def({
@@ -392,6 +405,7 @@ export const DEFINITIONS: Definition[] = [
     ],
   }),
   def({ ...primitive("separator", "display", "Display"), props: [text("label", "Label", "")] }),
+  def({ ...primitive("mail-sent", "display", "Display") }),
 
   def({
     ...primitive("tooltip", "overlay", "Overlays"),

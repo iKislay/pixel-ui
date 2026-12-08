@@ -37,7 +37,7 @@ describe("registry", () => {
   });
 
   it("groups button styles into one family", () => {
-    expect(family("button").map((d) => d.kind)).toEqual(["button", "metal-button", "passkey-button"]);
+    expect(family("button").map((d) => d.kind)).toEqual(["button", "metal-button", "passkey-button", "provider-button", "resend-timer"]);
   });
 
   it("offers tap on primitives and after-delay on pages", () => {
