@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "search-field",
+  "title": "Search Field",
+  "description": "A compact search box with an optional keyboard hint.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/search-field.tsx",
+      "content": "\"use client\";\n\nimport { useRef, type ComponentProps } from \"react\";\nimport { Search } from \"lucide-react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type SearchFieldFeedback = \"submit\";\n\nexport type SearchFieldProps = Omit<ComponentProps<\"input\">, \"type\"> & {\n  shortcut?: string;\n  onSearch?: (query: string) => void;\n  onFeedback?: (event: SearchFieldFeedback) => void;\n};\n\nexport function SearchField({ shortcut, placeholder = \"Search\", className, onSearch, onFeedback, ...props }: SearchFieldProps) {\n  const input = useRef<HTMLInputElement>(null);\n  return (\n    <form\n      data-slot=\"search-field\"\n      role=\"search\"\n      onSubmit={(event) => {\n        event.preventDefault();\n        onFeedback?.(\"submit\");\n        onSearch?.(input.current?.value ?? \"\");\n      }}\n      onClick={() => input.current?.focus()}\n      className={cn(\n        \"flex h-9 w-full cursor-text items-center gap-2 rounded-[12px] bg-foreground/[0.05] px-3 ring-1 ring-inset ring-foreground/[0.05] [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/60\",\n        className,\n      )}\n    >\n      <Search aria-hidden className=\"size-4 shrink-0 text-foreground/40\" />\n      <input\n        ref={input}\n        type=\"search\"\n        placeholder={placeholder}\n        aria-label={placeholder}\n        className=\"w-full min-w-0 bg-transparent text-[13px] outline-hidden placeholder:text-foreground/40\"\n        {...props}\n      />\n      {shortcut && (\n        <kbd className=\"shrink-0 rounded-md bg-background px-1.5 font-sans text-[11px] font-semibold text-foreground/50 ring-1 ring-inset ring-foreground/10\">\n          {shortcut}\n        </kbd>\n      )}\n    </form>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

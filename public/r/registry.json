@@ -1715,6 +1715,24 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "search-field",
+      "type": "registry:ui",
+      "title": "Search Field",
+      "description": "A compact search box with an optional keyboard hint.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/search-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

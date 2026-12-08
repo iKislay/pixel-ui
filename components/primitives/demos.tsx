@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { NavItem } from "@/components/ui/nav-item";
@@ -796,6 +797,10 @@ function FileCardDemo() {
   );
 }
 
+function SearchFieldDemo() {
+  return <SearchField shortcut="⌘K" className="w-64" />;
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -821,6 +826,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "search-field": SearchFieldDemo,
   "file-card": FileCardDemo,
   "list-item": ListItemDemo,
   "nav-item": NavItemDemo,

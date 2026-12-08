@@ -1096,4 +1096,23 @@ export function Demo() {
   return <FileCard name="Documents.pdf" size="2.8 MB" href="/documents.pdf" />
 }`,
   }),
+  primitive("search-field", {
+    name: "Search Field",
+    category: "inputs",
+    released: "2026-12-09",
+    description: "A compact search box with an optional keyboard hint.",
+    interaction:
+      "Click anywhere on it to type, and press Enter to search.",
+    props: [
+      { name: "placeholder", type: "string", default: '"Search"', description: "Shown while empty, and read as its label." },
+      { name: "shortcut", type: "string", description: "A key hint shown on the right. It does not bind the key." },
+      { name: "onSearch", type: "(query: string) => void", description: "Called when Enter is pressed." },
+      feedbackProp('"submit"'), classNameProp,
+    ],
+    usage: `import { SearchField } from "@/components/ui/search-field"
+
+export function Demo() {
+  return <SearchField shortcut="⌘K" onSearch={(q) => console.log(q)} />
+}`,
+  }),
 ];
