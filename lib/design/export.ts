@@ -2,7 +2,9 @@ import { theme } from "@/components/studio/theme";
 import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { backgrounds } from "@/lib/backgrounds";
 import { components, installCommand } from "@/lib/components";
-import { ALIGN, CANVAS_HEIGHT, GAPS, JUSTIFY, lines, PADDING, SCREEN, sitting, TEXT_SIZES } from "@/lib/design/classes";
+import { ALIGN, CANVAS_HEIGHT, frameClass, frameSize, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, sitting, TEXT_SIZES } from "@/lib/design/classes";
+import { ICONS } from "@/lib/design/icons";
+import { charts } from "@/lib/charts";
 import { actionOf, BACK, type Interaction } from "@/lib/design/interaction";
 import { runs } from "@/lib/design/markup";
 import { find, resolved, slotLayout, walk, type Node } from "@/lib/design/node";
@@ -22,6 +24,14 @@ const IMPORTS: Record<string, string> = {
   card: "Card",
   checkbox: "Checkbox",
   "comic-glitch-text": "ComicGlitchText",
+  "dawn-sky": "DawnSky",
+  disclosure: "Disclosure",
+  "file-card": "FileCard",
+  "icon-tile": "IconTile",
+  "list-item": "ListItem",
+  "nav-item": "NavItem",
+  "search-field": "SearchField",
+  "segmented-bar": "SegmentedBar",
   "dimension-hero": "DimensionHero",
   dialog: "Dialog",
   "dropdown-menu": "DropdownMenu",
@@ -48,7 +58,7 @@ const IMPORTS: Record<string, string> = {
   "voice-bar": "VoiceBar",
 };
 
-const DOCS = [...components, ...primitives, ...backgrounds];
+const DOCS = [...components, ...primitives, ...backgrounds, ...charts];
 const isProKind = (kind: string) => !!DOCS.find((d) => d.registry === kind)?.pro;
 
 const pagesOf = (root: Node) => root.slots.pages ?? [];
@@ -102,6 +112,18 @@ export function exportCode(root: Node): string | null {
   const pages = pagesOf(root);
   const used = new Set<string>();
   const named = new Set<string>();
+  const icons = new Set<string>();
+  // an icon prop as the element it draws, noting the import it needs
+  const glyph = (v: Value | undefined) => {
+    const name = s(v);
+    if (!Object.hasOwn(ICONS, name)) return "";
+    icons.add(`${name}Icon`);
+    return `<${name}Icon />`;
+  };
+  const slotted = (name: string, v: Value | undefined): Attr => {
+    const icon = glyph(v);
+    return !!icon && `${name}={${icon}}`;
+  };
   const needs = new Set<"go" | "back" | "overlay" | "visible" | "show" | "toggle" | "shake" | "scroll">();
 
   // the design's own ids never reach the code; pages and targeted parts get fresh ones
@@ -191,7 +213,7 @@ export function exportCode(root: Node): string | null {
       case "page":
         return el(
           "div",
-          ['className="relative isolate min-h-[var(--screen)]"'],
+          ['className="@container relative isolate min-h-[var(--screen)]"'],
           [
             backdrop(node),
             slot(node, "blocks"),
@@ -219,6 +241,82 @@ export function exportCode(root: Node): string | null {
           [attr("className", cn("relative isolate w-full", CANVAS_HEIGHT[s(p.height)] ?? SCREEN))],
           [backdrop(node), slot(node, "items")].filter(Boolean).join("\n"),
         );
+      case "dawn-sky":
+        return el(need("dawn-sky"), [attr("variant", p.variant), 'className="absolute inset-0"']);
+      case "frame":
+        return el(
+          "div",
+          [attr("className", cn("relative isolate", frameClass(p))), `style={${q(frameStyle(p))}}`],
+          [backdrop(node), slot(node, "items")].filter(Boolean).join("\n"),
+        );
+      case "paragraph":
+        return el(
+          "div",
+          [attr("className", paragraphClass(p))],
+          lines(p.content)
+            .map((line) =>
+              el(
+                "p",
+                [],
+                runs(line)
+                  .map((run) =>
+                    run.as === "link"
+                      ? el("span", ['className="text-brand underline"'], text(run.text))
+                      : run.as === "bold"
+                        ? el("strong", [], text(run.text))
+                        : text(run.text),
+                  )
+                  .join("\n"),
+              ),
+            )
+            .join("\n"),
+        );
+      case "nav-item":
+        return el(
+          need("nav-item"),
+          [slotted("icon", p.icon), attr("trailing", s(p.trailing)), p.active === true && "active", attr("tone", p.tone), feedback(node)],
+          text(s(p.label)),
+        );
+      case "disclosure": {
+        const action = glyph(p.action);
+        return el(
+          need("disclosure"),
+          [
+            `title={${q(s(p.title))}}`,
+            slotted("icon", p.icon),
+            !!action && `action={<${need("icon-tile")} label={${q(`Add to ${s(p.title)}`)}} tone="plain">${action}</IconTile>}`,
+            `defaultOpen={${p.open === true}}`,
+            feedback(node),
+          ],
+          slot(node, "items"),
+        );
+      }
+      case "list-item":
+        return el(need("list-item"), [
+          attr("name", s(p.name) || "?"),
+          attr("subtitle", s(p.subtitle)),
+          attr("preview", s(p.preview)),
+          attr("hint", s(p.hint)),
+          attr("meta", s(p.meta)),
+          lines(p.chips).length > 0 && attr("chips", lines(p.chips)),
+          slotted("trailing", p.trailing),
+          p.verified === true && "verified",
+          p.pinned === true && "pinned",
+          p.selected === true && "selected",
+          feedback(node),
+        ]);
+      case "file-card":
+        return el(need("file-card"), [`name={${q(s(p.name))}}`, attr("size", s(p.size)), feedback(node)]);
+      case "search-field":
+        return el(need("search-field"), [attr("placeholder", s(p.placeholder)), attr("shortcut", s(p.shortcut)), feedback(node)]);
+      case "icon-tile":
+        return el(
+          need("icon-tile"),
+          [`label={${q(s(p.label) || "Button")}}`, attr("tone", p.tone), attr("size", p.size), feedback(node)],
+          glyph(p.icon),
+        );
+      case "segmented-bar":
+        return el(need("segmented-bar"), [`label={${q(s(p.label))}}`, attr("data", parts(p.parts)), `legend={${p.legend === true}}`]);
       case "group":
         return p.layout === "free"
           ? el("div", ['className="relative"', `style={${q({ width: num(p.w) || 360, height: num(p.h) || 240 })}}`], slot(node, "items"))
@@ -260,8 +358,15 @@ export function exportCode(root: Node): string | null {
       case "button":
         return el(
           need("button"),
-          [attr("variant", p.variant), attr("size", p.size), attr("status", p.status), feedback(node)],
-          text(p.size === "icon" ? "+" : s(p.label)),
+          [
+            attr("variant", p.variant),
+            attr("size", p.size),
+            attr("status", p.status),
+            p.block === true && "block",
+            p.size === "icon" && attr("aria-label", s(p.label)),
+            feedback(node),
+          ],
+          p.size === "icon" ? glyph(p.icon) || text("+") : [glyph(p.icon), text(s(p.label))].filter(Boolean).join("\n"),
         );
       case "metal-button":
         return el(
@@ -299,9 +404,9 @@ export function exportCode(root: Node): string | null {
       case "theme-toggle":
         return el(need("theme-toggle"), [feedback(node), 'className="size-11 [&_svg]:size-5"']);
       case "input":
-        return el(need("input"), [attr("label", s(p.label)), 'className="w-64"', feedback(node)]);
+        return el(need("input"), [attr("label", s(p.label)), attr("className", p.block === true ? "w-full" : "w-64"), feedback(node)]);
       case "textarea":
-        return el(need("textarea"), [attr("placeholder", s(p.placeholder)), attr("maxLength", p.maxLength), "rows={3}", 'className="w-72"', feedback(node)]);
+        return el(need("textarea"), [attr("placeholder", s(p.placeholder)), attr("maxLength", p.maxLength), "rows={3}", attr("className", p.block === true ? "w-full" : "w-72"), feedback(node)]);
       case "otp-input": {
         const ok = does(node, "success");
         const bad = does(node, "error");
@@ -457,13 +562,18 @@ export function exportCode(root: Node): string | null {
     const target = targets.has(node.id) && q(refOf(node.id));
     const switches = target && switched.has(node.id);
     if (switches) needs.add("visible");
+    const props = clean(node);
+    const size = def.kind === "frame" ? frameSize(props) : {};
+    const sized = Object.keys(size).length > 0;
     return el(
       "div",
       [
         target && `data-node={${target}}`,
-        attr("className", cn(sitting(def, free), layout(node, free))),
+        attr("className", cn(sitting(def, free, props), layout(node, free))),
         // a show, hide or toggle beats what the screen size says
-        switches && `style={visibility(${target})}`,
+        switches
+          ? `style={${sized ? `{ ...${q(size)}, ...visibility(${target}) }` : `visibility(${target})`}}`
+          : sized && `style={${q(size)}}`,
         !!tap && `onClick={(event) => { event.stopPropagation(); ${tap} }}`,
       ],
       inner,
@@ -490,6 +600,7 @@ export function exportCode(root: Node): string | null {
 
   const imports = [
     `import { ${[timed.length && "useEffect", (stacked || overlays || visible) && "useState", "type CSSProperties", "type ReactNode"].filter(Boolean).join(", ")} } from "react";`,
+    icons.size && `import { ${[...icons].sort().join(", ")} } from "lucide-react";`,
     ...[...used].sort().map((kind) => {
       const names = [...named].filter((n) => n.startsWith(`${kind}:`)).map((n) => n.slice(kind.length + 1));
       return `import { ${names.join(", ")} } from "@/components/ui/${kind}";`;
@@ -551,7 +662,7 @@ export function exportCode(root: Node): string | null {
       "// install the parts first:",
       install,
       "",
-      ...imports,
+      ...imports.filter(Boolean),
       "",
       "export default function Site() {",
       ...state,

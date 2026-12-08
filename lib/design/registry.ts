@@ -2,6 +2,8 @@ import { TEXT_STYLES } from "@/components/ui/text";
 import { components } from "@/lib/components";
 import { backgrounds } from "@/lib/backgrounds";
 import { primitives } from "@/lib/primitives";
+import { charts } from "@/lib/charts";
+import { ICON_NAMES } from "@/lib/design/icons";
 
 export type Value = string | number | boolean;
 
@@ -62,6 +64,8 @@ export type Definition = {
   starter?: Record<string, { kind: string; props?: Record<string, Value> }[]>;
   // false keeps a kind readable in saved work without offering it in the library or add menus
   listed?: false;
+  // fills the width of whatever stacks it
+  stretch?: true;
 };
 
 export const TEXT_STYLE_IDS = Object.keys(TEXT_STYLES);
@@ -86,6 +90,7 @@ export const FAMILIES: Record<string, string> = {
   range: "Ranges",
   card: "Cards",
   display: "Display",
+  navigation: "Navigation",
   overlay: "Overlays",
   layout: "Layout",
 };
@@ -128,6 +133,8 @@ const range = (name: string, label: string, min: number, max: number, value: num
 });
 const color = (name: string, label: string, value: string): PropDef => ({ kind: "color", name, label, default: value });
 const textStyle = (name: string, label: string, value: string): PropDef => ({ kind: "text-style", name, label, default: value });
+const icon = (value = "none", name = "icon", label = "Icon") => pick(name, label, ICON_NAMES, value);
+const fullWidth = toggle("block", "Full width", false);
 
 const feedbackEvents = (href: string) =>
   docProp(href, "onFeedback")
@@ -195,7 +202,7 @@ export const DEFINITIONS: Definition[] = [
     // blocks stack down the page, and anything else can sit anywhere on top of it
     slots: [
       BACKGROUND,
-      { name: "blocks", label: "Blocks", accepts: ["level:block"], layout: "stack" },
+      { name: "blocks", label: "Blocks", accepts: ["level:block", "frame"], layout: "stack" },
       { name: "items", label: "On the page", accepts: ["level:primitive", "level:illustration"], layout: "free" },
     ],
   }),
@@ -261,6 +268,11 @@ export const DEFINITIONS: Definition[] = [
     props: [choice("/backgrounds/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
   }),
   def({
+    ...component("dawn-sky", "background", "Ambient"),
+    ...about("/backgrounds/dawn-sky"),
+    props: [choice("/backgrounds/dawn-sky", "variant", "Time of day")],
+  }),
+  def({
     ...component("ascii-butterflies", "background", "Ambient"),
     ...about("/backgrounds/ascii-butterflies"),
     props: [choice("/backgrounds/ascii-butterflies", "variant", "Style"), range("count", "Butterflies", 1, 5, 3)],
@@ -294,6 +306,8 @@ export const DEFINITIONS: Definition[] = [
       choice("/primitives/button", "variant", "Variant"),
       choice("/primitives/button", "size", "Size"),
       choice("/primitives/button", "status", "Status"),
+      icon(),
+      fullWidth,
     ],
   }),
   def({
@@ -333,10 +347,10 @@ export const DEFINITIONS: Definition[] = [
     events: ["toggle"],
   }),
 
-  def({ ...primitive("input", "input", "Inputs"), props: [text("label", "Label", "Email")] }),
+  def({ ...primitive("input", "input", "Inputs"), props: [text("label", "Label", "Email"), fullWidth] }),
   def({
     ...primitive("textarea", "input", "Inputs"),
-    props: [text("placeholder", "Placeholder", "Write a message"), range("maxLength", "Max length", 20, 280, 140, 20)],
+    props: [text("placeholder", "Placeholder", "Write a message"), range("maxLength", "Max length", 20, 280, 140, 20), fullWidth],
   }),
   def({
     ...component("otp-input", "primitive", "Inputs", "input"),
@@ -447,6 +461,115 @@ export const DEFINITIONS: Definition[] = [
     ],
   }),
 
+  def({
+    ...primitive("icon-tile", "button", "Buttons"),
+    props: [
+      text("label", "Label", "Mail"),
+      icon("Mail"),
+      choice("/primitives/icon-tile", "tone", "Tone"),
+      choice("/primitives/icon-tile", "size", "Size"),
+    ],
+  }),
+  def({
+    ...primitive("search-field", "input", "Inputs"),
+    stretch: true,
+    props: [text("placeholder", "Placeholder", "Search"), text("shortcut", "Shortcut hint", "")],
+  }),
+  def({
+    ...primitive("nav-item", "navigation", "Navigation"),
+    stretch: true,
+    props: [
+      text("label", "Label", "Inbox"),
+      icon("Inbox"),
+      text("trailing", "Note", ""),
+      toggle("active", "Active", false),
+      choice("/primitives/nav-item", "tone", "Tone"),
+    ],
+  }),
+  def({
+    ...primitive("disclosure", "navigation", "Navigation"),
+    stretch: true,
+    props: [text("title", "Title", "Folders"), icon(), icon("none", "action", "Action"), toggle("open", "Starts open", true)],
+    slots: [{ name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "stack" }],
+    starter: { items: [{ kind: "nav-item", props: { label: "Design", icon: "Shapes" } }] },
+  }),
+  def({
+    ...primitive("list-item", "display", "Display"),
+    stretch: true,
+    props: [
+      text("name", "Name", "Joseph Brown"),
+      text("subtitle", "Subtitle", "Branding summary"),
+      text("preview", "Preview", "Please take a look at this one."),
+      text("hint", "Hint", ""),
+      text("meta", "Time", "2 hours ago"),
+      list("chips", "Attachments", []),
+      icon("none", "trailing", "Right icon"),
+      toggle("verified", "Verified", false),
+      toggle("pinned", "Pinned", false),
+      toggle("selected", "Selected", false),
+    ],
+  }),
+  def({
+    ...primitive("file-card", "display", "Display"),
+    props: [text("name", "File name", "Documents.pdf"), text("size", "Size", "2.8 MB")],
+  }),
+  def({
+    kind: "segmented-bar",
+    level: "primitive",
+    family: "display",
+    category: "Display",
+    href: "/charts/segmented-bar",
+    name: "Segmented Bar",
+    description: charts.find((c) => c.registry === "segmented-bar")?.description ?? "",
+    stretch: true,
+    props: [
+      text("label", "Label", "Storage by type"),
+      list("parts", "Parts", ["Photos: 48", "Apps: 31", "Free: 21"], "Label: value"),
+      toggle("legend", "Legend", true),
+    ],
+  }),
+  def({
+    kind: "paragraph",
+    level: "primitive",
+    family: "text",
+    category: "Text",
+    name: "Paragraph",
+    description: "Lines of interface text, from a small note to a heading.",
+    stretch: true,
+    props: [
+      list("content", "Text", ["Write something here."], "**bold** and [link] work"),
+      pick("size", "Size", ["sm", "xs", "md", "lg", "xl"]),
+      pick("tone", "Tone", ["default", "muted"]),
+      pick("weight", "Weight", ["normal", "medium", "semibold"]),
+    ],
+  }),
+  def({
+    kind: "frame",
+    level: "primitive",
+    family: "layout",
+    category: "Layout",
+    name: "Frame",
+    description: "A box that lays its contents in a row or a column, for building screens like apps and dashboards.",
+    props: [
+      pick("direction", "Direction", ["column", "row"]),
+      pick("align", "Align", ["stretch", "start", "center", "end"]),
+      pick("justify", "Justify", ["start", "center", "end", "between"]),
+      range("gap", "Gap", 0, 48, 8, 2),
+      range("padX", "Side padding", 0, 96, 12, 4),
+      range("padY", "Top and bottom padding", 0, 96, 12, 4),
+      toggle("grow", "Fill leftover space", false),
+      range("width", "Width, 0 is automatic", 0, 1440, 0, 4),
+      range("height", "Height, 0 is automatic", 0, 1200, 0, 4),
+      toggle("screen", "Screen height", false),
+      pick("fill", "Fill", ["none", "surface", "muted", "tint", "glass", "brand"]),
+      pick("border", "Border", ["none", "all", "top", "bottom", "left", "right"]),
+      range("radius", "Corner radius", 0, 40, 0, 2),
+      toggle("shadow", "Shadow", false),
+      toggle("scroll", "Scrolls", false),
+      pick("hideOn", "Hide on", ["never", "phone", "tablet"]),
+    ],
+    slots: [BACKGROUND, { name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "stack" }],
+  }),
   def({
     kind: "group",
     level: "primitive",

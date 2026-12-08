@@ -15,6 +15,7 @@ import {
   ListChecks,
   MessageSquare,
   MousePointerClick,
+  Navigation,
   Plus,
   RectangleHorizontal,
   Shapes,
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { Segmented } from "@/components/studio/StudioInspector";
 import { Thumb } from "@/components/studio/thumb";
 import { picked, type Drag, type Selection } from "@/components/studio/StudioCanvas";
+import { HEAVY } from "@/lib/design/classes";
 import { canInsert, find, resolved, type Node, type Spot } from "@/lib/design/node";
 import {
   DEFINITIONS,
@@ -43,9 +45,6 @@ import {
   type Definition,
 } from "@/lib/design/registry";
 
-// heavy scenes are drawn as a sign rather than started up in a preview
-const STILL = new Set(["dimension-hero", "gallery-corridor", "poster-sphere", "ascii-jellyfish", "ascii-butterflies"]);
-
 const FAMILY_ICONS: Record<string, typeof Box> = {
   text: Type,
   button: MousePointerClick,
@@ -55,6 +54,7 @@ const FAMILY_ICONS: Record<string, typeof Box> = {
   range: SlidersHorizontal,
   card: RectangleHorizontal,
   display: BadgeCheck,
+  navigation: Navigation,
   overlay: MessageSquare,
   layout: LayoutGrid,
 };
@@ -125,7 +125,7 @@ function PeekCard({ peek }: { peek: Peek }) {
       style={{ top: Math.min(peek.top, window.innerHeight - 260), left: peek.left }}
       className="pointer-events-none fixed z-[80] flex w-64 flex-col gap-2 rounded-2xl bg-popover p-2 shadow-xl ring-1 ring-foreground/[0.06]"
     >
-      {STILL.has(d.kind) ? (
+      {HEAVY.has(d.kind) ? (
         <div className="grid h-36 place-items-center rounded-xl bg-[radial-gradient(circle_at_50%_120%,#1d2b4a,#08090a_70%)] text-white/70">
           {d.level === "background" ? <ImageIcon className="size-6" strokeWidth={1.6} /> : <Box className="size-6" strokeWidth={1.6} />}
         </div>

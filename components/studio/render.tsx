@@ -9,6 +9,14 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ComicGlitchText } from "@/components/ui/comic-glitch-text";
 import { Dialog } from "@/components/ui/dialog";
+import { DawnSky } from "@/components/ui/dawn-sky";
+import { Disclosure } from "@/components/ui/disclosure";
+import { FileCard } from "@/components/ui/file-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { ListItem } from "@/components/ui/list-item";
+import { NavItem } from "@/components/ui/nav-item";
+import { SearchField } from "@/components/ui/search-field";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { MailSent } from "@/components/ui/mail-sent";
@@ -29,7 +37,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { ALIGN, CANVAS_HEIGHT, GAPS, JUSTIFY, lines, PADDING, SCREEN, TEXT_SIZES } from "@/lib/design/classes";
+import { ALIGN, CANVAS_HEIGHT, frameClass, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, TEXT_SIZES } from "@/lib/design/classes";
+import { ICONS } from "@/lib/design/icons";
 import { runs } from "@/lib/design/markup";
 import type { Node } from "@/lib/design/node";
 import type { Value } from "@/lib/design/registry";
@@ -59,6 +68,11 @@ export const textStyle = (v: Value | undefined) => TEXT_STYLES[s(v) as TextStyle
 const options = (v: Value | undefined) => lines(v).map((label, i) => ({ value: `${i}`, label }));
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const glyph = (v: Value | undefined) => {
+  const Glyph = ICONS[s(v)];
+  return Glyph ? <Glyph /> : undefined;
+};
+
 const pass = () => new Promise((resolve) => setTimeout(resolve, 1800));
 const fail = () => new Promise((_, reject) => setTimeout(() => reject(new Error("No passkey found on this device.")), 1600));
 
@@ -68,7 +82,7 @@ const Backdrop = ({ children }: { children: ReactNode }) => <div className="abso
 export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   template: ({ slot }) => slot("pages"),
   page: ({ slot }) => (
-    <div className="relative isolate min-h-[var(--screen)]">
+    <div className="@container relative isolate min-h-[var(--screen)]">
       <Backdrop>{slot("background")}</Backdrop>
       {slot("blocks")}
       {/* the page's own layer, where anything placed freely sits over its blocks */}
@@ -153,8 +167,20 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   ),
 
   button: ({ props, fire }) => (
-    <Button variant={s(props.variant) as "primary"} size={s(props.size) as "md"} status={s(props.status) as "idle"} onFeedback={fire}>
-      {props.size === "icon" ? "+" : s(props.label)}
+    <Button
+      variant={s(props.variant) as "primary"}
+      size={s(props.size) as "md"}
+      status={s(props.status) as "idle"}
+      block={props.block === true}
+      aria-label={props.size === "icon" ? s(props.label) || undefined : undefined}
+      onFeedback={fire}
+    >
+      {props.size === "icon" ? (glyph(props.icon) ?? "+") : (
+        <>
+          {glyph(props.icon)}
+          {s(props.label)}
+        </>
+      )}
     </Button>
   ),
   "metal-button": ({ props, fire }) => (
@@ -202,9 +228,9 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   ),
   "theme-toggle": ({ fire }) => <ThemeToggle onFeedback={fire} className="size-11 [&_svg]:size-5" />,
 
-  input: ({ props, fire }) => <Input label={s(props.label)} className="w-64" onFeedback={fire} />,
+  input: ({ props, fire }) => <Input label={s(props.label)} className={props.block === true ? "w-full" : "w-64"} onFeedback={fire} />,
   textarea: ({ props, fire }) => (
-    <Textarea placeholder={s(props.placeholder)} maxLength={n(props.maxLength)} rows={3} className="w-72" onFeedback={fire} />
+    <Textarea placeholder={s(props.placeholder)} maxLength={n(props.maxLength)} rows={3} className={props.block === true ? "w-full" : "w-72"} onFeedback={fire} />
   ),
   "otp-input": ({ props, fire }) => (
     <OtpInput
@@ -329,6 +355,86 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     />
   ),
 
+  "dawn-sky": ({ props }) => <DawnSky variant={s(props.variant) as "dawn"} className="absolute inset-0" />,
+  frame: ({ props, slot }) => (
+    <div className={cn("relative isolate", frameClass(props))} style={frameStyle(props)}>
+      <Backdrop>{slot("background")}</Backdrop>
+      {slot("items")}
+    </div>
+  ),
+  paragraph: ({ props }) => (
+    <div className={paragraphClass(props)}>
+      {lines(props.content).map((line, i) => (
+        <p key={i}>
+          {runs(line).map((run, j) =>
+            run.as === "link" ? (
+              <span key={j} className="text-brand underline">
+                {run.text}
+              </span>
+            ) : run.as === "bold" ? (
+              <strong key={j}>{run.text}</strong>
+            ) : (
+              run.text
+            ),
+          )}
+        </p>
+      ))}
+    </div>
+  ),
+  "nav-item": ({ props, fire }) => (
+    <NavItem
+      icon={glyph(props.icon)}
+      trailing={s(props.trailing) || undefined}
+      active={props.active === true}
+      tone={s(props.tone) as "default"}
+      onFeedback={fire}
+    >
+      {s(props.label)}
+    </NavItem>
+  ),
+  disclosure: ({ props, slot, fire }) => (
+    <Disclosure
+      key={String(props.open)}
+      title={s(props.title)}
+      icon={glyph(props.icon)}
+      action={
+        props.action === "none" ? undefined : (
+          <IconTile label={`Add to ${s(props.title)}`} tone="plain">
+            {glyph(props.action)}
+          </IconTile>
+        )
+      }
+      defaultOpen={props.open === true}
+      onFeedback={fire}
+    >
+      {slot("items")}
+    </Disclosure>
+  ),
+  "list-item": ({ props, fire }) => (
+    <ListItem
+      name={s(props.name) || "?"}
+      subtitle={s(props.subtitle) || undefined}
+      preview={s(props.preview) || undefined}
+      hint={s(props.hint) || undefined}
+      meta={s(props.meta) || undefined}
+      chips={lines(props.chips)}
+      trailing={glyph(props.trailing)}
+      verified={props.verified === true}
+      pinned={props.pinned === true}
+      selected={props.selected === true}
+      onFeedback={fire}
+    />
+  ),
+  "file-card": ({ props, fire }) => <FileCard name={s(props.name)} size={s(props.size) || undefined} onFeedback={fire} />,
+  "search-field": ({ props, fire }) => (
+    <SearchField placeholder={s(props.placeholder)} shortcut={s(props.shortcut) || undefined} onFeedback={fire} />
+  ),
+  "icon-tile": ({ props, fire }) => (
+    <IconTile label={s(props.label) || "Button"} tone={s(props.tone) as "neutral"} size={s(props.size) as "sm"} onFeedback={fire}>
+      {glyph(props.icon)}
+    </IconTile>
+  ),
+  "segmented-bar": ({ props }) => <SegmentedBar label={s(props.label)} data={parts(props.parts)} legend={props.legend === true} />,
   group: ({ props, slot }) =>
     props.layout === "free" ? (
       <div className="relative" style={{ width: Number(props.w) || 360, height: Number(props.h) || 240 }}>
