@@ -1,9 +1,8 @@
+// the flat screen list the studio saved before the node model, kept only so old saves can migrate
 import { parseInteractions, type Interaction } from "@/lib/design/interaction";
 
 export type StudioValue = string | number | boolean;
 
-export { BACK, EASINGS, TRANSITIONS, reverse } from "@/lib/design/interaction";
-export type { Easing as StudioEasing, Transition as StudioTransition } from "@/lib/design/interaction";
 export type StudioLink = Interaction;
 
 export type StudioItem = {
@@ -20,20 +19,6 @@ export type StudioElement = StudioItem & { x: number; y: number };
 export type StudioSection = StudioItem & { name: string; elements: StudioElement[] };
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-export const linksOf = (sections: StudioSection[]) =>
-  sections.flatMap((s) => [
-    ...s.links.map((link) => ({ link, section: s, source: s as StudioItem })),
-    ...s.elements.flatMap((el) => el.links.map((link) => ({ link, section: s, source: el as StudioItem }))),
-  ]);
-
-// removing a screen also removes every link that led to it
-export function withoutSection(sections: StudioSection[], id: string) {
-  const keep = (links: StudioLink[]) => links.filter((l) => l.to !== id);
-  return sections
-    .filter((s) => s.id !== id)
-    .map((s) => ({ ...s, links: keep(s.links), elements: s.elements.map((e) => ({ ...e, links: keep(e.links) })) }));
-}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 

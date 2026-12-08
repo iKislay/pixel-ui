@@ -1,7 +1,7 @@
 import { BACK, parseInteractions } from "@/lib/design/interaction";
 import { createNode, uid, walk, type Node } from "@/lib/design/node";
 import { accepts, definition, type Value } from "@/lib/design/registry";
-import { parsePage, type StudioElement, type StudioSection } from "@/lib/studio";
+import { parsePage, type StudioElement, type StudioSection } from "@/lib/design/legacy";
 
 export const VERSION = 3;
 

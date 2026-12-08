@@ -1,29 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
+import { AnimatePresence, motion, useReducedMotion, type Transition as Timing } from "motion/react";
 import { ChevronLeft, ChevronRight, Monitor, RotateCcw, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { screenName } from "@/components/studio/catalog";
-import { Live, Surface, placeAt } from "@/components/studio/live";
-import { BACK, reverse, type StudioEasing, type StudioItem, type StudioLink, type StudioSection, type StudioTransition } from "@/lib/studio";
+import { play } from "@/components/studio/sound";
+import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
+import { BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
+import type { Node } from "@/lib/design/node";
 
-export type Move = { transition: StudioTransition; duration: number; easing: StudioEasing };
+export type Move = { transition: Transition; duration: number; easing: Easing };
 
 const INSTANT: Move = { transition: "instant", duration: 0, easing: "linear" };
 const STEP: Move = { transition: "dissolve", duration: 300, easing: "ease-out" };
 
-const EASE: Record<StudioEasing, Transition> = {
+const EASE: Record<Easing, Timing> = {
   "ease-out": { ease: [0.16, 1, 0.3, 1] },
   "ease-in-out": { ease: [0.83, 0, 0.17, 1] },
   linear: { ease: "linear" },
   spring: { type: "spring", bounce: 0.25 },
 };
 
-export const timing = (m: Move): Transition =>
-  m.transition === "instant" ? { duration: 0 } : { ...EASE[m.easing], duration: m.duration / 1000 };
+const timing = (m: Move): Timing => (m.transition === "instant" ? { duration: 0 } : { ...EASE[m.easing], duration: m.duration / 1000 });
 
-const OFF: Partial<Record<StudioTransition, { x?: string; y?: string }>> = {
+const OFF: Partial<Record<Transition, { x?: string; y?: string }>> = {
   "slide-left": { x: "100%" },
   "slide-right": { x: "-100%" },
   "slide-up": { y: "100%" },
@@ -32,7 +32,7 @@ const OFF: Partial<Record<StudioTransition, { x?: string; y?: string }>> = {
   "push-right": { x: "-100%" },
 };
 
-// variants take the move as `custom`, so the screen leaving animates with the move that replaced it
+// variants take the move as `custom`, so the page leaving animates with the move that replaced it
 export const SCREEN = {
   enter: ({ transition: t }: Move) =>
     OFF[t]
@@ -58,67 +58,51 @@ const PILL_BUTTON =
 
 const PILL = "flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg backdrop-blur";
 
-function Screen({
-  section,
-  flash,
-  onFire,
-  onMiss,
-}: {
-  section: StudioSection;
-  flash: boolean;
-  onFire: (source: StudioItem, event: string) => void;
-  onMiss: () => void;
-}) {
+const Play = createContext<{ flash: boolean; fire: (node: Node, event: string) => void }>({ flash: false, fire: () => {} });
+
+// in play, anything with an interaction answers a tap and lights up when the visitor clicks somewhere dead
+function PlayChrome({ node, def, className, style, children }: ChromeProps) {
+  const p = useContext(Play);
+  const hot = node.links.length > 0;
   return (
     <div
-      className="absolute inset-0"
-      onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && onMiss()}
+      data-hotspot={hot ? "" : undefined}
+      style={style}
+      onClick={(e) => {
+        if (def.level !== "primitive") return;
+        e.stopPropagation();
+        p.fire(node, "tap");
+      }}
+      className={cn(
+        className,
+        "outline-2 transition-[outline-color] duration-300",
+        def.level === "primitive" ? "rounded-xl outline-offset-4" : "-outline-offset-2",
+        p.flash && hot ? "outline-brand/70" : "outline-transparent",
+      )}
     >
-      <Surface section={section} onEvent={(event) => onFire(section, event)} className="size-full">
-        {section.elements.map((el) => (
-          <div
-            key={el.id}
-            data-hotspot=""
-            style={placeAt(el)}
-            onClick={() => onFire(el, "tap")}
-            className={cn(
-              "absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-2xl outline-offset-8 transition-[outline-color] duration-300",
-              flash && el.links.length ? "outline-2 outline-brand/70" : "outline-2 outline-transparent",
-            )}
-          >
-            <Live item={el} onEvent={(event) => onFire(el, event)} />
-          </div>
-        ))}
-      </Surface>
+      {children}
     </div>
   );
 }
 
-export default function StudioPreview({
-  sections,
-  start,
-  onOpenChange,
-}: {
-  sections: StudioSection[];
-  start?: string;
-  onOpenChange: (open: boolean) => void;
-}) {
+export default function StudioPreview({ root, start, onOpenChange }: { root: Node; start?: string; onOpenChange: (open: boolean) => void }) {
   const reduced = useReducedMotion();
+  const pages = root.slots.pages ?? [];
+  const first = pages.find((p) => p.id === start) ?? pages[0];
   const [phone, setPhone] = useState(false);
   const [flash, setFlash] = useState(false);
-  const first = sections.find((s) => s.id === start) ?? sections[0];
   const [stack, setStack] = useState([{ id: first.id, move: INSTANT }]);
   const [move, setMove] = useState(INSTANT);
   const timers = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const current = sections.find((s) => s.id === stack.at(-1)?.id) ?? first;
-  const index = sections.indexOf(current);
+  const current = pages.find((p) => p.id === stack.at(-1)?.id) ?? first;
+  const index = pages.indexOf(current);
 
   const show = (m: Move) => setMove(reduced && m.transition !== "instant" ? { ...STEP, duration: 200 } : m);
 
-  const go = (link: Pick<StudioLink, "to"> & Move) => {
+  const go = (link: Pick<Interaction, "to"> & Move) => {
     if (link.to === BACK) {
       if (stack.length < 2) return;
       const last = stack.at(-1)!.move;
@@ -126,19 +110,20 @@ export default function StudioPreview({
       setStack(stack.slice(0, -1));
       return;
     }
-    if (!sections.some((s) => s.id === link.to)) return;
+    if (!pages.some((p) => p.id === link.to)) return;
     show(link);
     setStack([...stack, { id: link.to, move: link }]);
   };
 
-  const run = (link: StudioLink) => timers.current.push(window.setTimeout(() => go(link), link.delay));
+  const run = (link: Interaction) => timers.current.push(window.setTimeout(() => go(link), link.delay));
 
-  const fire = (source: StudioItem, event: string) => {
-    const link = source.links.find((l) => l.trigger === event);
+  const fire = (node: Node, event: string) => {
+    play(node.sounds[event]);
+    const link = node.links.find((l) => l.trigger === event);
     if (link) run(link);
   };
 
-  // leaving a screen cancels whatever it had scheduled, then the new one starts its own timers
+  // leaving a page cancels whatever it had scheduled, then the new one starts its own timers
   useEffect(() => {
     current.links.filter((l) => l.trigger === "after-delay").forEach(run);
     const pending = timers.current;
@@ -146,7 +131,7 @@ export default function StudioPreview({
       pending.forEach(clearTimeout);
       timers.current = [];
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new screen restarts its timers
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new page restarts its timers
   }, [current.id, stack.length]);
 
   useEffect(() => {
@@ -171,7 +156,7 @@ export default function StudioPreview({
   }, [onOpenChange]);
 
   const step = (by: number) => {
-    const next = sections[index + by];
+    const next = pages[index + by];
     if (next) go({ to: next.id, ...STEP });
   };
 
@@ -187,11 +172,12 @@ export default function StudioPreview({
       transition={{ duration: 0.2, ease: "easeOut" }}
       className={cn("fixed inset-0 z-[70] grid place-items-center", phone ? "bg-card" : "bg-background")}
     >
-      {/* shortcut: the phone frame narrows the screen but media queries still see the real window, move to an iframe when that matters */}
+      {/* shortcut: the phone frame narrows the page but media queries still see the real window, move to an iframe when that matters */}
       <div
+        style={{ "--screen": phone ? "min(844px, calc(100svh - 9rem))" : "100svh" } as CSSProperties}
         className={cn(
-          "relative overflow-hidden bg-background",
-          phone ? "h-[min(844px,calc(100svh-9rem))] w-[390px] max-w-full rounded-[45px] shadow-xl ring-1 ring-foreground/10" : "size-full",
+          "relative h-[var(--screen)] overflow-hidden bg-background",
+          phone ? "w-[390px] max-w-full rounded-[45px] shadow-xl ring-1 ring-foreground/10" : "w-full",
         )}
       >
         <AnimatePresence initial={false} custom={move}>
@@ -202,9 +188,14 @@ export default function StudioPreview({
             initial="enter"
             animate="center"
             exit="exit"
-            className="absolute inset-0"
+            onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
+            className="no-scrollbar absolute inset-0 overflow-y-auto"
           >
-            <Screen section={current} flash={flash} onFire={fire} onMiss={() => setFlash(true)} />
+            <Play.Provider value={{ flash, fire }}>
+              <ViewProvider value={{ Chrome: PlayChrome, fire }}>
+                <NodeView node={current} />
+              </ViewProvider>
+            </Play.Provider>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -235,22 +226,16 @@ export default function StudioPreview({
         >
           <RotateCcw className="size-3.5" />
         </button>
-        <button type="button" aria-label="Previous screen" disabled={index <= 0} onClick={() => step(-1)} className={PILL_BUTTON}>
+        <button type="button" aria-label="Previous page" disabled={index <= 0} onClick={() => step(-1)} className={PILL_BUTTON}>
           <ChevronLeft className="size-4" />
         </button>
         <span className="min-w-28 px-1 text-center text-xs font-semibold tabular-nums" aria-live="polite">
-          {screenName(current, sections)}
+          {String(current.props.name ?? "Page")}
           <span className="ml-1.5 font-medium text-muted-foreground">
-            {index + 1}/{sections.length}
+            {index + 1}/{pages.length}
           </span>
         </span>
-        <button
-          type="button"
-          aria-label="Next screen"
-          disabled={index >= sections.length - 1}
-          onClick={() => step(1)}
-          className={PILL_BUTTON}
-        >
+        <button type="button" aria-label="Next page" disabled={index >= pages.length - 1} onClick={() => step(1)} className={PILL_BUTTON}>
           <ChevronRight className="size-4" />
         </button>
       </div>

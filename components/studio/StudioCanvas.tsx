@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  createContext,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -10,52 +12,55 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowLeft, ArrowRight, Copy, GripVertical, Maximize, Minus, Plus, Trash2, Volume2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpLeft, Copy, GripVertical, Maximize, Minus, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BLANK, entry, screenName, triggerLabel } from "@/components/studio/catalog";
-import { DRAG } from "@/components/studio/StudioLibrary";
-import { Live, Surface, placeAt, play } from "@/components/studio/live";
-import { BACK, clamp01, linksOf, type StudioElement, type StudioSection } from "@/lib/studio";
+import { triggerLabel } from "@/components/studio/labels";
+import { play } from "@/components/studio/sound";
+import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
+import { BACK } from "@/lib/design/interaction";
+import { dropSpot, find, walk, type Node, type Spot } from "@/lib/design/node";
+import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 
-export const MOVE = "application/x-studio-move";
-
-export type Selection = { section: string; element?: string; link?: string } | null;
 export type Mode = "design" | "prototype";
+export type Selection = { id: string; link?: string } | null;
+export type Place = { x: number; y: number };
+// what is being dragged in from the library
+export type Drag = { kind?: string; sound?: string; textStyle?: string } | null;
 
-export type CanvasActions = {
-  select: (selection: Selection) => void;
-  addSection: (entryId: string, at: number) => void;
-  moveSection: (id: string, at: number) => void;
-  removeSection: (id: string) => void;
-  duplicateSection: (id: string) => void;
-  renameSection: (id: string, name: string) => void;
-  addElement: (entryId: string, sectionId: string | null, x: number, y: number) => void;
-  moveElement: (sectionId: string, id: string, x: number, y: number) => void;
-  transferElement: (sectionId: string, id: string, toSectionId: string, x: number, y: number) => void;
-  duplicateElement: (sectionId: string, id: string) => void;
-  removeElement: (sectionId: string, id: string) => void;
-  setSound: (sectionId: string, elementId: string, event: string, name: string) => void;
-  // a null destination makes a new blank screen to land on
-  addLink: (sectionId: string, elementId: string | undefined, to: string | null) => void;
+export type BoardActions = {
+  select: (id: string | null, link?: string) => void;
+  insert: (kind: string, spot: Spot, place?: Place) => void;
+  move: (id: string, spot: Spot, place?: Place) => void;
+  place: (id: string, place: Place) => void;
+  shift: (id: string, by: number) => void;
+  duplicate: (id: string) => void;
+  remove: (id: string) => void;
+  setBackground: (ownerId: string, kind: string) => void;
+  setProp: (id: string, name: string, value: Value) => void;
+  setSound: (id: string, event: string, sound: string) => void;
+  // a null destination makes a new page to land on
+  addLink: (sourceId: string, to: string | null) => void;
+  addPage: (withKind?: string) => void;
 };
 
-// a desktop viewport, so what sits on a screen here has the same proportions in the preview
-const W = 1440;
-const H = 900;
+// a desktop viewport, so what sits on a page here has the proportions it has in the preview
+export const W = 1440;
+const SCREEN = 900;
 const GAP = 280;
 const GHOST = 560;
 const frameX = (i: number) => i * (W + GAP);
 
 type Camera = { x: number; y: number; z: number };
 type Point = { x: number; y: number };
-type Wire = { section: string; element?: string; from: Point; to: Point; over?: string };
+type Wire = { source: string; from: Point; to: Point; over?: string };
+type Anchors = { sources: Record<string, Point>; frames: Record<string, { x: number; y: number; h: number }> };
 
-const accepts = (e: DragEvent, type: string) => e.dataTransfer.types.includes(type);
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 const editable = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
-// overlays drawn inside the zoomed world keep their on-screen size
+// overlays drawn inside the zoomed world keep their on screen size
 const UNSCALE = { scale: "calc(1 / var(--z))" } as CSSProperties;
 
 const CHIP =
@@ -64,15 +69,78 @@ const CHIP =
 const CHIP_BUTTON =
   "grid size-7 cursor-pointer place-items-center rounded-full text-foreground/50 outline-none transition-[color,background-color,transform] duration-150 hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 active:scale-95 disabled:pointer-events-none disabled:opacity-30";
 
-function Knob({ linked, label, onPointerDown }: { linked: boolean; label: string; onPointerDown: (e: PointerEvent) => void }) {
+// only the innermost hovered node reacts, so a card does not light up with the button inside it
+const INNERMOST = "[&:hover:not(:has([data-node]:hover))]";
+
+type Board = {
+  root: Node;
+  selection: Selection;
+  mode: Mode;
+  drag: Drag;
+  dropAt: string | null;
+  setDropAt: (id: string | null) => void;
+  actions: BoardActions;
+  startWire: (e: PointerEvent, source: string) => void;
+};
+
+const BoardContext = createContext<Board | null>(null);
+const useBoard = () => useContext(BoardContext)!;
+
+// what a library drag does over a node: the node it would change, and how
+function dropFor(b: Board, node: Node, e: DragEvent): { target: string; apply: () => void } | null {
+  const drag = b.drag;
+  if (!drag) return null;
+  const def = definition(node.kind);
+  if (drag.sound) {
+    const event = def?.events[0];
+    return event ? { target: node.id, apply: () => (play(drag.sound), b.actions.setSound(node.id, event, drag.sound!)) } : null;
+  }
+  if (drag.textStyle) {
+    const prop = def?.props.find((p) => p.kind === "text-style");
+    return prop ? { target: node.id, apply: () => b.actions.setProp(node.id, prop.name, drag.textStyle!) } : null;
+  }
+  if (!drag.kind) return null;
+  if (definition(drag.kind)?.level === "background") {
+    // a background replaces the one behind the nearest page or block
+    const path = find(b.root, node.id);
+    const owner = [node, ...[...(path?.path ?? [])].reverse()].find((n) => slotOf(n.kind, "background"));
+    return owner ? { target: owner.id, apply: () => b.actions.setBackground(owner.id, drag.kind!) } : null;
+  }
+  const spot = dropSpot(b.root, node.id, drag.kind);
+  if (!spot) return null;
+  const free = slotOf(find(b.root, spot.parent)!.node.kind, spot.slot)?.layout === "free";
+  const { clientX, clientY } = e;
+  return {
+    target: spot.parent,
+    apply: () => {
+      const box = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
+      const place = free && box ? { x: clamp01((clientX - box.left) / box.width), y: clamp01((clientY - box.top) / box.height) } : undefined;
+      b.actions.insert(drag.kind!, spot, place);
+    },
+  };
+}
+
+function Knob({
+  linked,
+  label,
+  onPointerDown,
+  unscale = true,
+}: {
+  linked: boolean;
+  label: string;
+  onPointerDown: (e: PointerEvent) => void;
+  // false where a parent already undoes the zoom
+  unscale?: boolean;
+}) {
   return (
     <button
       type="button"
+      data-knob=""
       aria-label={label}
       onPointerDown={onPointerDown}
-      style={UNSCALE}
+      style={unscale ? UNSCALE : undefined}
       className={cn(
-        "grid size-5 cursor-crosshair place-items-center rounded-full border-2 border-brand shadow-md outline-none transition-[background-color,transform] duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-brand/50",
+        "grid size-5 cursor-crosshair place-items-center rounded-full border-2 border-brand shadow-md outline-none transition-transform duration-150 hover:scale-125 focus-visible:ring-2 focus-visible:ring-brand/50",
         linked ? "bg-brand text-brand-foreground" : "bg-popover text-brand",
       )}
     >
@@ -81,362 +149,300 @@ function Knob({ linked, label, onPointerDown }: { linked: boolean; label: string
   );
 }
 
-function EditorElement({
-  el,
-  section,
-  index,
-  mode,
-  selected,
-  actions,
-  onWire,
-}: {
-  el: StudioElement;
-  section: StudioSection;
-  index: number;
-  mode: Mode;
-  selected: boolean;
-  actions: CanvasActions;
-  onWire: (e: PointerEvent, wire: Omit<Wire, "to">) => void;
-}) {
-  const e = entry(el.entry);
-  const box = useRef<HTMLDivElement>(null);
-  const [soundOver, setSoundOver] = useState(false);
-  if (!e) return null;
+function Toolbar({ node, free }: { node: Node; free: boolean }) {
+  const b = useBoard();
+  const def = definition(node.kind)!;
+  const at = find(b.root, node.id);
+  const parentLevel = at?.parent && definition(at.parent.kind)?.level;
+  const layout = at?.parent && at.slot ? slotOf(at.parent.kind, at.slot)?.layout : undefined;
+  const siblings = at?.parent && at.slot ? at.parent.slots[at.slot] : [];
+  const row = layout === "row";
 
-  const grab = (ev: PointerEvent<HTMLButtonElement>) => {
-    ev.preventDefault();
-    const surface = ev.currentTarget.closest("[data-studio-section]")?.getBoundingClientRect();
-    if (!surface) return;
-    const start = { x: ev.clientX, y: ev.clientY, ox: el.x, oy: el.y };
+  const grab = (e: PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const box = document.querySelector(`[data-node="${node.id}"]`)?.parentElement?.getBoundingClientRect();
+    if (!box || !node.place) return;
+    const start = { x: e.clientX, y: e.clientY, ox: node.place.x, oy: node.place.y };
     document.body.style.cursor = "grabbing";
     const move = (m: globalThis.PointerEvent) =>
-      actions.moveElement(
-        section.id,
-        el.id,
-        clamp01(start.ox + (m.clientX - start.x) / surface.width),
-        clamp01(start.oy + (m.clientY - start.y) / surface.height),
-      );
+      b.actions.place(node.id, {
+        x: clamp01(start.ox + (m.clientX - start.x) / box.width),
+        y: clamp01(start.oy + (m.clientY - start.y) / box.height),
+      });
     const up = (u: globalThis.PointerEvent) => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       document.body.style.removeProperty("cursor");
-      const target = document
+      // released over another free canvas, the item moves there
+      const mine = new Set<string>();
+      walk(node, (n) => mine.add(n.id));
+      const over = document
         .elementsFromPoint(u.clientX, u.clientY)
-        .map((n) => n.closest<HTMLElement>("[data-studio-section]"))
-        .find((n) => n && n.dataset.studioSection !== section.id);
-      if (!target?.dataset.studioSection) return;
-      const r = target.getBoundingClientRect();
-      actions.transferElement(
-        section.id,
-        el.id,
-        target.dataset.studioSection,
-        clamp01((u.clientX - r.left) / r.width),
-        clamp01((u.clientY - r.top) / r.height),
-      );
+        .map((el) => el.closest<HTMLElement>("[data-node]")?.dataset.node)
+        .find((id) => id && !mine.has(id));
+      const spot = over ? dropSpot(b.root, over, node.kind) : null;
+      if (!spot || spot.parent === at?.parent?.id) return;
+      if (slotOf(find(b.root, spot.parent)!.node.kind, spot.slot)?.layout !== "free") return;
+      const r = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
+      if (r) b.actions.move(node.id, spot, { x: clamp01((u.clientX - r.left) / r.width), y: clamp01((u.clientY - r.top) / r.height) });
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
 
-  const nudge = (ev: KeyboardEvent) => {
-    const step = ev.shiftKey ? 0.05 : 0.01;
-    const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[ev.key];
-    if (by) {
-      ev.preventDefault();
-      actions.moveElement(section.id, el.id, clamp01(el.x + by[0]), clamp01(el.y + by[1]));
-    }
-    if (ev.key === "Delete" || ev.key === "Backspace") {
-      ev.preventDefault();
-      actions.removeElement(section.id, el.id);
-    }
+  const nudge = (e: KeyboardEvent) => {
+    if (!node.place) return;
+    const step = e.shiftKey ? 0.05 : 0.01;
+    const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    e.stopPropagation();
+    b.actions.place(node.id, { x: clamp01(node.place.x + by[0]), y: clamp01(node.place.y + by[1]) });
   };
 
-  const sounds = Object.keys(el.sounds).length;
-  const proto = mode === "prototype";
+  const block = def.level === "block";
 
   return (
     <div
-      data-studio-element={el.id}
-      style={placeAt(el)}
-      onPointerDownCapture={() => actions.select({ section: section.id, element: el.id })}
-      onDragOver={(ev) => {
-        if (!accepts(ev, DRAG.sound) || !e.events.length) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        setSoundOver(true);
-      }}
-      onDragLeave={() => setSoundOver(false)}
-      onDrop={(ev) => {
-        setSoundOver(false);
-        const name = ev.dataTransfer.getData(DRAG.sound);
-        if (!name || !e.events.length) return;
-        ev.preventDefault();
-        ev.stopPropagation();
-        play(name);
-        actions.setSound(section.id, el.id, e.events[0], name);
-      }}
-      className={cn("group/el absolute -translate-x-1/2 -translate-y-1/2", selected ? "z-20" : "z-10 hover:z-20")}
+      style={UNSCALE}
+      onPointerDown={(e) => e.stopPropagation()}
+      className={cn(
+        "absolute z-50",
+        block ? "top-3 left-3 origin-top-left" : "bottom-full left-1/2 origin-bottom -translate-x-1/2 pb-2",
+      )}
     >
-      <div
-        ref={box}
-        className={cn(
-          "rounded-2xl outline-offset-8 transition-[outline-color] duration-150 [outline-width:calc(2px/var(--z))]",
-          selected
-            ? "outline-solid outline-brand"
-            : soundOver
-              ? "outline-solid outline-brand/60"
-              : "outline-dashed outline-transparent group-hover/el:outline-foreground/30",
+      <div className={CHIP}>
+        {at?.parent && parentLevel !== "template" && (
+          <button
+            type="button"
+            aria-label={`Select the ${definition(at.parent.kind)?.name}`}
+            title="Select parent"
+            onClick={() => b.actions.select(at.parent!.id)}
+            className={CHIP_BUTTON}
+          >
+            <ArrowUpLeft className="size-3.5" />
+          </button>
         )}
-      >
-        <Live item={el} />
-      </div>
-
-      {proto ? (
-        <div
-          className={cn(
-            "absolute top-1/2 left-full -translate-y-1/2 pl-[calc(12px/var(--z))] transition-opacity duration-150",
-            selected || el.links.length ? "opacity-100" : "opacity-0 group-hover/el:opacity-100 focus-within:opacity-100",
-          )}
-        >
-          <Knob
-            linked={el.links.length > 0}
-            label={`Connect ${e.name} to a screen`}
-            onPointerDown={(ev) => {
-              const w = box.current?.offsetWidth ?? 0;
-              onWire(ev, {
-                section: section.id,
-                element: el.id,
-                from: { x: frameX(index) + el.x * W + w / 2 + 12, y: el.y * H },
-              });
-            }}
-          />
-        </div>
-      ) : (
-        <div
-          className={cn(
-            "absolute left-1/2 -translate-x-1/2 transition-opacity duration-150",
-            el.y < 0.22 ? "top-full origin-top pt-3" : "bottom-full origin-bottom pb-3",
-            selected
-              ? "opacity-100"
-              : "pointer-events-none opacity-0 group-hover/el:pointer-events-auto group-hover/el:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100",
-          )}
-          style={UNSCALE}
-        >
-          <div className={CHIP}>
+        {free && (
+          <button
+            type="button"
+            aria-label={`Move ${def.name}. Drag it, or use the arrow keys`}
+            onPointerDown={grab}
+            onKeyDown={nudge}
+            className={cn(CHIP_BUTTON, "cursor-grab active:cursor-grabbing")}
+          >
+            <GripVertical className="size-3.5" />
+          </button>
+        )}
+        <span className="px-1.5 text-xs font-semibold">{def.name}</span>
+        {!free && siblings.length > 1 && (
+          <>
             <button
               type="button"
-              aria-label={`Move ${e.name}. Drag it, or use the arrow keys`}
-              onPointerDown={grab}
-              onKeyDown={nudge}
-              className={cn(CHIP_BUTTON, "cursor-grab active:cursor-grabbing")}
-            >
-              <GripVertical className="size-3.5" />
-            </button>
-            <span className="px-1 text-xs font-semibold">{e.name}</span>
-            {sounds > 0 && (
-              <span aria-label={`${sounds} ${sounds === 1 ? "sound" : "sounds"} set`} className="grid size-7 place-items-center text-brand">
-                <Volume2 className="size-3.5" />
-              </span>
-            )}
-            <button
-              type="button"
-              aria-label={`Duplicate ${e.name}`}
-              onClick={() => actions.duplicateElement(section.id, el.id)}
+              aria-label="Move earlier"
+              disabled={at?.index === 0}
+              onClick={() => b.actions.shift(node.id, -1)}
               className={CHIP_BUTTON}
             >
-              <Copy className="size-3.5" />
+              {row ? <ArrowLeft className="size-3.5" /> : <ArrowUp className="size-3.5" />}
             </button>
             <button
               type="button"
-              aria-label={`Remove ${e.name}`}
-              onClick={() => actions.removeElement(section.id, el.id)}
-              className={cn(CHIP_BUTTON, "hover:text-red-500")}
+              aria-label="Move later"
+              disabled={at?.index === siblings.length - 1}
+              onClick={() => b.actions.shift(node.id, 1)}
+              className={CHIP_BUTTON}
             >
-              <Trash2 className="size-3.5" />
+              {row ? <ArrowRight className="size-3.5" /> : <ArrowDown className="size-3.5" />}
             </button>
-          </div>
+          </>
+        )}
+        <button type="button" aria-label={`Duplicate ${def.name}`} onClick={() => b.actions.duplicate(node.id)} className={CHIP_BUTTON}>
+          <Copy className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Remove ${def.name}`}
+          onClick={() => b.actions.remove(node.id)}
+          className={cn(CHIP_BUTTON, "hover:text-red-500")}
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EditorChrome({ node, def, free, className, style, children }: ChromeProps) {
+  const b = useBoard();
+  const selected = b.selection?.id === node.id;
+  const target = b.dropAt === node.id;
+  const backdrop = def.level === "background";
+  const page = def.level === "page";
+  const flush = page || def.level === "block";
+  const wired = b.mode === "prototype" && !page && !backdrop && triggers(def).length > 0;
+
+  return (
+    <div
+      data-node={node.id}
+      style={style}
+      onPointerDown={(e) => {
+        // a background sits behind everything, so a click there means the page or block it belongs to
+        if (backdrop) return;
+        e.stopPropagation();
+        b.actions.select(node.id);
+      }}
+      onDragOver={(e) => {
+        const hit = dropFor(b, node, e);
+        if (!hit) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (b.dropAt !== hit.target) b.setDropAt(hit.target);
+      }}
+      onDrop={(e) => {
+        const hit = dropFor(b, node, e);
+        b.setDropAt(null);
+        if (!hit) return;
+        e.preventDefault();
+        e.stopPropagation();
+        hit.apply();
+      }}
+      className={cn(
+        className,
+        "[outline-width:calc(2px/var(--z))]",
+        flush ? "-outline-offset-2" : "rounded-xl outline-offset-4",
+        selected
+          ? "z-20 outline-solid outline-brand"
+          : target
+            ? "outline-solid outline-brand/70"
+            : backdrop || page
+              ? ""
+              : cn("outline-dashed outline-transparent", `${INNERMOST}:outline-brand/45`),
+        target && !selected && flush && "bg-brand/[0.03]",
+      )}
+    >
+      {children}
+      {selected && !page && !backdrop && b.mode === "design" && <Toolbar node={node} free={free} />}
+      {wired && (
+        <div
+          className={cn(
+            "absolute top-1/2 z-40 -translate-y-1/2 transition-opacity duration-150",
+            flush ? "right-4" : "right-0 translate-x-[calc(100%+6px)]",
+            selected || node.links.length ? "opacity-100" : "pointer-events-none opacity-0",
+          )}
+        >
+          <Knob linked={node.links.length > 0} label={`Connect ${def.name} to a page`} onPointerDown={(e) => b.startWire(e, node.id)} />
         </div>
       )}
     </div>
   );
 }
 
-function Frame({
-  section,
-  sections,
-  index,
-  mode,
-  selection,
-  dragging,
-  target,
-  actions,
-  onWire,
-}: {
-  section: StudioSection;
-  sections: StudioSection[];
-  index: number;
-  mode: Mode;
-  selection: Selection;
-  dragging: string | null;
-  target: boolean;
-  actions: CanvasActions;
-  onWire: (e: PointerEvent, wire: Omit<Wire, "to">) => void;
-}) {
-  const [over, setOver] = useState(false);
+function Frame({ page, index, count }: { page: Node; index: number; count: number }) {
+  const b = useBoard();
   const [renaming, setRenaming] = useState(false);
-  const e = entry(section.entry);
-  if (!e) return null;
-  const selected = selection?.section === section.id && !selection.element && !selection.link;
-  const name = screenName(section, sections);
+  const selected = b.selection?.id === page.id;
+  const name = String(page.props.name ?? "Page");
 
   return (
-    <div className="group/frame absolute top-0" style={{ left: frameX(index), width: W, height: H }}>
+    <div className="absolute top-0" style={{ left: frameX(index), width: W }}>
       <div className="absolute bottom-full left-0 flex origin-bottom-left items-center gap-1 pb-2" style={UNSCALE}>
         {renaming ? (
           <input
             autoFocus
-            aria-label="Screen name"
-            defaultValue={section.name || name}
-            onBlur={(ev) => {
-              actions.renameSection(section.id, ev.target.value.trim());
+            aria-label="Page name"
+            defaultValue={name}
+            onBlur={(e) => {
+              b.actions.setProp(page.id, "name", e.target.value.trim() || name);
               setRenaming(false);
             }}
-            onKeyDown={(ev) => {
-              if (ev.key === "Enter") ev.currentTarget.blur();
-              if (ev.key === "Escape") setRenaming(false);
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Escape") setRenaming(false);
             }}
-            className="h-6 w-48 rounded-md bg-popover px-1.5 text-xs font-semibold shadow-sm outline-none ring-1 ring-brand"
+            className="h-6 w-48 rounded-md bg-popover px-1.5 text-xs font-semibold shadow-sm ring-1 ring-brand outline-none"
           />
         ) : (
-          <span
-            draggable
-            role="button"
-            tabIndex={0}
-            title="Drag to reorder, double click to rename"
-            onClick={() => actions.select({ section: section.id })}
+          <button
+            type="button"
+            title="Double click to rename"
+            onClick={() => b.actions.select(page.id)}
             onDoubleClick={() => setRenaming(true)}
-            onKeyDown={(ev) => ev.key === "Enter" && actions.select({ section: section.id })}
-            onDragStart={(ev) => {
-              ev.dataTransfer.setData(MOVE, section.id);
-              ev.dataTransfer.effectAllowed = "move";
-            }}
             className={cn(
               "cursor-pointer rounded-md px-1 py-0.5 text-xs font-semibold whitespace-nowrap outline-none select-none focus-visible:ring-1 focus-visible:ring-brand/60",
               selected ? "text-brand" : "text-foreground/50 hover:text-foreground",
             )}
           >
             {name}
-          </span>
+            <span className="ml-1.5 font-medium text-foreground/30">{String(page.props.path ?? "")}</span>
+          </button>
         )}
-        {selected && mode === "design" && (
+        {selected && b.mode === "design" && (
           <div className={cn(CHIP, "ml-1 shadow-sm")}>
-            <button
-              type="button"
-              aria-label={`Move ${name} left`}
-              disabled={index === 0}
-              onClick={() => actions.moveSection(section.id, index - 1)}
-              className={CHIP_BUTTON}
-            >
+            <button type="button" aria-label={`Move ${name} left`} disabled={index === 0} onClick={() => b.actions.shift(page.id, -1)} className={CHIP_BUTTON}>
               <ArrowLeft className="size-3.5" />
             </button>
             <button
               type="button"
               aria-label={`Move ${name} right`}
-              disabled={index === sections.length - 1}
-              onClick={() => actions.moveSection(section.id, index + 2)}
+              disabled={index === count - 1}
+              onClick={() => b.actions.shift(page.id, 1)}
               className={CHIP_BUTTON}
             >
               <ArrowRight className="size-3.5" />
             </button>
-            <button type="button" aria-label={`Duplicate ${name}`} onClick={() => actions.duplicateSection(section.id)} className={CHIP_BUTTON}>
+            <button type="button" aria-label={`Duplicate ${name}`} onClick={() => b.actions.duplicate(page.id)} className={CHIP_BUTTON}>
               <Copy className="size-3.5" />
             </button>
             <button
               type="button"
               aria-label={`Remove ${name}`}
-              onClick={() => actions.removeSection(section.id)}
+              disabled={count === 1}
+              onClick={() => b.actions.remove(page.id)}
               className={cn(CHIP_BUTTON, "hover:text-red-500")}
             >
               <Trash2 className="size-3.5" />
             </button>
           </div>
         )}
-      </div>
-
-      <div
-        className="size-full overflow-hidden rounded-[18px] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)]"
-        onClick={(ev) => {
-          if (ev.target instanceof Element && ev.target.closest("[data-studio-element]")) return;
-          actions.select({ section: section.id });
-        }}
-        onDragOver={(ev) => {
-          if (!accepts(ev, DRAG.element)) return;
-          ev.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={(ev) => {
-          if (!ev.currentTarget.contains(ev.relatedTarget as Node)) setOver(false);
-        }}
-        onDrop={(ev) => {
-          setOver(false);
-          const id = ev.dataTransfer.getData(DRAG.element);
-          if (!id) return;
-          ev.preventDefault();
-          const r = ev.currentTarget.getBoundingClientRect();
-          actions.addElement(id, section.id, (ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height);
-        }}
-      >
-        <Surface section={section} className="size-full">
-          {section.elements.map((el) => (
-            <EditorElement
-              key={el.id}
-              el={el}
-              section={section}
-              index={index}
-              mode={mode}
-              selected={selection?.element === el.id}
-              actions={actions}
-              onWire={onWire}
+        {b.mode === "prototype" && (
+          <span className="ml-1">
+            <Knob
+              linked={page.links.length > 0}
+              label={`Let ${name} move on by itself`}
+              onPointerDown={(e) => b.startWire(e, page.id)}
+              unscale={false}
             />
-          ))}
-        </Surface>
+          </span>
+        )}
       </div>
 
       <div
+        data-frame={page.id}
+        style={{ "--screen": `${SCREEN}px` } as CSSProperties}
         className={cn(
-          "pointer-events-none absolute inset-0 z-20 rounded-[18px] outline-offset-0 transition-[outline-color,background-color] duration-150 [outline-width:calc(2px/var(--z))]",
-          selected || target
-            ? "outline-solid outline-brand"
-            : over || dragging === "element"
-              ? cn("outline-solid outline-brand/45", over && "bg-brand/5")
-              : "outline-solid outline-transparent group-hover/frame:outline-brand/30",
-          target && "bg-brand/5",
+          "relative overflow-hidden rounded-[18px] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)] outline-offset-4 [outline-width:calc(2px/var(--z))]",
+          selected ? "outline-solid outline-brand" : "outline-solid outline-transparent",
         )}
-      />
-
-      {mode === "prototype" && (
-        <div
-          className={cn(
-            "absolute top-1/2 left-full z-30 -translate-y-1/2 pl-[calc(10px/var(--z))] transition-opacity duration-150",
-            selected || section.links.length ? "opacity-100" : "opacity-0 group-hover/frame:opacity-100 focus-within:opacity-100",
-          )}
-        >
-          <Knob
-            linked={section.links.length > 0}
-            label={`Connect ${name} to another screen`}
-            onPointerDown={(ev) => onWire(ev, { section: section.id, from: { x: frameX(index) + W + 10, y: H / 2 } })}
-          />
-        </div>
-      )}
+      >
+        <NodeView node={page} />
+        {!page.slots.blocks?.length && (
+          <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--screen)/2)] -translate-y-1/2 text-center">
+            <p style={UNSCALE} className="text-sm font-medium text-muted-foreground">
+              Drop a block here
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-// a cubic from a source point to the nearer side of a screen, with the arrow drawn by hand so it can stay crisp at any zoom
-function noodle(from: Point, toIndex: number, z: number) {
-  const left = frameX(toIndex);
-  const into = left + W / 2 < from.x ? -1 : 1;
-  const end = { x: into === 1 ? left : left + W, y: Math.min(H - 40, Math.max(40, from.y)) };
+// a cubic from a source to the nearer side of a page, with the arrow drawn by hand so it stays crisp at any zoom
+function noodle(from: Point, frame: { x: number; y: number }, z: number) {
+  const into = frame.x + W / 2 < from.x ? -1 : 1;
+  const end = { x: into === 1 ? frame.x : frame.x + W, y: frame.y + 64 };
   const d = Math.min(260, Math.max(80, Math.abs(end.x - from.x) / 2));
   const c1 = { x: from.x + d, y: from.y };
   const c2 = { x: end.x - d * into, y: end.y };
@@ -448,36 +454,22 @@ function noodle(from: Point, toIndex: number, z: number) {
   };
 }
 
-function Noodles({
-  sections,
-  selection,
-  widths,
-  z,
-  actions,
-}: {
-  sections: StudioSection[];
-  selection: Selection;
-  widths: Record<string, number>;
-  z: number;
-  actions: CanvasActions;
-}) {
-  const focus = selection?.element ?? selection?.section;
+function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
+  const b = useBoard();
+  const sources: { node: Node; link: Node["links"][number] }[] = [];
+  walk(b.root, (n) => n.links.forEach((link) => sources.push({ node: n, link })));
+  const focus = b.selection?.id;
 
   return (
     <>
       <svg className="pointer-events-none absolute top-0 left-0 z-40 overflow-visible" width={1} height={1}>
-        {linksOf(sections).map(({ link, section, source }) => {
-          const i = sections.indexOf(section);
-          const el = section.elements.find((e) => e.id === source.id);
-          const from = el
-            ? { x: frameX(i) + el.x * W + (widths[el.id] ?? 0) / 2 + 12, y: el.y * H }
-            : { x: frameX(i) + W + 10, y: H / 2 };
-          const to = sections.findIndex((s) => s.id === link.to);
-          if (to < 0) return null;
-          const { path, arrow } = noodle(from, to, z);
-          const active = selection?.link === link.id;
-          const dim = !active && focus !== undefined && focus !== source.id;
-          const select = () => actions.select({ section: section.id, element: el?.id, link: link.id });
+        {sources.map(({ node, link }) => {
+          const from = anchors.sources[node.id];
+          const frame = anchors.frames[link.to];
+          if (!from || !frame) return null;
+          const { path, arrow } = noodle(from, frame, z);
+          const active = b.selection?.link === link.id;
+          const dim = !active && focus !== undefined && focus !== node.id;
           return (
             <g key={link.id} className={cn("text-brand transition-opacity duration-150", dim && "opacity-30")}>
               <path
@@ -486,7 +478,7 @@ function Noodles({
                 stroke="transparent"
                 strokeWidth={14 / z}
                 className="pointer-events-auto cursor-pointer"
-                onClick={select}
+                onClick={() => b.actions.select(node.id, link.id)}
               />
               <path d={path} fill="none" stroke="currentColor" strokeWidth={(active ? 3 : 2) / z} strokeLinecap="round" />
               <path d={arrow} fill="currentColor" />
@@ -495,22 +487,17 @@ function Noodles({
         })}
       </svg>
 
-      {linksOf(sections).map(({ link, section, source }) => {
-        const i = sections.indexOf(section);
-        const el = section.elements.find((e) => e.id === source.id);
-        const active = selection?.link === link.id;
-        const from = el
-          ? { x: frameX(i) + el.x * W + (widths[el.id] ?? 0) / 2 + 12, y: el.y * H }
-          : { x: frameX(i) + W + 10, y: H / 2 };
-        const to = sections.findIndex((s) => s.id === link.to);
-        if (link.to !== BACK && !active) return null;
-        if (link.to !== BACK && to < 0) return null;
-        const at = link.to === BACK ? { x: from.x + 30 / z, y: from.y } : noodle(from, to, z).mid;
+      {sources.map(({ node, link }) => {
+        const from = anchors.sources[node.id];
+        const frame = anchors.frames[link.to];
+        const active = b.selection?.link === link.id;
+        if (!from || (link.to !== BACK && (!active || !frame))) return null;
+        const at = link.to === BACK ? { x: from.x + 30 / z, y: from.y } : noodle(from, frame, z).mid;
         return (
           <button
             key={link.id}
             type="button"
-            onClick={() => actions.select({ section: section.id, element: el?.id, link: link.id })}
+            onClick={() => b.actions.select(node.id, link.id)}
             style={{ left: at.x, top: at.y, ...UNSCALE }}
             className={cn(
               "absolute z-40 -translate-y-1/2 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shadow-md outline-none",
@@ -528,17 +515,17 @@ function Noodles({
 }
 
 export default function StudioCanvas({
-  sections,
+  root,
   selection,
   mode,
-  dragging,
+  drag,
   actions,
 }: {
-  sections: StudioSection[];
+  root: Node;
   selection: Selection;
   mode: Mode;
-  dragging: string | null;
-  actions: CanvasActions;
+  drag: Drag;
+  actions: BoardActions;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -546,9 +533,10 @@ export default function StudioCanvas({
   const camRef = useRef(cam);
   const [smooth, setSmooth] = useState(false);
   const [hand, setHand] = useState(false);
-  const [moving, setMoving] = useState(false);
   const [wire, setWire] = useState<Wire | null>(null);
-  const [widths, setWidths] = useState<Record<string, number>>({});
+  const [dropAt, setDropAt] = useState<string | null>(null);
+  const [anchors, setAnchors] = useState<Anchors>({ sources: {}, frames: {} });
+  const pages = root.slots.pages ?? [];
 
   useEffect(() => {
     camRef.current = cam;
@@ -556,7 +544,7 @@ export default function StudioCanvas({
 
   const zoomBy = (px: number, py: number, factor: number) =>
     setCam((c) => {
-      const z = Math.min(2, Math.max(0.1, c.z * factor));
+      const z = Math.min(2, Math.max(0.05, c.z * factor));
       const k = z / c.z;
       return { z, x: px - (px - c.x) * k, y: py - (py - c.y) * k };
     });
@@ -570,48 +558,68 @@ export default function StudioCanvas({
   const fit = () => {
     const r = viewport.current?.getBoundingClientRect();
     if (!r) return;
-    const width = frameX(sections.length) + GHOST;
-    const z = Math.min(1, Math.max(0.1, Math.min((r.width - 120) / width, (r.height - 160) / H)));
-    glide({ z, x: (r.width - width * z) / 2, y: (r.height - H * z) / 2 + 12 });
+    const width = frameX(pages.length) + GHOST;
+    const height = Math.max(SCREEN, ...Object.values(anchors.frames).map((f) => f.h));
+    const z = Math.min(1, Math.max(0.05, Math.min((r.width - 120) / width, (r.height - 160) / height)));
+    glide({ z, x: (r.width - width * z) / 2, y: Math.max(64, (r.height - height * z) / 2) });
   };
 
-  const center = (i: number, z = camRef.current.z) => {
+  const center = (i: number) => {
     const r = viewport.current?.getBoundingClientRect();
-    if (r) glide({ z, x: r.width / 2 - (frameX(i) + W / 2) * z, y: (r.height - H * z) / 2 + 12 });
+    const z = camRef.current.z;
+    if (r) glide({ z, x: r.width / 2 - (frameX(i) + W / 2) * z, y: camRef.current.y });
   };
 
-  // the board opens on the first screen, large enough to work on
+  // the board opens on the first page, wide enough to work on
   useLayoutEffect(() => {
     const r = viewport.current?.getBoundingClientRect();
     if (!r) return;
-    const z = Math.min(1, Math.max(0.1, Math.min((r.width - 160) / W, (r.height - 160) / H)));
-    setCam({ z, x: (r.width - W * z) / 2, y: (r.height - H * z) / 2 + 12 });
+    const z = Math.min(1, Math.max(0.05, (r.width - 160) / W));
+    setCam({ z, x: (r.width - W * z) / 2, y: 72 });
   }, []);
 
-  // something selected from the layers panel or added off screen is brought into view
-  const selectedIndex = sections.findIndex((s) => s.id === selection?.section);
+  // a page picked in the layers panel, or added off screen, is brought into view
+  const selectedPage = pages.findIndex((p) => !!selection && !!find(p, selection.id));
   useEffect(() => {
     const r = viewport.current?.getBoundingClientRect();
-    if (selectedIndex < 0 || !r) return;
+    if (selectedPage < 0 || !r) return;
     const c = camRef.current;
-    const mid = c.x + (frameX(selectedIndex) + W / 2) * c.z;
-    if (mid < 0 || mid > r.width) center(selectedIndex);
+    const mid = c.x + (frameX(selectedPage) + W / 2) * c.z;
+    if (mid < 0 || mid > r.width) center(selectedPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new selection moves the camera
-  }, [selectedIndex]);
+  }, [selectedPage]);
 
-  // live components size themselves (some only once their code loads), so noodles read each width as it settles
+  // positions are read from the dom in world units, which panning and zooming do not change
   useLayoutEffect(() => {
-    const nodes = [...(world.current?.querySelectorAll<HTMLElement>("[data-studio-element] > div:first-child") ?? [])];
-    const ro = new ResizeObserver(() =>
-      setWidths((prev) => {
-        const next = Object.fromEntries(nodes.map((n) => [n.parentElement?.dataset.studioElement ?? "", n.offsetWidth]));
-        const same = Object.keys(next).length === Object.keys(prev).length && Object.entries(next).every(([k, v]) => prev[k] === v);
-        return same ? prev : next;
-      }),
-    );
-    nodes.forEach((n) => ro.observe(n));
-    return () => ro.disconnect();
-  }, [sections]);
+    const w = world.current;
+    if (!w) return;
+    const measure = () => {
+      const first = w.querySelector("[data-frame]");
+      if (!first) return;
+      const z = first.getBoundingClientRect().width / W;
+      const wr = w.getBoundingClientRect();
+      const next: Anchors = { sources: {}, frames: {} };
+      w.querySelectorAll<HTMLElement>("[data-frame]").forEach((f) => {
+        const r = f.getBoundingClientRect();
+        next.frames[f.dataset.frame!] = { x: (r.left - wr.left) / z, y: (r.top - wr.top) / z, h: r.height / z };
+      });
+      walk(root, (n) => {
+        if (!n.links.length) return;
+        const frame = next.frames[n.id];
+        if (frame) return void (next.sources[n.id] = { x: frame.x + 160, y: frame.y - 16 });
+        const r = w.querySelector(`[data-node="${n.id}"]`)?.getBoundingClientRect();
+        if (r) next.sources[n.id] = { x: (r.right - wr.left) / z + 16, y: (r.top + r.height / 2 - wr.top) / z };
+      });
+      setAnchors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    const raf = requestAnimationFrame(measure);
+    const ro = new ResizeObserver(measure);
+    w.querySelectorAll("[data-frame], [data-node]").forEach((f) => ro.observe(f));
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [root, mode, smooth]);
 
   useEffect(() => {
     const el = viewport.current;
@@ -625,11 +633,9 @@ export default function StudioCanvas({
       setCam((c) => ({ ...c, x: c.x - (e.shiftKey ? e.deltaY : e.deltaX), y: c.y - (e.shiftKey ? 0 : e.deltaY) }));
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (editable(e.target)) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        setHand(e.type === "keydown");
-      }
+      if (editable(e.target) || e.code !== "Space") return;
+      e.preventDefault();
+      setHand(e.type === "keydown");
     };
     el.addEventListener("wheel", onWheel, { passive: false, capture: true });
     window.addEventListener("keydown", onKey);
@@ -679,24 +685,26 @@ export default function StudioCanvas({
   const frameAt = (cx: number, cy: number) =>
     document
       .elementsFromPoint(cx, cy)
-      .map((n) => n.closest<HTMLElement>("[data-studio-section],[data-ghost]"))
+      .map((n) => n.closest<HTMLElement>("[data-frame],[data-ghost]"))
       .find(Boolean);
 
-  const startWire = (e: PointerEvent, w: Omit<Wire, "to">) => {
+  const startWire = (e: PointerEvent, source: string) => {
     e.preventDefault();
     e.stopPropagation();
-    setWire({ ...w, to: w.from });
+    const own = pages.find((p) => find(p, source))?.id;
+    const from = anchors.sources[source] ?? toWorld(e.clientX, e.clientY);
     let pointer = { x: e.clientX, y: e.clientY };
+    setWire({ source, from, to: from });
     const track = () => {
       const hit = frameAt(pointer.x, pointer.y);
-      const over = hit?.dataset.studioSection ?? (hit ? "new" : undefined);
-      setWire({ ...w, to: toWorld(pointer.x, pointer.y), over: over === w.section ? undefined : over });
+      const over = hit?.dataset.frame ?? (hit ? "new" : undefined);
+      setWire({ source, from, to: toWorld(pointer.x, pointer.y), over: over === own ? undefined : over });
     };
     const move = (m: globalThis.PointerEvent) => {
       pointer = { x: m.clientX, y: m.clientY };
       track();
     };
-    // near an edge the board scrolls under the noodle, so a far screen is always reachable
+    // near an edge the board scrolls under the noodle, so a far page is always reachable
     const edge = window.setInterval(() => {
       const r = viewport.current?.getBoundingClientRect();
       if (!r) return;
@@ -715,173 +723,120 @@ export default function StudioCanvas({
       setWire(null);
       const hit = frameAt(u.clientX, u.clientY);
       if (!hit) return;
-      const to = hit.dataset.studioSection;
-      if (to === w.section) return;
-      actions.addLink(w.section, w.element, to ?? null);
+      const to = hit.dataset.frame;
+      if (to === own) return;
+      actions.addLink(source, to ?? null);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
 
-  const drop = (at: number, e: DragEvent) => {
-    const add = e.dataTransfer.getData(DRAG.section);
-    const move = e.dataTransfer.getData(MOVE);
-    if (!add && !move) return;
-    e.preventDefault();
-    if (add) actions.addSection(add, at);
-    else actions.moveSection(move, at);
-  };
-
-  const sectionDrag = dragging === "section" || moving;
+  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, actions, startWire };
 
   return (
-    <div
-      ref={viewport}
-      onPointerDown={(e) => {
-        if (hand || e.button === 1 || e.target === e.currentTarget) pan(e);
-      }}
-      onDragStart={(e) => accepts(e, MOVE) && setMoving(true)}
-      onDragEnd={() => setMoving(false)}
-      onDrop={() => setMoving(false)}
-      style={{
-        backgroundImage: "radial-gradient(circle, rgb(128 128 128 / 0.22) 1px, transparent 1.2px)",
-        backgroundSize: `${24 * cam.z}px ${24 * cam.z}px`,
-        backgroundPosition: `${cam.x}px ${cam.y}px`,
-      }}
-      className={cn("relative size-full overflow-hidden select-none", hand && "cursor-grab active:cursor-grabbing")}
-    >
-      <div
-        ref={world}
-        style={
-          {
-            transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`,
-            "--z": cam.z,
-          } as CSSProperties
-        }
-        className={cn("absolute top-0 left-0 origin-top-left", smooth && "transition-transform duration-[450ms] ease-out")}
-      >
-        {sections.map((section, i) => (
-          <Frame
-            key={section.id}
-            section={section}
-            sections={sections}
-            index={i}
-            mode={mode}
-            selection={selection}
-            dragging={dragging}
-            target={wire?.over === section.id}
-            actions={actions}
-            onWire={startWire}
-          />
-        ))}
-
-        {sectionDrag &&
-          Array.from({ length: sections.length + 1 }, (_, at) => <Gap key={at} at={at} onDrop={drop} />)}
-
+    <BoardContext.Provider value={board}>
+      <ViewProvider value={{ Chrome: EditorChrome, fire: (node, event) => play(node.sounds[event]) }}>
         <div
-          data-ghost=""
-          onDragOver={(e) => {
-            if (accepts(e, DRAG.section) || accepts(e, DRAG.element)) e.preventDefault();
+          ref={viewport}
+          onPointerDown={(e) => {
+            if (hand || e.button === 1 || e.target === e.currentTarget) pan(e);
           }}
-          onDrop={(e) => {
-            const s = e.dataTransfer.getData(DRAG.section);
-            const el = e.dataTransfer.getData(DRAG.element);
-            if (s) actions.addSection(s, sections.length);
-            else if (el) actions.addElement(el, null, 0.5, 0.5);
+          onDragLeave={(e) => e.target === e.currentTarget && setDropAt(null)}
+          style={{
+            backgroundImage: "radial-gradient(circle, rgb(128 128 128 / 0.22) 1px, transparent 1.2px)",
+            backgroundSize: `${24 * cam.z}px ${24 * cam.z}px`,
+            backgroundPosition: `${cam.x}px ${cam.y}px`,
           }}
-          style={{ left: frameX(sections.length), width: GHOST, height: H }}
-          className={cn(
-            "absolute top-0 flex flex-col items-center justify-center gap-3 rounded-[18px] border-dashed text-center transition-colors duration-150 [border-width:calc(2px/var(--z))]",
-            wire?.over === "new" ? "border-brand bg-brand/5" : "border-foreground/15",
-          )}
+          className={cn("relative size-full overflow-hidden select-none", hand && "cursor-grab active:cursor-grabbing")}
         >
-          <div style={UNSCALE} className="flex flex-col items-center gap-2">
+          <div
+            ref={world}
+            style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`, "--z": cam.z } as CSSProperties}
+            className={cn("absolute top-0 left-0 origin-top-left", smooth && "transition-transform duration-[450ms] ease-out")}
+          >
+            {pages.map((page, i) => (
+              <Frame key={page.id} page={page} index={i} count={pages.length} />
+            ))}
+
+            <div
+              data-ghost=""
+              onDragOver={(e) => {
+                const level = drag?.kind && definition(drag.kind)?.level;
+                if (level === "block" || level === "background") e.preventDefault();
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (drag?.kind) actions.addPage(drag.kind);
+              }}
+              style={{ left: frameX(pages.length), width: GHOST, height: SCREEN }}
+              className={cn(
+                "absolute top-0 flex flex-col items-center justify-center gap-3 rounded-[18px] border-dashed text-center transition-colors duration-150 [border-width:calc(2px/var(--z))]",
+                wire?.over === "new" ? "border-brand bg-brand/5" : "border-foreground/15",
+              )}
+            >
+              <div style={UNSCALE} className="flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => actions.addPage()}
+                  className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-popover px-4 text-[13px] font-semibold shadow-md outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[0.98]"
+                >
+                  <Plus className="size-4" />
+                  New page
+                </button>
+                <p className="max-w-48 text-xs leading-relaxed font-medium text-muted-foreground">
+                  {mode === "prototype" ? "Drop a noodle here to link a fresh page" : "or drop a block or background here"}
+                </p>
+              </div>
+            </div>
+
+            {mode === "prototype" && <Noodles anchors={anchors} z={cam.z} />}
+
+            {wire && (
+              <svg className="pointer-events-none absolute top-0 left-0 z-50 overflow-visible text-brand" width={1} height={1}>
+                <path
+                  d={`M ${wire.from.x} ${wire.from.y} C ${wire.from.x + 120 / cam.z} ${wire.from.y}, ${wire.to.x - 120 / cam.z} ${wire.to.y}, ${wire.to.x} ${wire.to.y}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2 / cam.z}
+                  strokeDasharray={`${6 / cam.z} ${5 / cam.z}`}
+                />
+                <circle cx={wire.to.x} cy={wire.to.y} r={5 / cam.z} fill="currentColor" />
+              </svg>
+            )}
+          </div>
+
+          {hand && <div className="absolute inset-0 z-[60]" onPointerDown={pan} />}
+
+          <div className="absolute right-4 bottom-4 z-[61] flex items-center gap-0.5 rounded-full bg-popover/95 p-1 shadow-lg backdrop-blur">
             <button
               type="button"
-              onClick={() => actions.addSection(BLANK, sections.length)}
-              className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-popover px-4 text-[13px] font-semibold shadow-md outline-none transition-transform hover:scale-[1.03] focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[0.98]"
+              aria-label="Zoom out"
+              onClick={() => {
+                const r = viewport.current!.getBoundingClientRect();
+                zoomBy(r.width / 2, r.height / 2, 1 / 1.25);
+              }}
+              className={CHIP_BUTTON}
             >
-              <Plus className="size-4" />
-              New screen
+              <Minus className="size-3.5" />
             </button>
-            <p className="max-w-48 text-xs leading-relaxed font-medium text-muted-foreground">
-              {mode === "prototype" ? "Drop a noodle here to link a fresh screen" : "or drop a screen or component here"}
-            </p>
+            <span className="w-11 text-center text-xs font-semibold tabular-nums">{Math.round(cam.z * 100)}%</span>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => {
+                const r = viewport.current!.getBoundingClientRect();
+                zoomBy(r.width / 2, r.height / 2, 1.25);
+              }}
+              className={CHIP_BUTTON}
+            >
+              <Plus className="size-3.5" />
+            </button>
+            <button type="button" aria-label="Fit all pages (Shift 1)" onClick={fit} className={CHIP_BUTTON}>
+              <Maximize className="size-3.5" />
+            </button>
           </div>
         </div>
-
-        {mode === "prototype" && <Noodles sections={sections} selection={selection} widths={widths} z={cam.z} actions={actions} />}
-
-        {wire && (
-          <svg className="pointer-events-none absolute top-0 left-0 z-50 overflow-visible text-brand" width={1} height={1}>
-            <path
-              d={`M ${wire.from.x} ${wire.from.y} C ${wire.from.x + 120 / cam.z} ${wire.from.y}, ${wire.to.x - 120 / cam.z} ${wire.to.y}, ${wire.to.x} ${wire.to.y}`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2 / cam.z}
-              strokeDasharray={`${6 / cam.z} ${5 / cam.z}`}
-            />
-            <circle cx={wire.to.x} cy={wire.to.y} r={5 / cam.z} fill="currentColor" />
-          </svg>
-        )}
-      </div>
-
-      {hand && <div className="absolute inset-0 z-[60]" onPointerDown={pan} />}
-
-      <div className="absolute right-4 bottom-4 z-[61] flex items-center gap-0.5 rounded-full bg-popover/95 p-1 shadow-lg backdrop-blur">
-        <button
-          type="button"
-          aria-label="Zoom out"
-          onClick={() => {
-            const r = viewport.current!.getBoundingClientRect();
-            zoomBy(r.width / 2, r.height / 2, 1 / 1.25);
-          }}
-          className={CHIP_BUTTON}
-        >
-          <Minus className="size-3.5" />
-        </button>
-        <span className="w-11 text-center text-xs font-semibold tabular-nums">{Math.round(cam.z * 100)}%</span>
-        <button
-          type="button"
-          aria-label="Zoom in"
-          onClick={() => {
-            const r = viewport.current!.getBoundingClientRect();
-            zoomBy(r.width / 2, r.height / 2, 1.25);
-          }}
-          className={CHIP_BUTTON}
-        >
-          <Plus className="size-3.5" />
-        </button>
-        <button type="button" aria-label="Fit all screens (Shift 1)" onClick={fit} className={CHIP_BUTTON}>
-          <Maximize className="size-3.5" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function Gap({ at, onDrop }: { at: number; onDrop: (at: number, e: DragEvent) => void }) {
-  const [over, setOver] = useState(false);
-  return (
-    <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        setOver(false);
-        onDrop(at, e);
-      }}
-      style={{ left: frameX(at) - GAP, width: GAP, height: H }}
-      className="absolute top-0 z-50 grid place-items-center"
-    >
-      <div
-        className={cn(
-          "h-full rounded-full bg-brand transition-opacity duration-150 [width:calc(4px/var(--z))]",
-          over ? "opacity-100" : "opacity-20",
-        )}
-      />
-    </div>
+      </ViewProvider>
+    </BoardContext.Provider>
   );
 }

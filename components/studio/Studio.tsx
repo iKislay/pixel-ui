@@ -4,107 +4,89 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { Play, Redo2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BLANK, canFlyInto, entry, triggers } from "@/components/studio/catalog";
-import { uid } from "@/components/studio/live";
-import StudioCanvas, { type CanvasActions, type Mode, type Selection } from "@/components/studio/StudioCanvas";
-import StudioInspector, { Segmented } from "@/components/studio/StudioInspector";
-import StudioLibrary, { DRAG } from "@/components/studio/StudioLibrary";
+import StudioCanvas, { type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
+import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
+import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
+import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
+import { BACK, type Interaction } from "@/lib/design/interaction";
 import {
-  parsePage,
-  withoutSection,
-  type StudioElement,
-  type StudioItem,
-  type StudioLink,
-  type StudioSection,
-  type StudioValue,
-} from "@/lib/studio";
+  build,
+  clone,
+  createNode,
+  dropSpot,
+  find,
+  insert,
+  move,
+  remove,
+  swapKind,
+  update,
+  uid,
+  walk,
+  type Node,
+  type Spot,
+} from "@/lib/design/node";
+import { canFlyInto, definition, slotOf, triggers } from "@/lib/design/registry";
 
-const STORE = "pixel-ui:studio:v2";
+const STORE = "pixel-ui:studio:v3";
+// where pages saved before the node model live; read once and migrated
+const OLD_STORE = "pixel-ui:studio:v2";
 
-// quick adds take the first free spot so they never land on top of each other
-const SLOTS = [0.5, 0.25, 0.75].flatMap((y) => [0.5, 0.25, 0.75].map((x) => [x, y]));
+// quick adds onto a free canvas take the first open spot so they never land on top of each other
+const SLOTS = [0.5, 0.3, 0.7].flatMap((y) => [0.5, 0.25, 0.75].map((x) => ({ x, y })));
 
-function load() {
+function load(): Node {
   try {
-    return parsePage(JSON.parse(localStorage.getItem(STORE) ?? "[]"), (id) => !!entry(id));
+    const saved = localStorage.getItem(STORE) ?? localStorage.getItem(OLD_STORE);
+    return parseDoc(saved ? JSON.parse(saved) : null).root;
   } catch {
-    return [];
+    return emptyDoc().root;
   }
 }
 
 const editable = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
-const newSection = (entryId: string): StudioSection => ({
-  id: uid(),
-  entry: entryId,
-  name: "",
-  props: {},
-  sounds: {},
-  links: [],
-  elements: [],
-});
+const pagesOf = (root: Node) => root.slots.pages ?? [];
+const pageOf = (root: Node, id?: string) => pagesOf(root).find((p) => !!id && !!find(p, id));
+const isBlank = (root: Node) =>
+  pagesOf(root).length === 1 && !pagesOf(root)[0].slots.blocks?.length && !pagesOf(root)[0].slots.background?.length;
 
-const newElement = (entryId: string, x: number, y: number): StudioElement => ({
-  id: uid(),
-  entry: entryId,
-  props: {},
-  sounds: {},
-  links: [],
-  x,
-  y,
-});
-
-const flyLink = (to: string): StudioLink => ({
-  id: uid(),
-  trigger: "exit",
-  to,
-  transition: "fly-through",
-  duration: 1000,
-  easing: "ease-in-out",
-  delay: 0,
-});
-
-// a screen dropped right after one that can fly into it is linked straight away, since that is why it was placed there
-const insertSection = (list: StudioSection[], section: StudioSection, at: number) => {
-  const next = [...list.slice(0, at), section, ...list.slice(at)];
-  return next.map((s, i) => {
-    const after = next[i + 1];
-    const touched = s === section || after === section;
-    const free = !s.links.some((l) => l.trigger === "exit");
-    return touched && after && free && canFlyInto(s.entry, after.entry) ? { ...s, links: [...s.links, flyLink(after.id)] } : s;
-  });
+const newPage = (root: Node) => {
+  const n = pagesOf(root).length + 1;
+  return createNode("page", { props: { name: `Page ${n}`, path: `/page-${n}` } });
 };
 
-const copyElement = (el: StudioElement, dx = 0, dy = 0): StudioElement => ({
-  ...el,
+const linkTo = (to: string, trigger: string, transition: Interaction["transition"], delay = 0): Interaction => ({
   id: uid(),
-  x: Math.min(1, el.x + dx),
-  y: Math.min(1, el.y + dy),
-  links: el.links.map((l) => ({ ...l, id: uid() })),
+  trigger,
+  to,
+  transition,
+  duration: transition === "fly-through" ? 1000 : 600,
+  easing: "ease-in-out",
+  delay,
 });
 
 // edits are grouped when they land within this window, so one drag is one undo
 const BATCH = 500;
 
 export default function Studio() {
-  const [sections, setSections] = useState<StudioSection[]>(load);
+  const [root, setRoot] = useState<Node>(load);
   const [selection, setSelection] = useState<Selection>(null);
   const [mode, setMode] = useState<Mode>("design");
-  const [dragging, setDragging] = useState<keyof typeof DRAG | null>(null);
+  const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const history = useRef({ past: [] as StudioSection[][], future: [] as StudioSection[][], last: sections, at: 0, skip: false });
+  const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify(sections));
+      localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root }));
     } catch {
-      // storage can be blocked; the page still works for this visit
+      // storage can be blocked; the studio still works for this visit
     }
     const h = history.current;
-    if (h.last === sections) return;
+    if (h.last === root) return;
     if (h.skip) h.skip = false;
     else {
       const now = Date.now();
@@ -112,25 +94,25 @@ export default function Studio() {
       h.at = now;
       h.future = [];
     }
-    h.last = sections;
-  }, [sections]);
+    h.last = root;
+  }, [root]);
 
   const undo = () => {
     const h = history.current;
     const prev = h.past.pop();
     if (!prev) return;
-    h.future.push(sections);
+    h.future.push(root);
     h.skip = true;
-    setSections(prev);
+    setRoot(prev);
   };
 
   const redo = () => {
     const h = history.current;
     const next = h.future.pop();
     if (!next) return;
-    h.past.push(sections);
+    h.past.push(root);
     h.skip = true;
-    setSections(next);
+    setRoot(next);
   };
 
   useEffect(() => {
@@ -139,171 +121,181 @@ export default function Studio() {
     return () => clearTimeout(timer);
   }, [clearing]);
 
-  const editSection = (id: string, fn: (s: StudioSection) => StudioSection) =>
-    setSections((list) => list.map((s) => (s.id === id ? fn(s) : s)));
+  const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
+  const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
 
-  const editElement = (sectionId: string, id: string, fn: (e: StudioElement) => StudioElement) =>
-    editSection(sectionId, (s) => ({ ...s, elements: s.elements.map((e) => (e.id === id ? fn(e) : e)) }));
+  const put = (kind: string, spot: Spot, place?: Place) => {
+    const node = build(kind);
+    if (place) node.place = place;
+    const next = insert(root, spot.parent, spot.slot, spot.index, node);
+    if (!next) return;
+    setRoot(next);
+    select(node.id);
+  };
 
-  const editItem = (sectionId: string, elementId: string | undefined, fn: (i: StudioItem) => Partial<StudioItem>) =>
-    elementId ? editElement(sectionId, elementId, (e) => ({ ...e, ...fn(e) })) : editSection(sectionId, (s) => ({ ...s, ...fn(s) }));
+  const setBackground = (ownerId: string, kind: string | null) =>
+    edit(ownerId, (n) => ({ ...n, slots: { ...n.slots, background: kind ? [build(kind)] : [] } }));
 
-  const actions: CanvasActions = {
-    select: setSelection,
-    addSection: (entryId, at) => {
-      const section = newSection(entryId);
-      setSections((list) => insertSection(list, section, at));
-      setSelection({ section: section.id });
+  const addLink = (sourceId: string, to: string | null) => {
+    let next = root;
+    let dest = to;
+    if (!dest) {
+      const page = newPage(root);
+      next = insert(root, root.id, "pages", pagesOf(root).length, page) ?? root;
+      dest = page.id;
+    }
+    const source = find(next, sourceId)?.node;
+    const def = source && definition(source.kind);
+    if (!source || !def) return;
+    const options = triggers(def);
+    const trigger = options.find((t) => !source.links.some((l) => l.trigger === t)) ?? options[0];
+    if (!trigger) return;
+    const opener = pagesOf(next).find((p) => p.id === dest)?.slots.blocks?.[0]?.kind ?? "";
+    const link = canFlyInto(source.kind, opener)
+      ? linkTo(dest, trigger, "fly-through")
+      : { ...linkTo(dest, trigger, "dissolve", trigger === "after-delay" ? 2000 : 0), duration: 400, easing: "ease-out" as const };
+    setRoot(update(next, sourceId, (n) => ({ ...n, links: [...n.links, link] })));
+    select(sourceId, link.id);
+  };
+
+  const actions: BoardActions & InspectorActions = {
+    select,
+    insert: put,
+    move: (id, spot, place) => {
+      const next = move(root, id, spot.parent, spot.slot, spot.index);
+      if (next) setRoot(place ? update(next, id, (n) => ({ ...n, place })) : next);
     },
-    moveSection: (id, at) =>
-      setSections((list) => {
-        const from = list.findIndex((s) => s.id === id);
-        if (from < 0) return list;
-        const rest = list.filter((s) => s.id !== id);
-        rest.splice(from < at ? at - 1 : at, 0, list[from]);
-        return rest;
+    place: (id, place) => edit(id, (n) => ({ ...n, place })),
+    shift: (id, by) => {
+      const at = find(root, id);
+      if (!at?.parent || !at.slot) return;
+      const next = move(root, id, at.parent.id, at.slot, at.index + (by > 0 ? 2 : -1));
+      if (next) setRoot(next);
+    },
+    duplicate: (id) => {
+      const at = find(root, id);
+      if (!at?.parent || !at.slot) return;
+      const copy = clone(at.node);
+      if (copy.place) copy.place = { x: Math.min(1, copy.place.x + 0.04), y: Math.min(1, copy.place.y + 0.06) };
+      if (definition(copy.kind)?.level === "page") copy.props = { ...copy.props, name: `${String(copy.props.name ?? "Page")} copy` };
+      const next = insert(root, at.parent.id, at.slot, at.index + 1, copy);
+      if (!next) return;
+      setRoot(next);
+      select(copy.id);
+    },
+    remove: (id) => {
+      const at = find(root, id);
+      if (!at?.parent) return;
+      if (definition(at.node.kind)?.level === "page" && pagesOf(root).length < 2) return;
+      setRoot(remove(root, id));
+      setSelection((sel) => (sel && find(at.node, sel.id) ? (at.parent!.id === root.id ? null : { id: at.parent!.id }) : sel));
+    },
+    setBackground,
+    setProp: (id, name, value) => edit(id, (n) => ({ ...n, props: { ...n.props, [name]: value } })),
+    setSound: (id, event, sound) =>
+      edit(id, (n) => {
+        const sounds = { ...n.sounds };
+        if (sound) sounds[event] = sound;
+        else delete sounds[event];
+        return { ...n, sounds };
       }),
-    removeSection: (id) => {
-      setSections((list) => withoutSection(list, id));
-      setSelection((sel) => (sel?.section === id ? null : sel));
+    swap: (id, kind) => edit(id, (n) => swapKind(n, kind)),
+    addChild: (parentId, slot, kind) => put(kind, { parent: parentId, slot, index: find(root, parentId)?.node.slots[slot]?.length ?? 0 }),
+    addLink,
+    addInteraction: (id) => {
+      const own = pageOf(root, id);
+      const pages = pagesOf(root);
+      const next = pages[pages.indexOf(own!) + 1] ?? pages.find((p) => p !== own);
+      addLink(id, next?.id ?? null);
     },
-    duplicateSection: (id) => {
-      const copy = uid();
-      setSections((list) => {
-        const i = list.findIndex((s) => s.id === id);
-        if (i < 0) return list;
-        const s = list[i];
-        const dup = { ...s, id: copy, name: s.name && `${s.name} copy`, links: s.links.map((l) => ({ ...l, id: uid() })), elements: s.elements.map((e) => copyElement(e)) };
-        return [...list.slice(0, i + 1), dup, ...list.slice(i + 1)];
-      });
-      setSelection({ section: copy });
+    setLink: (id, linkId, patch) => edit(id, (n) => ({ ...n, links: n.links.map((l) => (l.id === linkId ? { ...l, ...patch } : l)) })),
+    removeLink: (id, linkId) => {
+      edit(id, (n) => ({ ...n, links: n.links.filter((l) => l.id !== linkId) }));
+      select(id);
     },
-    renameSection: (id, name) => editSection(id, (s) => ({ ...s, name })),
-    addElement: (entryId, sectionId, x, y) => {
-      const el = newElement(entryId, x, y);
-      if (sectionId) {
-        editSection(sectionId, (s) => ({ ...s, elements: [...s.elements, el] }));
-        return setSelection({ section: sectionId, element: el.id });
-      }
-      const section = { ...newSection(BLANK), elements: [el] };
-      setSections((list) => [...list, section]);
-      setSelection({ section: section.id, element: el.id });
-    },
-    moveElement: (sectionId, id, x, y) => editElement(sectionId, id, (e) => ({ ...e, x, y })),
-    transferElement: (sectionId, id, toSectionId, x, y) =>
-      setSections((list) => {
-        const el = list.find((s) => s.id === sectionId)?.elements.find((e) => e.id === id);
-        if (!el) return list;
-        return list.map((s) =>
-          s.id === sectionId
-            ? { ...s, elements: s.elements.filter((e) => e.id !== id) }
-            : s.id === toSectionId
-              ? { ...s, elements: [...s.elements, { ...el, x, y }] }
-              : s,
-        );
-      }),
-    duplicateElement: (sectionId, id) => {
-      const s = sections.find((s) => s.id === sectionId);
-      const el = s?.elements.find((e) => e.id === id);
-      if (!el) return;
-      const copy = copyElement(el, 0.04, 0.06);
-      editSection(sectionId, (s) => ({ ...s, elements: [...s.elements, copy] }));
-      setSelection({ section: sectionId, element: copy.id });
-    },
-    removeElement: (sectionId, id) => {
-      editSection(sectionId, (s) => ({ ...s, elements: s.elements.filter((e) => e.id !== id) }));
-      setSelection((sel) => (sel?.element === id ? { section: sectionId } : sel));
-    },
-    setSound: (sectionId, elementId, event, name) =>
-      editElement(sectionId, elementId, (e) => ({ ...e, sounds: { ...e.sounds, [event]: name } })),
-    addLink: (sectionId, elementId, to) => {
-      const section = sections.find((s) => s.id === sectionId);
-      const source = elementId ? section?.elements.find((e) => e.id === elementId) : section;
-      const e = source && entry(source.entry);
-      if (!section || !source || !e) return;
-      const fresh = to ? undefined : newSection(BLANK);
-      const dest = to ?? fresh!.id;
-      const options = triggers(e);
-      const trigger = options.find((t) => !source.links.some((l) => l.trigger === t)) ?? options[0];
-      const fly = !elementId && trigger === "exit" && canFlyInto(section.entry, sections.find((s) => s.id === dest)?.entry ?? "");
-      const link: StudioLink = fly
-        ? { ...flyLink(dest), trigger }
-        : { id: uid(), trigger, to: dest, transition: "dissolve", duration: 400, easing: "ease-out", delay: trigger === "after-delay" ? 2000 : 0 };
-      if (fresh) setSections((list) => [...list, fresh]);
-      editItem(sectionId, elementId, (i) => ({ links: [...i.links, link] }));
-      setSelection({ section: sectionId, element: elementId, link: link.id });
+    addPage: (withKind) => {
+      const page = newPage(root);
+      const level = withKind ? definition(withKind)?.level : undefined;
+      if (withKind && level === "block") page.slots.blocks = [build(withKind)];
+      if (withKind && level === "background") page.slots.background = [build(withKind)];
+      const next = insert(root, root.id, "pages", pagesOf(root).length, page);
+      if (!next) return;
+      setRoot(next);
+      select(page.id);
     },
   };
 
-  const sectionIndex = sections.findIndex((s) => s.id === selection?.section);
-  const selectedSection = sections[sectionIndex];
-  const selectedElement = selectedSection?.elements.find((e) => e.id === selection?.element);
-  const selectedItem = selectedElement ?? selectedSection;
-
-  const removeSelected = () => {
-    if (!selectedSection) return;
-    if (selection?.link && selectedItem) {
-      editItem(selectedSection.id, selectedElement?.id, (i) => ({ links: i.links.filter((l) => l.id !== selection.link) }));
-      setSelection({ section: selectedSection.id, element: selectedElement?.id });
-    } else if (selectedElement) actions.removeElement(selectedSection.id, selectedElement.id);
-    else actions.removeSection(selectedSection.id);
+  // a click in the library lands somewhere sensible: by the selection if it fits there, else on the current page
+  const add = (kind: string) => {
+    const def = definition(kind);
+    if (!def) return;
+    const page = pageOf(root, selection?.id) ?? pagesOf(root)[0];
+    if (def.level === "background") {
+      const path = selection ? find(root, selection.id) : undefined;
+      const owner = path ? [path.node, ...[...path.path].reverse()].find((n) => slotOf(n.kind, "background")) : page;
+      return setBackground((owner ?? page).id, kind);
+    }
+    const blocks = page.slots.blocks ?? [];
+    const spot =
+      (selection && dropSpot(root, selection.id, kind)) ||
+      [...blocks].reverse().reduce<Spot | null>((s, b) => s ?? dropSpot(root, b.id, kind), null) ||
+      dropSpot(root, page.id, kind);
+    if (spot) {
+      const parent = find(root, spot.parent)!.node;
+      const free = slotOf(parent.kind, spot.slot)?.layout === "free";
+      const taken = parent.slots[spot.slot] ?? [];
+      const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
+      return put(kind, spot, place);
+    }
+    // nothing on the page can hold it yet, so it arrives in a fresh section
+    const section = createNode("section", { slots: { background: [], content: [build(kind)] } });
+    const next = insert(root, page.id, "blocks", blocks.length, section);
+    if (next) {
+      setRoot(next);
+      select(section.slots.content[0].id);
+    }
   };
 
-  const duplicateSelected = () => {
-    if (selectedElement && selectedSection) actions.duplicateElement(selectedSection.id, selectedElement.id);
-    else if (selectedSection) actions.duplicateSection(selectedSection.id);
+  const applyTextStyle = (style: string) => {
+    const node = selection && find(root, selection.id)?.node;
+    const prop = node && definition(node.kind)?.props.find((p) => p.kind === "text-style");
+    if (node && prop) actions.setProp(node.id, prop.name, style);
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (previewing || editable(e.target)) return;
       const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
       if (e.key === "Escape") setSelection(null);
-      else if (mod && e.key.toLowerCase() === "z") {
+      else if (mod && key === "z") {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
-      } else if (mod && e.key.toLowerCase() === "y") {
+      } else if (mod && key === "y") {
         e.preventDefault();
         redo();
-      } else if (mod && e.key.toLowerCase() === "d") {
+      } else if (mod && key === "d" && selection) {
         e.preventDefault();
-        duplicateSelected();
+        actions.duplicate(selection.id);
       } else if ((e.key === "Delete" || e.key === "Backspace") && selection) {
         e.preventDefault();
-        removeSelected();
-      } else if (e.shiftKey && e.key.toLowerCase() === "p") setMode((m) => (m === "design" ? "prototype" : "design"));
+        if (selection.link) actions.removeLink(selection.id, selection.link);
+        else actions.remove(selection.id);
+      } else if (e.shiftKey && key === "p") setMode((m) => (m === "design" ? "prototype" : "design"));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const add = (entryId: string) => {
-    if (entry(entryId)?.kind === "section") {
-      return actions.addSection(entryId, sectionIndex >= 0 ? sectionIndex + 1 : sections.length);
-    }
-    const target = selectedSection ?? sections.at(-1);
-    if (!target) return actions.addElement(entryId, null, 0.5, 0.5);
-    const [x, y] = SLOTS.find(([sx, sy]) => target.elements.every((e) => Math.hypot(e.x - sx, e.y - sy) > 0.15)) ?? SLOTS[0];
-    actions.addElement(entryId, target.id, x, y);
-  };
-
-  const patch = (fn: (item: StudioItem) => Partial<StudioItem>) => {
-    if (selectedSection) editItem(selectedSection.id, selectedElement?.id, fn);
-  };
-
-  const addInteraction = () => {
-    if (!selectedSection) return;
-    const next = sections[sectionIndex + 1] ?? sections.find((s) => s.id !== selectedSection.id);
-    actions.addLink(selectedSection.id, selectedElement?.id, next?.id ?? null);
-  };
-
-  const linkCount = sections.reduce((n, s) => n + s.links.length + s.elements.reduce((m, e) => m + e.links.length, 0), 0);
+  let interactions = 0;
+  walk(root, (n) => (interactions += n.links.length));
+  const pages = pagesOf(root);
 
   return (
     <>
       <AnimatePresence>
-        {previewing && <StudioPreview sections={sections} start={selectedSection?.id} onOpenChange={setPreviewing} />}
+        {previewing && <StudioPreview root={root} start={pageOf(root, selection?.id)?.id} onOpenChange={setPreviewing} />}
       </AnimatePresence>
 
       {/* the live board unmounts during the preview so its webgl contexts are freed */}
@@ -311,11 +303,13 @@ export default function Studio() {
         <div className="flex h-svh gap-2 overflow-hidden bg-background p-2 text-foreground max-lg:h-auto max-lg:min-h-svh max-lg:flex-col max-lg:overflow-visible">
           <aside className="flex w-[272px] shrink-0 flex-col p-4 max-lg:h-[50svh] max-lg:w-full">
             <StudioLibrary
-              sections={sections}
+              root={root}
               selection={selection}
-              onSelect={setSelection}
+              onSelect={(id) => select(id)}
               onAdd={add}
-              onDragging={setDragging}
+              onDrag={setDrag}
+              onTextStyle={applyTextStyle}
+              onMove={(id, spot) => actions.move(id, spot)}
             />
           </aside>
 
@@ -330,20 +324,19 @@ export default function Studio() {
                 </Button>
               </div>
               <p className="text-[13px] font-medium text-muted-foreground max-xl:hidden">
-                {sections.length} {sections.length === 1 ? "screen" : "screens"}, {linkCount}{" "}
-                {linkCount === 1 ? "interaction" : "interactions"}
+                {pages.length} {pages.length === 1 ? "page" : "pages"}, {interactions} {interactions === 1 ? "interaction" : "interactions"}
               </p>
               <div className="mx-auto w-56">
                 <Segmented label="Mode" options={["design", "prototype"]} value={mode} onChange={(v) => setMode(v as Mode)} />
               </div>
               <div className="flex items-center gap-2">
-                {sections.length > 0 && (
+                {!isBlank(root) && (
                   <Button
                     size="sm"
                     variant={clearing ? "destructive" : "ghost"}
                     onClick={() => {
                       if (!clearing) return setClearing(true);
-                      setSections([]);
+                      setRoot(emptyDoc().root);
                       setSelection(null);
                       setClearing(false);
                     }}
@@ -351,7 +344,7 @@ export default function Studio() {
                     {clearing ? "Click again to clear" : "Clear"}
                   </Button>
                 )}
-                <Button size="sm" disabled={!sections.length} onClick={() => setPreviewing(true)}>
+                <Button size="sm" onClick={() => setPreviewing(true)}>
                   <Play className="size-3.5 fill-current" />
                   Preview
                 </Button>
@@ -359,44 +352,28 @@ export default function Studio() {
             </div>
 
             <div
-              onDragOver={(e) => !sections.length && e.dataTransfer.types.length > 0 && e.preventDefault()}
-              onDrop={(e) => {
-                if (sections.length) return;
-                const sectionId = e.dataTransfer.getData(DRAG.section);
-                const elementId = e.dataTransfer.getData(DRAG.element);
-                if (sectionId) actions.addSection(sectionId, 0);
-                else if (elementId) add(elementId);
-              }}
               style={{ cornerShape: "squircle" } as React.CSSProperties}
               className="relative min-h-0 flex-1 overflow-hidden rounded-[45px] bg-card max-lg:min-h-[70svh]"
             >
-              {sections.length ? (
-                <StudioCanvas sections={sections} selection={selection} mode={mode} dragging={dragging} actions={actions} />
-              ) : (
-                <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 p-6 text-center">
-                  <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
-                    Build a <span className="italic">flow</span>
-                  </h1>
-                  <p className="max-w-sm text-sm font-medium text-muted-foreground">
-                    Drag screens in, drop real components on them, then wire them together in Prototype.
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    <Button size="sm" onClick={() => setSections(starter())}>
-                      Sign in flow
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        actions.addSection("dimension-hero", 0);
-                        actions.addSection("gallery-corridor", 1);
-                      }}
-                    >
-                      Hero into corridor
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => actions.addSection(BLANK, 0)}>
-                      Blank screen
-                    </Button>
+              <StudioCanvas root={root} selection={selection} mode={mode} drag={drag} actions={actions} />
+              {isBlank(root) && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
+                  <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-[32px] bg-popover/90 px-10 py-9 text-center shadow-xl backdrop-blur">
+                    <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
+                      Build a <span className="italic">site</span>
+                    </h1>
+                    <p className="max-w-sm text-sm font-medium text-muted-foreground">
+                      Pages stack blocks, blocks hold primitives, and every part takes any style we make. Start from one of these, or
+                      drag a block onto the page.
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                      <Button size="sm" onClick={() => setRoot(signInFlow())}>
+                        Sign in flow
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => setRoot(heroIntoCorridor())}>
+                        Hero into corridor
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -405,28 +382,11 @@ export default function Studio() {
 
           <aside className="no-scrollbar w-[300px] shrink-0 overflow-y-auto rounded-2xl bg-background max-lg:w-full">
             <StudioInspector
-              key={selection?.element ?? selection?.section ?? "none"}
+              key={selection?.id ?? "none"}
               mode={mode}
-              item={selectedItem}
-              section={selectedSection}
-              sections={sections}
-              link={selection?.link}
-              onSelectLink={(link) => selectedSection && setSelection({ section: selectedSection.id, element: selectedElement?.id, link })}
-              onProp={(name: string, value: StudioValue) => patch((item) => ({ props: { ...item.props, [name]: value } }))}
-              onSound={(event, name) =>
-                patch((item) => {
-                  const sounds = { ...item.sounds };
-                  if (name) sounds[event] = name;
-                  else delete sounds[event];
-                  return { sounds };
-                })
-              }
-              onName={(name) => selectedSection && actions.renameSection(selectedSection.id, name)}
-              onAddLink={addInteraction}
-              onLink={(id, change) => patch((item) => ({ links: item.links.map((l) => (l.id === id ? { ...l, ...change } : l)) }))}
-              onRemoveLink={(id) => patch((item) => ({ links: item.links.filter((l) => l.id !== id) }))}
-              onDuplicate={duplicateSelected}
-              onRemove={removeSelected}
+              root={root}
+              selection={selection}
+              actions={actions}
             />
           </aside>
         </div>
@@ -435,27 +395,46 @@ export default function Studio() {
   );
 }
 
-// a ready flow that shows off triggers: a code that verifies moves on, a welcome that waits, then a way back
-function starter(): StudioSection[] {
-  const signIn = { ...newSection(BLANK), name: "Sign in", props: { surface: "card" } };
-  const welcome = { ...newSection("ascii-jellyfish"), name: "Welcome" };
-  const otp = newElement("otp-input", 0.5, 0.5);
-  const passkey = newElement("passkey-button", 0.5, 0.75);
-  const title = { ...newElement("comic-glitch-text", 0.5, 0.22), props: { text: "Welcome back", loop: false } };
-  const back = { ...newElement("button", 0.5, 0.82), props: { label: "Sign out", variant: "secondary" } };
-  const go = (to: string, trigger: string, transition: StudioLink["transition"], delay = 0): StudioLink => ({
-    id: uid(),
-    trigger,
-    to,
-    transition,
-    duration: 600,
-    easing: "ease-in-out",
-    delay,
+// two pages that show the model off: a sign in built from primitives in a flowing section, wired to a welcome page and back
+function signInFlow(): Node {
+  const welcome = createNode("page", { props: { name: "Welcome", path: "/welcome" } });
+  const otp = build("otp-input");
+  const passkey = build("passkey-button");
+  otp.links = [linkTo(welcome.id, "success", "push-left", 500)];
+  passkey.links = [linkTo(welcome.id, "verified", "zoom-in", 300)];
+  const signIn = createNode("page", {
+    props: { name: "Sign in", path: "/" },
+    slots: {
+      background: [build("surface", { fill: "card" })],
+      blocks: [
+        createNode("section", {
+          props: { padding: "lg" },
+          slots: {
+            background: [],
+            content: [build("text", { content: "Sign in", style: "serif", size: "lg" }), otp, passkey],
+          },
+        }),
+      ],
+    },
   });
-  otp.links = [go(welcome.id, "success", "push-left", 500)];
-  passkey.links = [go(welcome.id, "verified", "zoom-in", 300)];
-  back.links = [go("back", "press", "push-right")];
-  signIn.elements = [otp, passkey];
-  welcome.elements = [title, back];
-  return [signIn, welcome];
+  const out = build("button", { label: "Sign out", variant: "secondary" });
+  out.links = [linkTo(BACK, "press", "push-right")];
+  welcome.slots = {
+    background: [build("ascii-jellyfish")],
+    blocks: [
+      createNode("section", {
+        props: { padding: "lg" },
+        slots: { background: [], content: [build("text", { content: "Welcome back", style: "display", size: "xl", effect: "glitch" }), out] },
+      }),
+    ],
+  };
+  return createNode("template", { props: { name: "Sign in flow" }, slots: { pages: [signIn, welcome] } });
+}
+
+function heroIntoCorridor(): Node {
+  const work = createNode("page", { props: { name: "Work", path: "/work" }, slots: { background: [], blocks: [build("gallery-corridor")] } });
+  const hero = build("dimension-hero");
+  hero.links = [linkTo(work.id, "exit", "fly-through")];
+  const home = createNode("page", { props: { name: "Home", path: "/" }, slots: { background: [], blocks: [hero] } });
+  return createNode("template", { props: { name: "Portfolio" }, slots: { pages: [home, work] } });
 }

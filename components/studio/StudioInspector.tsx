@@ -1,38 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Play, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowRight, Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import SectionHeader from "@/components/preview/SectionHeader";
 import { cn } from "@/lib/utils";
-import { defaults, entry, screenName, transitionsFor, triggerLabel, triggers, type StudioControl } from "@/components/studio/catalog";
-import { SOUND_NAMES, play } from "@/components/studio/live";
+import { EASING_LABELS, TRANSITION_LABELS, triggerLabel } from "@/components/studio/labels";
+import { SOUND_NAMES, play } from "@/components/studio/sound";
 import { SCREEN, type Move } from "@/components/studio/StudioPreview";
-import type { Mode } from "@/components/studio/StudioCanvas";
-import { BACK, EASINGS, type StudioItem, type StudioLink, type StudioSection, type StudioValue } from "@/lib/studio";
+import { Thumb } from "@/components/studio/thumb";
+import type { Mode, Selection } from "@/components/studio/StudioCanvas";
+import { BACK, EASINGS, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
+import { find, resolved, type Node } from "@/lib/design/node";
+import {
+  DEFINITIONS,
+  FAMILIES,
+  TEXT_STYLE_IDS,
+  TEXT_STYLE_LABELS,
+  accepts,
+  canFlyInto,
+  definition,
+  family,
+  triggers,
+  type PropDef,
+  type SlotDef,
+  type Value,
+} from "@/lib/design/registry";
+
+export type InspectorActions = {
+  select: (id: string | null, link?: string) => void;
+  setProp: (id: string, name: string, value: Value) => void;
+  setSound: (id: string, event: string, sound?: string) => void;
+  swap: (id: string, kind: string) => void;
+  addChild: (parentId: string, slot: string, kind: string) => void;
+  setBackground: (ownerId: string, kind: string | null) => void;
+  addInteraction: (id: string) => void;
+  setLink: (id: string, linkId: string, patch: Partial<Interaction>) => void;
+  removeLink: (id: string, linkId: string) => void;
+  duplicate: (id: string) => void;
+  remove: (id: string) => void;
+};
 
 const NONE = "none";
 const SOUND_OPTIONS = [{ value: NONE, label: "None" }, ...SOUND_NAMES.map((n) => ({ value: n, label: n }))];
-
-const TRANSITION_LABELS: Record<string, string> = {
-  instant: "Instant",
-  dissolve: "Dissolve",
-  "slide-left": "Slide in from right",
-  "slide-right": "Slide in from left",
-  "slide-up": "Slide in from below",
-  "slide-down": "Slide in from above",
-  "push-left": "Push left",
-  "push-right": "Push right",
-  "zoom-in": "Zoom in",
-  "zoom-out": "Zoom out",
-  "fly-through": "Fly through",
-};
-
-const EASING_LABELS: Record<string, string> = { "ease-out": "Out", "ease-in-out": "In out", spring: "Spring", linear: "Linear" };
+const LEVEL_LABELS: Record<string, string> = { page: "Page", block: "Block", background: "Background", template: "Template" };
 
 const INPUT =
   "h-9 w-full rounded-xl bg-muted/60 px-3 text-[13px] font-medium outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-brand/60";
@@ -61,9 +77,7 @@ export function Segmented({
           onClick={() => onChange(option)}
           className={cn(
             "flex-1 cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-1 focus-visible:ring-brand/60",
-            value === option
-              ? "bg-popover font-semibold text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
+            value === option ? "bg-popover font-semibold text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {labels?.[option] ?? option.charAt(0).toUpperCase() + option.slice(1)}
@@ -73,7 +87,7 @@ export function Segmented({
   );
 }
 
-function Field({ label, value, children }: { label: string; value?: string; children: React.ReactNode }) {
+function Field({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -85,42 +99,48 @@ function Field({ label, value, children }: { label: string; value?: string; chil
   );
 }
 
-function Control({
-  control,
-  value,
-  onChange,
-}: {
-  control: StudioControl;
-  value: StudioValue;
-  onChange: (value: StudioValue) => void;
-}) {
-  if (control.kind === "text") {
-    return <input aria-label={control.label} value={String(value)} onChange={(e) => onChange(e.target.value)} className={INPUT} />;
+// every style drawn in itself, so the choice is made by eye
+function TextStyles({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Text style" className="grid grid-cols-3 gap-1.5">
+      {TEXT_STYLE_IDS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={value === id}
+          onClick={() => onChange(id)}
+          className={cn(
+            "flex h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-1 focus-visible:ring-brand/60",
+            value === id && "bg-popover shadow-xs ring-1 ring-brand",
+          )}
+        >
+          <span style={TEXT_STYLES[id as TextStyle]} className="text-xl">
+            Aa
+          </span>
+          <span className="text-[10px] font-medium text-muted-foreground">{TEXT_STYLE_LABELS[id]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Control({ prop, value, onChange }: { prop: PropDef; value: Value; onChange: (value: Value) => void }) {
+  if (prop.kind === "text-style") return <TextStyles value={String(value)} onChange={onChange} />;
+  if (prop.kind === "text") {
+    return <input aria-label={prop.label} value={String(value)} onChange={(e) => onChange(e.target.value)} className={INPUT} />;
   }
-  if (control.kind === "toggle") {
-    return (
-      <Segmented label={control.label} options={["on", "off"]} value={value ? "on" : "off"} onChange={(v) => onChange(v === "on")} />
-    );
+  if (prop.kind === "toggle") {
+    return <Segmented label={prop.label} options={["on", "off"]} value={value ? "on" : "off"} onChange={(v) => onChange(v === "on")} />;
   }
-  if (control.kind === "range") {
-    return (
-      <Slider
-        aria-label={control.label}
-        value={Number(value)}
-        min={control.min}
-        max={control.max}
-        step={control.step}
-        onValueChange={onChange}
-      />
-    );
+  if (prop.kind === "range") {
+    return <Slider aria-label={prop.label} value={Number(value)} min={prop.min} max={prop.max} step={prop.step} onValueChange={onChange} />;
   }
-  if (control.options.length <= 4) {
-    return <Segmented label={control.label} options={control.options} value={String(value)} onChange={onChange} />;
-  }
+  if (prop.options.length <= 4) return <Segmented label={prop.label} options={prop.options} value={String(value)} onChange={onChange} />;
   return (
     <Select
-      aria-label={control.label}
-      options={control.options.map((o) => ({ value: o, label: o }))}
+      aria-label={prop.label}
+      options={prop.options.map((o) => ({ value: o, label: o }))}
       value={String(value)}
       onValueChange={onChange}
       className="w-full"
@@ -157,47 +177,45 @@ function MotionPreview({ move }: { move: Move }) {
     const t = setInterval(() => setRun((r) => r + 1), Math.max(1400, move.duration + 900));
     return () => clearInterval(t);
   }, [move.duration]);
-  const key = `${run}-${move.transition}-${move.duration}-${move.easing}`;
+
   return (
-    <button
-      type="button"
-      aria-label="Replay the animation"
-      onClick={() => setRun(run + 1)}
-      className="group relative h-24 w-full cursor-pointer overflow-hidden rounded-xl bg-muted/60 p-3 outline-none focus-visible:ring-1 focus-visible:ring-brand/60"
-    >
+    <div className="relative h-24 w-full overflow-hidden rounded-xl bg-muted/60 p-3">
       <div className="relative size-full overflow-hidden rounded-lg">
         <AnimatePresence initial={false} custom={move}>
-          <Card key={key} move={move} />
+          <Card key={`${run}-${move.transition}-${move.duration}-${move.easing}`} move={move} />
         </AnimatePresence>
       </div>
-      <Play className="absolute right-2.5 bottom-2.5 size-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-    </button>
+    </div>
   );
 }
+
+const pageName = (p: Node) => String(p.props.name ?? "Page");
 
 function LinkCard({
   link,
   owner,
-  section,
-  sections,
+  pages,
+  ownPage,
   open,
   onOpen,
   onChange,
   onRemove,
 }: {
-  link: StudioLink;
-  owner: StudioItem;
-  section: StudioSection;
-  sections: StudioSection[];
+  link: Interaction;
+  owner: Node;
+  pages: Node[];
+  ownPage?: string;
   open: boolean;
   onOpen: () => void;
-  onChange: (patch: Partial<StudioLink>) => void;
+  onChange: (patch: Partial<Interaction>) => void;
   onRemove: () => void;
 }) {
-  const e = entry(owner.entry);
+  const def = definition(owner.kind);
   const back = link.to === BACK;
-  const dest = sections.find((s) => s.id === link.to);
-  const allowed = transitionsFor(section.entry, back ? undefined : dest?.entry);
+  const dest = pages.find((p) => p.id === link.to);
+  // a fly-through only lands where the destination opens on a block this one can fly into
+  const flyable = (page?: Node) => !!page && canFlyInto(owner.kind, page.slots.blocks?.[0]?.kind ?? "");
+  const allowed = TRANSITIONS.filter((t) => t !== "fly-through" || flyable(dest));
 
   if (!open) {
     return (
@@ -208,19 +226,19 @@ function LinkCard({
       >
         <span className="shrink-0 font-semibold">{triggerLabel(link.trigger)}</span>
         <ArrowRight className="size-3 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">{back ? "Back" : dest && screenName(dest, sections)}</span>
+        <span className="min-w-0 flex-1 truncate text-muted-foreground">{back ? "Back" : dest && pageName(dest)}</span>
       </button>
     );
   }
 
-  const targets = sections.filter((s) => s.id !== section.id);
+  const targets = pages.filter((p) => p.id !== ownPage);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-muted/30 p-3 ring-1 ring-brand/40">
       <Field label="Trigger">
         <Select
           aria-label="Trigger"
-          options={(e ? triggers(e) : []).map((t) => ({ value: t, label: triggerLabel(t) }))}
+          options={(def ? triggers(def) : []).map((t) => ({ value: t, label: triggerLabel(t) }))}
           value={link.trigger}
           onValueChange={(trigger) => onChange({ trigger })}
           className="w-full"
@@ -231,7 +249,7 @@ function LinkCard({
         <Segmented
           label="Action"
           options={["navigate", "back"]}
-          labels={{ navigate: "Navigate to", back: "Back" }}
+          labels={{ navigate: "Go to page", back: "Back" }}
           value={back ? "back" : "navigate"}
           onChange={(v) => {
             if (v === "back") onChange({ to: BACK, transition: link.transition === "fly-through" ? "dissolve" : link.transition });
@@ -241,11 +259,10 @@ function LinkCard({
         {!back && (
           <Select
             aria-label="Destination"
-            options={targets.map((s) => ({ value: s.id, label: screenName(s, sections) }))}
+            options={targets.map((p) => ({ value: p.id, label: pageName(p) }))}
             value={link.to}
             onValueChange={(to) => {
-              const next = sections.find((s) => s.id === to);
-              const fits = transitionsFor(section.entry, next?.entry).includes(link.transition);
+              const fits = link.transition !== "fly-through" || flyable(pages.find((p) => p.id === to));
               onChange({ to, ...(fits ? {} : { transition: "dissolve" }) });
             }}
             className="w-full"
@@ -258,13 +275,13 @@ function LinkCard({
           aria-label="Animation"
           options={allowed.map((t) => ({ value: t, label: TRANSITION_LABELS[t] }))}
           value={link.transition}
-          onValueChange={(transition) => onChange({ transition: transition as StudioLink["transition"] })}
+          onValueChange={(transition) => onChange({ transition: transition as Interaction["transition"] })}
           className="w-full"
         />
         {link.transition !== "instant" && <MotionPreview move={link} />}
-        {e?.flyInto && !allowed.includes("fly-through") && (
+        {def?.flyInto && !allowed.includes("fly-through") && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Fly through needs {e.flyInto.map((id) => entry(id)?.name).join(" or ")} as the destination.
+            Fly through needs a page that opens on {def.flyInto.map((k) => definition(k)?.name).join(" or ")}.
           </p>
         )}
       </Field>
@@ -280,7 +297,7 @@ function LinkCard({
               options={EASINGS}
               labels={EASING_LABELS}
               value={link.easing}
-              onChange={(easing) => onChange({ easing: easing as StudioLink["easing"] })}
+              onChange={(easing) => onChange({ easing: easing as Interaction["easing"] })}
             />
           </Field>
         </>
@@ -298,17 +315,75 @@ function LinkCard({
   );
 }
 
-function Header({ item, section, sections }: { item: StudioItem; section: StudioSection; sections: StudioSection[] }) {
-  const e = entry(item.entry)!;
-  const isScreen = item.id === section.id;
+function Slot({ node, slot, actions }: { node: Node; slot: SlotDef; actions: InspectorActions }) {
+  const kids = node.slots[slot.name] ?? [];
+  const full = slot.max !== undefined && kids.length >= slot.max;
+  const options = DEFINITIONS.filter((d) => accepts(slot, d.kind));
+
+  if (slot.name === "background") {
+    const current = kids[0];
+    return (
+      <Field label={slot.label}>
+        <div className="flex items-center gap-2">
+          <Select
+            aria-label={slot.label}
+            options={[{ value: NONE, label: "None" }, ...options.map((d) => ({ value: d.kind, label: d.name }))]}
+            value={current?.kind ?? NONE}
+            onValueChange={(kind) => actions.setBackground(node.id, kind === NONE ? null : kind)}
+            className="min-w-0 flex-1"
+          />
+          {current && (
+            <Button size="sm" variant="secondary" onClick={() => actions.select(current.id)}>
+              Edit
+            </Button>
+          )}
+        </div>
+      </Field>
+    );
+  }
+
+  return (
+    <Field label={slot.label} value={slot.max ? `${kids.length}/${slot.max}` : undefined}>
+      <div className="flex flex-col gap-1">
+        {kids.map((kid) => (
+          <button
+            key={kid.id}
+            type="button"
+            onClick={() => actions.select(kid.id)}
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-foreground/70 outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60"
+          >
+            <span className="font-semibold">{definition(kid.kind)?.name}</span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {String(resolved(kid).content ?? resolved(kid).label ?? "")}
+            </span>
+          </button>
+        ))}
+        {!full && (
+          <Select
+            aria-label={`Add to ${slot.label}`}
+            placeholder={`Add to ${slot.label.toLowerCase()}`}
+            options={options.map((d) => ({ value: d.kind, label: d.family ? `${FAMILIES[d.family]} · ${d.name}` : d.name }))}
+            value=""
+            onValueChange={(kind) => actions.addChild(node.id, slot.name, kind)}
+            className="w-full"
+          />
+        )}
+      </div>
+    </Field>
+  );
+}
+
+function Header({ node }: { node: Node }) {
+  const def = definition(node.kind)!;
+  const kind = def.family ? FAMILIES[def.family] : (LEVEL_LABELS[def.level] ?? def.level);
   return (
     <div className="flex flex-col gap-1.5">
-      <SectionHeader title={isScreen ? "Screen" : e.group.replace(/s$/, "")} />
-      <h2 className="text-[15px] font-semibold">{isScreen ? screenName(section, sections) : e.name}</h2>
-      <p className="text-[13px] leading-relaxed text-muted-foreground">{e.description}</p>
-      {e.href && (
+      <SectionHeader title={kind} />
+      <h2 className="text-[15px] font-semibold">{def.level === "page" ? pageName(node) : def.name}</h2>
+      <p className="text-[13px] leading-relaxed text-muted-foreground">{def.description}</p>
+      {def.href && (
         <Link
-          href={e.href}
+          href={def.href}
           className="w-fit text-xs font-medium text-foreground/70 underline decoration-foreground/20 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
         >
           Open the docs
@@ -320,131 +395,124 @@ function Header({ item, section, sections }: { item: StudioItem; section: Studio
 
 export default function StudioInspector({
   mode,
-  item,
-  section,
-  sections,
-  link,
-  onSelectLink,
-  onProp,
-  onSound,
-  onName,
-  onAddLink,
-  onLink,
-  onRemoveLink,
-  onDuplicate,
-  onRemove,
+  root,
+  selection,
+  actions,
 }: {
   mode: Mode;
-  item?: StudioItem;
-  section?: StudioSection;
-  sections: StudioSection[];
-  link?: string;
-  onSelectLink: (id?: string) => void;
-  onProp: (name: string, value: StudioValue) => void;
-  onSound: (event: string, name?: string) => void;
-  onName: (name: string) => void;
-  onAddLink: () => void;
-  onLink: (id: string, patch: Partial<StudioLink>) => void;
-  onRemoveLink: (id: string) => void;
-  onDuplicate: () => void;
-  onRemove: () => void;
+  root: Node;
+  selection: Selection;
+  actions: InspectorActions;
 }) {
-  const e = item && entry(item.entry);
+  const found = selection ? find(root, selection.id) : undefined;
+  const node = found?.node;
+  const def = node && definition(node.kind);
+  const pages = root.slots.pages ?? [];
 
-  if (!item || !e || !section) {
+  if (!found || !node || !def || def.level === "template") {
     return (
-      <div className="flex flex-col gap-5 p-6">
+      <div className="flex flex-col gap-4 p-6">
+        <SectionHeader title="Studio" />
         {mode === "design" ? (
           <p className="text-[13px] leading-relaxed text-muted-foreground">
-            Drag screens in from the left, then drop primitives and components anywhere on them. Select anything to change its
-            props and the sound each of its moments makes.
+            A template holds pages, a page stacks blocks, and blocks are built from primitives. Select anything on the board to
+            change its style, what sits in its slots, and the sound each of its moments makes.
           </p>
         ) : (
-          <>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              Every element and screen has a blue knob. Drag it onto another screen to link them, then pick the trigger and the
-              animation here.
-            </p>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
-              An OTP can move on when the code is right, a button when pressed, a screen on its own after a wait.
-            </p>
-          </>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
+            Anything that can react has a blue knob. Drag it onto a page to link them, then pick the trigger and the animation
+            here. A page&rsquo;s own knob lets it move on by itself.
+          </p>
         )}
       </div>
     );
   }
 
-  const isScreen = item.id === section.id;
-  const values = { ...defaults(e), ...item.props };
+  const values = resolved(node);
+  const ownPage = [...found.path, node].find((n) => definition(n.kind)?.level === "page")?.id;
 
   if (mode === "prototype") {
     return (
       <div className="flex flex-col gap-6 p-6 pb-16">
-        <Header item={item} section={section} sections={sections} />
+        <Header node={node} />
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <SectionHeader title="Interactions" />
             <button
               type="button"
               aria-label="Add an interaction"
-              onClick={onAddLink}
-              className="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60"
+              disabled={!triggers(def).length}
+              onClick={() => actions.addInteraction(node.id)}
+              className="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 disabled:pointer-events-none disabled:opacity-30"
             >
               <Plus className="size-4" />
             </button>
           </div>
-          {item.links.length === 0 && (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              None yet. Drag the blue knob onto a screen, or add one here.
-            </p>
+          {!triggers(def).length && <p className="text-xs leading-relaxed text-muted-foreground">This one has nothing to react to.</p>}
+          {triggers(def).length > 0 && node.links.length === 0 && (
+            <p className="text-xs leading-relaxed text-muted-foreground">None yet. Drag the blue knob onto a page, or add one here.</p>
           )}
-          {item.links.map((l) => (
+          {node.links.map((l) => (
             <LinkCard
               key={l.id}
               link={l}
-              owner={item}
-              section={section}
-              sections={sections}
-              open={link === l.id || item.links.length === 1}
-              onOpen={() => onSelectLink(l.id)}
-              onChange={(patch) => onLink(l.id, patch)}
-              onRemove={() => onRemoveLink(l.id)}
+              owner={node}
+              pages={pages}
+              ownPage={ownPage}
+              open={selection?.link === l.id || node.links.length === 1}
+              onOpen={() => actions.select(node.id, l.id)}
+              onChange={(patch) => actions.setLink(node.id, l.id, patch)}
+              onRemove={() => actions.removeLink(node.id, l.id)}
             />
           ))}
         </div>
-        {!isScreen && (
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-            <Undo2 className="mt-0.5 size-3.5 shrink-0" />
-            Back returns to whichever screen led here, playing its animation in reverse.
-          </p>
-        )}
       </div>
     );
   }
 
+  const styles = def.family && def.level === "primitive" ? family(def.family) : [];
+
   return (
     <div className="flex flex-col gap-6 p-6 pb-16">
-      <Header item={item} section={section} sections={sections} />
+      <Header node={node} />
 
-      {isScreen && (
-        <Field label="Name">
-          <input
-            aria-label="Screen name"
-            value={section.name}
-            placeholder={screenName({ ...section, name: "" }, sections)}
-            onChange={(ev) => onName(ev.target.value)}
-            className={INPUT}
-          />
+      {styles.length > 1 && (
+        <Field label="Style">
+          <div role="radiogroup" aria-label="Style" className="grid grid-cols-2 gap-1.5">
+            {styles.map((s) => (
+              // a div, since the live thumbnail inside can hold buttons of its own
+              <div
+                key={s.kind}
+                role="radio"
+                tabIndex={0}
+                aria-checked={s.kind === node.kind}
+                aria-label={s.name}
+                onClick={() => s.kind !== node.kind && actions.swap(node.id, s.kind)}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), s.kind !== node.kind && actions.swap(node.id, s.kind))}
+                className={cn(
+                  "group flex cursor-pointer flex-col gap-1 rounded-xl p-1 outline-none focus-visible:ring-1 focus-visible:ring-brand/60",
+                  s.kind === node.kind && "bg-popover shadow-xs ring-1 ring-brand",
+                )}
+              >
+                <Thumb kind={s.kind} className="h-14 w-full" />
+                <span className="truncate px-1 text-[11px] font-medium text-foreground/70">{s.name}</span>
+              </div>
+            ))}
+          </div>
         </Field>
       )}
 
-      {e.controls.map((control) => (
-        <Field key={control.name} label={control.label} value={control.kind === "range" ? String(values[control.name]) : undefined}>
-          <Control control={control} value={values[control.name]} onChange={(v) => onProp(control.name, v)} />
+      {def.props.map((prop) => (
+        <Field key={prop.name} label={prop.label} value={prop.kind === "range" ? String(values[prop.name]) : undefined}>
+          <Control prop={prop} value={values[prop.name]} onChange={(v) => actions.setProp(node.id, prop.name, v)} />
         </Field>
       ))}
 
-      {e.events.length > 0 && (
+      {def.slots.map((slot) => (
+        <Slot key={slot.name} node={node} slot={slot} actions={actions} />
+      ))}
+
+      {def.events.length > 0 && (
         <div className="flex flex-col gap-3">
           <SectionHeader title="Sounds" />
           {SOUND_NAMES.length === 0 ? (
@@ -455,8 +523,8 @@ export default function StudioInspector({
               </Link>
             </p>
           ) : (
-            e.events.map((event) => {
-              const sound = item.sounds[event];
+            def.events.map((event) => {
+              const sound = node.sounds[event];
               const label = triggerLabel(event).replace(/^On /, "");
               return (
                 <div key={event} className="flex items-center gap-2">
@@ -467,7 +535,7 @@ export default function StudioInspector({
                     value={sound ?? NONE}
                     onValueChange={(v) => {
                       play(v);
-                      onSound(event, v === NONE ? undefined : v);
+                      actions.setSound(node.id, event, v === NONE ? undefined : v);
                     }}
                     className="min-w-0 flex-1"
                   />
@@ -488,10 +556,16 @@ export default function StudioInspector({
       )}
 
       <div className="flex gap-2">
-        <Button size="sm" variant="secondary" onClick={onDuplicate} className="flex-1">
+        <Button size="sm" variant="secondary" onClick={() => actions.duplicate(node.id)} className="flex-1">
           Duplicate
         </Button>
-        <Button size="sm" variant="ghost" onClick={onRemove} className="flex-1 text-red-500 hover:text-red-600">
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={def.level === "page" && pages.length < 2}
+          onClick={() => actions.remove(node.id)}
+          className="flex-1 text-red-500 hover:text-red-600"
+        >
           Remove
         </Button>
       </div>

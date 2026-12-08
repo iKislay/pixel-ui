@@ -1,78 +1,44 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type DragEvent } from "react";
-import { Box, Component, Frame, Link2, Play, Shapes, Sparkles, Square } from "lucide-react";
+import { useState, type DragEvent, type ReactNode } from "react";
+import { Box, ChevronRight, Component, Image as ImageIcon, LayoutPanelTop, Link2, Play, Square, Type } from "lucide-react";
 import SidebarHeader from "@/components/Sidebar/SidebarHeader";
+import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { ENTRIES, entry, screenName, type StudioEntry, type StudioGroup } from "@/components/studio/catalog";
-import { Live, SOUND_NAMES, play } from "@/components/studio/live";
+import { SOUND_NAMES, play } from "@/components/studio/sound";
 import { Segmented } from "@/components/studio/StudioInspector";
-import type { Selection } from "@/components/studio/StudioCanvas";
-import type { StudioSection } from "@/lib/studio";
+import { Thumb } from "@/components/studio/thumb";
+import type { Drag, Selection } from "@/components/studio/StudioCanvas";
+import { canInsert, find, resolved, type Node, type Spot } from "@/lib/design/node";
+import { DEFINITIONS, FAMILIES, TEXT_STYLE_IDS, TEXT_STYLE_LABELS, definition, type Definition } from "@/lib/design/registry";
 
-export const DRAG = {
-  section: "application/x-studio-section",
-  element: "application/x-studio-element",
-  sound: "application/x-studio-sound",
-};
+type Filter = "all" | "blocks" | "primitives" | "backgrounds" | "styles" | "sounds";
+const FILTERS: Filter[] = ["all", "blocks", "primitives", "backgrounds", "styles", "sounds"];
 
-type Filter = "all" | StudioGroup | "Sounds";
-const FILTERS: Filter[] = ["all", "Sections", "Components", "Primitives", "Sounds"];
-const FILTER_LABELS: Record<string, string> = { all: "All", Sections: "Screens" };
-
-const SCENE_ICONS: Record<string, typeof Box> = { "3D scenes": Box, Ambient: Sparkles, Basic: Square };
+// heavy scenes are drawn as a sign rather than started up in a thumbnail
+const STILL = new Set(["dimension-hero", "gallery-corridor", "poster-sphere", "ascii-jellyfish", "ascii-butterflies"]);
 
 const ROW =
-  "group flex w-full cursor-pointer items-center gap-2 rounded-xl border border-transparent px-3 py-1.5 text-left text-[13.5px] font-medium text-foreground/60 outline-none transition-all duration-150 select-none hover:border-foreground/[0.06] hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 dark:text-zinc-400 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.06] dark:hover:text-zinc-100";
+  "group flex w-full cursor-pointer items-center gap-2 rounded-xl border border-transparent px-3 py-1.5 text-left text-[13px] font-medium text-foreground/60 outline-none transition-all duration-150 select-none hover:border-foreground/[0.06] hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 dark:text-zinc-400 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.06] dark:hover:text-zinc-100";
 
 const ACTIVE = "border-foreground/[0.06] bg-foreground/[0.05] text-foreground dark:border-white/[0.08] dark:bg-white/[0.08] dark:text-zinc-100";
 
 const TILE =
   "group flex cursor-grab flex-col gap-1.5 rounded-2xl p-1 text-left outline-none transition-transform duration-150 select-none focus-visible:ring-1 focus-visible:ring-brand/60 active:cursor-grabbing active:scale-[0.97]";
 
-function Label({ children }: { children: string }) {
-  return (
-    <span className="px-1 pb-2 text-[11px] font-semibold tracking-[0.14em] text-foreground/40 uppercase select-none">{children}</span>
-  );
+function Label({ children }: { children: ReactNode }) {
+  return <span className="px-1 pb-2 text-[11px] font-semibold tracking-[0.14em] text-foreground/40 uppercase select-none">{children}</span>;
 }
 
-// the real component, shrunk to fit its tile and made inert so a click on it means "add"
-function Thumb({ e }: { e: StudioEntry }) {
-  const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-
-  useLayoutEffect(() => {
-    const n = inner.current;
-    if (!n) return;
-    const ro = new ResizeObserver(() => setScale(Math.min(0.75, 100 / n.scrollWidth, 52 / n.scrollHeight)));
-    ro.observe(n);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div inert className="relative h-[72px] overflow-hidden rounded-xl bg-muted/60 transition-colors group-hover:bg-muted">
-      <div
-        ref={inner}
-        style={{ transform: `translate(-50%, -50%) scale(${scale})` }}
-        className="pointer-events-none absolute top-1/2 left-1/2 w-max"
-      >
-        <Live item={{ id: e.id, entry: e.id, props: {}, sounds: {}, links: [] }} />
-      </div>
-    </div>
-  );
-}
-
-function SceneThumb({ e }: { e: StudioEntry }) {
-  const Icon = SCENE_ICONS[e.category] ?? Square;
+function Still({ d }: { d: Definition }) {
+  const Icon = d.level === "background" ? ImageIcon : Box;
   return (
     <div
       className={cn(
-        "grid h-[72px] place-items-center rounded-xl transition-colors",
-        e.category === "3D scenes"
-          ? "bg-[radial-gradient(circle_at_50%_120%,#1d2b4a,#08090a_70%)] text-white/70"
-          : e.category === "Ambient"
-            ? "bg-[radial-gradient(circle_at_50%_0%,rgb(var(--brand-rgb)/0.18),transparent_70%)] bg-muted/60 text-brand"
-            : "bg-muted/60 text-muted-foreground group-hover:bg-muted",
+        "grid h-[72px] place-items-center rounded-xl",
+        d.level === "background"
+          ? "bg-[radial-gradient(circle_at_50%_0%,rgb(var(--brand-rgb)/0.2),transparent_70%)] bg-muted/60 text-brand"
+          : "bg-[radial-gradient(circle_at_50%_120%,#1d2b4a,#08090a_70%)] text-white/70",
       )}
     >
       <Icon className="size-5" strokeWidth={1.6} />
@@ -80,34 +46,63 @@ function SceneThumb({ e }: { e: StudioEntry }) {
   );
 }
 
+function Tile({ d, onAdd, onDrag }: { d: Definition; onAdd: (kind: string) => void; onDrag: (drag: Drag) => void }) {
+  return (
+    // a div, since the live thumbnail inside can hold buttons of its own
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={d.name}
+      draggable
+      title={`${d.description} Click to add, or drag onto the board.`}
+      onClick={() => onAdd(d.kind)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onAdd(d.kind))}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", d.kind);
+        e.dataTransfer.effectAllowed = "copy";
+        onDrag({ kind: d.kind });
+      }}
+      onDragEnd={() => onDrag(null)}
+      className={TILE}
+    >
+      {STILL.has(d.kind) ? <Still d={d} /> : <Thumb kind={d.kind} className="h-[72px]" />}
+      <span className="truncate px-1 text-xs font-medium text-foreground/70 group-hover:text-foreground">{d.name}</span>
+    </div>
+  );
+}
+
 function Assets({
   onAdd,
-  onDragging,
+  onDrag,
+  onTextStyle,
 }: {
-  onAdd: (entryId: string) => void;
-  onDragging: (kind: keyof typeof DRAG | null) => void;
+  onAdd: (kind: string) => void;
+  onDrag: (drag: Drag) => void;
+  onTextStyle: (id: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const q = query.trim().toLowerCase();
+  const show = (f: Filter) => filter === "all" || filter === f;
+  const hit = (...words: (string | undefined)[]) => words.some((w) => w?.toLowerCase().includes(q));
 
-  const start = (e: DragEvent, kind: keyof typeof DRAG, value: string) => {
-    e.dataTransfer.setData(DRAG[kind], value);
-    e.dataTransfer.effectAllowed = "copy";
-    onDragging(kind);
-  };
+  const groups: { label: string; items: Definition[] }[] = [];
+  const blocks = DEFINITIONS.filter((d) => d.level === "block" && hit(d.name, d.category, "block"));
+  if (show("blocks"))
+    for (const category of new Set(blocks.map((d) => d.category)))
+      groups.push({ label: `Blocks · ${category}`, items: blocks.filter((d) => d.category === category) });
+  if (show("primitives"))
+    for (const [id, label] of Object.entries(FAMILIES)) {
+      const items = DEFINITIONS.filter((d) => d.level === "primitive" && d.family === id && hit(d.name, label));
+      if (items.length) groups.push({ label, items });
+    }
+  if (show("backgrounds")) {
+    const items = DEFINITIONS.filter((d) => d.level === "background" && hit(d.name, d.category, "background"));
+    if (items.length) groups.push({ label: "Backgrounds", items });
+  }
 
-  const matches = (e: StudioEntry) =>
-    (filter === "all" || filter === e.group) &&
-    [e.name, e.category, e.group].some((t) => t.toLowerCase().includes(q));
-
-  const groups = (["Sections", "Components", "Primitives"] as StudioGroup[]).flatMap((group) => {
-    const items = ENTRIES.filter((e) => e.group === group && matches(e));
-    const categories = [...new Set(items.map((e) => e.category))];
-    return categories.map((category) => ({ group, category, items: items.filter((e) => e.category === category) }));
-  });
-
-  const sounds = filter === "all" || filter === "Sounds" ? SOUND_NAMES.filter((n) => n.includes(q)) : [];
+  const styles = show("styles") ? TEXT_STYLE_IDS.filter((id) => hit(id, TEXT_STYLE_LABELS[id], "text style")) : [];
+  const sounds = show("sounds") ? SOUND_NAMES.filter((n) => hit(n, "sound")) : [];
 
   return (
     <>
@@ -115,7 +110,7 @@ function Assets({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search screens, components, sounds"
+        placeholder="Search blocks, buttons, sounds"
         aria-label="Search the library"
         className="mt-3 h-10 w-full shrink-0 rounded-full border border-black/[0.06] bg-muted px-4 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-brand/60 dark:border-transparent"
       />
@@ -129,59 +124,74 @@ function Assets({
             aria-checked={filter === f}
             onClick={() => setFilter(f)}
             className={cn(
-              "h-7 cursor-pointer rounded-full px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-brand/60",
+              "h-7 cursor-pointer rounded-full px-2.5 text-xs font-medium capitalize outline-none transition-colors focus-visible:ring-1 focus-visible:ring-brand/60",
               filter === f ? "bg-foreground text-background" : "bg-muted/60 text-muted-foreground hover:text-foreground",
             )}
           >
-            {FILTER_LABELS[f] ?? f}
+            {f === "styles" ? "Text styles" : f}
           </button>
         ))}
       </div>
 
       <div className="no-scrollbar mt-4 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-0.5 pb-6">
-        {groups.map(({ group, category, items }) => (
-          <div key={`${group}-${category}`} className="flex flex-col">
-            <Label>{filter === "all" ? `${FILTER_LABELS[group] ?? group} · ${category}` : category}</Label>
+        {groups.map((g) => (
+          <div key={g.label} className="flex flex-col">
+            <Label>{g.label}</Label>
             <div className="grid grid-cols-2 gap-1.5">
-              {items.map((item) => (
-                // a div, since the live thumbnail inside can hold buttons of its own
-                <div
-                  key={item.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={item.name}
-                  draggable
-                  title={`${item.description} Click to add, or drag onto the board.`}
-                  onClick={() => onAdd(item.id)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onAdd(item.id))}
-                  onDragStart={(e) => start(e, item.kind, item.id)}
-                  onDragEnd={() => onDragging(null)}
-                  className={TILE}
-                >
-                  {item.kind === "section" ? <SceneThumb e={item} /> : <Thumb e={item} />}
-                  <span className="truncate px-1 text-xs font-medium text-foreground/70 group-hover:text-foreground">{item.name}</span>
-                </div>
+              {g.items.map((d) => (
+                <Tile key={d.kind} d={d} onAdd={onAdd} onDrag={onDrag} />
               ))}
             </div>
           </div>
         ))}
 
-        {(filter === "all" || filter === "Sounds") && (
+        {styles.length > 0 && (
+          <div className="flex flex-col">
+            <Label>Text styles</Label>
+            <p className="px-1 pb-2 text-xs leading-relaxed text-muted-foreground">Click to apply to the selected text, or drop on any text.</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {styles.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  draggable
+                  onClick={() => onTextStyle(id)}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("text/plain", id);
+                    onDrag({ textStyle: id });
+                  }}
+                  onDragEnd={() => onDrag(null)}
+                  className="flex h-16 cursor-grab flex-col items-center justify-center gap-1 rounded-xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-1 focus-visible:ring-brand/60 active:cursor-grabbing"
+                >
+                  <span style={TEXT_STYLES[id as TextStyle]} className="text-xl">
+                    Aa
+                  </span>
+                  <span className="text-[10px] font-medium text-muted-foreground">{TEXT_STYLE_LABELS[id]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {show("sounds") && (
           <div className="flex flex-col">
             <Label>Sounds</Label>
             {!SOUND_NAMES.length ? (
               <p className="px-1 text-xs leading-relaxed text-muted-foreground">Sounds load from the Pro repo, which is not in this build.</p>
             ) : (
               <>
-                <p className="px-1 pb-2 text-xs leading-relaxed text-muted-foreground">Drop one on an element to set its main sound.</p>
+                <p className="px-1 pb-2 text-xs leading-relaxed text-muted-foreground">Drop one on anything to set its main sound.</p>
                 <ul className="grid grid-cols-2 gap-0.5">
                   {sounds.map((name) => (
                     <li
                       key={name}
                       draggable
-                      onDragStart={(e) => start(e, "sound", name)}
-                      onDragEnd={() => onDragging(null)}
-                      className={cn(ROW, "cursor-grab gap-1.5 px-2 text-[13px] active:cursor-grabbing")}
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", name);
+                        onDrag({ sound: name });
+                      }}
+                      onDragEnd={() => onDrag(null)}
+                      className={cn(ROW, "cursor-grab gap-1.5 px-2 active:cursor-grabbing")}
                     >
                       <button
                         type="button"
@@ -200,7 +210,7 @@ function Assets({
           </div>
         )}
 
-        {!groups.length && !sounds.length && (
+        {!groups.length && !styles.length && !sounds.length && (
           <p className="px-1 text-xs text-muted-foreground">Nothing matches &ldquo;{query}&rdquo;.</p>
         )}
       </div>
@@ -208,69 +218,137 @@ function Assets({
   );
 }
 
-function Layers({
-  sections,
+const ICONS: Record<string, typeof Box> = { page: LayoutPanelTop, block: Box, background: ImageIcon, primitive: Component };
+
+const LAYER = "application/x-studio-layer";
+
+// one node and what sits in its slots; rows drag to restructure, landing only where a slot takes them
+function Layer({
+  root,
+  node,
+  depth,
   selection,
   onSelect,
+  onMove,
 }: {
-  sections: StudioSection[];
+  root: Node;
+  node: Node;
+  depth: number;
   selection: Selection;
-  onSelect: (selection: Selection) => void;
+  onSelect: (id: string) => void;
+  onMove: (id: string, spot: Spot) => void;
 }) {
-  if (!sections.length) {
-    return <p className="mt-4 px-1 text-xs leading-relaxed text-muted-foreground">Screens and what is on them show up here.</p>;
-  }
+  const [open, setOpen] = useState(true);
+  const [over, setOver] = useState<"before" | "after" | null>(null);
+  const def = definition(node.kind);
+  if (!def) return null;
+  const at = find(root, node.id);
+  const filled = def.slots.filter((s) => node.slots[s.name]?.length);
+  const Icon = def.kind === "text" ? Type : (ICONS[def.level] ?? Square);
+  const label = def.level === "page" ? String(node.props.name ?? "Page") : def.name;
+  const detail = def.level === "primitive" ? String(resolved(node).content ?? resolved(node).label ?? "") : "";
+
+  const spotFor = (e: DragEvent, id: string): Spot | null => {
+    if (!at?.parent || !at.slot) return null;
+    const box = e.currentTarget.getBoundingClientRect();
+    const after = e.clientY > box.top + box.height / 2;
+    const kind = find(root, id)?.node.kind;
+    if (!kind || !canInsert(root, at.parent.id, at.slot, kind, id)) return null;
+    return { parent: at.parent.id, slot: at.slot, index: at.index + (after ? 1 : 0) };
+  };
 
   return (
-    <ul className="no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-6">
-      {sections.map((s) => (
-        <li key={s.id}>
-          <button
-            type="button"
-            onClick={() => onSelect({ section: s.id })}
-            className={cn(ROW, "font-semibold", selection?.section === s.id && !selection.element && ACTIVE)}
-          >
-            <Frame className="size-3.5 shrink-0 text-foreground/40" />
-            <span className="min-w-0 flex-1 truncate">{screenName(s, sections)}</span>
-            {s.links.length > 0 && <Link2 aria-label="Has interactions" className="size-3.5 shrink-0 text-brand" />}
-          </button>
-          <ul className="flex flex-col gap-0.5">
-            {s.elements.map((el) => {
-              const e = entry(el.entry);
-              const Icon = e?.group === "Components" ? Shapes : Component;
-              return (
-                <li key={el.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelect({ section: s.id, element: el.id })}
-                    className={cn(ROW, "pl-8 text-[13px]", selection?.element === el.id && ACTIVE)}
-                  >
-                    <Icon className="size-3.5 shrink-0 text-foreground/40" />
-                    <span className="min-w-0 flex-1 truncate">{e?.name}</span>
-                    {el.links.length > 0 && <Link2 aria-label="Has interactions" className="size-3.5 shrink-0 text-brand" />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      ))}
-    </ul>
+    <li>
+      <div
+        draggable={def.level !== "page"}
+        onDragStart={(e) => {
+          e.stopPropagation();
+          e.dataTransfer.setData(LAYER, node.id);
+          e.dataTransfer.effectAllowed = "move";
+        }}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes(LAYER)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const box = e.currentTarget.getBoundingClientRect();
+          setOver(e.clientY > box.top + box.height / 2 ? "after" : "before");
+        }}
+        onDragLeave={() => setOver(null)}
+        onDrop={(e) => {
+          setOver(null);
+          const id = e.dataTransfer.getData(LAYER);
+          const spot = id && id !== node.id ? spotFor(e, id) : null;
+          if (!spot) return;
+          e.preventDefault();
+          e.stopPropagation();
+          onMove(id, spot);
+        }}
+        style={{ paddingLeft: 8 + depth * 14 }}
+        className={cn(
+          ROW,
+          "relative gap-1.5 pr-2",
+          selection?.id === node.id && ACTIVE,
+          def.level === "page" && "font-semibold",
+          over === "before" && "shadow-[inset_0_2px_0_var(--brand)]",
+          over === "after" && "shadow-[inset_0_-2px_0_var(--brand)]",
+        )}
+      >
+        <button
+          type="button"
+          aria-label={open ? `Collapse ${label}` : `Expand ${label}`}
+          onClick={() => setOpen(!open)}
+          className={cn("grid size-4 shrink-0 cursor-pointer place-items-center rounded text-foreground/40", !filled.length && "invisible")}
+        >
+          <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} />
+        </button>
+        <button type="button" onClick={() => onSelect(node.id)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 outline-none">
+          <Icon className="size-3.5 shrink-0 text-foreground/40" />
+          <span className="shrink-0 truncate">{label}</span>
+          {detail && <span className="min-w-0 truncate text-foreground/35">{detail}</span>}
+        </button>
+        {node.links.length > 0 && <Link2 aria-label="Has interactions" className="size-3.5 shrink-0 text-brand" />}
+      </div>
+      {open && filled.length > 0 && (
+        <ul className="flex flex-col gap-0.5">
+          {filled.map((slot) => (
+            <li key={slot.name}>
+              {filled.length > 1 && (
+                <span
+                  style={{ paddingLeft: 30 + depth * 14 }}
+                  className="block py-0.5 text-[10px] font-semibold tracking-[0.12em] text-foreground/30 uppercase select-none"
+                >
+                  {slot.label}
+                </span>
+              )}
+              <ul className="flex flex-col gap-0.5">
+                {node.slots[slot.name].map((kid) => (
+                  <Layer key={kid.id} root={root} node={kid} depth={depth + 1} selection={selection} onSelect={onSelect} onMove={onMove} />
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
 export default function StudioLibrary({
-  sections,
+  root,
   selection,
   onSelect,
   onAdd,
-  onDragging,
+  onDrag,
+  onTextStyle,
+  onMove,
 }: {
-  sections: StudioSection[];
+  root: Node;
   selection: Selection;
-  onSelect: (selection: Selection) => void;
-  onAdd: (entryId: string) => void;
-  onDragging: (kind: keyof typeof DRAG | null) => void;
+  onSelect: (id: string) => void;
+  onAdd: (kind: string) => void;
+  onDrag: (drag: Drag) => void;
+  onTextStyle: (id: string) => void;
+  onMove: (id: string, spot: Spot) => void;
 }) {
   const [tab, setTab] = useState("assets");
 
@@ -286,9 +364,13 @@ export default function StudioLibrary({
       </div>
 
       {tab === "assets" ? (
-        <Assets onAdd={onAdd} onDragging={onDragging} />
+        <Assets onAdd={onAdd} onDrag={onDrag} onTextStyle={onTextStyle} />
       ) : (
-        <Layers sections={sections} selection={selection} onSelect={onSelect} />
+        <ul className="no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-6">
+          {(root.slots.pages ?? []).map((page) => (
+            <Layer key={page.id} root={root} node={page} depth={0} selection={selection} onSelect={onSelect} onMove={onMove} />
+          ))}
+        </ul>
       )}
     </div>
   );

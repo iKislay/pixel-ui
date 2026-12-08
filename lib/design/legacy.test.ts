@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parsePage, reverse, withoutSection, type StudioLink, type StudioSection } from "@/lib/studio";
+import { reverse } from "@/lib/design/interaction";
+import { parsePage, type StudioLink, type StudioSection } from "@/lib/design/legacy";
 
 const link = (id: string, to: string, trigger = "press"): StudioLink => ({
   id,
@@ -99,19 +100,6 @@ describe("parsePage", () => {
 
   it("returns an empty page for anything that is not a list", () => {
     expect(parsePage({ id: "s" }, known)).toEqual([]);
-  });
-});
-
-describe("withoutSection", () => {
-  it("removes the screen and every link that led to it", () => {
-    const page = [
-      section("a", { links: [link("1", "b"), link("2", "back")], elements: [{ ...section("e"), x: 0, y: 0, links: [link("3", "b")] }] }),
-      section("b"),
-    ];
-    const [a, ...rest] = withoutSection(page, "b");
-    expect(rest).toEqual([]);
-    expect(a.links.map((l) => l.id)).toEqual(["2"]);
-    expect(a.elements[0].links).toEqual([]);
   });
 });
 
