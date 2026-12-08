@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { sectionFor } from "@/lib/sections";
 import { PIXEL_PETAL } from "@/components/logos";
-import { charAlpha, SKYLINE } from "@/lib/ascii";
 import {
   activeComponent,
   CATEGORY_LABELS,
@@ -24,19 +23,12 @@ const fonts = Promise.all([
   font("GeistMono-Regular.ttf"),
 ]);
 
-const SKYLINE_RUNS = SKYLINE.map((line) => {
-  const runs: { text: string; alpha: number }[] = [];
-  for (const char of line) {
-    const last = runs.at(-1);
-    const alpha = char === " " ? (last?.alpha ?? 0) : charAlpha(char);
-    if (last?.alpha === alpha) last.text += char;
-    else runs.push({ text: char, alpha });
-  }
-  return runs;
-});
+// prerendered by scripts/og-skyline.mjs: laying out its glyphs per image is the slow part
+const skyline = readFile(join(process.cwd(), "assets/og/skyline.png")).then(
+  (png) => `data:image/png;base64,${png.toString("base64")}`,
+);
 
 const CARD_INSET = 28;
-const SKYLINE_FONT = (size.width - CARD_INSET * 2 - 2) / SKYLINE[0].length / 0.6;
 
 function Mark({ size, color }: { size: number; color: string }) {
   return (
@@ -68,7 +60,7 @@ export async function ogImage({
   description,
   pills = [],
 }: OgContent) {
-  const [serif, serifItalic, sans, sansBold, mono] = await fonts;
+  const [[serif, serifItalic, sans, sansBold, mono], skylineSrc] = await Promise.all([fonts, skyline]);
 
   return new ImageResponse(
     (
@@ -195,6 +187,7 @@ export async function ogImage({
             )}
           </div>
 
+          {/* satori ignores the card's rounded clip for img, so this box repeats it */}
           <div
             style={{
               position: "absolute",
@@ -202,27 +195,13 @@ export async function ogImage({
               right: 0,
               bottom: 0,
               display: "flex",
-              flexDirection: "column",
-              fontFamily: "Geist Mono",
-              fontSize: SKYLINE_FONT,
-              lineHeight: `${SKYLINE_FONT * 0.78}px`,
+              height: 112,
+              overflow: "hidden",
+              borderRadius: "0 0 35px 35px",
             }}
           >
-            {SKYLINE_RUNS.map((runs, row) => (
-              <div key={row} style={{ display: "flex" }}>
-                {runs.map((run, index) => (
-                  <span
-                    key={index}
-                    style={{
-                      whiteSpace: "pre",
-                      color: `rgba(255,255,255,${run.alpha})`,
-                    }}
-                  >
-                    {run.text}
-                  </span>
-                ))}
-              </div>
-            ))}
+            {/* eslint-disable-next-line @next/next/no-img-element -- satori renders plain img only */}
+            <img src={skylineSrc} alt="" width={1142} height={112} style={{ marginTop: 3 }} />
           </div>
         </div>
       </div>

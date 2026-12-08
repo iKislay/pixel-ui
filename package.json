@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/pro.mjs && shadcn build && next build",
     "registry:build": "shadcn build",
+    "og:skyline": "node scripts/og-skyline.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run --project unit",
