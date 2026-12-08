@@ -3,9 +3,11 @@
 @source "../pro/**/*.tsx";
 
 
-@custom-variant dark (&:is(.dark *));
+/* a studio page can pin its own scheme; the light pin sits in :where so dark utilities keep their specificity */
+@custom-variant dark (&:is(.dark *, [data-scheme="dark"] *):not(:where([data-scheme="light"] *)));
 
-:root {
+:root,
+[data-scheme="light"] {
   --background: #ffffff;
   --foreground: #282a30;
   --card: #f4f5f8;
@@ -79,7 +81,8 @@
     inset 0 -1px 2px 0 rgb(0 0 0 / 0.04);
 }
 
-.dark {
+.dark,
+[data-scheme="dark"] {
   --background: #08090a;
   --foreground: #f7f8f8;
   --card: #0f1011;

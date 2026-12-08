@@ -14,6 +14,7 @@ export type PropDef =
   // one item per line, kept as a single string so every value stays a plain scalar
   | { kind: "list"; name: string; label: string; hint?: string; default: string }
   | { kind: "toggle"; name: string; label: string; default: boolean }
+  | { kind: "color"; name: string; label: string; default: string }
   | { kind: "range"; name: string; label: string; min: number; max: number; step: number; default: number }
   // a reference to a shared text style, so a new style shows up in every slot at once
   | { kind: "text-style"; name: string; label: string; default: string };
@@ -119,6 +120,7 @@ const range = (name: string, label: string, min: number, max: number, value: num
   step,
   default: value,
 });
+const color = (name: string, label: string, value: string): PropDef => ({ kind: "color", name, label, default: value });
 const textStyle = (name: string, label: string, value: string): PropDef => ({ kind: "text-style", name, label, default: value });
 
 const feedbackEvents = (href: string) =>
@@ -156,7 +158,13 @@ export const DEFINITIONS: Definition[] = [
     category: "Templates",
     name: "Template",
     description: "A whole website: its pages and the look they share.",
-    props: [text("name", "Name", "Untitled")],
+    // the theme every page inherits
+    props: [
+      text("name", "Name", "Untitled"),
+      pick("scheme", "Appearance", ["auto", "light", "dark"]),
+      color("accent", "Accent", "#4785ff"),
+      range("radius", "Corner radius", 0, 24, 6),
+    ],
     slots: [{ name: "pages", label: "Pages", accepts: ["level:page"], layout: "stack" }],
   }),
   def({

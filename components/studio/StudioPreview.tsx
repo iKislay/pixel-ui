@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, type Transition as Timing } 
 import { ChevronLeft, ChevronRight, Monitor, RotateCcw, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
+import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
 import { BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
 import type { Node } from "@/lib/design/node";
@@ -90,6 +91,7 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
   const pages = root.slots.pages ?? [];
   const first = pages.find((p) => p.id === start) ?? pages[0];
   const [phone, setPhone] = useState(false);
+  const look = theme(root);
   const [flash, setFlash] = useState(false);
   const [stack, setStack] = useState([{ id: first.id, move: INSTANT }]);
   const [move, setMove] = useState(INSTANT);
@@ -174,9 +176,10 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
     >
       {/* shortcut: the phone frame narrows the page but media queries still see the real window, move to an iframe when that matters */}
       <div
-        style={{ "--screen": phone ? "min(844px, calc(100svh - 9rem))" : "100svh" } as CSSProperties}
+        data-scheme={look["data-scheme"]}
+        style={{ ...look.style, "--screen": phone ? "min(844px, calc(100svh - 9rem))" : "100svh" } as CSSProperties}
         className={cn(
-          "relative h-[var(--screen)] overflow-hidden bg-background",
+          "relative h-[var(--screen)] overflow-hidden bg-background text-foreground",
           phone ? "w-[390px] max-w-full rounded-[45px] shadow-xl ring-1 ring-foreground/10" : "w-full",
         )}
       >

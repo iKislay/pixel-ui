@@ -16,6 +16,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpLeft, Copy, GripVerti
 import { cn } from "@/lib/utils";
 import { triggerLabel } from "@/components/studio/labels";
 import { play } from "@/components/studio/sound";
+import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
 import { BACK } from "@/lib/design/interaction";
 import { dropSpot, find, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
@@ -375,6 +376,7 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
   const [renaming, setRenaming] = useState(false);
   const selected = b.selection?.id === page.id;
   const name = String(page.props.name ?? "Page");
+  const look = theme(b.root);
 
   return (
     <div className="absolute top-0" style={{ left: frameX(index), width: W }}>
@@ -451,9 +453,10 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
 
       <div
         data-frame={page.id}
-        style={{ "--screen": `${SCREEN}px` } as CSSProperties}
+        data-scheme={look["data-scheme"]}
+        style={{ ...look.style, "--screen": `${SCREEN}px` } as CSSProperties}
         className={cn(
-          "relative overflow-hidden rounded-[18px] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)] outline-offset-4 [outline-width:calc(2px/var(--z))]",
+          "relative overflow-hidden rounded-[18px] bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)] outline-offset-4 [outline-width:calc(2px/var(--z))]",
           selected ? "outline-solid outline-brand" : "outline-solid outline-transparent",
         )}
       >
