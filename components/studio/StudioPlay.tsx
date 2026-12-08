@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import StudioPlayer from "@/components/studio/StudioPlayer";
 import { parseDoc, STORE } from "@/lib/design/doc";
+import { unpack } from "@/lib/design/share";
 import type { Node } from "@/lib/design/node";
 import { sizeFor } from "@/lib/design/responsive";
 
 type Loaded = { root: Node; start?: string };
 
 const embedded = () => window.parent !== window;
+const shared = () => window.location.hash.match(/^#site=([\w-]+)$/)?.[1];
 
 function saved(): Loaded {
   try {
@@ -18,9 +20,14 @@ function saved(): Loaded {
   }
 }
 
-// the player on its own page: inside the studio's preview it asks the studio for the site, otherwise it plays the saved one
+// the player on its own page: a shared link carries its site, the studio's preview hands it one, otherwise it plays the saved one
 export default function StudioPlay() {
-  const [doc, setDoc] = useState<Loaded | null>(() => (embedded() ? null : saved()));
+  const [doc, setDoc] = useState<Loaded | null>(() => (embedded() || shared() ? null : saved()));
+
+  useEffect(() => {
+    const code = shared();
+    if (code && !embedded()) unpack(code).then(({ root }) => setDoc({ root }));
+  }, []);
   const [size, setSize] = useState(() => sizeFor(window.innerWidth));
 
   useEffect(() => {
