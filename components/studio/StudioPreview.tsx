@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
-import { BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
-import type { Node } from "@/lib/design/node";
+import { actionOf, BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
+import { find, resolved, type Node } from "@/lib/design/node";
 
 export type Move = { transition: Transition; duration: number; easing: Easing };
 
@@ -59,15 +59,21 @@ const PILL_BUTTON =
 
 const PILL = "flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg backdrop-blur";
 
-const Play = createContext<{ flash: boolean; fire: (node: Node, event: string) => void }>({ flash: false, fire: () => {} });
+type PlayState = { flash: boolean; fire: (node: Node, event: string) => void; shown: (node: Node) => boolean };
+const Play = createContext<PlayState>({ flash: false, fire: () => {}, shown: () => true });
+
+const SHAKE = [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
 // in play, anything with an interaction answers a tap and lights up when the visitor clicks somewhere dead
 function PlayChrome({ node, def, className, style, children }: ChromeProps) {
   const p = useContext(Play);
   const hot = node.links.length > 0;
+  const shown = p.shown(node);
   return (
     <div
+      data-play={node.id}
       data-hotspot={hot ? "" : undefined}
+      aria-hidden={!shown || undefined}
       style={style}
       onClick={(e) => {
         if (def.level !== "primitive") return;
@@ -76,7 +82,8 @@ function PlayChrome({ node, def, className, style, children }: ChromeProps) {
       }}
       className={cn(
         className,
-        "outline-2 transition-[outline-color] duration-300",
+        "outline-2 transition-[outline-color,opacity,scale] duration-300",
+        !shown && "pointer-events-none scale-95 opacity-0",
         def.level === "primitive" ? "rounded-xl outline-offset-4" : "-outline-offset-2",
         p.flash && hot ? "outline-brand/70" : "outline-transparent",
       )}
@@ -95,6 +102,10 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
   const [flash, setFlash] = useState(false);
   const [stack, setStack] = useState([{ id: first.id, move: INSTANT }]);
   const [move, setMove] = useState(INSTANT);
+  // a page shown on top of the current one, closed by close, back or a click outside it
+  const [overlay, setOverlay] = useState<string | null>(null);
+  // elements shown or hidden by an interaction, over what they start as
+  const [visible, setVisible] = useState<Record<string, boolean>>({});
   const timers = useRef<number[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -104,7 +115,26 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
 
   const show = (m: Move) => setMove(reduced && m.transition !== "instant" ? { ...STEP, duration: 200 } : m);
 
+  const shown = (node: Node) => visible[node.id] ?? !resolved(node).hidden;
+
+  const act = (link: Interaction) => {
+    const action = actionOf(link);
+    const el = panelRef.current?.querySelector<HTMLElement>(`[data-play="${link.to}"]`);
+    if (action === "overlay") return pages.some((p) => p.id === link.to) && setOverlay(link.to);
+    if (action === "close" || (link.to === BACK && overlay)) return setOverlay(null);
+    if (action === "scroll") return el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (action === "shake") return !reduced && el?.animate(SHAKE, { duration: 420, easing: "ease-out" });
+    if (action === "show" || action === "hide" || action === "toggle") {
+      const target = find(root, link.to)?.node;
+      if (!target) return;
+      return setVisible((v) => ({ ...v, [link.to]: action === "toggle" ? !(v[link.to] ?? !resolved(target).hidden) : action === "show" }));
+    }
+    setOverlay(null);
+    go(link);
+  };
+
   const go = (link: Pick<Interaction, "to"> & Move) => {
+    setVisible({});
     if (link.to === BACK) {
       if (stack.length < 2) return;
       const last = stack.at(-1)!.move;
@@ -117,13 +147,15 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
     setStack([...stack, { id: link.to, move: link }]);
   };
 
-  const run = (link: Interaction) => timers.current.push(window.setTimeout(() => go(link), link.delay));
+  const run = (link: Interaction) => timers.current.push(window.setTimeout(() => act(link), link.delay));
 
+  // one event can do several things at once, like shake and play a sound
   const fire = (node: Node, event: string) => {
     play(node.sounds[event]);
-    const link = node.links.find((l) => l.trigger === event);
-    if (link) run(link);
+    node.links.filter((l) => l.trigger === event).forEach(run);
   };
+
+  const overlayPage = pages.find((p) => p.id === overlay);
 
   // leaving a page cancels whatever it had scheduled, then the new one starts its own timers
   useEffect(() => {
@@ -183,24 +215,51 @@ export default function StudioPreview({ root, start, onOpenChange }: { root: Nod
           phone ? "w-[390px] max-w-full rounded-[45px] shadow-xl ring-1 ring-foreground/10" : "w-full",
         )}
       >
-        <AnimatePresence initial={false} custom={move}>
-          <motion.div
-            key={`${current.id}-${stack.length}`}
-            custom={move}
-            variants={SCREEN}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
-            className="no-scrollbar absolute inset-0 overflow-y-auto"
-          >
-            <Play.Provider value={{ flash, fire }}>
-              <ViewProvider value={{ Chrome: PlayChrome, fire }}>
+        <Play.Provider value={{ flash, fire, shown }}>
+          <ViewProvider value={{ Chrome: PlayChrome, fire }}>
+            <AnimatePresence initial={false} custom={move}>
+              <motion.div
+                key={`${current.id}-${stack.length}`}
+                custom={move}
+                variants={SCREEN}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
+                className="no-scrollbar absolute inset-0 overflow-y-auto"
+              >
                 <NodeView node={current} />
-              </ViewProvider>
-            </Play.Provider>
-          </motion.div>
-        </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {overlayPage && (
+                <motion.div
+                  key={overlayPage.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.2 }}
+                  onClick={(e) => e.target === e.currentTarget && setOverlay(null)}
+                  className="absolute inset-0 z-20 grid place-items-center bg-black/40 p-6 backdrop-blur-sm"
+                >
+                  <motion.div
+                    role="dialog"
+                    aria-label={String(overlayPage.props.name ?? "Overlay")}
+                    initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 12 }}
+                    transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0.2, duration: 0.4 }}
+                    style={{ "--screen": "min(480px, 70svh)" } as CSSProperties}
+                    className="no-scrollbar relative max-h-full w-[min(640px,100%)] overflow-y-auto rounded-3xl bg-background shadow-2xl ring-1 ring-foreground/10"
+                  >
+                    <NodeView node={overlayPage} />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </ViewProvider>
+        </Play.Provider>
       </div>
 
       <div className={cn(PILL, "fixed top-4 right-4 z-30")}>
