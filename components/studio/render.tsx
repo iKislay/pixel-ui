@@ -293,7 +293,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   card: ({ props, slot }) => (
     <Card
       spotlight={props.spotlight === true}
-      className={cn("w-80 text-left", props.look === "outline" && "bg-background shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_12px_40px_-16px_rgb(0_0_0/0.18)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]")}
+      className={cn(props.size === "lg" ? "w-96" : "w-80", "text-left", props.look === "outline" && "bg-background shadow-[0_0_0_1px_rgb(0_0_0/0.08),0_12px_40px_-16px_rgb(0_0_0/0.18)] dark:shadow-[0_0_0_1px_rgb(255_255_255/0.1)]")}
     >
       {slot("title")}
       <div className="flex flex-col gap-3 empty:hidden">{slot("body")}</div>

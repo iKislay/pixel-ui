@@ -373,7 +373,7 @@ export const DEFINITIONS: Definition[] = [
 
   def({
     ...primitive("card", "card", "Cards"),
-    props: [pick("look", "Look", ["filled", "outline"]), toggle("spotlight", "Spotlight", true)],
+    props: [pick("look", "Look", ["filled", "outline"]), pick("size", "Width", ["md", "lg"]), toggle("spotlight", "Spotlight", true)],
     slots: [
       { name: "title", label: "Title", accepts: ["text"], max: 1, layout: "single" },
       { name: "body", label: "Body", accepts: ["level:primitive"], layout: "stack" },
