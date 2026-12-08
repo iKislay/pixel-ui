@@ -736,6 +736,24 @@
       ]
     },
     {
+      "name": "provider-button",
+      "type": "registry:ui",
+      "title": "Provider Button",
+      "description": "An outlined pill that carries a sign in provider's own mark.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/provider-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",

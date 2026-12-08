@@ -145,6 +145,36 @@ export function Demo() {
   )
 }`,
   }),
+  primitive("provider-button", {
+    name: "Provider Button",
+    category: "buttons",
+    released: "2026-12-09",
+    description: "An outlined pill that carries a sign in provider's own mark.",
+    interaction:
+      "Hover and the mark tilts up a little; press and the pill squashes under your finger. It reads as a quiet secondary choice next to a primary button. Honors prefers-reduced-motion: no tilt and no squash.",
+    props: [
+      {
+        name: "provider",
+        type: '"google" | "github" | "gmail" | "outlook"',
+        required: true,
+        options: ["google", "github", "gmail", "outlook"],
+        description: "Whose mark to show. The label defaults to its name.",
+      },
+      { name: "children", type: "ReactNode", description: "The label, for example Continue with Google." },
+      feedbackProp('"press"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { ProviderButton } from "@/components/ui/provider-button"
+
+export function Demo() {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <ProviderButton provider="google" onClick={() => signIn("google")} />
+      <ProviderButton provider="github" onClick={() => signIn("github")} />
+    </div>
+  )
+}`,
+  }),
   primitive("input", {
     name: "Input",
     category: "inputs",

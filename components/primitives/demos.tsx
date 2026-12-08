@@ -65,6 +65,7 @@ import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toolbar, ToolbarButton, ToolbarInput, ToolbarSeparator } from "@/components/ui/toolbar";
+import { ProviderButton } from "@/components/ui/provider-button";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -473,6 +474,17 @@ function SeparatorDemo() {
   );
 }
 
+function ProviderButtonDemo() {
+  return (
+    <div className="grid w-full max-w-xs grid-cols-2 gap-2">
+      <ProviderButton provider="google" />
+      <ProviderButton provider="github" />
+      <ProviderButton provider="gmail">Open Gmail</ProviderButton>
+      <ProviderButton provider="outlook">Open Outlook</ProviderButton>
+    </div>
+  );
+}
+
 function ProgressDemo() {
   const [value, setValue] = useState(32);
 
@@ -729,6 +741,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "progress": ProgressDemo,
   "skeleton": SkeletonDemo,
   "toolbar": ToolbarDemo,
+  "provider-button": ProviderButtonDemo,
 };
 
 // demos too large for a gallery card get a smaller stand-in there
