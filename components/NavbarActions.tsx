@@ -1,5 +1,6 @@
 "use client";
 
+import AccountMenu from "@/components/auth/AccountMenu";
 import ThemeToggle from "@/components/ThemeToggle";
 import Tooltip from "@/components/Tooltip";
 import { useStarCount } from "@/lib/use-star-count";
@@ -64,6 +65,8 @@ export function NavbarActions({
         <Tooltip label="Toggle theme" align="start">
           <ThemeToggle className="flex size-7 items-center justify-center rounded-full bg-popover p-1 text-foreground/80 hover:text-foreground [&_svg]:size-4" />
         </Tooltip>
+
+        <AccountMenu size="xs" className="size-7" />
       </div>
     );
   }
@@ -102,6 +105,8 @@ export function NavbarActions({
           "flex h-12 w-12 items-center justify-center p-0 text-foreground/80 hover:bg-black/[0.04] hover:text-foreground active:bg-black/[0.08] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white dark:active:bg-white/15 [&_svg]:h-6 [&_svg]:w-6",
         )}
       />
+
+      <AccountMenu size="md" className={cn(pill, inPill, "size-12")} />
     </div>
   );
 }

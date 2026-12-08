@@ -247,6 +247,14 @@ export default async function PricingPage({
                 </section>
               ))}
             </div>
+
+            <p className="text-[15px] text-muted-foreground">
+              Already have Pro?{" "}
+              <Link href="/sign-in?next=/pricing" className={LINK}>
+                Sign in with Google
+              </Link>{" "}
+              so we can recognise it.
+            </p>
           </div>
         </PageSection>
 
