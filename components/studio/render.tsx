@@ -14,6 +14,7 @@ import { Disclosure } from "@/components/ui/disclosure";
 import { FileCard } from "@/components/ui/file-card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { ListItem } from "@/components/ui/list-item";
+import { MonthCalendar } from "@/components/ui/month-calendar";
 import { NavItem } from "@/components/ui/nav-item";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedBar } from "@/components/ui/segmented-bar";
@@ -37,7 +38,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { ALIGN, CANVAS_HEIGHT, frameClass, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, TEXT_SIZES } from "@/lib/design/classes";
+import { ALIGN, CANVAS_HEIGHT, frameClass, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, TEXT_SIZES, dayEvents } from "@/lib/design/classes";
 import { ICONS } from "@/lib/design/icons";
 import { runs } from "@/lib/design/markup";
 import type { Node } from "@/lib/design/node";
@@ -433,6 +434,16 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     <IconTile label={s(props.label) || "Button"} tone={s(props.tone) as "neutral"} size={s(props.size) as "sm"} onFeedback={fire}>
       {glyph(props.icon)}
     </IconTile>
+  ),
+  "month-calendar": ({ props, fire }) => (
+    <MonthCalendar
+      key={n(props.today)}
+      year={n(props.year)}
+      month={n(props.month)}
+      today={n(props.today) || undefined}
+      events={dayEvents(props.events)}
+      onFeedback={fire}
+    />
   ),
   "segmented-bar": ({ props }) => <SegmentedBar label={s(props.label)} data={parts(props.parts)} legend={props.legend === true} />,
   group: ({ props, slot }) =>

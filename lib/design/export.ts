@@ -2,7 +2,7 @@ import { theme } from "@/components/studio/theme";
 import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { backgrounds } from "@/lib/backgrounds";
 import { components, installCommand } from "@/lib/components";
-import { ALIGN, CANVAS_HEIGHT, frameClass, frameSize, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, sitting, TEXT_SIZES } from "@/lib/design/classes";
+import { ALIGN, CANVAS_HEIGHT, frameClass, frameSize, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, sitting, TEXT_SIZES, dayEvents } from "@/lib/design/classes";
 import { ICONS } from "@/lib/design/icons";
 import { charts } from "@/lib/charts";
 import { actionOf, BACK, type Interaction } from "@/lib/design/interaction";
@@ -29,6 +29,7 @@ const IMPORTS: Record<string, string> = {
   "file-card": "FileCard",
   "icon-tile": "IconTile",
   "list-item": "ListItem",
+  "month-calendar": "MonthCalendar",
   "nav-item": "NavItem",
   "search-field": "SearchField",
   "segmented-bar": "SegmentedBar",
@@ -315,6 +316,14 @@ export function exportCode(root: Node): string | null {
           [`label={${q(s(p.label) || "Button")}}`, attr("tone", p.tone), attr("size", p.size), feedback(node)],
           glyph(p.icon),
         );
+      case "month-calendar":
+        return el(need("month-calendar"), [
+          `year={${num(p.year)}}`,
+          `month={${num(p.month)}}`,
+          num(p.today) > 0 && `today={${num(p.today)}}`,
+          attr("events", dayEvents(p.events)),
+          feedback(node),
+        ]);
       case "segmented-bar":
         return el(need("segmented-bar"), [`label={${q(s(p.label))}}`, attr("data", parts(p.parts)), `legend={${p.legend === true}}`]);
       case "group":

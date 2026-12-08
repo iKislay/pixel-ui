@@ -514,6 +514,16 @@ export const DEFINITIONS: Definition[] = [
     props: [text("name", "File name", "Documents.pdf"), text("size", "Size", "2.8 MB")],
   }),
   def({
+    ...primitive("month-calendar", "display", "Display"),
+    stretch: true,
+    props: [
+      range("year", "Year", 2024, 2035, 2026),
+      range("month", "Month", 1, 12, 12),
+      range("today", "Today, 0 is none", 0, 31, 9),
+      list("events", "Events", ["13: Client review", "18: Offsite"], "Day: title"),
+    ],
+  }),
+  def({
     kind: "segmented-bar",
     level: "primitive",
     family: "display",

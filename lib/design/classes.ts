@@ -103,6 +103,13 @@ export const parts = (v: Value | undefined) =>
     return { label: label.trim(), value: Number(value) || 0 };
   });
 
+// "13: Client meeting" lines
+export const dayEvents = (v: Value | undefined) =>
+  lines(v).map((line) => {
+    const [day, ...title] = line.split(":");
+    return { day: Number(day) || 0, title: title.join(":").trim() };
+  });
+
 // list props hold one item per line
 export const lines = (v: Value | undefined) =>
   String(v ?? "")
