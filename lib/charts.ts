@@ -815,6 +815,7 @@ export function Demo() {
       },
       labelProp,
       formatProp,
+      { name: "legend", type: "boolean", default: "true", description: "Lists each part's name, value and share under the bar." },
       classNameProp,
     ],
     usage: `import { SegmentedBar } from "@/components/ui/segmented-bar"

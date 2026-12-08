@@ -12,9 +12,10 @@ export type SegmentedBarProps = Omit<ComponentProps<"figure">, "children"> & {
   label: string;
   format?: Format;
   effect?: ChartEffect;
+  legend?: boolean;
 };
 
-export function SegmentedBar({ data, label, format = formatCompact, effect, className, ...props }: SegmentedBarProps) {
+export function SegmentedBar({ data, label, format = formatCompact, effect, legend = true, className, ...props }: SegmentedBarProps) {
   const progress = useDrawIn();
   const [active, setActive] = useState<number | null>(null);
   const total = data.reduce((sum, d) => sum + Math.max(d.value, 0), 0) || 1;
@@ -37,20 +38,22 @@ export function SegmentedBar({ data, label, format = formatCompact, effect, clas
           ) : null,
         )}
       </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-2 text-sm">
-        {segments.map((segment, i) => (
-          <li
-            key={segment.label}
-            onPointerEnter={() => setActive(i)}
-            className={cn("flex items-center gap-2 transition-opacity duration-200 motion-reduce:transition-none", dim(i))}
-          >
-            <span aria-hidden className="size-2.5 rounded-full" style={{ background: segment.color }} />
-            <span className="truncate font-semibold text-muted-foreground">{segment.label}</span>
-            <span className="ml-auto font-mono font-medium tabular-nums">{format(segment.value)}</span>
-            <span className="w-9 text-right font-mono text-xs text-muted-foreground tabular-nums">{Math.round(segment.share * 100)}%</span>
-          </li>
-        ))}
-      </ul>
+      {legend && (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-6 gap-y-2 text-sm">
+          {segments.map((segment, i) => (
+            <li
+              key={segment.label}
+              onPointerEnter={() => setActive(i)}
+              className={cn("flex items-center gap-2 transition-opacity duration-200 motion-reduce:transition-none", dim(i))}
+            >
+              <span aria-hidden className="size-2.5 rounded-full" style={{ background: segment.color }} />
+              <span className="truncate font-semibold text-muted-foreground">{segment.label}</span>
+              <span className="ml-auto font-mono font-medium tabular-nums">{format(segment.value)}</span>
+              <span className="w-9 text-right font-mono text-xs text-muted-foreground tabular-nums">{Math.round(segment.share * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </figure>
   );
 }
