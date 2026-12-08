@@ -73,4 +73,29 @@ export function Demo() {
 }`,
     credits: ["Inspired by stackedlol/ascii-sharks"],
   },
+  {
+    name: "Dawn Sky",
+    href: "/backgrounds/dawn-sky",
+    released: "2026-12-09",
+    category: "display",
+    registry: "dawn-sky",
+    description: "A soft painted sky with drifting clouds over rolling hills.",
+    source: `${SITE_REPO}/blob/main/components/ui/dawn-sky.tsx`,
+    interaction:
+      "The clouds drift slowly from side to side behind whatever sits on top. It is drawn with gradients, so there is no picture to load. Honors prefers-reduced-motion: the clouds hold still.",
+    props: [
+      {
+        name: "variant",
+        type: '"dawn" | "day" | "dusk"',
+        default: '"dawn"',
+        options: ["dawn", "day", "dusk"],
+        description: "The time of day.",
+      },
+    ],
+    usage: `import { DawnSky } from "@/components/ui/dawn-sky"
+
+export function Demo() {
+  return <DawnSky variant="dawn" className="h-96 w-full rounded-2xl" />
+}`,
+  },
 ];

@@ -1767,6 +1767,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "dawn-sky",
+      "type": "registry:ui",
+      "title": "Dawn Sky",
+      "description": "A soft painted sky with drifting clouds over rolling hills.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dawn-sky.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
