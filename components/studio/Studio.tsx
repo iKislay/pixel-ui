@@ -26,7 +26,6 @@ import {
   slotLayout,
   swapKind,
   update,
-  walk,
   type Node,
   type Spot,
 } from "@/lib/design/node";
@@ -393,10 +392,6 @@ export default function Studio() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  let interactions = 0;
-  walk(root, (n) => (interactions += n.links.length));
-  const pages = pagesOf(root);
-
   return (
     <>
       <AnimatePresence>
@@ -454,9 +449,6 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
-              <p className="text-[13px] font-medium text-muted-foreground max-xl:hidden">
-                {pages.length} {pages.length === 1 ? "page" : "pages"}, {interactions} {interactions === 1 ? "interaction" : "interactions"}
-              </p>
               <div className="mx-auto w-56">
                 <Segmented label="Mode" options={["design", "prototype"]} value={mode} onChange={(v) => setMode(v as Mode)} />
               </div>
