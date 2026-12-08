@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { ListItem } from "@/components/ui/list-item";
 import { NavItem } from "@/components/ui/nav-item";
 import { Button, type ButtonStatus } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -769,6 +770,22 @@ function NavItemDemo() {
   );
 }
 
+function ListItemDemo() {
+  const [open, setOpen] = useState(0);
+  const mail = [
+    { name: "Joseph Brown", subtitle: "Branding summary", preview: "Please take a look at this one.", meta: "2h", chips: ["Brief.pdf", "+2"] },
+    { name: "Daisy Philips", subtitle: "Yoga workshop", preview: "Are you ready for today?", meta: "1h" },
+  ];
+
+  return (
+    <div className="flex w-full max-w-sm flex-col">
+      {mail.map((m, i) => (
+        <ListItem key={m.name} {...m} selected={open === i} onClick={() => setOpen(i)} />
+      ))}
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -794,6 +811,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "list-item": ListItemDemo,
   "nav-item": NavItemDemo,
 };
 

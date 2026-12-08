@@ -1049,4 +1049,32 @@ export function Demo() {
   return <NavItem icon={<Inbox />} active>Inbox</NavItem>
 }`,
   }),
+  primitive("list-item", {
+    name: "List Item",
+    category: "display",
+    released: "2026-12-09",
+    description: "A row for a person's message, with an avatar, three lines, a time and file chips.",
+    interaction:
+      "Press a row to open it; the selected row keeps its fill. PDF chips are red and picture chips green. Long lines are cut off with an ellipsis.",
+    props: [
+      { name: "name", type: "string", description: "Whose row it is. Drives the avatar, and is the title unless one is given." },
+      { name: "src", type: "string", description: "A photo for the avatar." },
+      { name: "title", type: "ReactNode", description: "The first line." },
+      { name: "subtitle", type: "ReactNode", description: "The second line, such as a subject." },
+      { name: "preview", type: "ReactNode", description: "The third line, quieter." },
+      { name: "hint", type: "ReactNode", description: "Quiet words after the title, such as an address." },
+      { name: "meta", type: "ReactNode", description: "A time or count on the right." },
+      { name: "chips", type: "string[]", description: "Attachment names shown under the lines." },
+      { name: "trailing", type: "ReactNode", description: "Anything else on the right, such as a menu icon." },
+      { name: "verified", type: "boolean", default: "false", description: "Adds a verified tick." },
+      { name: "pinned", type: "boolean", default: "false", description: "Adds a pin on the right." },
+      { name: "selected", type: "boolean", default: "false", description: "Marks the open row." },
+      feedbackProp('"press"'), classNameProp,
+    ],
+    usage: `import { ListItem } from "@/components/ui/list-item"
+
+export function Demo() {
+  return <ListItem name="Joseph Brown" subtitle="Branding summary" preview="Please take a look." meta="2h" />
+}`,
+  }),
 ];

@@ -1668,6 +1668,35 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "list-item",
+      "type": "registry:ui",
+      "title": "List Item",
+      "description": "A row for a person's message, with an avatar, three lines, a time and file chips.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "@phosphor-icons/react",
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/list-item.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
