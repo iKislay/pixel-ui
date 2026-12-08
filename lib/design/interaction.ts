@@ -36,7 +36,11 @@ export type Interaction = {
   duration: number;
   easing: Easing;
   delay: number;
+  // a page link also leads back by default, so only the exception is stored
+  oneWay?: true;
 };
+
+export const twoWay = (l: Interaction) => actionOf(l) === "navigate" && l.to !== BACK && !l.oneWay;
 
 const OPPOSITE: Partial<Record<Transition, Transition>> = {
   "slide-left": "slide-right",
@@ -73,6 +77,7 @@ export const parseInteractions = (v: unknown): Interaction[] =>
             duration: within(l.duration, 0, 3000, 400),
             easing: oneOf(EASINGS, l.easing, "ease-out"),
             delay: within(l.delay, 0, 10000, 0),
+            ...(l.oneWay === true ? { oneWay: true as const } : {}),
             ...(ACTIONS.includes(l.action as Action) && l.action !== "navigate" ? { action: l.action as Exclude<Action, "navigate"> } : {}),
           },
         ]
