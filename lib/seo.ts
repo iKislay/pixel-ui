@@ -34,9 +34,9 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Stack in a corner, fan out on hover, and morph in place.",
   "/components/member-selector":
     "Tap avatars to select, or search and filter members with keyboard navigation.",
-  "/components/ascii-jellyfish":
+  "/backgrounds/ascii-jellyfish":
     "Swims away from pointers and ripples on click.",
-  "/components/ascii-butterflies":
+  "/backgrounds/ascii-butterflies":
     "Flits away on pointer proximity and scatters on click.",
   "/components/metal-button":
     "Hover the metal ring to dent it and watch the halo drift around the edge.",

@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from "react";
 import { MotionIcon } from "@/components/Description/icons";
 import { PRO_REGISTRY } from "@/lib/pro";
 import { charts } from "@/lib/charts";
+import { backgrounds } from "@/lib/backgrounds";
 import { primitives } from "@/lib/primitives";
 
 export type Dependency = {
@@ -1401,76 +1402,6 @@ export function Demo() {
 }`,
   },
   {
-    name: "Ascii Jellyfish",
-    href: "/components/ascii-jellyfish",
-    released: "2026-11-05",
-    category: "display",
-    registry: "ascii-jellyfish",
-    description:
-      "Translucent jellyfish drawn as ASCII glyphs, pulsing through the water with trailing tentacles.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ascii-jellyfish.tsx`,
-    interaction:
-      "Jellyfish squeeze their glowing bells, glide, and drift while their tentacles sway behind. Light shimmers across each bell and every pulse pushes the plankton aside. They wander anywhere inside their container but never leave it. Move the pointer near one and it swims away. Click to send a ripple and startle the ones close by. Honors prefers-reduced-motion.",
-    props: [
-      {
-        name: "variant",
-        type: '"color" | "mono"',
-        default: '"color"',
-        options: ["color", "mono"],
-        description:
-          "Color tints them in pale and deep blues. Mono uses greys only. Both follow your light or dark theme.",
-      },
-      {
-        name: "count",
-        type: 'number',
-        default: '4',
-        description:
-          "How many jellyfish swim at once.",
-      },
-    ],
-    usage: `import { AsciiJellyfish } from "@/components/ui/ascii-jellyfish"
-
-export function Demo() {
-  return <AsciiJellyfish variant="color" className="h-96 w-full rounded-2xl" />
-}`,
-    credits: ["Inspired by stackedlol/ascii-sharks"],
-  },
-  {
-    name: "Ascii Butterflies",
-    href: "/components/ascii-butterflies",
-    released: "2026-11-05",
-    category: "display",
-    registry: "ascii-butterflies",
-    description:
-      "A few butterflies drawn as ASCII glyphs, flapping on wandering paths and landing now and then.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ascii-butterflies.tsx`,
-    interaction:
-      "Butterflies drift slowly from one side of their container to the other, beating their wings up and down and turning to face where they go. They never leave the container. Now and then one lands and slowly opens and closes its wings. Move the pointer near one and it flits away. Click to scatter the ones close by. Honors prefers-reduced-motion.",
-    props: [
-      {
-        name: "variant",
-        type: '"color" | "mono"',
-        default: '"color"',
-        options: ["color", "mono"],
-        description:
-          "Color mixes blue, teal, pink, yellow and orange wings. Mono uses greys only. Both follow your light or dark theme.",
-      },
-      {
-        name: "count",
-        type: 'number',
-        default: '3',
-        description:
-          "How many butterflies fly at once. Keep it small so the scene stays calm.",
-      },
-    ],
-    usage: `import { AsciiButterflies } from "@/components/ui/ascii-butterflies"
-
-export function Demo() {
-  return <AsciiButterflies variant="color" className="h-96 w-full rounded-2xl" />
-}`,
-    credits: ["Inspired by stackedlol/ascii-sharks"],
-  },
-  {
     name: "Swarm Reveal",
     href: "/components/swarm-reveal",
     released: "2026-11-07",
@@ -1578,8 +1509,8 @@ export const gallerySections: ComponentSection[] = [
   })),
 ].filter((section) => section.items.length > 0);
 
-// every page that renders in the docs shell: components, primitives and charts
-export const docsItems = [...components, ...primitives, ...charts];
+// every page that renders in the docs shell: components, primitives, backgrounds and charts
+export const docsItems = [...components, ...primitives, ...backgrounds, ...charts];
 
 export function activeComponent(pathname: string): ComponentItem | undefined {
   return docsItems.find((c) => c.href === pathname);

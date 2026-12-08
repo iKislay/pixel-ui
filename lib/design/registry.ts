@@ -1,5 +1,6 @@
 import { TEXT_STYLES } from "@/components/ui/text";
 import { components } from "@/lib/components";
+import { backgrounds } from "@/lib/backgrounds";
 import { primitives } from "@/lib/primitives";
 
 export type Value = string | number | boolean;
@@ -90,7 +91,7 @@ export const FAMILIES: Record<string, string> = {
 };
 export const TEXT_EFFECTS = ["none", "glitch"];
 
-const docs = (href: string) => [...components, ...primitives].find((c) => c.href === href);
+const docs = (href: string) => [...components, ...primitives, ...backgrounds].find((c) => c.href === href);
 const docProp = (href: string, name: string) => docs(href)?.props?.find((p) => p.name === name);
 const unquote = (s?: string) => s?.replace(/^"|"$/g, "");
 
@@ -256,11 +257,13 @@ export const DEFINITIONS: Definition[] = [
 
   def({
     ...component("ascii-jellyfish", "background", "Ambient"),
-    props: [choice("/components/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
+    ...about("/backgrounds/ascii-jellyfish"),
+    props: [choice("/backgrounds/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
   }),
   def({
     ...component("ascii-butterflies", "background", "Ambient"),
-    props: [choice("/components/ascii-butterflies", "variant", "Style"), range("count", "Butterflies", 1, 5, 3)],
+    ...about("/backgrounds/ascii-butterflies"),
+    props: [choice("/backgrounds/ascii-butterflies", "variant", "Style"), range("count", "Butterflies", 1, 5, 3)],
   }),
 
   def({

@@ -30,6 +30,15 @@ export const SECTIONS: Section[] = [
     description: "Animated React components built with Tailwind CSS and Motion. Install any with the shadcn CLI.",
     preview: "audio-chat-room",
   },
+  {
+    id: "backgrounds",
+    label: "Backgrounds",
+    href: "/backgrounds",
+    group: "build",
+    live: true,
+    description: "Living scenes drawn in ASCII that sit behind a page or a block and react to the pointer.",
+    preview: "ascii-jellyfish",
+  },
   { id: "blocks", label: "Blocks", href: "/blocks", group: "build", live: false },
   { id: "screens", label: "Screens", href: "/screens", group: "build", live: false },
   {
@@ -61,7 +70,14 @@ export const SECTIONS: Section[] = [
     live: true,
     description: "Whole flows built from primitives, wired page to page. Open one in the studio and make it yours.",
   },
-  { id: "studio", label: "Studio", href: "/studio", group: "studio", live: false },
+  {
+    id: "studio",
+    label: "Studio",
+    href: "/studio",
+    group: "studio",
+    live: true,
+    description: "Lay out pages from blocks and primitives, wire them together and play the result.",
+  },
 ];
 
 export const sectionFor = (href: string) =>

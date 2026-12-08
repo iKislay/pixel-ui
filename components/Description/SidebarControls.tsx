@@ -826,8 +826,8 @@ export default function SidebarControls({
         </h2>
       </div>
 
-      {pathname === "/components/ascii-butterflies" && <ButterfliesControls />}
-      {pathname === "/components/ascii-jellyfish" && <JellyfishControls />}
+      {pathname === "/backgrounds/ascii-butterflies" && <ButterfliesControls />}
+      {pathname === "/backgrounds/ascii-jellyfish" && <JellyfishControls />}
       {pathname === "/components/swarm-reveal" && <SwarmControls />}
       {pathname === "/components/comic-glitch-text" && <ComicGlitchControls />}
       {pathname === "/components/toast" && <ToastControls />}

@@ -11,6 +11,7 @@ import {
   type ComponentItem,
 } from "@/lib/components";
 import { charts } from "@/lib/charts";
+import { backgrounds } from "@/lib/backgrounds";
 import { primitives } from "@/lib/primitives";
 import { sectionFor } from "@/lib/sections";
 import Tag from "@/components/Tag";
@@ -42,6 +43,7 @@ const groupItems = (list: ComponentItem[]) => {
 const componentGroups = groupItems(components);
 const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
   primitives: groupItems(primitives),
+  backgrounds: groupItems(backgrounds),
   charts: groupItems(charts),
 };
 

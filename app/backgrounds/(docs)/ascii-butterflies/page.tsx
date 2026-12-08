@@ -2,7 +2,7 @@ import JsonLd from "@/components/JsonLd";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 import Demo from "./demo";
 
-const HREF = "/components/ascii-butterflies";
+const HREF = "/backgrounds/ascii-butterflies";
 
 export const metadata = componentPageMetadata(HREF);
 

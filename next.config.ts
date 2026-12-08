@@ -29,6 +29,14 @@ const nextConfig: NextConfig = {
         : "./lib/pro-fallback/sound.ts",
     },
   },
+  // backgrounds moved out of components into their own section
+  async redirects() {
+    return ["ascii-jellyfish", "ascii-butterflies"].map((slug) => ({
+      source: `/components/${slug}`,
+      destination: `/backgrounds/${slug}`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {
