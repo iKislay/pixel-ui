@@ -47,6 +47,54 @@ function signInFlow(): Node {
   return site({ name: "Sign in flow" }, [signIn, welcome]);
 }
 
+const outlined = (size: string, title: Node[], body: Node[]) => ({
+  ...createNode("card", { props: { look: "outline", size, spotlight: false }, slots: { title, body, actions: [] } }),
+  place: { x: 0.5, y: 0.5 },
+});
+
+const lay = (layout: string, items: Node[]) => createNode("group", { props: { layout, gap: "sm", align: "center" }, slots: { items } });
+
+// a passwordless sign in card whose magic link pushes on to a check your inbox card and back
+function magicLink(): Node {
+  const inbox = page("Check your inbox", "/check-email");
+  const send = build("button", { label: "Send magic link" });
+  send.links = [linkTo(inbox.id, "press", "push-left")];
+  const signIn = page("Sign in", "/", {
+    items: [
+      outlined(
+        "md",
+        [build("text", { content: "Sign in to Acme", style: "sans", size: "md" })],
+        [
+          build("caption", { content: "Welcome back. No password needed." }),
+          lay("row", [build("provider-button", { provider: "google" }), build("provider-button", { provider: "github" })]),
+          build("separator", { label: "or" }),
+          build("input", { label: "Work email" }),
+          send,
+          build("separator"),
+          build("caption", { content: "By continuing, you agree to the [Terms] and [Privacy Policy].", size: "xs" }),
+        ],
+      ),
+    ],
+  });
+  const back = build("button", { label: "← Use a different email", variant: "ghost", size: "sm" });
+  back.links = [linkTo(BACK, "press", "push-right")];
+  inbox.slots.items = [
+    outlined("lg", [], [
+      lay("stack", [
+        build("mail-sent"),
+        build("text", { content: "Check your inbox", style: "sans", size: "md" }),
+        build("caption", { content: "We sent a sign in link to" }),
+        build("caption", { content: "**maya@gmail.com**" }),
+        build("caption", { content: "From login@acme.app · expires in 15 minutes", size: "xs" }),
+        lay("row", [build("provider-button", { provider: "gmail", label: "Open Gmail" }), build("provider-button", { provider: "outlook", label: "Open Outlook" })]),
+        build("separator"),
+        lay("row", [back, build("resend-timer", { seconds: 30 })]),
+      ]),
+    ]),
+  ];
+  return site({ name: "Magic link sign in", scheme: "light", accent: "#111111" }, [signIn, inbox]);
+}
+
 function portfolio(): Node {
   const work = page("Work", "/work", { blocks: [build("gallery-corridor")] });
   const hero = build("dimension-hero", { headline: "Studio of one", tagline: "Walk into the work." });
@@ -104,6 +152,12 @@ function saas(): Node {
 }
 
 export const TEMPLATES = [
+  {
+    id: "magic-link",
+    name: "Magic link sign in",
+    description: "Google, GitHub or an email link, then a check your inbox screen.",
+    make: magicLink,
+  },
   { id: "launch", name: "Launch page", description: "A hero, a badge and a waitlist that opens as an overlay.", make: launch },
   { id: "saas", name: "SaaS pricing", description: "Plans, a yearly switch and a checkout with a code.", make: saas },
   { id: "portfolio", name: "Portfolio", description: "A hero that flies straight into a gallery corridor.", make: portfolio },
