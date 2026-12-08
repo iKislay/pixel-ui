@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 export type DimensionHeroProps = Omit<ComponentProps<"section">, "children"> & {
   headline?: string;
   tagline?: string;
+  onFlyThrough?: () => void;
 };
 
 const SHAPES = ["square", "circle", "circle", "square"];
@@ -286,6 +287,7 @@ function createWorld(
   font: Font,
   TextGeometry: typeof TextGeometryType,
   reduced: boolean,
+  onFlyThrough: () => void,
 ): World {
   const renderer = new WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true });
   const dpr = Math.min(window.devicePixelRatio, 2);
@@ -488,6 +490,7 @@ function createWorld(
   let pending = 0;
   let timer = 0;
   let last = 0;
+  let through = false;
   const born = performance.now();
 
   const onMove = (e: PointerEvent) => {
@@ -501,7 +504,14 @@ function createWorld(
   const onWheel = (e: WheelEvent) => {
     if (phase !== "in" && phase !== "deep") return;
     e.preventDefault();
-    cam.flyTo = Math.min(DIST * 2.4, Math.max(-DIST * 0.2, cam.flyTo + e.deltaY * 0.01));
+    const far = DIST * 2.4;
+    // only a push after the flight has arrived counts, so one long fling cannot skip the room
+    if (e.deltaY > 0 && !through && cam.flyTo >= far && cam.fly > far * 0.95) {
+      through = true;
+      onFlyThrough();
+    }
+    cam.flyTo = Math.min(far, Math.max(-DIST * 0.2, cam.flyTo + e.deltaY * 0.01));
+    if (cam.flyTo < far) through = false;
   };
   root.addEventListener("pointermove", onMove);
   root.addEventListener("pointerleave", onMove);
@@ -642,6 +652,7 @@ function createWorld(
 export function DimensionHero({
   headline = "Draw outside the frame",
   tagline = "Every flat page hides a little depth. The pill knows where.",
+  onFlyThrough,
   className,
   ...props
 }: DimensionHeroProps) {
@@ -649,6 +660,7 @@ export function DimensionHero({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const worldRef = useRef<World | null>(null);
   const deepRef = useRef(false);
+  const flyThroughRef = useRef(onFlyThrough);
   const [deep, setDeep] = useState(false);
   const [ready, setReady] = useState(false);
   const words = headline.split(/\s+/).filter(Boolean);
@@ -668,7 +680,9 @@ export function DimensionHero({
       if (gone) return;
       let world: World;
       try {
-        world = createWorld(canvas, root, new FontLoader().parse(json.default ?? json), TextGeometry, reduced);
+        world = createWorld(canvas, root, new FontLoader().parse(json.default ?? json), TextGeometry, reduced, () =>
+          flyThroughRef.current?.(),
+        );
       } catch {
         return;
       }
@@ -685,6 +699,10 @@ export function DimensionHero({
   }, []);
 
   useEffect(() => worldRef.current?.relayout(), [headline, tagline]);
+
+  useEffect(() => {
+    flyThroughRef.current = onFlyThrough;
+  }, [onFlyThrough]);
 
   useEffect(() => {
     deepRef.current = deep;
