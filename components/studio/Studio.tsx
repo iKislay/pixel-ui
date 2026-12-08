@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Check, Link2, Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { Check, Code2, Link2, Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
+import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { pack } from "@/lib/design/share";
@@ -113,7 +115,7 @@ export default function Studio() {
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
   useEffect(() => {
@@ -161,7 +163,7 @@ export default function Studio() {
 
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    const timer = setTimeout(() => setCopied(null), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
 
@@ -170,9 +172,27 @@ export default function Studio() {
     const url = `${window.location.origin}/studio/play#site=${await pack(root)}`;
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      setCopied("link");
     } catch {
       window.open(url, "_blank", "noopener");
+    }
+  };
+
+  // pro parts can be designed with and shared, but their code is never copied
+  const pro = proParts(root).map((kind) => (kind === "sound" ? "sounds" : (definition(kind)?.name ?? kind)));
+
+  const copyCode = async () => {
+    const code = exportCode(root);
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied("code");
+    } catch {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+      a.download = "site.tsx";
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
   };
 
@@ -467,9 +487,22 @@ export default function Studio() {
                     {clearing ? "Click again to clear" : "Clear"}
                   </Button>
                 )}
+                {pro.length ? (
+                  <Tooltip side="bottom" content={`Designs with Pro parts can be shared, not copied. Remove the ${pro.join(", ")} to copy the code.`}>
+                    <Button size="sm" variant="ghost" aria-disabled className="cursor-not-allowed opacity-45">
+                      <Code2 className="size-3.5" />
+                      Copy code
+                    </Button>
+                  </Tooltip>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={copyCode} aria-live="polite">
+                    {copied === "code" ? <Check className="size-3.5" /> : <Code2 className="size-3.5" />}
+                    {copied === "code" ? "Code copied" : "Copy code"}
+                  </Button>
+                )}
                 <Button size="sm" variant="ghost" onClick={share} aria-live="polite">
-                  {copied ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
-                  {copied ? "Link copied" : "Share"}
+                  {copied === "link" ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+                  {copied === "link" ? "Link copied" : "Share"}
                 </Button>
                 <Button size="sm" onClick={() => setPreviewing(true)}>
                   <Play className="size-3.5 fill-current" />
