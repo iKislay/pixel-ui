@@ -20,6 +20,7 @@ import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/vi
 import { BACK } from "@/lib/design/interaction";
 import { dropSpot, find, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
 import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
+import { snap, type Box, type Line } from "@/lib/design/snap";
 
 export type Mode = "design" | "prototype";
 export type Selection = { id: string; link?: string } | null;
@@ -78,6 +79,8 @@ type Board = {
   drag: Drag;
   dropAt: string | null;
   setDropAt: (id: string | null) => void;
+  // in client pixels, null when nothing is being dragged
+  setGuides: (lines: Line[] | null) => void;
   actions: BoardActions;
   startWire: (e: PointerEvent, source: string) => void;
 };
@@ -113,6 +116,60 @@ function dropFor(b: Board, node: Node, e: DragEvent): { target: string; apply: (
       b.actions.insert(drag.kind!, spot, place);
     },
   };
+}
+
+const box = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+
+// moves a free item with the pointer, snapped to its layer and siblings unless ctrl or cmd is held; released over another free slot it moves there
+function dragFree(b: Board, node: Node, e: PointerEvent, threshold = 0) {
+  const el = document.querySelector<HTMLElement>(`[data-node="${node.id}"]`);
+  const layer = el?.parentElement;
+  if (!el || !layer || !node.place) return;
+  const frame = box(layer.getBoundingClientRect());
+  const own = el.getBoundingClientRect();
+  const others = [...layer.children]
+    .filter((c): c is HTMLElement => c instanceof HTMLElement && c !== el && !!c.dataset.node)
+    .map((c) => box(c.getBoundingClientRect()));
+  const start = { x: e.clientX, y: e.clientY };
+  let moving = threshold === 0;
+  if (moving) document.body.style.cursor = "grabbing";
+
+  const move = (m: globalThis.PointerEvent) => {
+    const dx = m.clientX - start.x;
+    const dy = m.clientY - start.y;
+    if (!moving) {
+      if (Math.hypot(dx, dy) < threshold) return;
+      moving = true;
+      document.body.style.cursor = "grabbing";
+    }
+    const raw = { x: own.left + dx, y: own.top + dy, w: own.width, h: own.height };
+    const at = m.ctrlKey || m.metaKey ? { ...raw, guides: [] } : snap(raw, frame, others, 6);
+    b.setGuides(at.guides);
+    b.actions.place(node.id, {
+      x: clamp01((at.x + own.width / 2 - frame.x) / frame.w),
+      y: clamp01((at.y + own.height / 2 - frame.y) / frame.h),
+    });
+  };
+  const up = (u: globalThis.PointerEvent) => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    document.body.style.removeProperty("cursor");
+    b.setGuides(null);
+    if (!moving) return;
+    const mine = new Set<string>();
+    walk(node, (n) => mine.add(n.id));
+    const over = document
+      .elementsFromPoint(u.clientX, u.clientY)
+      .map((x) => x.closest<HTMLElement>("[data-node]")?.dataset.node)
+      .find((id) => id && !mine.has(id));
+    const spot = over ? dropSpot(b.root, over, node.kind) : null;
+    if (!spot || spot.parent === find(b.root, node.id)?.parent?.id) return;
+    if (slotLayout(find(b.root, spot.parent)!.node, spot.slot) !== "free") return;
+    const r = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
+    if (r) b.actions.move(node.id, spot, { x: clamp01((u.clientX - r.left) / r.width), y: clamp01((u.clientY - r.top) / r.height) });
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
 }
 
 function Knob({
@@ -156,34 +213,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
   const grab = (e: PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    const box = document.querySelector(`[data-node="${node.id}"]`)?.parentElement?.getBoundingClientRect();
-    if (!box || !node.place) return;
-    const start = { x: e.clientX, y: e.clientY, ox: node.place.x, oy: node.place.y };
-    document.body.style.cursor = "grabbing";
-    const move = (m: globalThis.PointerEvent) =>
-      b.actions.place(node.id, {
-        x: clamp01(start.ox + (m.clientX - start.x) / box.width),
-        y: clamp01(start.oy + (m.clientY - start.y) / box.height),
-      });
-    const up = (u: globalThis.PointerEvent) => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      document.body.style.removeProperty("cursor");
-      // released over another free canvas, the item moves there
-      const mine = new Set<string>();
-      walk(node, (n) => mine.add(n.id));
-      const over = document
-        .elementsFromPoint(u.clientX, u.clientY)
-        .map((el) => el.closest<HTMLElement>("[data-node]")?.dataset.node)
-        .find((id) => id && !mine.has(id));
-      const spot = over ? dropSpot(b.root, over, node.kind) : null;
-      if (!spot || spot.parent === at?.parent?.id) return;
-      if (slotLayout(find(b.root, spot.parent)!.node, spot.slot) !== "free") return;
-      const r = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
-      if (r) b.actions.move(node.id, spot, { x: clamp01((u.clientX - r.left) / r.width), y: clamp01((u.clientY - r.top) / r.height) });
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    dragFree(b, node, e);
   };
 
   const nudge = (e: KeyboardEvent) => {
@@ -292,6 +322,7 @@ function EditorChrome({ node, def, free, className, style, children }: ChromePro
         if (backdrop) return;
         e.stopPropagation();
         b.actions.select(node.id);
+        if (free && b.mode === "design" && e.button === 0) dragFree(b, node, e, 4);
       }}
       onDragOver={(e) => {
         const hit = dropFor(b, node, e);
@@ -535,6 +566,7 @@ export default function StudioCanvas({
   const [hand, setHand] = useState(false);
   const [wire, setWire] = useState<Wire | null>(null);
   const [dropAt, setDropAt] = useState<string | null>(null);
+  const [guides, setGuides] = useState<Line[] | null>(null);
   const [anchors, setAnchors] = useState<Anchors>({ sources: {}, frames: {} });
   const pages = root.slots.pages ?? [];
 
@@ -731,7 +763,12 @@ export default function StudioCanvas({
     window.addEventListener("pointerup", up);
   };
 
-  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, actions, startWire };
+  const showGuides = (lines: Line[] | null) => {
+    const r = viewport.current?.getBoundingClientRect();
+    setGuides(r && lines ? lines.map((l) => ({ x1: l.x1 - r.left, y1: l.y1 - r.top, x2: l.x2 - r.left, y2: l.y2 - r.top })) : null);
+  };
+
+  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, setGuides: showGuides, actions, startWire };
 
   return (
     <BoardContext.Provider value={board}>
@@ -804,6 +841,14 @@ export default function StudioCanvas({
               </svg>
             )}
           </div>
+
+          {guides && (
+            <svg className="pointer-events-none absolute inset-0 z-[55] size-full text-pink-500">
+              {guides.map((l, i) => (
+                <line key={i} {...l} stroke="currentColor" strokeWidth={1} />
+              ))}
+            </svg>
+          )}
 
           {hand && <div className="absolute inset-0 z-[60]" onPointerDown={pan} />}
 
