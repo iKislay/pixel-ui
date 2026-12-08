@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // one shared clock for server and browser, so the new label never mismatches on hydration
   env: { BUILD_TIME: String(Date.now()) },
   turbopack: {
+    // a stray lockfile in the home folder otherwise makes turbopack watch and cache the whole home directory
+    root: __dirname,
     resolveAlias: {
       "@pro/demos": existsSync("pro/demos/index.ts")
         ? "./pro/demos/index.ts"
