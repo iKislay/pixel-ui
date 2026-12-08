@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
-import { actionOf, BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
+import { actionOf, BACK, reverse, twoWay, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
 import { find, resolved, type Node } from "@/lib/design/node";
 import { isPart } from "@/lib/design/registry";
 import type { Size } from "@/lib/design/responsive";
@@ -125,13 +125,14 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
   const first = pages.find((p) => p.id === start) ?? pages[0];
   const look = theme(root);
   const [flash, setFlash] = useState(false);
-  const [stack, setStack] = useState([{ id: first.id, move: INSTANT }]);
+  const [stack, setStack] = useState([{ id: first.id, move: INSTANT, returns: false }]);
   const [move, setMove] = useState(INSTANT);
   // a page shown on top of the current one, closed by close, back or a click outside it
   const [overlay, setOverlay] = useState<string | null>(null);
   // elements shown or hidden by an interaction, over what they start as
   const [visible, setVisible] = useState<Record<string, boolean>>({});
   const timers = useRef<number[]>([]);
+  const lastWheel = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const current = pages.find((p) => p.id === stack.at(-1)?.id) ?? first;
@@ -154,10 +155,10 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
       return setVisible((v) => ({ ...v, [link.to]: action === "toggle" ? !(v[link.to] ?? !resolved(target).hidden) : action === "show" }));
     }
     setOverlay(null);
-    go(link);
+    go(link, twoWay(link));
   };
 
-  const go = (link: Pick<Interaction, "to"> & Move) => {
+  const go = (link: Pick<Interaction, "to"> & Move, returns = false) => {
     setVisible({});
     if (link.to === BACK) {
       if (stack.length < 2) return;
@@ -168,7 +169,7 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
     }
     if (!pages.some((p) => p.id === link.to)) return;
     show(link);
-    setStack([...stack, { id: link.to, move: link }]);
+    setStack([...stack, { id: link.to, move: link, returns }]);
   };
 
   const run = (link: Interaction) => timers.current.push(window.setTimeout(() => act(link), link.delay));
@@ -233,6 +234,12 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
               animate="center"
               exit="exit"
               onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
+              onWheel={(e) => {
+                // only a fresh upward gesture at the top goes back, so momentum from scrolling up the page cannot
+                const fresh = e.timeStamp - lastWheel.current > 250;
+                lastWheel.current = e.timeStamp;
+                if (fresh && e.deltaY < 0 && !e.defaultPrevented && e.currentTarget.scrollTop <= 0 && stack.at(-1)?.returns) go({ to: BACK, ...INSTANT });
+              }}
               className="no-scrollbar absolute inset-0 overflow-y-auto"
             >
               <NodeView node={current} />
@@ -275,7 +282,7 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
           disabled={stack.length < 2}
           onClick={() => {
             show(STEP);
-            setStack([{ id: first.id, move: STEP }]);
+            setStack([{ id: first.id, move: STEP, returns: false }]);
           }}
           className={PILL_BUTTON}
         >
