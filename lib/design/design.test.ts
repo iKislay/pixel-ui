@@ -183,6 +183,19 @@ describe("doc", () => {
     expect(b.place).toEqual({ x: 0.2, y: 0.3 });
   });
 
+  it("keeps element actions only while their element exists", () => {
+    const shake = { ...link("s", "cta", "error"), action: "shake" as const };
+    const lost = { ...link("h", "nowhere", "press"), action: "hide" as const };
+    const close = { ...link("c", "", "press"), action: "close" as const };
+    const root = site();
+    root.slots.pages[0].links = [shake, lost, close];
+    const page = parseDoc(JSON.parse(JSON.stringify({ version: VERSION, root }))).root.slots.pages[0];
+    expect(page.links.map((l) => [l.id, l.action])).toEqual([
+      ["s", "shake"],
+      ["c", "close"],
+    ]);
+  });
+
   it("starts fresh from anything it cannot read", () => {
     expect(parseDoc("junk").root.slots.pages).toHaveLength(1);
     expect(emptyDoc().version).toBe(VERSION);

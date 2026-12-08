@@ -132,8 +132,16 @@ const feedbackEvents = (href: string) =>
 
 const about = (href: string) => ({ href, name: docs(href)?.name ?? href, description: docs(href)?.description ?? "" });
 
+// what every block and primitive takes on top of its own props
+const COMMON: PropDef[] = [toggle("hidden", "Starts hidden", false)];
+
 type Base = Omit<Definition, "props" | "events" | "slots"> & Partial<Pick<Definition, "props" | "events" | "slots">>;
-const def = (d: Base): Definition => ({ props: [], events: [], slots: [], ...d });
+const def = (d: Base): Definition => ({
+  events: [],
+  slots: [],
+  ...d,
+  props: [...(d.props ?? []), ...(d.level === "block" || d.level === "primitive" ? COMMON : [])],
+});
 
 const component = (slug: string, level: Level, category: string, family?: string) => ({
   kind: slug,

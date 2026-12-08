@@ -1,5 +1,5 @@
-import { BACK, parseInteractions } from "@/lib/design/interaction";
-import { createNode, uid, walk, type Node } from "@/lib/design/node";
+import { actionOf, BACK, ON_ELEMENT, parseInteractions } from "@/lib/design/interaction";
+import { createNode, ids, uid, walk, type Node } from "@/lib/design/node";
 import { accepts, definition, type Value } from "@/lib/design/registry";
 import { dropOrphans } from "@/lib/design/component";
 import { parsePage, type StudioElement, type StudioSection } from "@/lib/design/legacy";
@@ -58,13 +58,16 @@ function sanitize(raw: unknown, free: "free" | "maybe" | false): Node | null {
   };
 }
 
-// interactions may only lead to pages that still exist
+// interactions may only lead to pages, or act on elements, that still exist
 function pruneLinks(root: Node): Node {
   const pages = new Set<string>();
   walk(root, (n) => definition(n.kind)?.level === "page" && pages.add(n.id));
+  const all = ids(root);
+  const fine = (l: Node["links"][number]) =>
+    actionOf(l) === "close" || (ON_ELEMENT.includes(actionOf(l)) ? all.has(l.to) : l.to === BACK || pages.has(l.to));
   const fix = (n: Node): Node => ({
     ...n,
-    links: n.links.filter((l) => l.to === BACK || pages.has(l.to)),
+    links: n.links.filter(fine),
     slots: Object.fromEntries(Object.entries(n.slots).map(([k, v]) => [k, v.map(fix)])),
   });
   return fix(root);

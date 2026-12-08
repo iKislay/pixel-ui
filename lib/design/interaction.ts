@@ -18,12 +18,20 @@ export type Easing = (typeof EASINGS)[number];
 
 export const BACK = "back";
 
+// what an interaction does; going to a page is the default and is never stored
+export const ACTIONS = ["navigate", "overlay", "close", "scroll", "show", "hide", "toggle", "shake"] as const;
+export type Action = (typeof ACTIONS)[number];
+// these point at an element on the same page instead of a page
+export const ON_ELEMENT: readonly Action[] = ["scroll", "show", "hide", "toggle", "shake"];
+export const actionOf = (l: Interaction): Action => l.action ?? "navigate";
+
 export type Interaction = {
   id: string;
   // one of the source's events, "tap" on a primitive, or "after-delay" on a page
   trigger: string;
-  // a page id, or BACK for the page that led here
+  // a page id, or BACK for the page that led here; an element id for element actions; empty for close
   to: string;
+  action?: Exclude<Action, "navigate">;
   transition: Transition;
   duration: number;
   easing: Easing;
@@ -65,6 +73,7 @@ export const parseInteractions = (v: unknown): Interaction[] =>
             duration: within(l.duration, 0, 3000, 400),
             easing: oneOf(EASINGS, l.easing, "ease-out"),
             delay: within(l.delay, 0, 10000, 0),
+            ...(ACTIONS.includes(l.action as Action) && l.action !== "navigate" ? { action: l.action as Exclude<Action, "navigate"> } : {}),
           },
         ]
       : [],
