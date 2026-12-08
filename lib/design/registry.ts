@@ -53,6 +53,8 @@ export type Definition = {
   flyInto?: string[];
   // what a fresh one comes with, so a card arrives with a title and a button instead of empty
   starter?: Record<string, { kind: string; props?: Record<string, Value> }[]>;
+  // false keeps a kind readable in saved work without offering it in the library or add menus
+  listed?: false;
 };
 
 export const TEXT_STYLE_IDS = Object.keys(TEXT_STYLES);
@@ -147,8 +149,6 @@ const primitive = (slug: string, family: string, category: string) => ({
 
 const BACKGROUND: SlotDef = { name: "background", label: "Background", accepts: ["level:background"], max: 1, layout: "single" };
 
-export const SURFACES = ["plain", "card", "dark", "brand"];
-
 export const DEFINITIONS: Definition[] = [
   def({
     kind: "template",
@@ -166,7 +166,12 @@ export const DEFINITIONS: Definition[] = [
     name: "Page",
     description: "One page of the site, its blocks stacked top to bottom.",
     props: [text("name", "Name", "Page"), text("path", "Path", "/")],
-    slots: [BACKGROUND, { name: "blocks", label: "Blocks", accepts: ["level:block"], layout: "stack" }],
+    // blocks stack down the page, and anything else can sit anywhere on top of it
+    slots: [
+      BACKGROUND,
+      { name: "blocks", label: "Blocks", accepts: ["level:block"], layout: "stack" },
+      { name: "items", label: "On the page", accepts: ["level:primitive"], layout: "free" },
+    ],
   }),
 
   def({
@@ -192,6 +197,7 @@ export const DEFINITIONS: Definition[] = [
   def({
     kind: "section",
     level: "block",
+    listed: false,
     category: "Layout",
     name: "Section",
     description: "A block you fill yourself. Its content stacks and reflows, or goes free to sit anywhere.",
@@ -215,6 +221,7 @@ export const DEFINITIONS: Definition[] = [
   def({
     kind: "canvas",
     level: "block",
+    listed: false,
     category: "Layout",
     name: "Free Canvas",
     description: "A full screen block where anything can be dropped anywhere, for quick prototypes.",
@@ -222,14 +229,6 @@ export const DEFINITIONS: Definition[] = [
     slots: [BACKGROUND, { name: "items", label: "Items", accepts: ["level:primitive"], layout: "free" }],
   }),
 
-  def({
-    kind: "surface",
-    level: "background",
-    category: "Fills",
-    name: "Surface",
-    description: "A flat fill from the theme.",
-    props: [pick("fill", "Fill", SURFACES)],
-  }),
   def({
     ...component("ascii-jellyfish", "background", "Ambient"),
     props: [choice("/components/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
@@ -443,6 +442,8 @@ export const DEFINITIONS: Definition[] = [
 const BY_KIND = new Map(DEFINITIONS.map((d) => [d.kind, d]));
 
 export const definition = (kind: string) => BY_KIND.get(kind);
+
+export const listed = (d: Definition) => d.listed !== false;
 
 export const defaults = (d: Definition): Record<string, Value> => Object.fromEntries(d.props.map((p) => [p.name, p.default]));
 

@@ -79,22 +79,16 @@ function fromElement(e: StudioElement): Node {
 // version 2 kept a flat list of screens, each one section with loose elements on it; each screen becomes a page
 export function fromV2(sections: StudioSection[]): Node {
   const pages = sections.map((s) => {
-    const items = s.elements.map(fromElement);
     const onPage = s.links.filter((l) => l.trigger === "after-delay");
     const onBlock = s.links.filter((l) => l.trigger !== "after-delay");
-    const canvas = (nodes: Node[]) => createNode("canvas", { slots: { background: [], items: nodes } });
-    const isBackdrop = s.entry === "blank" || BACKGROUNDS.includes(s.entry);
-    const background = BACKGROUNDS.includes(s.entry)
-      ? createNode(s.entry, { props: s.props })
-      : createNode("surface", { props: { fill: String(s.props.surface ?? "plain") } });
-    const blocks = isBackdrop
-      ? [canvas(items)]
-      : [createNode(s.entry, { props: s.props, sounds: s.sounds, links: onBlock }), ...(items.length ? [canvas(items)] : [])];
+    const ambient = BACKGROUNDS.includes(s.entry);
+    const blocks = s.entry === "blank" || ambient ? [] : [createNode(s.entry, { props: s.props, sounds: s.sounds, links: onBlock })];
     return createNode("page", {
       id: s.id,
       props: { name: s.name || definition(s.entry)?.name || "Page", path: "/" },
       links: onPage,
-      slots: { background: isBackdrop ? [background] : [], blocks },
+      // loose elements keep their spot, now straight on the page
+      slots: { background: ambient ? [createNode(s.entry, { props: s.props })] : [], blocks, items: s.elements.map(fromElement) },
     });
   });
   return createNode("template", { slots: { pages } });

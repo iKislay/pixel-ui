@@ -53,13 +53,6 @@ export const textStyle = (v: Value | undefined) => TEXT_STYLES[s(v) as TextStyle
 // a block that fills the screen reads its height from --screen, set by the board frame or the preview
 const SCREEN = "h-[var(--screen)]";
 
-export const FILLS: Record<string, string> = {
-  plain: "bg-background",
-  card: "bg-card",
-  dark: "bg-[#08090a] text-white",
-  brand: "bg-[linear-gradient(180deg,#3884FF_0%,#096EFF_100%)] text-white",
-};
-
 const TEXT_SIZES: Record<string, string> = {
   xl: "text-[clamp(40px,7vw,88px)]",
   lg: "text-[clamp(30px,4.5vw,56px)]",
@@ -98,6 +91,8 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     <div className="relative isolate min-h-[var(--screen)]">
       <Backdrop>{slot("background")}</Backdrop>
       {slot("blocks")}
+      {/* the page's own layer, where anything placed freely sits over its blocks */}
+      <div className="pointer-events-none absolute inset-0 z-10 *:pointer-events-auto">{slot("items")}</div>
     </div>
   ),
 
@@ -140,7 +135,6 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     </div>
   ),
 
-  surface: ({ props }) => <div className={cn("absolute inset-0", FILLS[s(props.fill)] ?? FILLS.plain)} />,
   "ascii-jellyfish": ({ props }) => (
     <AsciiJellyfish key={n(props.count)} variant={s(props.variant) as "color" | "mono"} count={n(props.count)} className="absolute inset-0" />
   ),

@@ -108,7 +108,9 @@ describe("tree", () => {
     expect(dropSpot(root, "card", "metal-button")).toEqual({ parent: "card", slot: "actions", index: 1 });
     expect(dropSpot(root, "title", "text")).toEqual({ parent: "card", slot: "body", index: 0 });
     expect(dropSpot(root, "cta", "canvas")).toEqual({ parent: "p1", slot: "blocks", index: 1 });
-    expect(dropSpot(root, "p2", "slider")).toBeNull();
+    // a page takes anything else straight onto itself, so nothing gets wrapped in a block
+    expect(dropSpot(root, "p2", "slider")).toEqual({ parent: "p2", slot: "items", index: 0 });
+    expect(dropSpot(root, "p2", "ascii-jellyfish")).toEqual({ parent: "p2", slot: "background", index: 0 });
   });
 
   it("lets a section's content go free while its layout says so", () => {
@@ -228,12 +230,13 @@ describe("migrating saved studio pages", () => {
     expect(hero.links[0].to).toBe("corr");
   });
 
-  it("puts loose elements on a free canvas over the screen's fill", () => {
+  it("puts loose elements straight on the page, with no fill behind a blank screen", () => {
     const sign = pages()[2];
     expect(sign.props.name).toBe("Sign in");
     expect(sign.links[0].trigger).toBe("after-delay");
-    expect(sign.slots.background[0].props).toEqual({ fill: "card" });
-    const items = sign.slots.blocks[0].slots.items;
+    expect(sign.slots.background).toEqual([]);
+    expect(sign.slots.blocks).toEqual([]);
+    const items = sign.slots.items;
     expect(kinds(items)).toEqual(["otp-input", "text"]);
     expect(items[0].place).toEqual({ x: 0.5, y: 0.4 });
     expect(items[1].props).toEqual({ content: "Hey", effect: "glitch" });
