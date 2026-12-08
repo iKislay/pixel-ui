@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,12 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        resolve: { alias: { '@': dirname } },
+        resolve: {
+          alias: {
+            '@': dirname,
+            '@pro/sound': path.join(dirname, existsSync(path.join(dirname, 'pro/lib/sound.ts')) ? 'pro/lib/sound.ts' : 'lib/pro-fallback/sound.ts'),
+          },
+        },
         test: {
           name: 'unit',
           include: ['lib/**/*.test.ts', 'pro/**/*.test.ts'],

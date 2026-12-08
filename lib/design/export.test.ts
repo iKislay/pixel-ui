@@ -16,7 +16,9 @@ const FILE = path.join(ROOT, "app", "__export_check__.tsx");
 function typeErrors(code: string) {
   const config = ts.readConfigFile(path.join(ROOT, "tsconfig.json"), ts.sys.readFile).config;
   const { options } = ts.parseJsonConfigFileContent(config, ts.sys, ROOT);
-  const opts = { ...options, noEmit: true, incremental: false };
+  // the pro sound lib installs to lib/sound in a buyer's project
+  const sound = [path.join(ROOT, "pro/lib/sound.ts"), path.join(ROOT, "lib/pro-fallback/sound.ts")];
+  const opts = { ...options, noEmit: true, incremental: false, paths: { "@/lib/sound": sound, ...options.paths } };
   const host = ts.createCompilerHost(opts);
   const read = host.getSourceFile;
   host.getSourceFile = (name, lang, ...rest) =>
@@ -118,9 +120,9 @@ describe("exportCode", () => {
   });
 
   it("writes code that type-checks and lints against the real components", async () => {
-    // templates play sounds, so they are checked with those taken out
-    for (const root of [everything(), hostile(), ...TEMPLATES.map((t) => silent(t.make()))]) {
-      const code = exportCode(root)!;
+    const free = [everything(), hostile(), ...TEMPLATES.map((t) => silent(t.make()))].map((root) => exportCode(root)!);
+    const pro = TEMPLATES.map((t) => exportCode(t.make(), true)!);
+    for (const code of [...free, ...pro]) {
       expect(typeErrors(code)).toEqual([]);
       expect(await lintErrors(code)).toEqual([]);
     }
@@ -137,6 +139,16 @@ describe("exportCode", () => {
     button.sounds = { press: "click" };
     const root = createNode("template", { slots: { pages: [createNode("page", { slots: { items: [button] } })] } });
     expect(exportCode(root)).toBeNull();
+  });
+
+  it("writes sounds for pro buyers, and only sounds pro knows", () => {
+    const button = build("button");
+    button.sounds = { press: "click", hover: '"); alert(1); ("' };
+    const root = createNode("template", { slots: { pages: [createNode("page", { slots: { items: [button] } })] } });
+    const code = exportCode(root, true)!;
+    expect(code).toContain('playSound(SOUNDS["click"]);');
+    expect(code).toContain("@pixel-ui-pro/sound");
+    expect(identifiers(code).has("alert")).toBe(false);
   });
 
   it("writes smaller screens only where they differ", () => {

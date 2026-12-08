@@ -1,3 +1,4 @@
+import { SOUND_NAMES } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { backgrounds } from "@/lib/backgrounds";
@@ -107,9 +108,9 @@ const text = (v: string) => `{${q(v)}}`;
 // the same cut-offs the studio designs at: phone under 600px, tablet under 1100px
 const AT: Record<Exclude<Size, "desktop">, string> = { tablet: "min-[600px]:max-[1100px]:", phone: "max-[600px]:" };
 
-// null when the site uses pro parts, which are never copied
-export function exportCode(root: Node): string | null {
-  if (proParts(root).length) return null;
+// null when the site uses pro parts and the person copying it has not bought pro
+export function exportCode(root: Node, pro = false): string | null {
+  if (!pro && proParts(root).length) return null;
   const pages = pagesOf(root);
   const used = new Set<string>();
   const named = new Set<string>();
@@ -125,7 +126,7 @@ export function exportCode(root: Node): string | null {
     const icon = glyph(v);
     return !!icon && `${name}={${icon}}`;
   };
-  const needs = new Set<"go" | "back" | "overlay" | "visible" | "show" | "toggle" | "shake" | "scroll">();
+  const needs = new Set<"go" | "back" | "overlay" | "visible" | "show" | "toggle" | "shake" | "scroll" | "sound">();
 
   // the design's own ids never reach the code; pages and targeted parts get fresh ones
   const ref = new Map<string, string>(pages.map((p, i) => [p.id, `page${i + 1}`]));
@@ -166,16 +167,17 @@ export function exportCode(root: Node): string | null {
     return delay > 0 ? `window.setTimeout(() => ${call}, ${delay});` : `${call};`;
   };
 
+  const sound = (node: Node, event: string) => {
+    const name = node.sounds[event];
+    return SOUND_NAMES.includes(name) ? (needs.add("sound"), `playSound(SOUNDS[${q(name)}]);`) : undefined;
+  };
+
   const does = (node: Node, event: string) =>
-    node.links
-      .filter((l) => l.trigger === event)
-      .map(statement)
-      .filter(Boolean)
-      .join(" ");
+    [sound(node, event), ...node.links.filter((l) => l.trigger === event).map(statement)].filter(Boolean).join(" ");
 
   // one callback that is handed the event's name
   const feedback = (node: Node, prop = "onFeedback"): Attr => {
-    const events = new Set(node.links.map((l) => l.trigger).filter((e) => e !== "tap" && e !== "after-delay"));
+    const events = new Set([...node.links.map((l) => l.trigger), ...Object.keys(node.sounds)].filter((e) => e !== "tap" && e !== "after-delay"));
     const branches = [...events].flatMap((event) => {
       const body = does(node, event);
       return body ? [`if (event === ${q(event)}) { ${body} }`] : [];
@@ -610,14 +612,16 @@ export function exportCode(root: Node): string | null {
   const imports = [
     `import { ${[timed.length && "useEffect", (stacked || overlays || visible) && "useState", "type CSSProperties", "type ReactNode"].filter(Boolean).join(", ")} } from "react";`,
     icons.size && `import { ${[...icons].sort().join(", ")} } from "lucide-react";`,
+    needs.has("sound") && 'import { SOUNDS, playSound } from "@/lib/sound";',
     ...[...used].sort().map((kind) => {
       const names = [...named].filter((n) => n.startsWith(`${kind}:`)).map((n) => n.slice(kind.length + 1));
       return `import { ${names.join(", ")} } from "@/components/ui/${kind}";`;
     }),
   ];
 
-  const kinds = [...used].sort();
-  const install = kinds.length ? `// ${installCommand({ registry: kinds[0] })}${kinds.slice(1).map((k) => ` ${installCommand({ registry: k })!.split(" ").pop()}`).join("")}` : "";
+  const adds = [...used].sort().map((k) => installCommand({ registry: k })!);
+  if (needs.has("sound")) adds.push(installCommand({ registry: "sound", pro: true })!);
+  const install = adds.length ? `// ${adds[0]}${adds.slice(1).map((c) => ` ${c.split(" ").pop()}`).join("")}` : "";
 
   const byId = "document.querySelector<HTMLElement>(`[data-node=\"${id}\"]`)";
   const state = [
@@ -670,6 +674,7 @@ export function exportCode(root: Node): string | null {
       "// made in Pixel UI Studio. pages switch without their transitions, and parts appear without their entrances",
       "// install the parts first:",
       install,
+      ...(needs.has("sound") ? ["// sounds are pixel ui pro: add the pro registry and your license key to components.json before installing"] : []),
       "",
       ...imports.filter(Boolean),
       "",
