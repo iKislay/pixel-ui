@@ -12,11 +12,12 @@ import SectionHeader from "@/components/preview/SectionHeader";
 import { cn } from "@/lib/utils";
 import { ACTION_LABELS, EASING_LABELS, TRANSITION_LABELS, triggerLabel } from "@/components/studio/labels";
 import { SOUND_NAMES, play } from "@/components/studio/sound";
-import { SCREEN, type Move } from "@/components/studio/StudioPreview";
+import { SCREEN, type Move } from "@/components/studio/StudioPlayer";
 import { Thumb } from "@/components/studio/thumb";
 import type { Mode, Selection } from "@/components/studio/StudioCanvas";
 import { ACTIONS, actionOf, BACK, EASINGS, ON_ELEMENT, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
 import { find, resolved, slotLayout, walk, type Node } from "@/lib/design/node";
+import { atSize, type Size } from "@/lib/design/responsive";
 import {
   DEFINITIONS,
   FAMILIES,
@@ -49,6 +50,7 @@ export type InspectorActions = {
   place: (id: string, place: { x: number; y: number }) => void;
   makeComponent: (id: string) => void;
   detach: (id: string) => void;
+  resetSize: (id: string) => void;
 };
 
 const NONE = "none";
@@ -525,17 +527,20 @@ function Header({ node }: { node: Node }) {
 
 export default function StudioInspector({
   mode,
+  size,
   root,
   selection,
   actions,
 }: {
   mode: Mode;
+  size: Size;
   root: Node;
   selection: Selection;
   actions: InspectorActions;
 }) {
   const found = selection ? find(root, selection.id) : undefined;
-  const node = found?.node;
+  // shown as it lays out on the size being designed
+  const node = found && atSize(found.node, size);
   const def = node && definition(node.kind);
   const pages = root.slots.pages ?? [];
 
@@ -662,6 +667,19 @@ export default function StudioInspector({
             Make component
           </Button>
         ))}
+
+      {size !== "desktop" && (def.level === "block" || def.level === "primitive") && (
+        <div className="flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
+          <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
+            Moving or hiding this now changes the {size} layout only.
+          </p>
+          {found.node.at?.[size] && (
+            <Button size="sm" variant="ghost" onClick={() => actions.resetSize(node.id)}>
+              Reset
+            </Button>
+          )}
+        </div>
+      )}
 
       {placed && <Position node={node} onPlace={(place) => actions.place(node.id, place)} />}
 

@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Play, Redo2, Undo2 } from "lucide-react";
+import { Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import StudioCanvas, { type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
-import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
+import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
+import { override, reset, type Size } from "@/lib/design/responsive";
 import { BACK, type Interaction } from "@/lib/design/interaction";
 import {
   build,
@@ -30,7 +31,6 @@ import {
 } from "@/lib/design/node";
 import { canFlyInto, definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 
-const STORE = "pixel-ui:studio:v3";
 // where pages saved before the node model live; read once and migrated
 const OLD_STORE = "pixel-ui:studio:v2";
 
@@ -102,6 +102,8 @@ export default function Studio() {
   const setRoot = (next: Node) => setRaw(syncComponents(root, next));
   const [selection, setSelection] = useState<Selection>(null);
   const [mode, setMode] = useState<Mode>("design");
+  // the screen being designed; moves and hides on a smaller one only change that one
+  const [size, setSize] = useState<Size>("desktop");
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -194,7 +196,8 @@ export default function Studio() {
       const next = move(root, id, spot.parent, spot.slot, spot.index);
       if (next) setRoot(place ? update(next, id, (n) => ({ ...n, place })) : next);
     },
-    place: (id, place) => edit(id, (n) => ({ ...n, place })),
+    place: (id, place) => edit(id, (n) => (size === "desktop" ? { ...n, place } : override(n, size, { place }))),
+    resetSize: (id) => size !== "desktop" && edit(id, (n) => reset(n, size)),
     shift: (id, by) => {
       const at = find(root, id);
       if (!at?.parent || !at.slot) return;
@@ -226,6 +229,7 @@ export default function Studio() {
     },
     detach: (id) => setRaw(detach(root, id)),
     setProp: (id, name, value) => {
+      if (name === "hidden" && size !== "desktop") return edit(id, (n) => override(n, size, { hidden: value === true }));
       const before = find(root, id)?.node;
       if (!before) return;
       let after: Node = { ...before, props: { ...before.props, [name]: value } };
@@ -368,6 +372,26 @@ export default function Studio() {
                   <Redo2 className="size-4" />
                 </Button>
               </div>
+              <div role="group" aria-label="Screen size" className="flex items-center gap-0.5 rounded-full bg-muted/60 p-0.5">
+                {(
+                  [
+                    ["desktop", Monitor],
+                    ["tablet", Tablet],
+                    ["phone", Smartphone],
+                  ] as const
+                ).map(([s, Icon]) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-label={`Design for ${s}`}
+                    aria-pressed={size === s}
+                    onClick={() => setSize(s)}
+                    className="grid size-7 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                  >
+                    <Icon className="size-3.5" />
+                  </button>
+                ))}
+              </div>
               <p className="text-[13px] font-medium text-muted-foreground max-xl:hidden">
                 {pages.length} {pages.length === 1 ? "page" : "pages"}, {interactions} {interactions === 1 ? "interaction" : "interactions"}
               </p>
@@ -400,7 +424,7 @@ export default function Studio() {
               style={{ cornerShape: "squircle" } as React.CSSProperties}
               className="relative min-h-0 flex-1 overflow-hidden rounded-[45px] bg-card max-lg:min-h-[70svh]"
             >
-              <StudioCanvas root={root} selection={selection} mode={mode} drag={drag} actions={actions} />
+              <StudioCanvas root={root} selection={selection} mode={mode} drag={drag} size={size} actions={actions} />
               {isBlank(root) && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
                   <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-[32px] bg-popover/90 px-10 py-9 text-center shadow-xl backdrop-blur">
@@ -429,6 +453,7 @@ export default function Studio() {
             <StudioInspector
               key={selection?.id ?? "none"}
               mode={mode}
+              size={size}
               root={root}
               selection={selection}
               actions={actions}

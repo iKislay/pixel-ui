@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Squircle } from "@squircle-js/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { GithubLogo, PixelUILogo, XLogo } from "@/components/logos";
@@ -20,15 +21,17 @@ const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 export function StarPrompt() {
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
+  // a shared prototype is someone else's site, so the prompt stays out of it
+  const playing = usePathname().startsWith("/studio/play");
 
   useEffect(() => {
-    if (localStorage.getItem(SEEN_KEY)) return;
+    if (playing || localStorage.getItem(SEEN_KEY)) return;
     const timer = setTimeout(() => {
       localStorage.setItem(SEEN_KEY, "1");
       setOpen(true);
     }, DELAY);
     return () => clearTimeout(timer);
-  }, []);
+  }, [playing]);
 
   useEffect(() => {
     if (!open) return;

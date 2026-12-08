@@ -4,6 +4,7 @@ import { createContext, Suspense, useContext, type CSSProperties, type ReactNode
 import { RENDERERS } from "@/components/studio/render";
 import { resolved, slotLayout, type Node } from "@/lib/design/node";
 import { definition, type Definition } from "@/lib/design/registry";
+import { atSize, type Size } from "@/lib/design/responsive";
 
 export type ChromeProps = {
   node: Node;
@@ -17,6 +18,7 @@ export type ChromeProps = {
 export type View = {
   Chrome: (p: ChromeProps) => ReactNode;
   fire: (node: Node, event: string) => void;
+  size?: Size;
 };
 
 const Plain = ({ className, style, children }: ChromeProps) => (
@@ -39,8 +41,9 @@ const sitting = (def: Definition, free: boolean) =>
         ? "relative w-fit max-w-full"
         : "relative w-full";
 
-export function NodeView({ node, free = false }: { node: Node; free?: boolean }) {
-  const { Chrome, fire } = useContext(ViewContext);
+export function NodeView({ node: own, free = false }: { node: Node; free?: boolean }) {
+  const { Chrome, fire, size = "desktop" } = useContext(ViewContext);
+  const node = atSize(own, size);
   const def = definition(node.kind);
   const render = RENDERERS[node.kind];
   if (!def || !render) return null;

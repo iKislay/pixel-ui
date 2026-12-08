@@ -6,6 +6,9 @@ import { parsePage, type StudioElement, type StudioSection } from "@/lib/design/
 
 export const VERSION = 3;
 
+// where the studio keeps the site between visits
+export const STORE = "pixel-ui:studio:v3";
+
 export type Doc = { version: typeof VERSION; root: Node };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

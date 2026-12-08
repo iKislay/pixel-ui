@@ -21,6 +21,7 @@ import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/vi
 import { actionOf, BACK } from "@/lib/design/interaction";
 import { dropSpot, find, resolved, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
 import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
+import { SIZES, type Size } from "@/lib/design/responsive";
 import { snap, type Box, type Line } from "@/lib/design/snap";
 
 export type Mode = "design" | "prototype";
@@ -45,17 +46,14 @@ export type BoardActions = {
   addPage: (withKind?: string) => void;
 };
 
-// a desktop viewport, so what sits on a page here has the proportions it has in the preview
-export const W = 1440;
-const SCREEN = 900;
 const GAP = 280;
 const GHOST = 560;
-const frameX = (i: number) => i * (W + GAP);
+const frameX = (i: number, w: number) => i * (w + GAP);
 
 type Camera = { x: number; y: number; z: number };
 type Point = { x: number; y: number };
 type Wire = { source: string; from: Point; to: Point; over?: string };
-type Anchors = { sources: Record<string, Point>; frames: Record<string, { x: number; y: number; h: number }> };
+type Anchors = { sources: Record<string, Point>; frames: Record<string, { x: number; y: number; w: number; h: number }> };
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
@@ -83,6 +81,9 @@ type Board = {
   setDropAt: (id: string | null) => void;
   // in client pixels, null when nothing is being dragged
   setGuides: (lines: Line[] | null) => void;
+  // the viewport every frame is drawn at, so what sits on a page has the proportions it has in the preview
+  w: number;
+  screen: number;
   actions: BoardActions;
   startWire: (e: PointerEvent, source: string) => void;
 };
@@ -384,7 +385,7 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
   const look = theme(b.root);
 
   return (
-    <div className="absolute top-0" style={{ left: frameX(index), width: W }}>
+    <div className="absolute top-0" style={{ left: frameX(index, b.w), width: b.w }}>
       <div className="absolute bottom-full left-0 flex origin-bottom-left items-center gap-1 pb-2" style={UNSCALE}>
         {renaming ? (
           <input
@@ -459,7 +460,7 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
       <div
         data-frame={page.id}
         data-scheme={look["data-scheme"]}
-        style={{ ...look.style, "--screen": `${SCREEN}px` } as CSSProperties}
+        style={{ ...look.style, "--screen": `${b.screen}px` } as CSSProperties}
         className={cn(
           "relative overflow-hidden rounded-[18px] bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05),0_16px_40px_-20px_rgba(0,0,0,0.25)] outline-offset-4 [outline-width:calc(2px/var(--z))]",
           selected ? "outline-solid outline-brand" : "outline-solid outline-transparent",
@@ -479,9 +480,9 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
 }
 
 // a cubic from a source to the nearer side of a page, with the arrow drawn by hand so it stays crisp at any zoom
-function noodle(from: Point, frame: { x: number; y: number }, z: number) {
-  const into = frame.x + W / 2 < from.x ? -1 : 1;
-  const end = { x: into === 1 ? frame.x : frame.x + W, y: frame.y + 64 };
+function noodle(from: Point, frame: { x: number; y: number; w: number }, z: number) {
+  const into = frame.x + frame.w / 2 < from.x ? -1 : 1;
+  const end = { x: into === 1 ? frame.x : frame.x + frame.w, y: frame.y + 64 };
   const d = Math.min(260, Math.max(80, Math.abs(end.x - from.x) / 2));
   const c1 = { x: from.x + d, y: from.y };
   const c2 = { x: end.x - d * into, y: end.y };
@@ -564,14 +565,17 @@ export default function StudioCanvas({
   selection,
   mode,
   drag,
+  size,
   actions,
 }: {
   root: Node;
   selection: Selection;
   mode: Mode;
   drag: Drag;
+  size: Size;
   actions: BoardActions;
 }) {
+  const { w: W, h: SCREEN } = SIZES[size];
   const viewport = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const [cam, setCam] = useState<Camera>({ x: 48, y: 96, z: 0.5 });
@@ -604,7 +608,7 @@ export default function StudioCanvas({
   const fit = () => {
     const r = viewport.current?.getBoundingClientRect();
     if (!r) return;
-    const width = frameX(pages.length) + GHOST;
+    const width = frameX(pages.length, W) + GHOST;
     const height = Math.max(SCREEN, ...Object.values(anchors.frames).map((f) => f.h));
     const z = Math.min(1, Math.max(0.05, Math.min((r.width - 120) / width, (r.height - 160) / height)));
     glide({ z, x: (r.width - width * z) / 2, y: Math.max(64, (r.height - height * z) / 2) });
@@ -613,16 +617,16 @@ export default function StudioCanvas({
   const center = (i: number) => {
     const r = viewport.current?.getBoundingClientRect();
     const z = camRef.current.z;
-    if (r) glide({ z, x: r.width / 2 - (frameX(i) + W / 2) * z, y: camRef.current.y });
+    if (r) glide({ z, x: r.width / 2 - (frameX(i, W) + W / 2) * z, y: camRef.current.y });
   };
 
-  // the board opens on the first page, wide enough to work on
+  // the board opens on the first page, wide enough to work on, and again when the size being designed changes
   useLayoutEffect(() => {
     const r = viewport.current?.getBoundingClientRect();
     if (!r) return;
     const z = Math.min(1, Math.max(0.05, (r.width - 160) / W));
     setCam({ z, x: (r.width - W * z) / 2, y: 72 });
-  }, []);
+  }, [W]);
 
   // a page picked in the layers panel, or added off screen, is brought into view
   const selectedPage = pages.findIndex((p) => !!selection && !!find(p, selection.id));
@@ -630,7 +634,7 @@ export default function StudioCanvas({
     const r = viewport.current?.getBoundingClientRect();
     if (selectedPage < 0 || !r) return;
     const c = camRef.current;
-    const mid = c.x + (frameX(selectedPage) + W / 2) * c.z;
+    const mid = c.x + (frameX(selectedPage, W) + W / 2) * c.z;
     if (mid < 0 || mid > r.width) center(selectedPage);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new selection moves the camera
   }, [selectedPage]);
@@ -642,12 +646,12 @@ export default function StudioCanvas({
     const measure = () => {
       const first = w.querySelector("[data-frame]");
       if (!first) return;
-      const z = first.getBoundingClientRect().width / W;
+      const z = first.getBoundingClientRect().width / (first as HTMLElement).offsetWidth;
       const wr = w.getBoundingClientRect();
       const next: Anchors = { sources: {}, frames: {} };
       w.querySelectorAll<HTMLElement>("[data-frame]").forEach((f) => {
         const r = f.getBoundingClientRect();
-        next.frames[f.dataset.frame!] = { x: (r.left - wr.left) / z, y: (r.top - wr.top) / z, h: r.height / z };
+        next.frames[f.dataset.frame!] = { x: (r.left - wr.left) / z, y: (r.top - wr.top) / z, w: r.width / z, h: r.height / z };
       });
       walk(root, (n) => {
         if (!n.links.length) return;
@@ -665,7 +669,7 @@ export default function StudioCanvas({
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [root, mode, smooth]);
+  }, [root, mode, smooth, size]);
 
   useEffect(() => {
     const el = viewport.current;
@@ -782,11 +786,11 @@ export default function StudioCanvas({
     setGuides(r && lines ? lines.map((l) => ({ x1: l.x1 - r.left, y1: l.y1 - r.top, x2: l.x2 - r.left, y2: l.y2 - r.top })) : null);
   };
 
-  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, setGuides: showGuides, actions, startWire };
+  const board: Board = { root, selection, mode, drag, dropAt: drag ? dropAt : null, setDropAt, setGuides: showGuides, w: W, screen: SCREEN, actions, startWire };
 
   return (
     <BoardContext.Provider value={board}>
-      <ViewProvider value={{ Chrome: EditorChrome, fire: (node, event) => play(node.sounds[event]) }}>
+      <ViewProvider value={{ Chrome: EditorChrome, fire: (node, event) => play(node.sounds[event]), size }}>
         <div
           ref={viewport}
           onPointerDown={(e) => {
@@ -819,7 +823,7 @@ export default function StudioCanvas({
                 e.preventDefault();
                 if (drag?.kind) actions.addPage(drag.kind);
               }}
-              style={{ left: frameX(pages.length), width: GHOST, height: SCREEN }}
+              style={{ left: frameX(pages.length, W), width: GHOST, height: SCREEN }}
               className={cn(
                 "absolute top-0 flex flex-col items-center justify-center gap-3 rounded-[18px] border-dashed text-center transition-colors duration-150 [border-width:calc(2px/var(--z))]",
                 wire?.over === "new" ? "border-brand bg-brand/5" : "border-foreground/15",
