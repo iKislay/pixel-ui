@@ -7,8 +7,15 @@ import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 
 export type ThemeToggleProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "icon" | "pill";
   onFeedback?: (event: "toggle") => void;
 };
+
+const PILL_CSS = `
+.tt-capsule{rotate:-30deg;animation:tt-rock 3.2s ease-in-out infinite}
+@keyframes tt-rock{50%{rotate:-12deg}}
+@media (prefers-reduced-motion:reduce){.tt-capsule{animation:none}}
+`;
 
 export function revealTheme(update: () => void, x: number, y: number) {
   const doc = document as Document & {
@@ -51,6 +58,7 @@ export function revealTheme(update: () => void, x: number, y: number) {
 }
 
 export function ThemeToggle({
+  variant = "icon",
   className,
   onClick,
   onFeedback,
@@ -72,6 +80,27 @@ export function ThemeToggle({
       event.clientY || rect.top + rect.height / 2,
     );
   };
+
+  if (variant === "pill") {
+    return (
+      <button
+        type="button"
+        data-slot="theme-toggle"
+        aria-label="Toggle theme"
+        onClick={toggleTheme}
+        className={cn(
+          "group inline-flex size-14 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          className,
+        )}
+        {...props}
+      >
+        <style>{PILL_CSS}</style>
+        <span className="tt-capsule relative block h-11 w-5 overflow-hidden rounded-full bg-[linear-gradient(#2b2b2b_50%,#8b8f98_50%)] shadow-[0_6px_14px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none dark:bg-[linear-gradient(#c6f432_50%,#1c1c1c_50%)]">
+          <span className="absolute inset-0 rounded-full bg-[linear-gradient(90deg,rgba(0,0,0,0.35),transparent_35%,rgba(255,255,255,0.55)_52%,transparent_68%,rgba(0,0,0,0.3))]" />
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button

@@ -772,7 +772,7 @@ export default function Demo() {
       { name: "lucide-react" },
     ],
     interaction:
-      "Click the button to switch themes. The sun and moon icons rotate into place and the new theme radiates outward across the screen. Honors prefers-reduced-motion: the theme switches instantly without the expanding circle.",
+      "Click the button to switch themes. The sun and moon icons rotate into place and the new theme radiates outward across the screen. The pill rocks gently and turns lime and black in dark mode. Honors prefers-reduced-motion: the theme switches instantly without the expanding circle, and the pill stays still.",
     usage: `import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function Demo() {
@@ -783,6 +783,12 @@ export default function Demo() {
         name: "className",
         type: "string",
         description: "Classes applied to the root button element.",
+      },
+      {
+        name: "variant",
+        type: '"icon" | "pill"',
+        default: '"icon"',
+        description: "A sun and moon icon button, or a two-tone capsule.",
       },
       {
         name: "onFeedback",
