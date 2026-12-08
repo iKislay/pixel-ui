@@ -63,6 +63,38 @@ export async function isLicensed(key: string, now = Date.now()) {
   return valid;
 }
 
+async function polar(path: string) {
+  const res = await fetch(`${POLAR_API}${path}`, {
+    headers: { authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`polar ${path.split("?")[0]} failed: ${res.status}`);
+  return res.json();
+}
+
+// pass only an email the sign in provider has verified: whoever holds the email gets the purchase
+export async function hasPro(email: string, now = Date.now()) {
+  const address = email.trim().toLowerCase();
+  const id = `email:${address}`;
+  const hit = cache.get(id);
+  if (hit && hit.until > now) return hit.valid;
+
+  const query = new URLSearchParams({ email: address });
+  if (process.env.POLAR_ORGANIZATION_ID) query.set("organization_id", process.env.POLAR_ORGANIZATION_ID);
+  const { items } = (await polar(`/v1/customers/?${query}`)) as { items: { id: string; email: string }[] };
+
+  let valid = false;
+  for (const customer of items.filter((c) => c.email.toLowerCase() === address)) {
+    const state = (await polar(`/v1/customers/${encodeURIComponent(customer.id)}/state`)) as { granted_benefits: { benefit_id: string }[] };
+    valid = state.granted_benefits.some((g) => g.benefit_id === process.env.POLAR_PRO_BENEFIT_ID);
+    if (valid) break;
+  }
+
+  if (cache.size >= MAX_CACHED) cache.clear();
+  cache.set(id, { valid, until: now + (valid ? VALID_TTL : INVALID_TTL) });
+  return valid;
+}
+
 const FAILURE_WINDOW = 10 * 60_000;
 
 const MAX_FAILURES = 20;
