@@ -24,7 +24,6 @@ import { Text, TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
-import { verify } from "@/app/components/(docs)/otp-input/demo";
 import { cn } from "@/lib/utils";
 import type { Node } from "@/lib/design/node";
 import type { Value } from "@/lib/design/registry";
@@ -78,19 +77,15 @@ const CANVAS_HEIGHT: Record<string, string> = {
   half: "h-[calc(var(--screen)*0.5)]",
 };
 
-const PLANS = [
-  { value: "starter", label: "Starter", description: "For side projects." },
-  { value: "pro", label: "Pro", description: "For growing teams." },
-  { value: "team", label: "Team", description: "For the whole company." },
-];
-const FRUITS = ["Apple", "Banana", "Cherry", "Mango"].map((f) => ({ value: f.toLowerCase(), label: f }));
-const TABS = ["Overview", "Activity", "Settings"].map((t) => ({
-  value: t.toLowerCase(),
-  label: t,
-  content: <p className="pt-3 text-sm text-muted-foreground">{t} goes here.</p>,
-}));
-const MENU = [{ label: "Edit" }, { label: "Duplicate" }, "separator" as const, { label: "Delete", destructive: true }];
+// list props hold one item per line
+const lines = (v: Value | undefined) =>
+  s(v)
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+const options = (v: Value | undefined) => lines(v).map((label, i) => ({ value: `${i}`, label }));
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const pass = () => new Promise((resolve) => setTimeout(resolve, 1800));
 const fail = () => new Promise((_, reject) => setTimeout(() => reject(new Error("No passkey found on this device.")), 1600));
 
@@ -186,6 +181,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   ),
   "passkey-button": ({ props, fire }) => (
     <PasskeyButton
+      labels={s(props.label) ? { idle: s(props.label) } : undefined}
       variant={s(props.variant) as "surface" | "primary" | "outline"}
       size={s(props.size) as "default" | "lg"}
       onVerify={props.outcome === "fails" ? fail : pass}
@@ -212,10 +208,14 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   textarea: ({ props, fire }) => (
     <Textarea placeholder={s(props.placeholder)} maxLength={n(props.maxLength)} rows={3} className="w-72" onFeedback={fire} />
   ),
-  "otp-input": ({ fire }) => (
+  "otp-input": ({ props, fire }) => (
     <OtpInput
+      key={n(props.length)}
+      label={s(props.label) || undefined}
+      length={n(props.length)}
       onVerify={async (code) => {
-        const ok = await verify(code);
+        await wait(1200);
+        const ok = code === s(props.code);
         fire(ok ? "success" : "error");
         return ok;
       }}
@@ -231,10 +231,29 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   ),
 
   select: ({ props, fire }) => (
-    <Select options={FRUITS} placeholder={s(props.placeholder)} aria-label="Fruit" className="w-56" onFeedback={fire} />
+    <Select
+      options={options(props.options)}
+      placeholder={s(props.placeholder)}
+      aria-label={s(props.placeholder) || "Choose"}
+      className="w-56"
+      onFeedback={fire}
+    />
   ),
-  "radio-group": ({ fire }) => <RadioGroup options={PLANS} defaultValue="pro" className="w-64" onFeedback={fire} />,
-  tabs: ({ fire }) => <Tabs items={TABS} defaultValue="overview" className="w-80" onFeedback={fire} />,
+  "radio-group": ({ props, fire }) => {
+    const items = lines(props.options).map((line, i) => {
+      const [label, ...rest] = line.split(":");
+      return { value: `${i}`, label: label.trim(), description: rest.join(":").trim() || undefined };
+    });
+    return <RadioGroup key={s(props.options)} options={items} defaultValue={items[0]?.value} className="w-64" onFeedback={fire} />;
+  },
+  tabs: ({ props, fire }) => {
+    const items = lines(props.tabs).map((t, i) => ({
+      value: `${i}`,
+      label: t,
+      content: <p className="pt-3 text-sm text-muted-foreground">{t} goes here.</p>,
+    }));
+    return <Tabs key={s(props.tabs)} items={items} defaultValue={items[0]?.value} className="w-80" onFeedback={fire} />;
+  },
 
   slider: ({ props, fire }) => (
     <Slider
@@ -286,21 +305,23 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       align={s(props.align) as "center"}
       onFeedback={fire}
     >
-      <p className="w-56 text-sm text-muted-foreground">Anyone with the link can view this page.</p>
+      <p className="w-56 text-sm text-muted-foreground">{s(props.content)}</p>
     </Popover>
   ),
   dialog: ({ props, fire }) => (
     <Dialog
       trigger={<Button variant="destructive">{s(props.label)}</Button>}
       title={s(props.title)}
-      description="This cannot be undone."
+      description={s(props.description) || undefined}
       onFeedback={fire}
     />
   ),
   "dropdown-menu": ({ props, fire }) => (
     <DropdownMenu
       trigger={<Button variant="secondary">{s(props.label)}</Button>}
-      items={MENU}
+      items={lines(props.items).map((l) =>
+        l === "---" ? ("separator" as const) : l.startsWith("!") ? { label: l.slice(1).trim(), destructive: true } : { label: l },
+      )}
       align={s(props.align) as "start"}
       onFeedback={fire}
     />

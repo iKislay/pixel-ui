@@ -129,6 +129,20 @@ function TextStyles({ value, onChange }: { value: string; onChange: (v: string) 
 
 function Control({ prop, value, onChange }: { prop: PropDef; value: Value; onChange: (value: Value) => void }) {
   if (prop.kind === "text-style") return <TextStyles value={String(value)} onChange={onChange} />;
+  if (prop.kind === "list") {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <textarea
+          aria-label={prop.label}
+          value={String(value)}
+          rows={Math.min(8, Math.max(3, String(value).split("\n").length))}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full resize-none rounded-xl bg-muted/60 px-3 py-2 text-[13px] leading-relaxed font-medium outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-brand/60"
+        />
+        <p className="text-[11px] text-muted-foreground">One per line{prop.hint ? `. ${prop.hint}` : ""}</p>
+      </div>
+    );
+  }
   if (prop.kind === "text") {
     return <input aria-label={prop.label} value={String(value)} onChange={(e) => onChange(e.target.value)} className={INPUT} />;
   }

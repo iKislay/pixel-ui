@@ -11,6 +11,8 @@ export type Level = (typeof LEVELS)[number];
 export type PropDef =
   | { kind: "choice"; name: string; label: string; options: string[]; default: string }
   | { kind: "text"; name: string; label: string; default: string }
+  // one item per line, kept as a single string so every value stays a plain scalar
+  | { kind: "list"; name: string; label: string; hint?: string; default: string }
   | { kind: "toggle"; name: string; label: string; default: boolean }
   | { kind: "range"; name: string; label: string; min: number; max: number; step: number; default: number }
   // a reference to a shared text style, so a new style shows up in every slot at once
@@ -98,6 +100,13 @@ const pick = (name: string, label: string, options: string[], value = options[0]
   default: value,
 });
 const text = (name: string, label: string, value: string): PropDef => ({ kind: "text", name, label, default: value });
+const list = (name: string, label: string, items: string[], hint?: string): PropDef => ({
+  kind: "list",
+  name,
+  label,
+  hint,
+  default: items.join("\n"),
+});
 const toggle = (name: string, label: string, value: boolean): PropDef => ({ kind: "toggle", name, label, default: value });
 const range = (name: string, label: string, min: number, max: number, value: number, step = 1): PropDef => ({
   kind: "range",
@@ -263,6 +272,7 @@ export const DEFINITIONS: Definition[] = [
   def({
     ...component("passkey-button", "primitive", "Buttons", "button"),
     props: [
+      text("label", "Label", "Sign in with passkey"),
       pick("variant", "Variant", ["surface", "primary", "outline"]),
       pick("size", "Size", ["default", "lg"]),
       pick("outcome", "Outcome", ["verifies", "fails"]),
@@ -288,16 +298,38 @@ export const DEFINITIONS: Definition[] = [
     ...primitive("textarea", "input", "Inputs"),
     props: [text("placeholder", "Placeholder", "Write a message"), range("maxLength", "Max length", 20, 280, 140, 20)],
   }),
-  def({ ...component("otp-input", "primitive", "Inputs", "input"), events: ["success", "error"] }),
+  def({
+    ...component("otp-input", "primitive", "Inputs", "input"),
+    props: [
+      text("label", "Label", "Enter code"),
+      range("length", "Digits", 4, 8, 6),
+      // what counts as right is the designer's call, so success and error are theirs to wire
+      text("code", "Correct code", "123456"),
+    ],
+    events: ["success", "error"],
+  }),
   def({
     ...component("voice-bar", "primitive", "Inputs", "input"),
     props: [text("placeholder", "Placeholder", "Ask anything")],
     events: ["voice", "submit"],
   }),
 
-  def({ ...primitive("select", "choice", "Choices"), props: [text("placeholder", "Placeholder", "Pick a fruit")] }),
-  def({ ...primitive("radio-group", "choice", "Choices") }),
-  def({ ...primitive("tabs", "choice", "Choices") }),
+  def({
+    ...primitive("select", "choice", "Choices"),
+    props: [text("placeholder", "Placeholder", "Pick a fruit"), list("options", "Options", ["Apple", "Banana", "Cherry", "Mango"])],
+  }),
+  def({
+    ...primitive("radio-group", "choice", "Choices"),
+    props: [
+      list(
+        "options",
+        "Options",
+        ["Starter: For side projects.", "Pro: For growing teams.", "Team: For the whole company."],
+        "Label: description",
+      ),
+    ],
+  }),
+  def({ ...primitive("tabs", "choice", "Choices"), props: [list("tabs", "Tabs", ["Overview", "Activity", "Settings"])] }),
 
   def({
     ...primitive("slider", "range", "Ranges"),
@@ -352,17 +384,26 @@ export const DEFINITIONS: Definition[] = [
     ...primitive("popover", "overlay", "Overlays"),
     props: [
       text("label", "Trigger", "Share"),
+      text("content", "Content", "Anyone with the link can view this page."),
       choice("/primitives/popover", "side", "Side"),
       choice("/primitives/popover", "align", "Align"),
     ],
   }),
   def({
     ...primitive("dialog", "overlay", "Overlays"),
-    props: [text("label", "Trigger", "Delete project"), text("title", "Title", "Delete this project?")],
+    props: [
+      text("label", "Trigger", "Delete project"),
+      text("title", "Title", "Delete this project?"),
+      text("description", "Description", "This cannot be undone."),
+    ],
   }),
   def({
     ...primitive("dropdown-menu", "overlay", "Overlays"),
-    props: [text("label", "Trigger", "Options"), choice("/primitives/dropdown-menu", "align", "Align")],
+    props: [
+      text("label", "Trigger", "Options"),
+      list("items", "Items", ["Edit", "Duplicate", "---", "!Delete"], "--- adds a divider, a leading ! marks it as dangerous"),
+      choice("/primitives/dropdown-menu", "align", "Align"),
+    ],
   }),
 
   def({
