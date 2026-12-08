@@ -34,7 +34,7 @@ import { ACTION_LABELS, triggerLabel } from "@/components/studio/labels";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
-import { actionOf, BACK } from "@/lib/design/interaction";
+import { actionOf, BACK, twoWay } from "@/lib/design/interaction";
 import { dropSpot, find, resolved, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
 import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 import { SIZES, type Size } from "@/lib/design/responsive";
@@ -563,6 +563,8 @@ function noodle(from: Point, frame: { x: number; y: number; w: number }, z: numb
   return {
     path: `M ${from.x} ${from.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`,
     arrow: `M ${end.x} ${end.y} L ${end.x - a * into} ${end.y - a * 0.6} L ${end.x - a * into} ${end.y + a * 0.6} Z`,
+    // clear of the source's plus button
+    back: `M ${from.x + 14 / z} ${from.y} L ${from.x + 14 / z + a} ${from.y - a * 0.6} L ${from.x + 14 / z + a} ${from.y + a * 0.6} Z`,
     mid: { x: (from.x + 3 * c1.x + 3 * c2.x + end.x) / 8, y: (from.y + 3 * c1.y + 3 * c2.y + end.y) / 8 },
   };
 }
@@ -580,7 +582,7 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
           const from = anchors.sources[node.id];
           const frame = anchors.frames[link.to];
           if (!from || !frame) return null;
-          const { path, arrow } = noodle(from, frame, z);
+          const { path, arrow, back } = noodle(from, frame, z);
           const active = b.selection?.link === link.id;
           const dim = !active && focus !== undefined && focus !== node.id;
           return (
@@ -595,6 +597,7 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
               />
               <path d={path} fill="none" stroke="currentColor" strokeWidth={(active ? 3 : 2) / z} strokeLinecap="round" />
               <path d={arrow} fill="currentColor" />
+              {twoWay(link) && <path d={back} fill="currentColor" />}
             </g>
           );
         })}
