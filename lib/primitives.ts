@@ -55,6 +55,12 @@ export const primitives: ComponentItem[] = [
         options: ["sm", "md", "lg", "icon"],
         description: "Height and padding. Icon is a square for a single icon.",
       },
+      {
+        name: "block",
+        type: "boolean",
+        default: "false",
+        description: "Stretches the button to the width of its container.",
+      },
       feedbackProp('"press" | "error"'),
       classNameProp,
     ],

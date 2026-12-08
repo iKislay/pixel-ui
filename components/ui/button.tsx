@@ -38,6 +38,7 @@ export type ButtonProps = Omit<ComponentProps<typeof motion.button>, "children">
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
   status?: ButtonStatus;
+  block?: boolean;
   children?: ReactNode;
   onFeedback?: (event: ButtonFeedback) => void;
 };
@@ -46,6 +47,7 @@ export function Button({
   variant = "primary",
   size = "md",
   status = "idle",
+  block = false,
   disabled,
   type = "button",
   className,
@@ -77,7 +79,7 @@ export function Button({
       // aria-busy instead of disabled keeps focus on the button while it works
       aria-busy={status === "loading" || undefined}
       initial={false}
-      animate={bounds.width ? { width: bounds.width } : undefined}
+      animate={!block && bounds.width ? { width: bounds.width } : undefined}
       whileTap={disabled || busy || reduce ? undefined : { scale: 0.95 }}
       transition={{ width: spring, scale: { type: "spring", stiffness: 700, damping: 28 } }}
       onClick={(event) => {
@@ -89,6 +91,7 @@ export function Button({
         "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center overflow-hidden font-semibold whitespace-nowrap outline-hidden transition-[background-color,color,box-shadow] duration-300 [corner-shape:squircle] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45 aria-busy:cursor-progress motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0",
         status === "success" || status === "error" ? STATUS_TONE[status] : VARIANTS[variant],
         SIZES[size].box,
+        block && "w-full",
         className,
       )}
       {...props}
