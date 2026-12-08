@@ -18,14 +18,14 @@ import { triggerLabel } from "@/components/studio/labels";
 import { play } from "@/components/studio/sound";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
 import { BACK } from "@/lib/design/interaction";
-import { dropSpot, find, walk, type Node, type Spot } from "@/lib/design/node";
+import { dropSpot, find, slotLayout, walk, type Node, type Spot } from "@/lib/design/node";
 import { definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 
 export type Mode = "design" | "prototype";
 export type Selection = { id: string; link?: string } | null;
 export type Place = { x: number; y: number };
 // what is being dragged in from the library
-export type Drag = { kind?: string; sound?: string; textStyle?: string } | null;
+export type Drag = { kind?: string; textStyle?: string } | null;
 
 export type BoardActions = {
   select: (id: string | null, link?: string) => void;
@@ -37,7 +37,6 @@ export type BoardActions = {
   remove: (id: string) => void;
   setBackground: (ownerId: string, kind: string) => void;
   setProp: (id: string, name: string, value: Value) => void;
-  setSound: (id: string, event: string, sound: string) => void;
   // a null destination makes a new page to land on
   addLink: (sourceId: string, to: string | null) => void;
   addPage: (withKind?: string) => void;
@@ -91,10 +90,6 @@ function dropFor(b: Board, node: Node, e: DragEvent): { target: string; apply: (
   const drag = b.drag;
   if (!drag) return null;
   const def = definition(node.kind);
-  if (drag.sound) {
-    const event = def?.events[0];
-    return event ? { target: node.id, apply: () => (play(drag.sound), b.actions.setSound(node.id, event, drag.sound!)) } : null;
-  }
   if (drag.textStyle) {
     const prop = def?.props.find((p) => p.kind === "text-style");
     return prop ? { target: node.id, apply: () => b.actions.setProp(node.id, prop.name, drag.textStyle!) } : null;
@@ -108,7 +103,7 @@ function dropFor(b: Board, node: Node, e: DragEvent): { target: string; apply: (
   }
   const spot = dropSpot(b.root, node.id, drag.kind);
   if (!spot) return null;
-  const free = slotOf(find(b.root, spot.parent)!.node.kind, spot.slot)?.layout === "free";
+  const free = slotLayout(find(b.root, spot.parent)!.node, spot.slot) === "free";
   const { clientX, clientY } = e;
   return {
     target: spot.parent,
@@ -154,7 +149,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
   const def = definition(node.kind)!;
   const at = find(b.root, node.id);
   const parentLevel = at?.parent && definition(at.parent.kind)?.level;
-  const layout = at?.parent && at.slot ? slotOf(at.parent.kind, at.slot)?.layout : undefined;
+  const layout = at?.parent && at.slot ? slotLayout(at.parent, at.slot) : undefined;
   const siblings = at?.parent && at.slot ? at.parent.slots[at.slot] : [];
   const row = layout === "row";
 
@@ -183,7 +178,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
         .find((id) => id && !mine.has(id));
       const spot = over ? dropSpot(b.root, over, node.kind) : null;
       if (!spot || spot.parent === at?.parent?.id) return;
-      if (slotOf(find(b.root, spot.parent)!.node.kind, spot.slot)?.layout !== "free") return;
+      if (slotLayout(find(b.root, spot.parent)!.node, spot.slot) !== "free") return;
       const r = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
       if (r) b.actions.move(node.id, spot, { x: clamp01((u.clientX - r.left) / r.width), y: clamp01((u.clientY - r.top) / r.height) });
     };

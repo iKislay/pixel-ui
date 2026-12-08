@@ -19,6 +19,7 @@ import {
   insert,
   move,
   remove,
+  slotLayout,
   swapKind,
   update,
   uid,
@@ -66,6 +67,30 @@ const linkTo = (to: string, trigger: string, transition: Interaction["transition
   easing: "ease-in-out",
   delay,
 });
+
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
+// going free keeps everything where it was on screen, read from the board before the switch
+function placeFromBoard(node: Node, slot: string): Node {
+  const el = document.querySelector<HTMLElement>(`[data-node="${node.id}"]`);
+  if (!el) return node;
+  const box = el.getBoundingClientRect();
+  const z = box.width / el.offsetWidth || 1;
+  // a free section is three quarters of a screen tall, the screen being the frame's --screen
+  const height = 0.75 * (parseFloat(getComputedStyle(el).getPropertyValue("--screen")) || 900);
+  const kids = node.slots[slot].map((kid) => {
+    if (kid.place) return kid;
+    const r = document.querySelector(`[data-node="${kid.id}"]`)?.getBoundingClientRect();
+    if (!r) return { ...kid, place: { x: 0.5, y: 0.5 } };
+    const x = (r.left + r.width / 2 - box.left) / z / el.offsetWidth;
+    const y = (r.top + r.height / 2 - box.top) / z / height;
+    return { ...kid, place: { x: clamp01(x), y: clamp01(y) } };
+  });
+  return { ...node, slots: { ...node.slots, [slot]: kids } };
+}
+
+// going back to flowing keeps the reading order of where things were placed
+const byPlace = (a: Node, b: Node) => (a.place?.y ?? 0) - (b.place?.y ?? 0) || (a.place?.x ?? 0) - (b.place?.x ?? 0);
 
 // edits are grouped when they land within this window, so one drag is one undo
 const BATCH = 500;
@@ -191,7 +216,21 @@ export default function Studio() {
       setSelection((sel) => (sel && find(at.node, sel.id) ? (at.parent!.id === root.id ? null : { id: at.parent!.id }) : sel));
     },
     setBackground,
-    setProp: (id, name, value) => edit(id, (n) => ({ ...n, props: { ...n.props, [name]: value } })),
+    setProp: (id, name, value) => {
+      const before = find(root, id)?.node;
+      if (!before) return;
+      let after: Node = { ...before, props: { ...before.props, [name]: value } };
+      for (const slot of definition(before.kind)?.slots ?? []) {
+        const was = slotLayout(before, slot.name);
+        const now = slotLayout(after, slot.name);
+        if (was === now) continue;
+        after =
+          now === "free"
+            ? placeFromBoard(after, slot.name)
+            : { ...after, slots: { ...after.slots, [slot.name]: [...after.slots[slot.name]].sort(byPlace) } };
+      }
+      setRoot(update(root, id, () => after));
+    },
     setSound: (id, event, sound) =>
       edit(id, (n) => {
         const sounds = { ...n.sounds };
@@ -242,7 +281,7 @@ export default function Studio() {
       dropSpot(root, page.id, kind);
     if (spot) {
       const parent = find(root, spot.parent)!.node;
-      const free = slotOf(parent.kind, spot.slot)?.layout === "free";
+      const free = slotLayout(parent, spot.slot) === "free";
       const taken = parent.slots[spot.slot] ?? [];
       const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
       return put(kind, spot, place);
@@ -310,6 +349,7 @@ export default function Studio() {
               onDrag={setDrag}
               onTextStyle={applyTextStyle}
               onMove={(id, spot) => actions.move(id, spot)}
+              onRemove={actions.remove}
             />
           </aside>
 
