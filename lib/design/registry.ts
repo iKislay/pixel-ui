@@ -428,7 +428,27 @@ export const DEFINITIONS: Definition[] = [
   }),
 
   def({
+    kind: "group",
+    level: "primitive",
+    category: "Layout",
+    name: "Group",
+    description: "Items you grouped, laid out in a column, a row or freely.",
+    // made by grouping a selection, never from the library
+    listed: false,
+    props: [
+      pick("layout", "Layout", ["stack", "row", "free"]),
+      pick("gap", "Gap", ["md", "sm", "lg", "none"]),
+      pick("align", "Align", ["center", "start", "end"]),
+      // the size it keeps once free, read from the board when it goes free
+      hidden(range("w", "Width", 0, 4000, 0)),
+      hidden(range("h", "Height", 0, 4000, 0)),
+    ],
+    slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "stack", freeWhen: { prop: "layout", value: "free" } }],
+  }),
+  // kept so earlier saves still open; grouping makes a group instead
+  def({
     kind: "stack",
+    listed: false,
     level: "primitive",
     family: "layout",
     category: "Layout",
@@ -445,6 +465,7 @@ export const DEFINITIONS: Definition[] = [
   }),
   def({
     kind: "row",
+    listed: false,
     level: "primitive",
     family: "layout",
     category: "Layout",

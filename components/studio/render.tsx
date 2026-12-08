@@ -62,7 +62,7 @@ const TEXT_SIZES: Record<string, string> = {
 
 const GAPS: Record<string, string> = { sm: "gap-2", md: "gap-4", lg: "gap-8" };
 const ALIGN: Record<string, string> = { center: "items-center text-center", start: "items-start text-left", end: "items-end text-right" };
-const JUSTIFY: Record<string, string> = { center: "justify-center", start: "justify-start", between: "justify-between" };
+const JUSTIFY: Record<string, string> = { center: "justify-center", start: "justify-start", end: "justify-end", between: "justify-between" };
 const PADDING: Record<string, string> = { sm: "px-6 py-12", md: "px-8 py-20", lg: "px-10 py-32" };
 const CANVAS_HEIGHT: Record<string, string> = {
   screen: SCREEN,
@@ -321,6 +321,22 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     />
   ),
 
+  group: ({ props, slot }) =>
+    props.layout === "free" ? (
+      <div className="relative" style={{ width: Number(props.w) || 360, height: Number(props.h) || 240 }}>
+        {slot("items")}
+      </div>
+    ) : (
+      <div
+        className={cn(
+          "flex",
+          props.layout === "row" ? cn("flex-wrap items-center", JUSTIFY[s(props.align)]) : cn("flex-col", ALIGN[s(props.align)]),
+          GAPS[s(props.gap)],
+        )}
+      >
+        {slot("items")}
+      </div>
+    ),
   stack: ({ props, slot }) => (
     <div className={cn("flex flex-col", GAPS[s(props.gap)], ALIGN[s(props.align)])}>{slot("items")}</div>
   ),
