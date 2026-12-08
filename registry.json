@@ -1697,6 +1697,24 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "file-card",
+      "type": "registry:ui",
+      "title": "File Card",
+      "description": "An attached file with its name, size and a download button.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/file-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

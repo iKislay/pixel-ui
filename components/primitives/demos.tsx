@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { NavItem } from "@/components/ui/nav-item";
 import { Button, type ButtonStatus } from "@/components/ui/button";
@@ -786,6 +787,15 @@ function ListItemDemo() {
   );
 }
 
+function FileCardDemo() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      <FileCard name="Documents.pdf" size="2.8 MB" />
+      <FileCard name="Reference.jpg" size="156 KB" />
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -811,6 +821,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "file-card": FileCardDemo,
   "list-item": ListItemDemo,
   "nav-item": NavItemDemo,
 };

@@ -1077,4 +1077,23 @@ export function Demo() {
   return <ListItem name="Joseph Brown" subtitle="Branding summary" preview="Please take a look." meta="2h" />
 }`,
   }),
+  primitive("file-card", {
+    name: "File Card",
+    category: "display",
+    released: "2026-12-09",
+    description: "An attached file with its name, size and a download button.",
+    interaction:
+      "The icon follows the file type. Press download and the arrow turns into a green tick.",
+    props: [
+      { name: "name", type: "string", description: "The file name. Its ending picks the icon." },
+      { name: "size", type: "string", description: "Shown under the name." },
+      { name: "href", type: "string", description: "Where the file is. Without it the button only reports the press." },
+      feedbackProp('"download"'), classNameProp,
+    ],
+    usage: `import { FileCard } from "@/components/ui/file-card"
+
+export function Demo() {
+  return <FileCard name="Documents.pdf" size="2.8 MB" href="/documents.pdf" />
+}`,
+  }),
 ];
