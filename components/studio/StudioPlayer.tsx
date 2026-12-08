@@ -9,6 +9,7 @@ import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
 import { actionOf, BACK, reverse, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
 import { find, resolved, type Node } from "@/lib/design/node";
+import { isPart } from "@/lib/design/registry";
 import type { Size } from "@/lib/design/responsive";
 
 export type Move = { transition: Transition; duration: number; easing: Easing };
@@ -89,7 +90,7 @@ function PlayChrome({ node, def, className, style, children }: ChromeProps) {
       aria-hidden={!shown || undefined}
       style={style}
       onClick={(e) => {
-        if (def.level !== "primitive") return;
+        if (!isPart(def.level)) return;
         e.stopPropagation();
         p.fire(node, "tap");
       }}
@@ -97,7 +98,7 @@ function PlayChrome({ node, def, className, style, children }: ChromeProps) {
         className,
         "outline-2 transition-[outline-color,opacity,scale] duration-300",
         !shown && "pointer-events-none scale-95 opacity-0",
-        def.level === "primitive" ? "rounded-xl outline-offset-4" : "-outline-offset-2",
+        isPart(def.level) ? "rounded-xl outline-offset-4" : "-outline-offset-2",
         p.flash && hot ? "outline-brand/70" : "outline-transparent",
       )}
     >

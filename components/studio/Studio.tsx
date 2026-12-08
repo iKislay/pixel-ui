@@ -30,7 +30,7 @@ import {
   type Node,
   type Spot,
 } from "@/lib/design/node";
-import { canFlyInto, definition, slotOf, triggers } from "@/lib/design/registry";
+import { canFlyInto, definition, isPart, slotOf, triggers } from "@/lib/design/registry";
 
 // where pages saved before the node model live; read once and migrated
 const OLD_STORE = "pixel-ui:studio:v2";
@@ -327,7 +327,7 @@ export default function Studio() {
       const level = withKind ? definition(withKind)?.level : undefined;
       if (withKind && level === "block") page.slots.blocks = [build(withKind)];
       if (withKind && level === "background") page.slots.background = [build(withKind)];
-      if (withKind && level === "primitive") page.slots.items = [{ ...build(withKind), place: { x: 0.5, y: 0.5 } }];
+      if (withKind && isPart(level)) page.slots.items = [{ ...build(withKind), place: { x: 0.5, y: 0.5 } }];
       const next = insert(root, root.id, "pages", pagesOf(root).length, page);
       if (!next) return;
       setRoot(next);

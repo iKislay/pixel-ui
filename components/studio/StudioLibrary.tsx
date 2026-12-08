@@ -17,6 +17,7 @@ import {
   MousePointerClick,
   Plus,
   RectangleHorizontal,
+  Shapes,
   SlidersHorizontal,
   Square,
   TextCursorInput,
@@ -59,7 +60,7 @@ const FAMILY_ICONS: Record<string, typeof Box> = {
 };
 
 const iconFor = (d: Definition) =>
-  d.level === "block" ? Box : d.level === "background" ? ImageIcon : (FAMILY_ICONS[d.family ?? ""] ?? Square);
+  d.level === "block" ? Box : d.level === "background" ? ImageIcon : d.level === "illustration" ? Shapes : (FAMILY_ICONS[d.family ?? ""] ?? Square);
 
 const ROW =
   "group relative flex w-full cursor-pointer items-center gap-1.5 rounded-xl border border-transparent py-1.5 pr-2 text-left text-[13px] font-medium text-foreground/60 outline-none transition-all duration-150 select-none hover:border-foreground/[0.06] hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 dark:text-zinc-400 dark:hover:border-white/[0.08] dark:hover:bg-white/[0.06] dark:hover:text-zinc-100";
@@ -95,6 +96,11 @@ function buildTree(q: string): Folder[] {
         label,
         items: shown.filter((d) => d.level === "primitive" && d.family === id && hit(d.name, label, "primitive")),
       })),
+    },
+    {
+      id: "illustrations",
+      label: "Illustrations",
+      items: shown.filter((d) => d.level === "illustration" && hit(d.name, d.category, "illustration")),
     },
     { id: "backgrounds", label: "Backgrounds", items: shown.filter((d) => d.level === "background" && hit(d.name, d.category, "background")) },
     ...(textStylesOffered
@@ -314,7 +320,7 @@ function Assets({
   );
 }
 
-const ICONS: Record<string, typeof Box> = { page: LayoutPanelTop, block: Box, background: ImageIcon, primitive: Square };
+const ICONS: Record<string, typeof Box> = { page: LayoutPanelTop, block: Box, background: ImageIcon, primitive: Square, illustration: Shapes };
 
 const LAYER = "application/x-studio-layer";
 

@@ -1,5 +1,5 @@
 import { canInsert, createNode, dropSpot, find, insert, move, update, walk, type Node } from "@/lib/design/node";
-import { definition } from "@/lib/design/registry";
+import { definition, isPart } from "@/lib/design/registry";
 
 // only the outermost of the picked nodes move, in the order they appear in the tree
 function outermost(root: Node, ids: string[]) {
@@ -14,7 +14,7 @@ function outermost(root: Node, ids: string[]) {
 }
 
 export const groupable = (root: Node, ids: string[]) =>
-  ids.length > 0 && outermost(root, ids).every((n) => definition(n.kind)?.level === "primitive");
+  ids.length > 0 && outermost(root, ids).every((n) => isPart(definition(n.kind)?.level));
 
 // wraps the picked items in a new group that sits where the first of them was
 export function group(root: Node, ids: string[]): { root: Node; id: string } | null {

@@ -3,7 +3,7 @@
 import { createContext, Suspense, useContext, type CSSProperties, type ReactNode } from "react";
 import { RENDERERS } from "@/components/studio/render";
 import { resolved, slotLayout, type Node } from "@/lib/design/node";
-import { definition, type Definition } from "@/lib/design/registry";
+import { definition, isPart, type Definition } from "@/lib/design/registry";
 import { atSize, type Size } from "@/lib/design/responsive";
 
 export type ChromeProps = {
@@ -37,7 +37,7 @@ const sitting = (def: Definition, free: boolean) =>
     ? "absolute inset-0"
     : free
       ? "absolute -translate-x-1/2 -translate-y-1/2"
-      : def.level === "primitive"
+      : isPart(def.level)
         ? "relative w-fit max-w-full"
         : "relative w-full";
 

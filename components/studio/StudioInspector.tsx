@@ -30,6 +30,7 @@ import {
   editable,
   listed,
   family,
+  isPart,
   triggers,
   type PropDef,
   type SlotDef,
@@ -241,7 +242,7 @@ const elementName = (n: Node) => {
 // everything on a page an interaction can act on
 const elementsOf = (page?: Node) => {
   const out: Node[] = [];
-  if (page) walk(page, (n) => n !== page && ["block", "primitive"].includes(definition(n.kind)?.level ?? "") && out.push(n));
+  if (page) walk(page, (n) => n !== page && (definition(n.kind)?.level === "block" || isPart(definition(n.kind)?.level)) && out.push(n));
   return out;
 };
 
@@ -683,7 +684,7 @@ export default function StudioInspector({
         </Button>
       )}
 
-      {(def.level === "block" || def.level === "primitive") &&
+      {(def.level === "block" || isPart(def.level)) &&
         (node.master ? (
           <div className="flex items-center gap-3 rounded-xl bg-violet-500/10 px-3 py-2.5">
             <Component className="size-4 shrink-0 text-violet-500" />
@@ -702,7 +703,7 @@ export default function StudioInspector({
           </Button>
         ))}
 
-      {size !== "desktop" && (def.level === "block" || def.level === "primitive") && (
+      {size !== "desktop" && (def.level === "block" || isPart(def.level)) && (
         <div className="flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2.5">
           <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
             Moving or hiding this now changes the {size} layout only.

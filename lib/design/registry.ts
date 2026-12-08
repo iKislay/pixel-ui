@@ -5,8 +5,11 @@ import { primitives } from "@/lib/primitives";
 export type Value = string | number | boolean;
 
 // biggest to smallest; a background sits behind a page or block rather than inside the flow
-export const LEVELS = ["template", "page", "block", "primitive", "background"] as const;
+export const LEVELS = ["template", "page", "block", "primitive", "illustration", "background"] as const;
 export type Level = (typeof LEVELS)[number];
+
+// illustrations are their own kind of asset, but sit anywhere a primitive can
+export const isPart = (level?: Level) => level === "primitive" || level === "illustration";
 
 export type PropDef =
   | { kind: "choice"; name: string; label: string; options: string[]; default: string }
@@ -140,7 +143,7 @@ const def = (d: Base): Definition => ({
   events: [],
   slots: [],
   ...d,
-  props: [...(d.props ?? []), ...(d.level === "block" || d.level === "primitive" ? COMMON : [])],
+  props: [...(d.props ?? []), ...(d.level === "block" || isPart(d.level) ? COMMON : [])],
 });
 
 const component = (slug: string, level: Level, category: string, family?: string) => ({
@@ -178,7 +181,7 @@ export const DEFINITIONS: Definition[] = [
     slots: [
       { name: "pages", label: "Pages", accepts: ["level:page"], layout: "stack" },
       // the main copy of each saved component; copies on pages point here by id
-      { name: "components", label: "Components", accepts: ["level:block", "level:primitive"], layout: "stack", internal: true },
+      { name: "components", label: "Components", accepts: ["level:block", "level:primitive", "level:illustration"], layout: "stack", internal: true },
     ],
   }),
   def({
@@ -192,7 +195,7 @@ export const DEFINITIONS: Definition[] = [
     slots: [
       BACKGROUND,
       { name: "blocks", label: "Blocks", accepts: ["level:block"], layout: "stack" },
-      { name: "items", label: "On the page", accepts: ["level:primitive"], layout: "free" },
+      { name: "items", label: "On the page", accepts: ["level:primitive", "level:illustration"], layout: "free" },
     ],
   }),
 
@@ -230,7 +233,7 @@ export const DEFINITIONS: Definition[] = [
     ],
     slots: [
       BACKGROUND,
-      { name: "content", label: "Content", accepts: ["level:primitive"], layout: "stack", freeWhen: { prop: "layout", value: "free" } },
+      { name: "content", label: "Content", accepts: ["level:primitive", "level:illustration"], layout: "stack", freeWhen: { prop: "layout", value: "free" } },
     ],
     starter: {
       content: [
@@ -248,7 +251,7 @@ export const DEFINITIONS: Definition[] = [
     name: "Free Canvas",
     description: "A full screen block where anything can be dropped anywhere, for quick prototypes.",
     props: [pick("height", "Height", ["screen", "tall", "half"])],
-    slots: [BACKGROUND, { name: "items", label: "Items", accepts: ["level:primitive"], layout: "free" }],
+    slots: [BACKGROUND, { name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "free" }],
   }),
 
   def({
@@ -376,7 +379,7 @@ export const DEFINITIONS: Definition[] = [
     props: [pick("look", "Look", ["filled", "outline"]), pick("size", "Width", ["md", "lg"]), toggle("spotlight", "Spotlight", true)],
     slots: [
       { name: "title", label: "Title", accepts: ["text"], max: 1, layout: "single" },
-      { name: "body", label: "Body", accepts: ["level:primitive"], layout: "stack" },
+      { name: "body", label: "Body", accepts: ["level:primitive", "level:illustration"], layout: "stack" },
       { name: "actions", label: "Actions", accepts: ["family:button"], max: 2, layout: "row" },
     ],
     starter: {
@@ -405,7 +408,7 @@ export const DEFINITIONS: Definition[] = [
     ],
   }),
   def({ ...primitive("separator", "display", "Display"), props: [text("label", "Label", "")] }),
-  def({ ...primitive("mail-sent", "display", "Display") }),
+  def({ ...primitive("mail-sent", "", "Illustrations"), level: "illustration", family: undefined }),
 
   def({
     ...primitive("tooltip", "overlay", "Overlays"),
@@ -457,7 +460,7 @@ export const DEFINITIONS: Definition[] = [
       hidden(range("w", "Width", 0, 4000, 0)),
       hidden(range("h", "Height", 0, 4000, 0)),
     ],
-    slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "stack", freeWhen: { prop: "layout", value: "free" } }],
+    slots: [{ name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "stack", freeWhen: { prop: "layout", value: "free" } }],
   }),
   // kept so earlier saves still open; grouping makes a group instead
   def({
@@ -469,7 +472,7 @@ export const DEFINITIONS: Definition[] = [
     name: "Stack",
     description: "Puts what is inside it one under another.",
     props: [pick("gap", "Gap", ["md", "sm", "lg"]), pick("align", "Align", ["center", "start", "end"])],
-    slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "stack" }],
+    slots: [{ name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "stack" }],
     starter: {
       items: [
         { kind: "text", props: { content: "Stacked", style: "sans", size: "md" } },
@@ -486,7 +489,7 @@ export const DEFINITIONS: Definition[] = [
     name: "Row",
     description: "Puts what is inside it side by side, wrapping on narrow screens.",
     props: [pick("gap", "Gap", ["md", "sm", "lg"]), pick("justify", "Justify", ["center", "start", "between"])],
-    slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "row" }],
+    slots: [{ name: "items", label: "Items", accepts: ["level:primitive", "level:illustration"], layout: "row" }],
     starter: {
       items: [
         { kind: "button", props: { label: "Get started" } },
@@ -529,7 +532,7 @@ export const slotOf = (kind: string, name: string) => definition(kind)?.slots.fi
 
 // every element can be tapped and every page can move on by itself; blocks only offer their real events
 export const triggers = (d: Definition) =>
-  d.level === "page" ? ["after-delay"] : d.level === "primitive" ? [...d.events, "tap"] : d.events;
+  d.level === "page" ? ["after-delay"] : isPart(d.level) ? [...d.events, "tap"] : d.events;
 
 export const canFlyInto = (from: string, to: string) => !!definition(from)?.flyInto?.includes(to);
 

@@ -1,5 +1,5 @@
 import { clone, find, insert, remove, update, walk, type Node } from "@/lib/design/node";
-import { definition } from "@/lib/design/registry";
+import { definition, isPart } from "@/lib/design/registry";
 
 export const componentsOf = (root: Node) => root.slots.components ?? [];
 
@@ -33,7 +33,7 @@ export function syncComponents(prev: Node, next: Node): Node {
 // turns a node into the first copy of a new component
 export function makeComponent(root: Node, id: string): Node | null {
   const node = find(root, id)?.node;
-  if (!node || node.master || !["block", "primitive"].includes(definition(node.kind)?.level ?? "")) return null;
+  if (!node || node.master || !(definition(node.kind)?.level === "block" || isPart(definition(node.kind)?.level))) return null;
   const count = componentsOf(root).length + 1;
   const main = { ...clone(node), place: undefined, links: [], name: `${definition(node.kind)!.name} ${count}` };
   const next = insert(root, root.id, "components", count, main);

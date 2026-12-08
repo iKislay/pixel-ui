@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { group, groupable, ungroup } from "@/lib/design/group";
-import { createNode, find, type Node } from "@/lib/design/node";
+import { createNode, dropSpot, find, type Node } from "@/lib/design/node";
+import { accepts, definition, slotOf } from "@/lib/design/registry";
 
 const at = (id: string, kind: string, x: number, y: number) => createNode(kind, { id, place: { x, y } });
 
@@ -39,5 +40,15 @@ describe("groups", () => {
     const root = site();
     expect(groupable(root, ["a", "c"])).toBe(true);
     expect(groupable(root, ["p"])).toBe(false);
+  });
+});
+
+describe("illustrations", () => {
+  it("sit on a page, in a card body and in a group like a primitive", () => {
+    const root = site();
+    expect(dropSpot(root, "p", "mail-sent")).toEqual({ parent: "p", slot: "items", index: 3 });
+    expect(accepts(slotOf("card", "body")!, "mail-sent")).toBe(true);
+    expect(definition("mail-sent")!.level).toBe("illustration");
+    expect(groupable(root, ["a"])).toBe(true);
   });
 });
