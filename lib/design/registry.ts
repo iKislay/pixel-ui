@@ -356,6 +356,13 @@ export const accepts = (slot: SlotDef, kind: string) => {
   return !!d && slot.accepts.some((s) => matches(s, d));
 };
 
+// how closely a slot asks for this kind: a named kind beats a family, which beats a whole level
+export const specificity = (slot: SlotDef, kind: string) => {
+  const d = definition(kind);
+  const ranks = slot.accepts.filter((sel) => d && matches(sel, d)).map((sel) => (sel.startsWith("level:") ? 2 : sel.startsWith("family:") ? 1 : 0));
+  return ranks.length ? Math.min(...ranks) : Infinity;
+};
+
 export const slotOf = (kind: string, name: string) => definition(kind)?.slots.find((s) => s.name === name);
 
 // every element can be tapped and every page can move on by itself; blocks only offer their real events

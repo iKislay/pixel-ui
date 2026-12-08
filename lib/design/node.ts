@@ -1,5 +1,5 @@
 import type { Interaction } from "@/lib/design/interaction";
-import { accepts, defaults, definition, slotOf, triggers, type Value } from "@/lib/design/registry";
+import { accepts, defaults, definition, slotOf, specificity, triggers, type Value } from "@/lib/design/registry";
 
 export type Node = {
   id: string;
@@ -155,4 +155,29 @@ export function swapKind(node: Node, kind: string): Node {
     sounds: Object.fromEntries(Object.entries(node.sounds).filter(([e]) => events.includes(e))),
     links: node.links.map((l) => (events.includes(l.trigger) ? l : { ...l, trigger: events[0] ?? l.trigger })),
   };
+}
+
+export type Spot = { parent: string; slot: string; index: number };
+
+// the most specific slot of a node that can still take this kind
+function bestSlot(root: Node, node: Node, kind: string, skip?: string): Spot | null {
+  const slot = (definition(node.kind)?.slots ?? [])
+    .filter((s) => s.name !== skip && canInsert(root, node.id, s.name, kind))
+    .sort((a, b) => specificity(a, kind) - specificity(b, kind))[0];
+  return slot ? { parent: node.id, slot: slot.name, index: node.slots[slot.name]?.length ?? 0 } : null;
+}
+
+// where a dropped kind lands: inside the node under the pointer, else beside it, else elsewhere in its parent, climbing until something takes it
+export function dropSpot(root: Node, overId: string, kind: string): Spot | null {
+  let at = find(root, overId);
+  if (!at) return null;
+  const inside = bestSlot(root, at.node, kind);
+  if (inside) return inside;
+  while (at?.parent && at.slot) {
+    if (canInsert(root, at.parent.id, at.slot, kind)) return { parent: at.parent.id, slot: at.slot, index: at.index + 1 };
+    const other = bestSlot(root, at.parent, kind, at.slot);
+    if (other) return other;
+    at = find(root, at.parent.id);
+  }
+  return null;
 }

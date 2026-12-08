@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
 import type { Interaction } from "@/lib/design/interaction";
-import { canInsert, clone, createNode, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
+import { canInsert, clone, createNode, dropSpot, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
 import { DEFINITIONS, definition, family, triggers } from "@/lib/design/registry";
 
 const link = (id: string, to: string, trigger = "press"): Interaction => ({
@@ -77,6 +77,14 @@ describe("tree", () => {
     expect(copy.id).not.toBe("card");
     expect(copy.slots.actions[0].links[0].to).toBe("p2");
     expect(copy.slots.actions[0].links[0].id).not.toBe("l1");
+  });
+
+  it("drops into the node under the pointer, beside it, or up the tree", () => {
+    const root = site();
+    expect(dropSpot(root, "card", "metal-button")).toEqual({ parent: "card", slot: "actions", index: 1 });
+    expect(dropSpot(root, "title", "text")).toEqual({ parent: "card", slot: "body", index: 0 });
+    expect(dropSpot(root, "cta", "canvas")).toEqual({ parent: "p1", slot: "blocks", index: 1 });
+    expect(dropSpot(root, "p2", "slider")).toBeNull();
   });
 
   it("swaps a style within a family, keeping what still fits", () => {
