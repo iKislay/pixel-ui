@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { Disclosure } from "@/components/ui/disclosure";
 import { IconTile } from "@/components/ui/icon-tile";
 import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
@@ -813,6 +814,17 @@ function IconTileDemo() {
   );
 }
 
+function DisclosureDemo() {
+  return (
+    <div className="w-56">
+      <Disclosure title="Folders">
+        <p className="px-10 py-1 text-sm">Operations</p>
+        <p className="px-10 py-1 text-sm">Design</p>
+      </Disclosure>
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -838,6 +850,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
   "search-field": SearchFieldDemo,
   "file-card": FileCardDemo,

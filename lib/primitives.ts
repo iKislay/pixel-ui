@@ -1135,4 +1135,24 @@ export function Demo() {
   return <IconTile label="Mail" tone="violet"><Mail /></IconTile>
 }`,
   }),
+  primitive("disclosure", {
+    name: "Disclosure",
+    category: "navigation",
+    released: "2026-12-09",
+    description: "A heading that folds the rows under it away.",
+    interaction:
+      "Press the heading to fold or unfold. The chevron turns and the content slides. Honors prefers-reduced-motion.",
+    props: [
+      { name: "title", type: "ReactNode", description: "The heading." },
+      { name: "icon", type: "ReactNode", description: "Drawn between the chevron and the title." },
+      { name: "action", type: "ReactNode", description: "A control at the end of the heading, such as an add button." },
+      { name: "defaultOpen", type: "boolean", default: "true", description: "Whether it starts unfolded." },
+      feedbackProp('"open" | "close"'), classNameProp,
+    ],
+    usage: `import { Disclosure } from "@/components/ui/disclosure"
+
+export function Demo() {
+  return <Disclosure title="Today">Two new messages</Disclosure>
+}`,
+  }),
 ];

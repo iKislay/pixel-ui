@@ -1748,6 +1748,25 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure",
+      "description": "A heading that folds the rows under it away.",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/disclosure.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
