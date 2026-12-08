@@ -147,6 +147,20 @@ function Control({ prop, value, onChange }: { prop: PropDef; value: Value; onCha
   if (prop.kind === "text") {
     return <input aria-label={prop.label} value={String(value)} onChange={(e) => onChange(e.target.value)} className={INPUT} />;
   }
+  if (prop.kind === "color") {
+    return (
+      <label className="flex h-9 cursor-pointer items-center gap-2.5 rounded-xl bg-muted/60 px-2 text-[13px] font-medium focus-within:ring-1 focus-within:ring-brand/60">
+        <input
+          type="color"
+          aria-label={prop.label}
+          value={String(value)}
+          onChange={(e) => onChange(e.target.value)}
+          className="size-6 cursor-pointer rounded-md border-0 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+        />
+        <span className="font-mono text-xs uppercase">{String(value)}</span>
+      </label>
+    );
+  }
   if (prop.kind === "toggle") {
     return <Segmented label={prop.label} options={["on", "off"]} value={value ? "on" : "off"} onChange={(v) => onChange(v === "on")} />;
   }
@@ -485,10 +499,20 @@ export default function StudioInspector({
       <div className="flex flex-col gap-4 p-6">
         <SectionHeader title="Studio" />
         {mode === "design" ? (
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            A template holds pages, a page stacks blocks, and blocks are built from primitives. Select anything on the board to
-            change its style, what sits in its slots, and the sound each of its moments makes.
-          </p>
+          <>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              A template holds pages, a page stacks blocks, and blocks are built from primitives. Select anything on the board to
+              change its style, what sits in its slots, and the sound each of its moments makes.
+            </p>
+            <SectionHeader title="Site theme" />
+            {definition(root.kind)!
+              .props.filter(editable)
+              .map((prop) => (
+                <Field key={prop.name} label={prop.label} value={prop.kind === "range" ? `${resolved(root)[prop.name]}px` : undefined}>
+                  <Control prop={prop} value={resolved(root)[prop.name]} onChange={(v) => actions.setProp(root.id, prop.name, v)} />
+                </Field>
+              ))}
+          </>
         ) : (
           <p className="text-[13px] leading-relaxed text-muted-foreground">
             Anything that can react has a blue knob. Drag it onto a page to link them, then pick the trigger and the animation
