@@ -2,7 +2,7 @@ import { componentOgAlt, componentOgImage } from "@/lib/og";
 
 export { size, contentType } from "@/lib/og";
 
-const HREF = "/components/theme-toggle";
+const HREF = "/primitives/theme-toggle";
 
 export const alt = componentOgAlt(HREF);
 

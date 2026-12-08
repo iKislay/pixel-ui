@@ -2,7 +2,7 @@ import { componentOgAlt, componentOgImage } from "@/lib/og";
 
 export { size, contentType } from "@/lib/og";
 
-const HREF = "/components/passkey-button";
+const HREF = "/primitives/passkey-button";
 
 export const alt = componentOgAlt(HREF);
 

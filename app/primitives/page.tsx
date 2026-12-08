@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
+import ComponentCard from "@/components/gallery/ComponentCard";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
-import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/components";
+import { allPrimitives, CATEGORY_LABELS, CATEGORY_ORDER, components } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
-import { primitives } from "@/lib/primitives";
 import { SITE_KEYWORDS } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const sections = CATEGORY_ORDER.map((id) => ({
   id,
   label: CATEGORY_LABELS[id],
-  items: primitives.filter((item) => item.category === id),
+  items: allPrimitives.filter((item) => item.category === id),
 })).filter((section) => section.items.length > 0);
 
 export default async function PrimitivesIndexPage() {
@@ -54,7 +54,8 @@ export default async function PrimitivesIndexPage() {
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {section.items.map((item) => (
-                <PrimitiveCard key={item.href} item={item} />
+                // the ones that came over from components have a recording rather than a live demo
+                components.includes(item) ? <ComponentCard key={item.href} item={item} autoPlay /> : <PrimitiveCard key={item.href} item={item} />
               ))}
             </div>
           </section>

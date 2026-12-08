@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { sectionFor } from "@/lib/sections";
-import { type ComponentItem, activeComponent, components } from "@/lib/components";
+import { type ComponentItem, activeComponent, blocks } from "@/lib/components";
 import {
   SITE_ALT_NAMES,
   SITE_DESCRIPTION,
@@ -38,21 +38,21 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Swims away from pointers and ripples on click.",
   "/backgrounds/ascii-butterflies":
     "Flits away on pointer proximity and scatters on click.",
-  "/components/metal-button":
+  "/primitives/metal-button":
     "Hover the metal ring to dent it and watch the halo drift around the edge.",
   "/components/voice-glow":
     "Talk and colored light climbs up from the bottom edge, then sweeps as a beam while processing.",
-  "/components/poster-sphere":
+  "/blocks/poster-sphere":
     "Drag a bulging wall of movie posters and click one to open it full screen.",
-  "/components/gallery-corridor":
+  "/blocks/gallery-corridor":
     "Scroll down a bending wireframe corridor and click a piece to peel it off the wall.",
-  "/components/dimension-hero":
+  "/blocks/dimension-hero":
     "Press the pill to turn the headline into 3D letters and swing around them.",
   "/components/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
   "/components/swarm-reveal":
     "Cursors fly in, draw selection boxes, and build each element.",
-  "/components/theme-toggle":
+  "/primitives/theme-toggle":
     "Click the button to switch themes with an expanding circular reveal.",
   "/components/pull-to-refresh":
     "Pull down to watch a masked pixel hero climb in and hold up the page.",
@@ -60,11 +60,11 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Move to pull the tracking target across a pixel butterfly, and click to send a ring over its wings.",
   "/components/spider-cursor":
     "Scroll to swing the page on a web line, click to throw webs, and drag items by a thread.",
-  "/components/otp-input":
+  "/primitives/otp-input":
     "Type a code into animated slots and watch it verify in place.",
-  "/components/voice-bar":
+  "/primitives/voice-bar":
     "Type or talk and watch each spoken word form out of a wave of soft pixels.",
-  "/components/passkey-button":
+  "/primitives/passkey-button":
     "Press to capture the fingerprint ridge by ridge and watch it fold into a check.",
 };
 
@@ -194,24 +194,24 @@ export function siteJsonLd() {
         operatingSystem: "Web",
         url: SITE_URL,
         description: SITE_DESCRIPTION,
-        softwareHelp: `${SITE_URL}/components`,
+        softwareHelp: `${SITE_URL}/blocks`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       },
     ],
   };
 }
 
-export function componentsJsonLd() {
+export function blocksJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${SITE_NAME} Components`,
-    url: `${SITE_URL}/components`,
+    name: `${SITE_NAME} Blocks`,
+    url: `${SITE_URL}/blocks`,
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: components.length,
-      itemListElement: components.map((item, index) => ({
+      numberOfItems: blocks.length,
+      itemListElement: blocks.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: item.name,

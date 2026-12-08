@@ -6,13 +6,14 @@ import { usePathname } from "next/navigation";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
+  allPrimitives,
+  blocks,
   components,
   type ComponentCategory,
   type ComponentItem,
 } from "@/lib/components";
 import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
-import { primitives } from "@/lib/primitives";
 import { sectionFor } from "@/lib/sections";
 import Tag from "@/components/Tag";
 import { cn } from "@/lib/utils";
@@ -40,9 +41,11 @@ const groupItems = (list: ComponentItem[]) => {
     }));
 };
 
-const componentGroups = groupItems(components);
+// the pages left at /components are unlisted, so their sidebar shows only each other
+const componentGroups = groupItems(components.filter((c) => c.href.startsWith("/components/")));
 const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
-  primitives: groupItems(primitives),
+  blocks: groupItems(blocks),
+  primitives: groupItems(allPrimitives),
   backgrounds: groupItems(backgrounds),
   charts: groupItems(charts),
 };

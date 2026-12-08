@@ -22,13 +22,13 @@ export const SECTIONS: Section[] = [
     preview: "primitives",
   },
   {
-    id: "components",
-    label: "Components",
-    href: "/components",
+    id: "blocks",
+    label: "Blocks",
+    href: "/blocks",
     group: "build",
     live: true,
-    description: "Animated React components built with Tailwind CSS and Motion. Install any with the shadcn CLI.",
-    preview: "audio-chat-room",
+    description: "Whole animated sections, like heroes and showcases. Install any with the shadcn CLI.",
+    preview: "dimension-hero",
   },
   {
     id: "backgrounds",
@@ -39,7 +39,6 @@ export const SECTIONS: Section[] = [
     description: "Living scenes drawn in ASCII that sit behind a page or a block and react to the pointer.",
     preview: "ascii-jellyfish",
   },
-  { id: "blocks", label: "Blocks", href: "/blocks", group: "build", live: false },
   { id: "screens", label: "Screens", href: "/screens", group: "build", live: false },
   {
     id: "charts",

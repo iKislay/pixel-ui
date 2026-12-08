@@ -2,7 +2,7 @@ import JsonLd from "@/components/JsonLd";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 import Demo from "./demo";
 
-const HREF = "/components/otp-input";
+const HREF = "/primitives/otp-input";
 
 export const metadata = componentPageMetadata(HREF);
 

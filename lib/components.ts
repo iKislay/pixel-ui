@@ -95,7 +95,7 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 export const components: ComponentItem[] = [
   {
     name: "Voice Bar",
-    href: "/components/voice-bar",
+    href: "/primitives/voice-bar",
     released: "2026-11-25",
     category: "ai",
     registry: "voice-bar",
@@ -218,7 +218,7 @@ export default function Demo() {
   },
   {
     name: "Passkey Button",
-    href: "/components/passkey-button",
+    href: "/primitives/passkey-button",
     released: "2026-11-25",
     category: "buttons",
     registry: "passkey-button",
@@ -312,7 +312,7 @@ export default function Demo() {
   },
   {
     name: "Metal Button",
-    href: "/components/metal-button",
+    href: "/primitives/metal-button",
     released: "2026-11-20",
     category: "buttons",
     registry: "metal-button",
@@ -598,7 +598,7 @@ export function Driven() {
   },
   {
     name: "Poster Sphere",
-    href: "/components/poster-sphere",
+    href: "/blocks/poster-sphere",
     released: "2026-11-19",
     category: "sections",
     registry: "poster-sphere",
@@ -760,7 +760,7 @@ export default function Demo() {
   },
   {
     name: "Theme Toggle",
-    href: "/components/theme-toggle",
+    href: "/primitives/theme-toggle",
     released: "2026-11-05",
     category: "inputs",
     registry: "theme-toggle",
@@ -799,7 +799,7 @@ export default function Demo() {
   },
   {
     name: "OTP Input",
-    href: "/components/otp-input",
+    href: "/primitives/otp-input",
     released: "2026-11-06",
     category: "inputs",
     registry: "otp-input",
@@ -1010,7 +1010,7 @@ export function Demo() {
   },
   {
     name: "Dimension Hero",
-    href: "/components/dimension-hero",
+    href: "/blocks/dimension-hero",
     released: "2026-11-15",
     category: "sections",
     registry: "dimension-hero",
@@ -1088,7 +1088,7 @@ export function Demo() {
   },
   {
     name: "Gallery Corridor",
-    href: "/components/gallery-corridor",
+    href: "/blocks/gallery-corridor",
     released: "2026-11-13",
     category: "sections",
     registry: "gallery-corridor",
@@ -1496,6 +1496,11 @@ const NEW_FOR_DAYS = 30;
 export const isNew = (item: ComponentItem) =>
   Number(process.env.BUILD_TIME) - Date.parse(item.released) < NEW_FOR_DAYS * 86_400_000;
 
+// only whole sections are blocks; the rest of this list lives under primitives or stays unlisted at /components
+export const blocks = components.filter((c) => c.href.startsWith("/blocks/"));
+
+export const allPrimitives = [...primitives, ...components.filter((c) => c.href.startsWith("/primitives/"))];
+
 // iso dates compare as strings, and the sort is stable so same day keeps list order
 export const latest = [...components].sort((a, b) =>
   b.released.localeCompare(a.released),
@@ -1506,12 +1511,12 @@ export const gallerySections: ComponentSection[] = [
   {
     id: "new",
     label: "New releases",
-    items: latest.filter(isNew),
+    items: latest.filter((c) => isNew(c) && blocks.includes(c)),
   },
   ...CATEGORY_ORDER.map((id) => ({
     id,
     label: CATEGORY_LABELS[id],
-    items: components.filter((c) => c.category === id),
+    items: blocks.filter((c) => c.category === id),
   })),
 ].filter((section) => section.items.length > 0);
 

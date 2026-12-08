@@ -215,9 +215,9 @@ export const DEFINITIONS: Definition[] = [
   def({
     ...component("poster-sphere", "block", "Showcases"),
     props: [
-      choice("/components/poster-sphere", "size", "Size"),
-      choice("/components/poster-sphere", "smoothness", "Smoothness"),
-      choice("/components/poster-sphere", "movement", "Movement"),
+      choice("/blocks/poster-sphere", "size", "Size"),
+      choice("/blocks/poster-sphere", "smoothness", "Smoothness"),
+      choice("/blocks/poster-sphere", "movement", "Movement"),
     ],
   }),
   def({

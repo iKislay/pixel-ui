@@ -1,7 +1,7 @@
 "use client";
 
 import { OtpInput } from "@/components/ui/otp-input";
-import { verify } from "@/app/components/(docs)/otp-input/demo";
+import { verify } from "@/app/primitives/(docs)/otp-input/demo";
 import Player, { type Cursor, type RecordingProps, type Script } from "./Player";
 
 const setValue = Object.getOwnPropertyDescriptor(
