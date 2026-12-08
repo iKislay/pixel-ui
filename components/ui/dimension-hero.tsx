@@ -65,11 +65,8 @@ const CSS = `
 @keyframes dh-text{0%{-webkit-text-fill-color:transparent;transform:scale(.35)}15%{-webkit-text-fill-color:transparent;transform:scale(.35)}30%{-webkit-text-fill-color:currentcolor;transform:scale(.35)}45%{-webkit-text-fill-color:currentcolor;transform:scale(.65)}55%{-webkit-text-fill-color:currentcolor;transform:scale(1)}to{-webkit-text-fill-color:currentcolor;transform:scale(1)}}
 @keyframes dh-drift{from{translate:calc(var(--dir) * .08em) 0}to{translate:0 0}}
 .dh-tag{animation:dh-fade .8s cubic-bezier(.16,1,.3,1) 1.66s both}
-.dh-pill{animation:dh-fade .8s cubic-bezier(.16,1,.3,1) 2s both}
 @keyframes dh-fade{from{opacity:0;transform:translateY(8px)}}
-.dh-capsule{rotate:-30deg;animation:dh-rock 3.2s ease-in-out infinite}
-@keyframes dh-rock{50%{rotate:-12deg}}
-@media (prefers-reduced-motion:reduce){.dh-float{translate:none}.dh-stage,.dh-text,.dh-text::before,.dh-tag,.dh-pill,.dh-capsule{animation:none}.dh-text{-webkit-text-fill-color:currentcolor}}
+@media (prefers-reduced-motion:reduce){.dh-float{translate:none}.dh-stage,.dh-text,.dh-text::before,.dh-tag{animation:none}.dh-text{-webkit-text-fill-color:currentcolor}}
 `;
 
 const NOISE = `
@@ -291,6 +288,7 @@ function createWorld(
   TextGeometry: typeof TextGeometryType,
   reduced: boolean,
   onFlyThrough: () => void,
+  onDeep: (on: boolean) => void,
 ): World {
   const renderer = new WebGLRenderer({ canvas, alpha: true, premultipliedAlpha: true });
   const dpr = Math.min(window.devicePixelRatio, 2);
@@ -505,15 +503,27 @@ function createWorld(
     root.style.setProperty("--dh-fy", aim.y.toFixed(3));
   };
   const onWheel = (e: WheelEvent) => {
-    if (phase !== "in" && phase !== "deep") return;
+    const near = -DIST * 0.2;
+    if (phase !== "in" && phase !== "deep") {
+      if (e.deltaY <= 0) return;
+      e.preventDefault();
+      onDeep(true);
+      return;
+    }
     e.preventDefault();
+    // the lift ignores the wheel, so the fling that opened the room cannot also fly through it
+    if (phase === "in") return;
+    if (e.deltaY < 0 && cam.flyTo <= near) {
+      onDeep(false);
+      return;
+    }
     const far = DIST * 2.4;
     // only a push after the flight has arrived counts, so one long fling cannot skip the room
     if (e.deltaY > 0 && !through && cam.flyTo >= far && cam.fly > far * 0.95) {
       through = true;
       onFlyThrough();
     }
-    cam.flyTo = Math.min(far, Math.max(-DIST * 0.2, cam.flyTo + e.deltaY * 0.01));
+    cam.flyTo = Math.min(far, Math.max(near, cam.flyTo + e.deltaY * 0.01));
     if (cam.flyTo < far) through = false;
   };
   root.addEventListener("pointermove", onMove);
@@ -654,7 +664,7 @@ function createWorld(
 
 export function DimensionHero({
   headline = "Draw outside the frame",
-  tagline = "Every flat page hides a little depth. The pill knows where.",
+  tagline = "Every flat page hides a little depth. Scroll to find it.",
   headlineStyle,
   taglineStyle,
   onFlyThrough,
@@ -667,7 +677,6 @@ export function DimensionHero({
   const deepRef = useRef(false);
   const flyThroughRef = useRef(onFlyThrough);
   const [deep, setDeep] = useState(false);
-  const [ready, setReady] = useState(false);
   const words = headline.split(/\s+/).filter(Boolean);
 
   useEffect(() => {
@@ -685,14 +694,19 @@ export function DimensionHero({
       if (gone) return;
       let world: World;
       try {
-        world = createWorld(canvas, root, new FontLoader().parse(json.default ?? json), TextGeometry, reduced, () =>
-          flyThroughRef.current?.(),
+        world = createWorld(
+          canvas,
+          root,
+          new FontLoader().parse(json.default ?? json),
+          TextGeometry,
+          reduced,
+          () => flyThroughRef.current?.(),
+          setDeep,
         );
       } catch {
         return;
       }
       worldRef.current = world;
-      setReady(true);
       if (deepRef.current) world.setDeep(true);
       else if (!reduced) world.tiles(Math.max(0, TILE_START - (performance.now() - born) / 1000));
     });
@@ -752,24 +766,6 @@ export function DimensionHero({
         </div>
       </div>
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
-      {ready && (
-        <button
-          type="button"
-          aria-pressed={deep}
-          aria-label={deep ? "Leave the 3D view" : "See this hero in 3D"}
-          onClick={() => setDeep((d) => !d)}
-          className="dh-pill absolute right-3 bottom-3 z-10 grid size-14 cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-current"
-        >
-          <span
-            className="dh-capsule relative block h-11 w-5 overflow-hidden rounded-full shadow-[0_6px_14px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-110"
-            style={{
-              background: deep ? "linear-gradient(#c6f432 50%, #1c1c1c 50%)" : "linear-gradient(#2b2b2b 50%, #8b8f98 50%)",
-            }}
-          >
-            <span className="absolute inset-0 rounded-full bg-[linear-gradient(90deg,rgba(0,0,0,0.35),transparent_35%,rgba(255,255,255,0.55)_52%,transparent_68%,rgba(0,0,0,0.3))]" />
-          </span>
-        </button>
-      )}
     </section>
   );
 }

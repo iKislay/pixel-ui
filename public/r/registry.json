@@ -240,7 +240,7 @@
       "name": "dimension-hero",
       "type": "registry:ui",
       "title": "Dimension Hero",
-      "description": "A bold headline hero with a pill that turns the page into a black wireframe world of extruded letters.",
+      "description": "A bold headline hero that turns into a black wireframe world of extruded letters as you scroll.",
       "dependencies": [
         "three"
       ],
