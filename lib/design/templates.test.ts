@@ -10,6 +10,8 @@ const all = (root: Node) => {
   return out;
 };
 
+const email = () => TEMPLATES.find((t) => t.id === "email")!.make().slots.pages;
+
 describe("templates", () => {
   it("builds every template into a site that survives a save untouched", () => {
     for (const t of TEMPLATES) {
@@ -23,9 +25,18 @@ describe("templates", () => {
   });
 
   it("opens compose over the inbox and moves to sent for good", () => {
-    const [inbox, , , sent, , compose] = TEMPLATES.find((t) => t.id === "email")!.make().slots.pages;
-    const parts = all(inbox);
-    expect(parts.find((n) => n.props.label === "Compose email")!.links).toMatchObject([{ action: "overlay", to: compose.id }]);
-    expect(parts.find((n) => n.props.label === "Sent")!.links).toMatchObject([{ to: sent.id, oneWay: true }]);
+    const pages = email();
+    const named = (name: string) => pages.find((p) => p.props.name === name)!;
+    const parts = all(pages[0]);
+    expect(pages[0].props.path).toBe("/");
+    expect(parts.find((n) => n.props.label === "Compose email")!.links).toMatchObject([{ action: "overlay", to: named("Compose").id }]);
+    expect(parts.find((n) => n.props.label === "Sent")!.links).toMatchObject([{ to: named("Sent").id, oneWay: true }]);
+  });
+
+  it("gives every page its own path and a way in", () => {
+    const pages = email();
+    expect(new Set(pages.map((p) => p.props.path)).size).toBe(pages.length);
+    const reached = new Set(pages.flatMap((p) => all(p).flatMap((n) => n.links.map((l) => l.to))));
+    expect(pages.slice(1).filter((p) => !reached.has(p.id)).map((p) => p.props.name)).toEqual([]);
   });
 });
