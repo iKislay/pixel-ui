@@ -6,7 +6,7 @@ import PrimitiveDemo from "@/components/primitives/demos";
 import type { ComponentItem } from "@/lib/components";
 import { feedback } from "@/lib/feedback";
 
-export default function PrimitiveCard({ item, preview }: { item: ComponentItem; preview?: ReactNode }) {
+export default function PrimitiveCard({ item, preview }: { item: Pick<ComponentItem, "name" | "href" | "registry">; preview?: ReactNode }) {
   return (
     <div
       className="group relative flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[44px] bg-card isolate sm:rounded-[56px] lg:rounded-[64px]"
