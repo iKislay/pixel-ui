@@ -133,7 +133,7 @@ const feedbackEvents = (href: string) =>
 const about = (href: string) => ({ href, name: docs(href)?.name ?? href, description: docs(href)?.description ?? "" });
 
 // what every block and primitive takes on top of its own props
-const COMMON: PropDef[] = [toggle("hidden", "Starts hidden", false)];
+const COMMON: PropDef[] = [pick("enter", "Entrance", ["none", "fade", "rise", "blur", "pop"]), toggle("hidden", "Starts hidden", false)];
 
 type Base = Omit<Definition, "props" | "events" | "slots"> & Partial<Pick<Definition, "props" | "events" | "slots">>;
 const def = (d: Base): Definition => ({

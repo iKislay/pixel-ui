@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Transition as Timing } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion, type Transition as Timing } from "motion/react";
 import { ChevronLeft, ChevronRight, Monitor, RotateCcw, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
@@ -62,13 +62,25 @@ const PILL = "flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg b
 type PlayState = { flash: boolean; fire: (node: Node, event: string) => void; shown: (node: Node) => boolean };
 const Play = createContext<PlayState>({ flash: false, fire: () => {}, shown: () => true });
 
+// how a part arrives as it scrolls into view, from the same opacity, rise, blur and scale the components use
+const ENTER: Record<string, { opacity: number; y?: number; scale?: number; filter?: string }> = {
+  fade: { opacity: 0 },
+  rise: { opacity: 0, y: 24 },
+  blur: { opacity: 0, filter: "blur(8px)" },
+  pop: { opacity: 0, scale: 0.92 },
+};
+
 const SHAKE = [0, -8, 8, -6, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
 // in play, anything with an interaction answers a tap and lights up when the visitor clicks somewhere dead
 function PlayChrome({ node, def, className, style, children }: ChromeProps) {
   const p = useContext(Play);
+  const reduced = useReducedMotion();
   const hot = node.links.length > 0;
   const shown = p.shown(node);
+  const enter = ENTER[String(resolved(node).enter)];
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, amount: 0.3 });
   return (
     <div
       data-play={node.id}
@@ -88,7 +100,18 @@ function PlayChrome({ node, def, className, style, children }: ChromeProps) {
         p.flash && hot ? "outline-brand/70" : "outline-transparent",
       )}
     >
-      {children}
+      {enter ? (
+        // driven by animate, since the page transition turns off initial states inside it
+        <motion.div
+          ref={box}
+          animate={seen ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" } : reduced ? { opacity: 0 } : enter}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {children}
+        </motion.div>
+      ) : (
+        children
+      )}
     </div>
   );
 }
