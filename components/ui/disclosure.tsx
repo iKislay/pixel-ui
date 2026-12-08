@@ -47,7 +47,8 @@ export function Disclosure({ title, icon, action, defaultOpen = true, className,
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.3 }}
-            className="overflow-hidden"
+            // a folder with its own icon holds things inside it, so they sit indented
+            className={cn("overflow-hidden", icon && "pl-5")}
           >
             {children}
           </motion.div>
