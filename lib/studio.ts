@@ -1,36 +1,10 @@
+import { parseInteractions, type Interaction } from "@/lib/design/interaction";
+
 export type StudioValue = string | number | boolean;
 
-export const TRANSITIONS = [
-  "instant",
-  "dissolve",
-  "slide-left",
-  "slide-right",
-  "slide-up",
-  "slide-down",
-  "push-left",
-  "push-right",
-  "zoom-in",
-  "zoom-out",
-  "fly-through",
-] as const;
-export type StudioTransition = (typeof TRANSITIONS)[number];
-
-export const EASINGS = ["ease-out", "ease-in-out", "spring", "linear"] as const;
-export type StudioEasing = (typeof EASINGS)[number];
-
-export const BACK = "back";
-
-export type StudioLink = {
-  id: string;
-  // one of the source's events, "tap", or "after-delay" on a screen
-  trigger: string;
-  // a screen id, or BACK for the screen that led here
-  to: string;
-  transition: StudioTransition;
-  duration: number;
-  easing: StudioEasing;
-  delay: number;
-};
+export { BACK, EASINGS, TRANSITIONS, reverse } from "@/lib/design/interaction";
+export type { Easing as StudioEasing, Transition as StudioTransition } from "@/lib/design/interaction";
+export type StudioLink = Interaction;
 
 export type StudioItem = {
   id: string;
@@ -46,20 +20,6 @@ export type StudioElement = StudioItem & { x: number; y: number };
 export type StudioSection = StudioItem & { name: string; elements: StudioElement[] };
 
 export const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-const OPPOSITE: Partial<Record<StudioTransition, StudioTransition>> = {
-  "slide-left": "slide-right",
-  "slide-right": "slide-left",
-  "slide-up": "slide-down",
-  "slide-down": "slide-up",
-  "push-left": "push-right",
-  "push-right": "push-left",
-  "zoom-in": "zoom-out",
-  "zoom-out": "zoom-in",
-  "fly-through": "dissolve",
-};
-
-export const reverse = (t: StudioTransition) => OPPOSITE[t] ?? t;
 
 export const linksOf = (sections: StudioSection[]) =>
   sections.flatMap((s) => [
@@ -88,32 +48,9 @@ const names = (v: unknown) =>
     string
   >;
 
-const within = (v: unknown, min: number, max: number, fallback: number) =>
-  typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
-
-const oneOf = <T extends string>(list: readonly T[], v: unknown, fallback: T) =>
-  list.includes(v as T) ? (v as T) : fallback;
-
-const links = (v: unknown): StudioLink[] =>
-  (Array.isArray(v) ? v : []).flatMap((l) =>
-    isRecord(l) && typeof l.id === "string" && typeof l.trigger === "string" && typeof l.to === "string"
-      ? [
-          {
-            id: l.id,
-            trigger: l.trigger,
-            to: l.to,
-            transition: oneOf(TRANSITIONS, l.transition, "dissolve"),
-            duration: within(l.duration, 0, 3000, 400),
-            easing: oneOf(EASINGS, l.easing, "ease-out"),
-            delay: within(l.delay, 0, 10000, 0),
-          },
-        ]
-      : [],
-  );
-
 const item = (v: Record<string, unknown>, known: (entry: string) => boolean): StudioItem | null =>
   typeof v.id === "string" && typeof v.entry === "string" && known(v.entry)
-    ? { id: v.id, entry: v.entry, props: values(v.props), sounds: names(v.sounds), links: links(v.links) }
+    ? { id: v.id, entry: v.entry, props: values(v.props), sounds: names(v.sounds), links: parseInteractions(v.links) }
     : null;
 
 // saved pages come from localStorage, so anything malformed or no longer in the catalog is dropped
@@ -132,7 +69,7 @@ export function parsePage(raw: unknown, known: (entry: string) => boolean): Stud
   });
 
   const ids = new Set(parsed.map((p) => p.section.id));
-  const live = (l: StudioLink[]) => l.filter((link) => link.to === BACK || ids.has(link.to));
+  const live = (l: StudioLink[]) => l.filter((link) => link.to === "back" || ids.has(link.to));
 
   return parsed.map(({ section, connect }, i) => {
     const next = parsed[i + 1]?.section;
