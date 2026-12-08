@@ -25,7 +25,8 @@ export function emptyDoc(): Doc {
 }
 
 // anything read from storage is rebuilt against the registry: unknown kinds and children a slot cannot take are dropped
-function sanitize(raw: unknown, free: boolean): Node | null {
+// "free" children always have a place, "maybe" keep one only if they were saved with it
+function sanitize(raw: unknown, free: "free" | "maybe" | false): Node | null {
   if (!isRecord(raw) || typeof raw.id !== "string" || typeof raw.kind !== "string") return null;
   const d = definition(raw.kind);
   if (!d) return null;
@@ -34,7 +35,7 @@ function sanitize(raw: unknown, free: boolean): Node | null {
     d.slots.map((slot) => {
       const list = Array.isArray(rawSlots[slot.name]) ? (rawSlots[slot.name] as unknown[]) : [];
       const kids = list
-        .map((c) => sanitize(c, slot.layout === "free"))
+        .map((c) => sanitize(c, slot.layout === "free" ? "free" : slot.freeWhen ? "maybe" : false))
         .filter((c): c is Node => !!c && accepts(slot, c.kind))
         .slice(0, slot.max);
       return [slot.name, kids];
@@ -48,7 +49,9 @@ function sanitize(raw: unknown, free: boolean): Node | null {
     slots,
     sounds: names(raw.sounds),
     links: parseInteractions(raw.links),
-    ...(free ? { place: { x: clamp01(Number(place.x) || 0.5), y: clamp01(Number(place.y) || 0.5) } } : {}),
+    ...(free === "free" || (free === "maybe" && isRecord(raw.place))
+      ? { place: { x: clamp01(Number(place.x) || 0.5), y: clamp01(Number(place.y) || 0.5) } }
+      : {}),
   };
 }
 

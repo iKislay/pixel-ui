@@ -2,7 +2,7 @@
 
 import { createContext, Suspense, useContext, type CSSProperties, type ReactNode } from "react";
 import { RENDERERS } from "@/components/studio/render";
-import { resolved, type Node } from "@/lib/design/node";
+import { resolved, slotLayout, type Node } from "@/lib/design/node";
 import { definition, type Definition } from "@/lib/design/registry";
 
 export type ChromeProps = {
@@ -46,8 +46,8 @@ export function NodeView({ node, free = false }: { node: Node; free?: boolean })
   if (!def || !render) return null;
 
   const slot = (name: string) => {
-    const layout = def.slots.find((s) => s.name === name)?.layout;
-    return (node.slots[name] ?? []).map((c) => <NodeView key={c.id} node={c} free={layout === "free"} />);
+    const free = slotLayout(node, name) === "free";
+    return (node.slots[name] ?? []).map((c) => <NodeView key={c.id} node={c} free={free} />);
   };
 
   return (

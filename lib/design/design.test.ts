@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
 import type { Interaction } from "@/lib/design/interaction";
-import { build, canInsert, clone, createNode, dropSpot, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
+import { build, slotLayout, canInsert, clone, createNode, dropSpot, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
 import { accepts, DEFINITIONS, definition, family, FAMILIES, TEXT_STYLE_IDS, TEXT_STYLE_LABELS, triggers } from "@/lib/design/registry";
 
 const link = (id: string, to: string, trigger = "press"): Interaction => ({
@@ -111,6 +111,13 @@ describe("tree", () => {
     expect(dropSpot(root, "p2", "slider")).toBeNull();
   });
 
+  it("lets a section's content go free while its layout says so", () => {
+    const section = build("section");
+    expect(slotLayout(section, "content")).toBe("stack");
+    expect(slotLayout({ ...section, props: { layout: "free" } }, "content")).toBe("free");
+    expect(slotLayout(build("canvas"), "items")).toBe("free");
+  });
+
   it("swaps a style within a family, keeping what still fits", () => {
     const button = createNode("button", { props: { label: "Hi", variant: "ghost" }, sounds: { press: "tap" }, links: [link("l", "p2")] });
     const metal = swapKind(button, "metal-button");
@@ -150,6 +157,28 @@ describe("doc", () => {
     expect(page.links.map((l) => l.id)).toEqual(["b"]);
     expect(page.slots.blocks.map((b) => b.id)).toEqual(["c"]);
     expect(page.slots.blocks[0].slots.items[0].place).toEqual({ x: 1, y: 0.5 });
+  });
+
+  it("keeps a place in a section that can go free only if one was saved", () => {
+    const raw = {
+      version: VERSION,
+      root: {
+        id: "t",
+        kind: "template",
+        slots: {
+          pages: [
+            {
+              id: "p",
+              kind: "page",
+              slots: { blocks: [{ id: "s", kind: "section", slots: { content: [{ id: "a", kind: "button" }, { id: "b", kind: "button", place: { x: 0.2, y: 0.3 } }] } }] },
+            },
+          ],
+        },
+      },
+    };
+    const [a, b] = parseDoc(raw).root.slots.pages[0].slots.blocks[0].slots.content;
+    expect(a.place).toBeUndefined();
+    expect(b.place).toEqual({ x: 0.2, y: 0.3 });
   });
 
   it("starts fresh from anything it cannot read", () => {

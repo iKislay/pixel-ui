@@ -125,12 +125,19 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       className={cn(SCREEN, "w-full")}
     />
   ),
-  section: ({ props, slot }) => (
-    <section className={cn("relative isolate flex flex-col", GAPS.md, ALIGN[s(props.align)], PADDING[s(props.padding)])}>
-      <Backdrop>{slot("background")}</Backdrop>
-      {slot("content")}
-    </section>
-  ),
+  section: ({ props, slot }) =>
+    props.layout === "free" ? (
+      // free content is placed against the section itself, so it needs a height of its own
+      <section className="relative isolate h-[calc(var(--screen)*0.75)] w-full">
+        <Backdrop>{slot("background")}</Backdrop>
+        {slot("content")}
+      </section>
+    ) : (
+      <section className={cn("relative isolate flex flex-col", GAPS.md, ALIGN[s(props.align)], PADDING[s(props.padding)])}>
+        <Backdrop>{slot("background")}</Backdrop>
+        {slot("content")}
+      </section>
+    ),
   canvas: ({ props, slot }) => (
     <div className={cn("relative isolate w-full", CANVAS_HEIGHT[s(props.height)] ?? SCREEN)}>
       <Backdrop>{slot("background")}</Backdrop>

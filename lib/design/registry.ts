@@ -31,6 +31,8 @@ export type SlotDef = {
   max?: number;
   // free slots place children by x and y; the rest flow
   layout: "stack" | "row" | "free" | "single";
+  // a flowing slot that turns free while its node has this prop value
+  freeWhen?: { prop: string; value: string };
 };
 
 export type Definition = {
@@ -183,9 +185,16 @@ export const DEFINITIONS: Definition[] = [
     level: "block",
     category: "Layout",
     name: "Section",
-    description: "A block you fill yourself. Its content stacks and reflows at any width.",
-    props: [pick("align", "Align", ["center", "start"]), pick("padding", "Padding", ["md", "lg", "sm"])],
-    slots: [BACKGROUND, { name: "content", label: "Content", accepts: ["level:primitive"], layout: "stack" }],
+    description: "A block you fill yourself. Its content stacks and reflows, or goes free to sit anywhere.",
+    props: [
+      pick("layout", "Layout", ["stack", "free"]),
+      pick("align", "Align", ["center", "start", "end"]),
+      pick("padding", "Padding", ["md", "lg", "sm"]),
+    ],
+    slots: [
+      BACKGROUND,
+      { name: "content", label: "Content", accepts: ["level:primitive"], layout: "stack", freeWhen: { prop: "layout", value: "free" } },
+    ],
     starter: {
       content: [
         { kind: "text", props: { content: "Build something people love", style: "serif", size: "lg" } },

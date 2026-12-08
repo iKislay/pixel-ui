@@ -28,6 +28,13 @@ export function createNode(kind: string, init: Partial<Omit<Node, "kind">> = {})
   };
 }
 
+// how a slot lays out right now, since some flowing slots go free on a prop
+export function slotLayout(node: Node, name: string) {
+  const slot = definition(node.kind)?.slots.find((s) => s.name === name);
+  if (!slot) return undefined;
+  return slot.freeWhen && resolved(node)[slot.freeWhen.prop] === slot.freeWhen.value ? "free" : slot.layout;
+}
+
 // a fresh node with whatever its definition starts it with, all the way down
 export function build(kind: string, props: Record<string, Value> = {}): Node {
   const starter = definition(kind)?.starter ?? {};
