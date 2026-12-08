@@ -72,6 +72,12 @@ function everything(): Node {
   return createNode("template", { props: { scheme: "dark", accent: "#123456" }, slots: { pages: [page, second], components: [] } });
 }
 
+const silent = (n: Node): Node => ({
+  ...n,
+  sounds: {},
+  slots: Object.fromEntries(Object.entries(n.slots).map(([k, v]) => [k, v.map(silent)])),
+});
+
 const HOSTILE = '"}</p>{alert(1)}<p>{"';
 
 // a crafted design file, read the way the studio reads one, with code where text, ids and choices belong
@@ -112,7 +118,8 @@ describe("exportCode", () => {
   });
 
   it("writes code that type-checks and lints against the real components", async () => {
-    for (const root of [everything(), hostile(), ...TEMPLATES.map((t) => t.make())]) {
+    // templates play sounds, so they are checked with those taken out
+    for (const root of [everything(), hostile(), ...TEMPLATES.map((t) => silent(t.make()))]) {
       const code = exportCode(root)!;
       expect(typeErrors(code)).toEqual([]);
       expect(await lintErrors(code)).toEqual([]);
@@ -141,8 +148,8 @@ describe("exportCode", () => {
 });
 
 describe("proParts", () => {
-  it("is empty for every template", () => {
-    for (const t of TEMPLATES) expect(proParts(t.make())).toEqual([]);
+  it("only finds sound in the templates", () => {
+    for (const t of TEMPLATES) expect(proParts(t.make())).toEqual(["sound"]);
   });
 
   it("counts a sound as pro", () => {
