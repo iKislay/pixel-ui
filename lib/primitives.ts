@@ -929,6 +929,36 @@ export function Demo() {
   )
 }`,
   }),
+  primitive("caption", {
+    name: "Caption",
+    category: "display",
+    released: "2026-12-09",
+    description: "Quiet small print that can hold links and a bold word.",
+    interaction:
+      "Muted text for the lines under a heading or at the foot of a form. Links inside are underlined and darken on hover; bold words stand out in the full text color.",
+    props: [
+      {
+        name: "size",
+        type: '"sm" | "xs"',
+        default: '"sm"',
+        options: ["sm", "xs"],
+        description: "Body size, or the smaller size for legal lines.",
+      },
+      { name: "children", type: "ReactNode", description: "The text. Put CaptionLink and strong inside it." },
+      feedbackProp('"link"'),
+      classNameProp,
+    ],
+    usage: `import { Caption, CaptionLink } from "@/components/ui/caption"
+
+export function Demo() {
+  return (
+    <Caption size="xs">
+      By continuing, you agree to the <CaptionLink href="/terms">Terms</CaptionLink> and{" "}
+      <CaptionLink href="/privacy">Privacy Policy</CaptionLink>.
+    </Caption>
+  )
+}`,
+  }),
   primitive("progress", {
     name: "Progress",
     category: "feedback",

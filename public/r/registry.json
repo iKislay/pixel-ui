@@ -772,6 +772,21 @@
       ]
     },
     {
+      "name": "caption",
+      "type": "registry:ui",
+      "title": "Caption",
+      "description": "Quiet small print that can hold links and a bold word.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/caption.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",
