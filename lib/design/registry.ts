@@ -42,9 +42,35 @@ export type Definition = {
   slots: SlotDef[];
   // blocks this one can fly straight into, camera and all
   flyInto?: string[];
+  // what a fresh one comes with, so a card arrives with a title and a button instead of empty
+  starter?: Record<string, { kind: string; props?: Record<string, Value> }[]>;
 };
 
 export const TEXT_STYLE_IDS = Object.keys(TEXT_STYLES);
+
+export const TEXT_STYLE_LABELS: Record<string, string> = {
+  display: "Display",
+  serif: "Serif",
+  editorial: "Editorial",
+  sans: "Sans",
+  rounded: "Rounded",
+  mono: "Mono",
+  label: "Label",
+};
+
+// families in the order a library lists them
+export const FAMILIES: Record<string, string> = {
+  text: "Text",
+  button: "Buttons",
+  input: "Inputs",
+  toggle: "Toggles",
+  choice: "Choices",
+  range: "Ranges",
+  card: "Cards",
+  display: "Display",
+  overlay: "Overlays",
+  layout: "Layout",
+};
 export const TEXT_EFFECTS = ["none", "glitch"];
 
 const docs = (href: string) => [...components, ...primitives].find((c) => c.href === href);
@@ -155,6 +181,13 @@ export const DEFINITIONS: Definition[] = [
     description: "A block you fill yourself. Its content stacks and reflows at any width.",
     props: [pick("align", "Align", ["center", "start"]), pick("padding", "Padding", ["md", "lg", "sm"])],
     slots: [BACKGROUND, { name: "content", label: "Content", accepts: ["level:primitive"], layout: "stack" }],
+    starter: {
+      content: [
+        { kind: "text", props: { content: "Build something people love", style: "serif", size: "lg" } },
+        { kind: "text", props: { content: "Every part of this block is yours to change.", style: "sans", size: "sm" } },
+        { kind: "row" },
+      ],
+    },
   }),
   def({
     kind: "canvas",
@@ -267,6 +300,11 @@ export const DEFINITIONS: Definition[] = [
       { name: "body", label: "Body", accepts: ["level:primitive"], layout: "stack" },
       { name: "actions", label: "Actions", accepts: ["family:button"], max: 2, layout: "row" },
     ],
+    starter: {
+      title: [{ kind: "text", props: { content: "Pro plan", style: "sans", size: "md" } }],
+      body: [{ kind: "text", props: { content: "Everything in Starter, and sounds on every part.", style: "sans", size: "sm" } }],
+      actions: [{ kind: "button", props: { label: "Upgrade" } }],
+    },
   }),
   def({
     ...primitive("badge", "display", "Display"),
@@ -323,6 +361,12 @@ export const DEFINITIONS: Definition[] = [
     description: "Puts what is inside it one under another.",
     props: [pick("gap", "Gap", ["md", "sm", "lg"]), pick("align", "Align", ["center", "start", "end"])],
     slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "stack" }],
+    starter: {
+      items: [
+        { kind: "text", props: { content: "Stacked", style: "sans", size: "md" } },
+        { kind: "text", props: { content: "One under another.", style: "sans", size: "sm" } },
+      ],
+    },
   }),
   def({
     kind: "row",
@@ -333,6 +377,12 @@ export const DEFINITIONS: Definition[] = [
     description: "Puts what is inside it side by side, wrapping on narrow screens.",
     props: [pick("gap", "Gap", ["md", "sm", "lg"]), pick("justify", "Justify", ["center", "start", "between"])],
     slots: [{ name: "items", label: "Items", accepts: ["level:primitive"], layout: "row" }],
+    starter: {
+      items: [
+        { kind: "button", props: { label: "Get started" } },
+        { kind: "button", props: { label: "Learn more", variant: "secondary" } },
+      ],
+    },
   }),
 ];
 

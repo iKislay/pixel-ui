@@ -28,6 +28,13 @@ export function createNode(kind: string, init: Partial<Omit<Node, "kind">> = {})
   };
 }
 
+// a fresh node with whatever its definition starts it with, all the way down
+export function build(kind: string, props: Record<string, Value> = {}): Node {
+  const starter = definition(kind)?.starter ?? {};
+  const slots = Object.fromEntries(Object.entries(starter).map(([slot, kids]) => [slot, kids.map((k) => build(k.kind, k.props))]));
+  return createNode(kind, { props, slots });
+}
+
 // the props a node renders with: its own values over its definition's defaults
 export const resolved = (node: Node) => {
   const d = definition(node.kind);

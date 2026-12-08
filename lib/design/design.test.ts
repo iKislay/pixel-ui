@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
 import type { Interaction } from "@/lib/design/interaction";
-import { canInsert, clone, createNode, dropSpot, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
-import { DEFINITIONS, definition, family, triggers } from "@/lib/design/registry";
+import { build, canInsert, clone, createNode, dropSpot, find, insert, move, remove, swapKind, type Node } from "@/lib/design/node";
+import { accepts, DEFINITIONS, definition, family, FAMILIES, TEXT_STYLE_IDS, TEXT_STYLE_LABELS, triggers } from "@/lib/design/registry";
 
 const link = (id: string, to: string, trigger = "press"): Interaction => ({
   id,
@@ -31,6 +31,11 @@ describe("registry", () => {
     expect(new Set(kinds).size).toBe(kinds.length);
   });
 
+  it("names every family and every text style, so a new one cannot ship unlabelled", () => {
+    for (const d of DEFINITIONS) if (d.family) expect(FAMILIES[d.family], d.kind).toBeDefined();
+    for (const id of TEXT_STYLE_IDS) expect(TEXT_STYLE_LABELS[id], id).toBeDefined();
+  });
+
   it("groups button styles into one family", () => {
     expect(family("button").map((d) => d.kind)).toEqual(["button", "metal-button", "passkey-button"]);
   });
@@ -38,6 +43,25 @@ describe("registry", () => {
   it("offers tap on primitives and after-delay on pages", () => {
     expect(triggers(definition("otp-input")!)).toEqual(["success", "error", "tap"]);
     expect(triggers(definition("page")!)).toEqual(["after-delay"]);
+  });
+});
+
+describe("starters", () => {
+  it("builds a card with a title, a line and a button, all in slots that take them", () => {
+    const card = build("card");
+    expect(card.slots.title.map((n) => n.kind)).toEqual(["text"]);
+    expect(card.slots.actions[0].props.label).toBe("Upgrade");
+  });
+
+  it("nests starters, so a section's row arrives with its buttons", () => {
+    const row = build("section").slots.content[2];
+    expect(row.slots.items.map((n) => n.kind)).toEqual(["button", "button"]);
+  });
+
+  it("only starts kinds in slots that accept them", () => {
+    for (const d of DEFINITIONS)
+      for (const [slot, kids] of Object.entries(d.starter ?? {}))
+        for (const k of kids) expect(accepts(d.slots.find((s) => s.name === slot)!, k.kind), `${d.kind}.${slot} takes ${k.kind}`).toBe(true);
   });
 });
 
