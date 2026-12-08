@@ -14,15 +14,18 @@ export function play(name?: string) {
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
-const noop = () => {};
-
-export function Live({ item, onExit = noop }: { item: StudioItem; onExit?: () => void }) {
+export function Live({ item, onEvent }: { item: StudioItem; onEvent?: (event: string) => void }) {
   const e = entry(item.entry);
   if (!e) return null;
 
+  const fire = (event: string) => {
+    play(item.sounds[event]);
+    onEvent?.(event);
+  };
+
   return (
     <Suspense fallback={<span className="text-xs text-muted-foreground">Loading</span>}>
-      {e.render({ props: { ...defaults(e), ...item.props }, feedback: (event) => play(item.sounds[event]), onExit })}
+      {e.render({ props: { ...defaults(e), ...item.props }, feedback: fire, onExit: () => fire("exit") })}
     </Suspense>
   );
 }
@@ -31,19 +34,19 @@ export const placeAt = (el: StudioElement) => ({ left: `${el.x * 100}%`, top: `$
 
 export function Surface({
   section,
-  onExit,
+  onEvent,
   className,
   children,
 }: {
   section: StudioSection;
-  onExit?: () => void;
+  onEvent?: (event: string) => void;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <div data-studio-section={section.id} className={cn("relative isolate overflow-hidden bg-background", className)}>
       <div className="absolute inset-0 grid place-items-center">
-        <Live item={section} onExit={onExit} />
+        <Live item={section} onEvent={onEvent} />
       </div>
       {children}
     </div>

@@ -25,7 +25,7 @@ import { DIMENSION_HEADLINE, DIMENSION_TAGLINE } from "@/components/Description/
 import { verify } from "@/app/components/(docs)/otp-input/demo";
 import { components } from "@/lib/components";
 import { primitives } from "@/lib/primitives";
-import type { StudioValue } from "@/lib/studio";
+import { TRANSITIONS, type StudioSection, type StudioValue } from "@/lib/studio";
 
 export type StudioControl =
   | { kind: "choice"; name: string; label: string; options: string[]; default: string }
@@ -45,14 +45,15 @@ export type StudioEntry = {
   id: string;
   kind: "section" | "element";
   group: StudioGroup;
+  category: string;
   name: string;
   description: string;
   href?: string;
   controls: StudioControl[];
-  // the moments a sound can be attached to
+  // the moments a sound or an interaction can hang off
   events: string[];
-  // a section that can hand the screen to the next one, and which sections can take it
-  exit?: { label: string; to: string[] };
+  // the screens this one can fly straight into, camera and all
+  flyInto?: string[];
   render: (r: StudioRender) => ReactNode;
 };
 
@@ -103,23 +104,26 @@ const feedbackEvents = (href: string) =>
 
 const about = (href: string) => ({ href, name: docs(href)?.name ?? href, description: docs(href)?.description ?? "" });
 
-const section = (slug: string) => ({
+const section = (slug: string, category: string) => ({
   id: slug,
   kind: "section" as const,
   group: "Sections" as const,
+  category,
   ...about(`/components/${slug}`),
   events: [],
 });
-const component = (slug: string) => ({
+const component = (slug: string, category: string) => ({
   id: slug,
   kind: "element" as const,
   group: "Components" as const,
+  category,
   ...about(`/components/${slug}`),
 });
-const primitive = (slug: string) => ({
+const primitive = (slug: string, category: string) => ({
   id: slug,
   kind: "element" as const,
   group: "Primitives" as const,
+  category,
   ...about(`/primitives/${slug}`),
   events: feedbackEvents(`/primitives/${slug}`),
 });
@@ -154,9 +158,9 @@ const SURFACES: Record<string, string> = {
 
 export const ENTRIES: StudioEntry[] = [
   {
-    ...section("dimension-hero"),
+    ...section("dimension-hero", "3D scenes"),
     controls: [text("headline", "Headline", DIMENSION_HEADLINE), text("tagline", "Tagline", DIMENSION_TAGLINE)],
-    exit: { label: "Fly through into", to: ["gallery-corridor", "poster-sphere"] },
+    flyInto: ["gallery-corridor", "poster-sphere"],
     events: ["exit"],
     render: ({ props, onExit }) => (
       <DimensionHero
@@ -168,12 +172,12 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...section("gallery-corridor"),
+    ...section("gallery-corridor", "3D scenes"),
     controls: [],
     render: () => <GalleryCorridor className="size-full" />,
   },
   {
-    ...section("poster-sphere"),
+    ...section("poster-sphere", "3D scenes"),
     controls: [
       choice("/components/poster-sphere", "size", "Size"),
       choice("/components/poster-sphere", "smoothness", "Smoothness"),
@@ -189,7 +193,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...section("ascii-jellyfish"),
+    ...section("ascii-jellyfish", "Ambient"),
     controls: [choice("/components/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
     render: ({ props }) => (
       <AsciiJellyfish
@@ -201,7 +205,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...section("ascii-butterflies"),
+    ...section("ascii-butterflies", "Ambient"),
     controls: [choice("/components/ascii-butterflies", "variant", "Style"), range("count", "Butterflies", 1, 5, 3)],
     render: ({ props }) => (
       <AsciiButterflies
@@ -216,15 +220,16 @@ export const ENTRIES: StudioEntry[] = [
     id: BLANK,
     kind: "section",
     group: "Sections",
-    name: "Blank Section",
-    description: "An empty section to place primitives and components on.",
+    category: "Basic",
+    name: "Blank Screen",
+    description: "An empty screen to place primitives and components on.",
     controls: [{ kind: "choice", name: "surface", label: "Surface", options: Object.keys(SURFACES), default: "plain" }],
     events: [],
     render: ({ props }) => <div className={`absolute inset-0 ${SURFACES[s(props.surface)] ?? SURFACES.plain}`} />,
   },
 
   {
-    ...component("otp-input"),
+    ...component("otp-input", "Auth"),
     controls: [],
     events: ["success", "error"],
     render: ({ feedback }) => (
@@ -238,7 +243,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...component("passkey-button"),
+    ...component("passkey-button", "Auth"),
     controls: [
       { kind: "choice", name: "variant", label: "Variant", options: ["surface", "primary", "outline"], default: "surface" },
       { kind: "choice", name: "size", label: "Size", options: ["default", "lg"], default: "default" },
@@ -256,7 +261,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...component("theme-toggle"),
+    ...component("theme-toggle", "Controls"),
     controls: [toggle("sound", "Built-in tick", true)],
     events: ["toggle"],
     render: ({ props, feedback }) => (
@@ -264,7 +269,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...component("comic-glitch-text"),
+    ...component("comic-glitch-text", "Type"),
     controls: [text("text", "Text", "Pixel perfect"), toggle("loop", "Loop", true)],
     events: [],
     render: ({ props }) => (
@@ -274,7 +279,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...component("voice-bar"),
+    ...component("voice-bar", "Voice"),
     controls: [text("placeholder", "Placeholder", "Ask anything")],
     events: ["voice", "submit"],
     render: ({ props, feedback }) => (
@@ -288,7 +293,7 @@ export const ENTRIES: StudioEntry[] = [
   },
 
   {
-    ...primitive("button"),
+    ...primitive("button", "Actions"),
     controls: [
       text("label", "Label", "Get started"),
       choice("/primitives/button", "variant", "Variant"),
@@ -307,12 +312,12 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("input"),
+    ...primitive("input", "Inputs"),
     controls: [text("label", "Label", "Email")],
     render: ({ props, feedback }) => <Input label={s(props.label)} className="w-64" onFeedback={feedback} />,
   },
   {
-    ...primitive("textarea"),
+    ...primitive("textarea", "Inputs"),
     controls: [text("placeholder", "Placeholder", "Write a message"), range("maxLength", "Max length", 20, 280, 140, 20)],
     render: ({ props, feedback }) => (
       <Textarea
@@ -325,7 +330,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("checkbox"),
+    ...primitive("checkbox", "Choices"),
     controls: [text("label", "Label", "Remember me"), toggle("checked", "Checked", false)],
     render: ({ props, feedback }) => (
       <label className="flex items-center gap-2.5 text-sm font-medium whitespace-nowrap">
@@ -335,7 +340,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("switch"),
+    ...primitive("switch", "Choices"),
     controls: [text("label", "Label", "Notifications"), toggle("checked", "On", true)],
     render: ({ props, feedback }) => (
       <label className="flex items-center gap-2.5 text-sm font-medium whitespace-nowrap">
@@ -345,12 +350,12 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("radio-group"),
+    ...primitive("radio-group", "Choices"),
     controls: [],
     render: ({ feedback }) => <RadioGroup options={PLANS} defaultValue="pro" className="w-64" onFeedback={feedback} />,
   },
   {
-    ...primitive("slider"),
+    ...primitive("slider", "Inputs"),
     controls: [range("value", "Value", 0, 100, 40), range("ticks", "Ticks", 0, 10, 0)],
     render: ({ props, feedback }) => (
       <Slider
@@ -364,7 +369,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("select"),
+    ...primitive("select", "Inputs"),
     controls: [text("placeholder", "Placeholder", "Pick a fruit")],
     render: ({ props, feedback }) => (
       <Select
@@ -377,12 +382,12 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("tabs"),
+    ...primitive("tabs", "Choices"),
     controls: [],
     render: ({ feedback }) => <Tabs items={TABS} defaultValue="overview" className="w-80" onFeedback={feedback} />,
   },
   {
-    ...primitive("badge"),
+    ...primitive("badge", "Display"),
     controls: [
       text("label", "Label", "New"),
       choice("/primitives/badge", "tone", "Tone"),
@@ -396,7 +401,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("avatar"),
+    ...primitive("avatar", "Display"),
     controls: [
       text("name", "Name", "Ada Lovelace"),
       choice("/primitives/avatar", "size", "Size"),
@@ -424,12 +429,12 @@ export const ENTRIES: StudioEntry[] = [
     },
   },
   {
-    ...primitive("progress"),
+    ...primitive("progress", "Display"),
     controls: [range("value", "Value", 0, 100, 60)],
     render: ({ props }) => <Progress value={n(props.value)} className="w-64" />,
   },
   {
-    ...primitive("tooltip"),
+    ...primitive("tooltip", "Overlays"),
     controls: [
       text("content", "Content", "Copied to clipboard"),
       text("label", "Trigger", "Hover me"),
@@ -442,7 +447,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("popover"),
+    ...primitive("popover", "Overlays"),
     controls: [
       text("label", "Trigger", "Share"),
       choice("/primitives/popover", "side", "Side"),
@@ -460,7 +465,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("dialog"),
+    ...primitive("dialog", "Overlays"),
     controls: [text("label", "Trigger", "Delete project"), text("title", "Title", "Delete this project?")],
     render: ({ props, feedback }) => (
       <Dialog
@@ -472,7 +477,7 @@ export const ENTRIES: StudioEntry[] = [
     ),
   },
   {
-    ...primitive("dropdown-menu"),
+    ...primitive("dropdown-menu", "Overlays"),
     controls: [text("label", "Trigger", "Options"), choice("/primitives/dropdown-menu", "align", "Align")],
     render: ({ props, feedback }) => (
       <DropdownMenu
@@ -490,4 +495,21 @@ export const entry = (id: string) => ENTRIES.find((e) => e.id === id);
 export const defaults = (e: StudioEntry): Record<string, StudioValue> =>
   Object.fromEntries(e.controls.map((c) => [c.name, c.default]));
 
-export const canConnect = (from: string, to: string) => !!entry(from)?.exit?.to.includes(to);
+export const canFlyInto = (from: string, to: string) => !!entry(from)?.flyInto?.includes(to);
+
+const TRIGGER_LABELS: Record<string, string> = { exit: "On fly-through", "after-delay": "After delay", tap: "On tap" };
+export const triggerLabel = (trigger: string) => TRIGGER_LABELS[trigger] ?? `On ${trigger}`;
+
+// every element can be tapped, and every screen can move on by itself
+export const triggers = (e: StudioEntry) => [...e.events, e.kind === "section" ? "after-delay" : "tap"];
+
+export const transitionsFor = (from: string, to?: string) =>
+  TRANSITIONS.filter((t) => t !== "fly-through" || (to !== undefined && canFlyInto(from, to)));
+
+// unnamed screens of the same kind get numbered so links and layers stay readable
+export function screenName(section: StudioSection, sections: StudioSection[]) {
+  if (section.name) return section.name;
+  const base = entry(section.entry)?.name ?? "Screen";
+  const same = sections.filter((s) => s.entry === section.entry);
+  return same.length > 1 ? `${base} ${same.indexOf(section) + 1}` : base;
+}
