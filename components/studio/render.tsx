@@ -1,0 +1,310 @@
+"use client";
+
+import { lazy, type ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ComicGlitchText } from "@/components/ui/comic-glitch-text";
+import { Dialog } from "@/components/ui/dialog";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { OtpInput } from "@/components/ui/otp-input";
+import { PasskeyButton } from "@/components/ui/passkey-button";
+import { Popover } from "@/components/ui/popover";
+import { Progress } from "@/components/ui/progress";
+import { RadioGroup } from "@/components/ui/radio-group";
+import { Select } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Tabs } from "@/components/ui/tabs";
+import { Text, TEXT_STYLES, type TextStyle } from "@/components/ui/text";
+import { Textarea } from "@/components/ui/textarea";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Tooltip } from "@/components/ui/tooltip";
+import { verify } from "@/app/components/(docs)/otp-input/demo";
+import { cn } from "@/lib/utils";
+import type { Node } from "@/lib/design/node";
+import type { Value } from "@/lib/design/registry";
+
+export type RenderContext = {
+  node: Node;
+  props: Record<string, Value>;
+  // the children of a slot, already rendered
+  slot: (name: string) => ReactNode;
+  fire: (event: string) => void;
+};
+
+const DimensionHero = lazy(() => import("@/components/ui/dimension-hero").then((m) => ({ default: m.DimensionHero })));
+const GalleryCorridor = lazy(() => import("@/components/ui/gallery-corridor").then((m) => ({ default: m.GalleryCorridor })));
+const PosterSphere = lazy(() => import("@/components/ui/poster-sphere").then((m) => ({ default: m.PosterSphere })));
+const AsciiJellyfish = lazy(() => import("@/components/ui/ascii-jellyfish").then((m) => ({ default: m.AsciiJellyfish })));
+const AsciiButterflies = lazy(() =>
+  import("@/components/ui/ascii-butterflies").then((m) => ({ default: m.AsciiButterflies })),
+);
+const VoiceBar = lazy(() => import("@/components/ui/voice-bar").then((m) => ({ default: m.VoiceBar })));
+const MetalButton = lazy(() => import("@/components/ui/metal-button").then((m) => ({ default: m.MetalButton })));
+
+const s = (v: Value | undefined) => String(v ?? "");
+const n = (v: Value | undefined) => Number(v ?? 0);
+export const textStyle = (v: Value | undefined) => TEXT_STYLES[s(v) as TextStyle] ?? TEXT_STYLES.sans;
+
+// a block that fills the screen reads its height from --screen, set by the board frame or the preview
+const SCREEN = "h-[var(--screen)]";
+
+export const FILLS: Record<string, string> = {
+  plain: "bg-background",
+  card: "bg-card",
+  dark: "bg-[#08090a] text-white",
+  brand: "bg-[linear-gradient(180deg,#3884FF_0%,#096EFF_100%)] text-white",
+};
+
+const TEXT_SIZES: Record<string, string> = {
+  xl: "text-[clamp(40px,7vw,88px)]",
+  lg: "text-[clamp(30px,4.5vw,56px)]",
+  md: "text-2xl",
+  sm: "text-base",
+};
+
+const GAPS: Record<string, string> = { sm: "gap-2", md: "gap-4", lg: "gap-8" };
+const ALIGN: Record<string, string> = { center: "items-center text-center", start: "items-start text-left", end: "items-end text-right" };
+const JUSTIFY: Record<string, string> = { center: "justify-center", start: "justify-start", between: "justify-between" };
+const PADDING: Record<string, string> = { sm: "px-6 py-12", md: "px-8 py-20", lg: "px-10 py-32" };
+const CANVAS_HEIGHT: Record<string, string> = {
+  screen: SCREEN,
+  tall: "h-[calc(var(--screen)*0.75)]",
+  half: "h-[calc(var(--screen)*0.5)]",
+};
+
+const PLANS = [
+  { value: "starter", label: "Starter", description: "For side projects." },
+  { value: "pro", label: "Pro", description: "For growing teams." },
+  { value: "team", label: "Team", description: "For the whole company." },
+];
+const FRUITS = ["Apple", "Banana", "Cherry", "Mango"].map((f) => ({ value: f.toLowerCase(), label: f }));
+const TABS = ["Overview", "Activity", "Settings"].map((t) => ({
+  value: t.toLowerCase(),
+  label: t,
+  content: <p className="pt-3 text-sm text-muted-foreground">{t} goes here.</p>,
+}));
+const MENU = [{ label: "Edit" }, { label: "Duplicate" }, "separator" as const, { label: "Delete", destructive: true }];
+
+const pass = () => new Promise((resolve) => setTimeout(resolve, 1800));
+const fail = () => new Promise((_, reject) => setTimeout(() => reject(new Error("No passkey found on this device.")), 1600));
+
+// what sits behind a page or block: its background slot, filling it
+const Backdrop = ({ children }: { children: ReactNode }) => <div className="absolute inset-0 -z-10 overflow-hidden">{children}</div>;
+
+export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
+  template: ({ slot }) => slot("pages"),
+  page: ({ slot }) => (
+    <div className="relative isolate min-h-[var(--screen)]">
+      <Backdrop>{slot("background")}</Backdrop>
+      {slot("blocks")}
+    </div>
+  ),
+
+  "dimension-hero": ({ props, fire }) => (
+    <DimensionHero
+      headline={s(props.headline) || undefined}
+      tagline={s(props.tagline) || undefined}
+      headlineStyle={textStyle(props.headlineStyle)}
+      taglineStyle={textStyle(props.taglineStyle)}
+      onFlyThrough={() => fire("exit")}
+      className={cn(SCREEN, "w-full")}
+    />
+  ),
+  "gallery-corridor": () => <GalleryCorridor className={cn(SCREEN, "w-full")} />,
+  "poster-sphere": ({ props }) => (
+    <PosterSphere
+      size={s(props.size) as "sm" | "md" | "lg"}
+      smoothness={s(props.smoothness) as "snappy" | "smooth" | "floaty"}
+      movement={s(props.movement) as "drag" | "hover"}
+      className={cn(SCREEN, "w-full")}
+    />
+  ),
+  section: ({ props, slot }) => (
+    <section className={cn("relative isolate flex flex-col", GAPS.md, ALIGN[s(props.align)], PADDING[s(props.padding)])}>
+      <Backdrop>{slot("background")}</Backdrop>
+      {slot("content")}
+    </section>
+  ),
+  canvas: ({ props, slot }) => (
+    <div className={cn("relative isolate w-full", CANVAS_HEIGHT[s(props.height)] ?? SCREEN)}>
+      <Backdrop>{slot("background")}</Backdrop>
+      {slot("items")}
+    </div>
+  ),
+
+  surface: ({ props }) => <div className={cn("absolute inset-0", FILLS[s(props.fill)] ?? FILLS.plain)} />,
+  "ascii-jellyfish": ({ props }) => (
+    <AsciiJellyfish key={n(props.count)} variant={s(props.variant) as "color" | "mono"} count={n(props.count)} className="absolute inset-0" />
+  ),
+  "ascii-butterflies": ({ props }) => (
+    <AsciiButterflies key={n(props.count)} variant={s(props.variant) as "color" | "mono"} count={n(props.count)} className="absolute inset-0" />
+  ),
+
+  text: ({ props }) => {
+    const style = textStyle(props.style);
+    const size = TEXT_SIZES[s(props.size)] ?? TEXT_SIZES.md;
+    const content = s(props.content) || " ";
+    return props.effect === "glitch" ? (
+      <ComicGlitchText key={content} style={style} className={cn(size, "whitespace-nowrap")}>
+        {content}
+      </ComicGlitchText>
+    ) : (
+      <Text style={style} className={size}>
+        {content}
+      </Text>
+    );
+  },
+
+  button: ({ props, fire }) => (
+    <Button variant={s(props.variant) as "primary"} size={s(props.size) as "md"} status={s(props.status) as "idle"} onFeedback={fire}>
+      {props.size === "icon" ? "+" : s(props.label)}
+    </Button>
+  ),
+  "metal-button": ({ props, fire }) => (
+    <MetalButton preset={s(props.preset) as "chromatic"}>
+      <button
+        type="button"
+        onClick={() => fire("press")}
+        className="cursor-pointer rounded-full bg-black px-6 py-3 text-sm font-semibold text-white"
+      >
+        {s(props.label)}
+      </button>
+    </MetalButton>
+  ),
+  "passkey-button": ({ props, fire }) => (
+    <PasskeyButton
+      variant={s(props.variant) as "surface" | "primary" | "outline"}
+      size={s(props.size) as "default" | "lg"}
+      onVerify={props.outcome === "fails" ? fail : pass}
+      onStatusChange={(status) => status !== "idle" && fire(status)}
+      resetAfter={2400}
+    />
+  ),
+
+  switch: ({ props, fire }) => (
+    <label className="flex items-center gap-2.5 text-sm font-medium whitespace-nowrap">
+      <Switch key={String(props.checked)} defaultChecked={props.checked === true} onFeedback={fire} />
+      {s(props.label)}
+    </label>
+  ),
+  checkbox: ({ props, fire }) => (
+    <label className="flex items-center gap-2.5 text-sm font-medium whitespace-nowrap">
+      <Checkbox key={String(props.checked)} defaultChecked={props.checked === true} onFeedback={fire} />
+      {s(props.label)}
+    </label>
+  ),
+  "theme-toggle": ({ props, fire }) => (
+    <ThemeToggle sound={props.sound === true} onClick={() => fire("toggle")} className="size-11 [&_svg]:size-5" />
+  ),
+
+  input: ({ props, fire }) => <Input label={s(props.label)} className="w-64" onFeedback={fire} />,
+  textarea: ({ props, fire }) => (
+    <Textarea placeholder={s(props.placeholder)} maxLength={n(props.maxLength)} rows={3} className="w-72" onFeedback={fire} />
+  ),
+  "otp-input": ({ fire }) => (
+    <OtpInput
+      onVerify={async (code) => {
+        const ok = await verify(code);
+        fire(ok ? "success" : "error");
+        return ok;
+      }}
+    />
+  ),
+  "voice-bar": ({ props, fire }) => (
+    <VoiceBar
+      placeholder={s(props.placeholder)}
+      onVoiceStart={() => fire("voice")}
+      onSubmit={() => fire("submit")}
+      className="w-[min(560px,80vw)]"
+    />
+  ),
+
+  select: ({ props, fire }) => (
+    <Select options={FRUITS} placeholder={s(props.placeholder)} aria-label="Fruit" className="w-56" onFeedback={fire} />
+  ),
+  "radio-group": ({ fire }) => <RadioGroup options={PLANS} defaultValue="pro" className="w-64" onFeedback={fire} />,
+  tabs: ({ fire }) => <Tabs items={TABS} defaultValue="overview" className="w-80" onFeedback={fire} />,
+
+  slider: ({ props, fire }) => (
+    <Slider
+      key={n(props.value)}
+      defaultValue={n(props.value)}
+      ticks={n(props.ticks) || undefined}
+      aria-label="Value"
+      className="w-64"
+      onFeedback={fire}
+    />
+  ),
+  progress: ({ props }) => <Progress value={n(props.value)} className="w-64" />,
+
+  card: ({ props, slot }) => (
+    <Card spotlight={props.spotlight === true} className="w-80 text-left">
+      {slot("title")}
+      <div className="flex flex-col gap-3 empty:hidden">{slot("body")}</div>
+      <div className="flex flex-wrap gap-2 empty:hidden">{slot("actions")}</div>
+    </Card>
+  ),
+  badge: ({ props }) => (
+    <Badge tone={s(props.tone) as "neutral"} variant={s(props.variant) as "soft"} size={s(props.size) as "md"}>
+      {s(props.label)}
+    </Badge>
+  ),
+  avatar: ({ props }) => {
+    const status = s(props.status);
+    return (
+      <Avatar
+        name={s(props.name) || "?"}
+        size={s(props.size) as "md"}
+        shape={s(props.shape) as "squircle"}
+        status={status === "none" ? undefined : (status as "online")}
+        ring={props.ring === true}
+      />
+    );
+  },
+  separator: ({ props }) => <Separator label={s(props.label) || undefined} className="w-64" />,
+
+  tooltip: ({ props, fire }) => (
+    <Tooltip content={s(props.content)} side={s(props.side) as "top"} onFeedback={fire}>
+      <Button variant="secondary">{s(props.label)}</Button>
+    </Tooltip>
+  ),
+  popover: ({ props, fire }) => (
+    <Popover
+      trigger={<Button variant="secondary">{s(props.label)}</Button>}
+      side={s(props.side) as "bottom"}
+      align={s(props.align) as "center"}
+      onFeedback={fire}
+    >
+      <p className="w-56 text-sm text-muted-foreground">Anyone with the link can view this page.</p>
+    </Popover>
+  ),
+  dialog: ({ props, fire }) => (
+    <Dialog
+      trigger={<Button variant="destructive">{s(props.label)}</Button>}
+      title={s(props.title)}
+      description="This cannot be undone."
+      onFeedback={fire}
+    />
+  ),
+  "dropdown-menu": ({ props, fire }) => (
+    <DropdownMenu
+      trigger={<Button variant="secondary">{s(props.label)}</Button>}
+      items={MENU}
+      align={s(props.align) as "start"}
+      onFeedback={fire}
+    />
+  ),
+
+  stack: ({ props, slot }) => (
+    <div className={cn("flex flex-col", GAPS[s(props.gap)], ALIGN[s(props.align)])}>{slot("items")}</div>
+  ),
+  row: ({ props, slot }) => (
+    <div className={cn("flex flex-wrap items-center", GAPS[s(props.gap)], JUSTIFY[s(props.justify)])}>{slot("items")}</div>
+  ),
+};
