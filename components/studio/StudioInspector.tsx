@@ -16,7 +16,7 @@ import { SCREEN, type Move } from "@/components/studio/StudioPreview";
 import { Thumb } from "@/components/studio/thumb";
 import type { Mode, Selection } from "@/components/studio/StudioCanvas";
 import { BACK, EASINGS, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
-import { find, resolved, type Node } from "@/lib/design/node";
+import { find, resolved, slotLayout, type Node } from "@/lib/design/node";
 import {
   DEFINITIONS,
   FAMILIES,
@@ -45,6 +45,7 @@ export type InspectorActions = {
   removeLink: (id: string, linkId: string) => void;
   duplicate: (id: string) => void;
   remove: (id: string) => void;
+  place: (id: string, place: { x: number; y: number }) => void;
 };
 
 const NONE = "none";
@@ -374,6 +375,60 @@ function Slot({ node, slot, actions }: { node: Node; slot: SlotDef; actions: Ins
   );
 }
 
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+const ANCHORS = [0, 0.5, 1].flatMap((y) => [0, 0.5, 1].map((x) => ({ x, y })));
+const ANCHOR_NAMES = ["Top left", "Top", "Top right", "Left", "Center", "Right", "Bottom left", "Bottom", "Bottom right"];
+
+// snaps to a corner, an edge or the middle, keeping a margin measured from the thing's real size
+function Position({ node, onPlace }: { node: Node; onPlace: (place: { x: number; y: number }) => void }) {
+  const place = node.place ?? { x: 0.5, y: 0.5 };
+
+  const snap = (a: { x: number; y: number }) => {
+    const el = document.querySelector<HTMLElement>(`[data-node="${node.id}"]`);
+    const box = el?.parentElement;
+    const mx = el && box ? (el.offsetWidth / 2 + 32) / box.offsetWidth : 0.1;
+    const my = el && box ? (el.offsetHeight / 2 + 32) / box.offsetHeight : 0.1;
+    const at = (v: number, m: number) => (v === 0 ? m : v === 1 ? 1 - m : 0.5);
+    onPlace({ x: clamp01(at(a.x, mx)), y: clamp01(at(a.y, my)) });
+  };
+
+  return (
+    <Field label="Position">
+      <div className="flex flex-col gap-3">
+        <div role="group" aria-label="Snap to" className="grid w-fit grid-cols-3 gap-1 rounded-xl bg-muted/60 p-1.5">
+          {ANCHORS.map((a, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={ANCHOR_NAMES[i]}
+              title={ANCHOR_NAMES[i]}
+              onClick={() => snap(a)}
+              className="group grid size-7 cursor-pointer place-items-center rounded-lg outline-none transition-colors hover:bg-popover focus-visible:ring-1 focus-visible:ring-brand/60"
+            >
+              <span className="size-1.5 rounded-full bg-foreground/30 transition-colors group-hover:bg-brand" />
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-col gap-3">
+          {(["x", "y"] as const).map((axis) => (
+            <div key={axis} className="flex items-center gap-2">
+              <span className="w-3 text-xs font-semibold text-muted-foreground uppercase">{axis}</span>
+              <Slider
+                aria-label={`Position ${axis}`}
+                value={Math.round(place[axis] * 100)}
+                min={0}
+                max={100}
+                onValueChange={(v) => onPlace({ ...place, [axis]: v / 100 })}
+                className="min-w-0 flex-1"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Field>
+  );
+}
+
 function Header({ node }: { node: Node }) {
   const def = definition(node.kind)!;
   const kind = def.family ? FAMILIES[def.family] : (LEVEL_LABELS[def.level] ?? def.level);
@@ -472,6 +527,7 @@ export default function StudioInspector({
   }
 
   const styles = def.family && def.level === "primitive" ? family(def.family) : [];
+  const placed = !!found.parent && !!found.slot && slotLayout(found.parent, found.slot) === "free";
 
   return (
     <div className="flex flex-col gap-6 p-6 pb-16">
@@ -502,6 +558,8 @@ export default function StudioInspector({
           </div>
         </Field>
       )}
+
+      {placed && <Position node={node} onPlace={(place) => actions.place(node.id, place)} />}
 
       {def.props.filter(editable).map((prop) => (
         <Field key={prop.name} label={prop.label} value={prop.kind === "range" ? String(values[prop.name]) : undefined}>
