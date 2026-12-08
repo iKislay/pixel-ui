@@ -351,6 +351,19 @@ function LinkCard({
         )}
       </Field>
 
+      {action === "navigate" && link.to !== BACK && (
+        <Field label="Direction">
+          <Segmented
+            label="Direction"
+            options={["both", "one"]}
+            labels={{ both: "Both ways", one: "One way" }}
+            value={link.oneWay ? "one" : "both"}
+            onChange={(v) => onChange({ oneWay: v === "one" ? true : undefined })}
+          />
+          {!link.oneWay && <p className="text-xs leading-relaxed text-muted-foreground">Scrolling up at the top of the page goes back.</p>}
+        </Field>
+      )}
+
       {moves && (
         <Field label="Animation">
           <Select
