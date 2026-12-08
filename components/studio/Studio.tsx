@@ -55,6 +55,13 @@ const pageOf = (root: Node, id?: string) => pagesOf(root).find((p) => !!id && !!
 const isBlank = (root: Node) =>
   pagesOf(root).length === 1 && ["blocks", "background", "items"].every((slot) => !pagesOf(root)[0].slots[slot]?.length);
 
+// a template asked for in the link opens straight away on a blank board, and waits for a yes over real work
+function start() {
+  const saved = load();
+  const asked = TEMPLATES.find((t) => t.id === new URLSearchParams(window.location.search).get("template"));
+  return asked && isBlank(saved) ? { root: asked.make() } : { root: saved, offer: asked };
+}
+
 const newPage = (root: Node) => {
   const n = pagesOf(root).length + 1;
   return createNode("page", { props: { name: `Page ${n}`, path: `/page-${n}` } });
@@ -95,7 +102,9 @@ const byPlace = (a: Node, b: Node) => (a.place?.y ?? 0) - (b.place?.y ?? 0) || (
 const BATCH = 500;
 
 export default function Studio() {
-  const [root, setRaw] = useState<Node>(load);
+  const [opening] = useState(start);
+  const [root, setRaw] = useState<Node>(opening.root);
+  const [offer, setOffer] = useState(opening.offer);
   // every edit lets a changed component copy update the rest
   const setRoot = (next: Node) => setRaw(syncComponents(root, next));
   const [selection, setSelection] = useState<Selection>(null);
@@ -143,6 +152,13 @@ export default function Studio() {
     h.skip = true;
     setRaw(next);
   };
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("template")) return;
+    url.searchParams.delete("template");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
 
   useEffect(() => {
     if (!copied) return;
@@ -475,6 +491,32 @@ export default function Studio() {
               className="relative min-h-0 flex-1 overflow-hidden rounded-[45px] bg-card max-lg:min-h-[70svh]"
             >
               <StudioCanvas root={root} selection={selection} mode={mode} drag={drag} size={size} actions={actions} />
+              {offer && (
+                <div
+                  role="group"
+                  aria-label={`Open ${offer.name}`}
+                  className="absolute top-4 left-1/2 z-30 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-4 gap-y-2 rounded-[22px] bg-popover/95 py-2 pr-2 pl-5 shadow-xl backdrop-blur"
+                >
+                  <p className="text-[13px] font-medium">
+                    Open {offer.name}? <span className="text-muted-foreground">It replaces your board; undo brings it back.</span>
+                  </p>
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => setOffer(undefined)}>
+                      Keep mine
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setRoot(offer.make());
+                        setSelection(null);
+                        setOffer(undefined);
+                      }}
+                    >
+                      Replace
+                    </Button>
+                  </div>
+                </div>
+              )}
               {isBlank(root) && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
                   <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-[32px] bg-popover/90 px-10 py-9 text-center shadow-xl backdrop-blur">
