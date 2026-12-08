@@ -29,6 +29,9 @@ import { cn } from "@/lib/utils";
 export type DimensionHeroProps = Omit<ComponentProps<"section">, "children"> & {
   headline?: string;
   tagline?: string;
+  // typography for the flat text; the 3d letters keep their own typeface
+  headlineStyle?: CSSProperties;
+  taglineStyle?: CSSProperties;
   onFlyThrough?: () => void;
 };
 
@@ -652,6 +655,8 @@ function createWorld(
 export function DimensionHero({
   headline = "Draw outside the frame",
   tagline = "Every flat page hides a little depth. The pill knows where.",
+  headlineStyle,
+  taglineStyle,
   onFlyThrough,
   className,
   ...props
@@ -698,7 +703,7 @@ export function DimensionHero({
     };
   }, []);
 
-  useEffect(() => worldRef.current?.relayout(), [headline, tagline]);
+  useEffect(() => worldRef.current?.relayout(), [headline, tagline, headlineStyle, taglineStyle]);
 
   useEffect(() => {
     flyThroughRef.current = onFlyThrough;
@@ -725,6 +730,7 @@ export function DimensionHero({
         <div className="dh-stage dh-float flex flex-col items-center">
           <h1
             aria-label={headline}
+            style={headlineStyle}
             className="dh-head text-center leading-[0.8] tracking-[-0.04em] text-balance select-none"
           >
             {words.map((word, i) => (
@@ -742,7 +748,7 @@ export function DimensionHero({
               </span>
             ))}
           </h1>
-          <p className="dh-tag mt-6 text-center text-[clamp(14px,2.2cqw,20px)] leading-[1.1]">{tagline}</p>
+          <p style={taglineStyle} className="dh-tag mt-6 text-center text-[clamp(14px,2.2cqw,20px)] leading-[1.1]">{tagline}</p>
         </div>
       </div>
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />

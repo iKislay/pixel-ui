@@ -1028,6 +1028,16 @@ export function Demo() {
         description: "The line under the headline. It also floats in the 3D view.",
       },
       {
+        name: "headlineStyle",
+        type: "CSSProperties",
+        description: "Typography for the flat headline, such as a style from Text. The 3D letters keep their bold sans.",
+      },
+      {
+        name: "taglineStyle",
+        type: "CSSProperties",
+        description: "Typography for the tagline.",
+      },
+      {
         name: "onFlyThrough",
         type: "() => void",
         description: "Called once when the reader scrolls on after flying to the far end of the 3D view, for handing off to the next section.",
