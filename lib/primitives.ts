@@ -175,6 +175,26 @@ export function Demo() {
   )
 }`,
   }),
+  primitive("resend-timer", {
+    name: "Resend Timer",
+    category: "buttons",
+    released: "2026-12-09",
+    description: "A countdown that turns into a resend link once it runs out.",
+    interaction:
+      "The seconds tick down, each digit rising in as the last one leaves. At zero the line becomes a link you can press; pressing it starts the wait again. Screen readers hear the seconds left. Honors prefers-reduced-motion: the digits swap in place.",
+    props: [
+      { name: "seconds", type: "number", default: "30", description: "How long to wait before a resend is allowed." },
+      { name: "label", type: "string", default: '"Resend"', description: "The word before the countdown, and the link once it ends." },
+      { name: "onResend", type: "() => void", description: "Called when the link is pressed." },
+      feedbackProp('"ready" | "resend"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { ResendTimer } from "@/components/ui/resend-timer"
+
+export function Demo() {
+  return <ResendTimer seconds={30} onResend={() => sendLink(email)} />
+}`,
+  }),
   primitive("input", {
     name: "Input",
     category: "inputs",

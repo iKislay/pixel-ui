@@ -66,6 +66,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toolbar, ToolbarButton, ToolbarInput, ToolbarSeparator } from "@/components/ui/toolbar";
 import { ProviderButton } from "@/components/ui/provider-button";
+import { ResendTimer } from "@/components/ui/resend-timer";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -485,6 +486,15 @@ function ProviderButtonDemo() {
   );
 }
 
+function ResendTimerDemo() {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <p className="text-sm font-semibold">Check your inbox</p>
+      <ResendTimer seconds={10} />
+    </div>
+  );
+}
+
 function ProgressDemo() {
   const [value, setValue] = useState(32);
 
@@ -742,6 +752,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "skeleton": SkeletonDemo,
   "toolbar": ToolbarDemo,
   "provider-button": ProviderButtonDemo,
+  "resend-timer": ResendTimerDemo,
 };
 
 // demos too large for a gallery card get a smaller stand-in there

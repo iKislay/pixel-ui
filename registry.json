@@ -754,6 +754,24 @@
       ]
     },
     {
+      "name": "resend-timer",
+      "type": "registry:ui",
+      "title": "Resend Timer",
+      "description": "A countdown that turns into a resend link once it runs out.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/resend-timer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",
