@@ -1028,4 +1028,25 @@ export function Demo({ user }: { user?: { name: string } }) {
   )
 }`,
   }),
+  primitive("nav-item", {
+    name: "Nav Item",
+    category: "navigation",
+    released: "2026-12-09",
+    description: "A sidebar row with an icon, a label and room for a note on the right.",
+    interaction:
+      "Hover and the row lights up; press and it gives a little. The active row keeps its fill and is read out as the current page. Honors prefers-reduced-motion.",
+    props: [
+      { name: "icon", type: "ReactNode", description: "Drawn before the label." },
+      { name: "trailing", type: "ReactNode", description: "A count or price on the right." },
+      { name: "active", type: "boolean", default: "false", description: "Marks the page you are on." },
+      { name: "tone", type: '"default" | "brand"', default: '"default"', options: ["default", "brand"], description: "Brand tints the row, for an upgrade link." },
+      feedbackProp('"press"'), classNameProp,
+    ],
+    usage: `import { Inbox } from "lucide-react"
+import { NavItem } from "@/components/ui/nav-item"
+
+export function Demo() {
+  return <NavItem icon={<Inbox />} active>Inbox</NavItem>
+}`,
+  }),
 ];

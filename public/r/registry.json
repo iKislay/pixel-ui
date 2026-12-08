@@ -1653,6 +1653,21 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "nav-item",
+      "type": "registry:ui",
+      "title": "Nav Item",
+      "description": "A sidebar row with an icon, a label and room for a note on the right.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/nav-item.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

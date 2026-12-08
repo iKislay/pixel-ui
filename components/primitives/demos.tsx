@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { NavItem } from "@/components/ui/nav-item";
 import { Button, type ButtonStatus } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -758,6 +759,16 @@ function SkeletonDemo() {
   );
 }
 
+function NavItemDemo() {
+  return (
+    <div className="flex w-56 flex-col gap-1">
+      <NavItem icon={<Archive />} active>Inbox</NavItem>
+      <NavItem icon={<ArrowUp />} trailing="12">Sent</NavItem>
+      <NavItem icon={<Sparkles />} tone="brand" trailing="$12/month">Go Pro</NavItem>
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -783,6 +794,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "nav-item": NavItemDemo,
 };
 
 // demos too large for a gallery card get a smaller stand-in there
