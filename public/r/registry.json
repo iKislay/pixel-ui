@@ -787,6 +787,24 @@
       ]
     },
     {
+      "name": "mail-sent",
+      "type": "registry:ui",
+      "title": "Mail Sent",
+      "description": "An envelope with a green tick, for the screen after an email goes out.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mail-sent.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",

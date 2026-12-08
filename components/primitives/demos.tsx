@@ -68,6 +68,7 @@ import { Toolbar, ToolbarButton, ToolbarInput, ToolbarSeparator } from "@/compon
 import { ProviderButton } from "@/components/ui/provider-button";
 import { ResendTimer } from "@/components/ui/resend-timer";
 import { Caption, CaptionLink } from "@/components/ui/caption";
+import { MailSent } from "@/components/ui/mail-sent";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -509,6 +510,19 @@ function CaptionDemo() {
   );
 }
 
+function MailSentDemo() {
+  const [sent, setSent] = useState(0);
+
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <MailSent key={sent} className="size-24" />
+      <Button size="sm" variant="secondary" onClick={() => setSent((n) => n + 1)}>
+        Send again
+      </Button>
+    </div>
+  );
+}
+
 function ProgressDemo() {
   const [value, setValue] = useState(32);
 
@@ -768,6 +782,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "provider-button": ProviderButtonDemo,
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
+  "mail-sent": MailSentDemo,
 };
 
 // demos too large for a gallery card get a smaller stand-in there
