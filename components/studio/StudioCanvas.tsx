@@ -27,11 +27,12 @@ export type Mode = "design" | "prototype";
 export type Selection = { id: string; link?: string } | null;
 export type Place = { x: number; y: number };
 // what is being dragged in from the library
-export type Drag = { kind?: string; textStyle?: string } | null;
+export type Drag = { kind?: string; textStyle?: string; component?: string } | null;
 
 export type BoardActions = {
   select: (id: string | null, link?: string) => void;
-  insert: (kind: string, spot: Spot, place?: Place) => void;
+  // a component id inserts a copy of that component instead of a fresh kind
+  insert: (kind: string, spot: Spot, place?: Place, component?: string) => void;
   move: (id: string, spot: Spot, place?: Place) => void;
   place: (id: string, place: Place) => void;
   shift: (id: string, by: number) => void;
@@ -114,7 +115,7 @@ function dropFor(b: Board, node: Node, e: DragEvent): { target: string; apply: (
     apply: () => {
       const box = document.querySelector(`[data-node="${spot.parent}"]`)?.getBoundingClientRect();
       const place = free && box ? { x: clamp01((clientX - box.left) / box.width), y: clamp01((clientY - box.top) / box.height) } : undefined;
-      b.actions.insert(drag.kind!, spot, place);
+      b.actions.insert(drag.kind!, spot, place, drag.component);
     },
   };
 }
@@ -266,7 +267,9 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
             <GripVertical className="size-3.5" />
           </button>
         )}
-        <span className="px-1.5 text-xs font-semibold">{def.name}</span>
+        <span className={cn("px-1.5 text-xs font-semibold", node.master && "text-violet-500")}>
+          {(node.master && b.root.slots.components?.find((c) => c.id === node.master)?.name) || def.name}
+        </span>
         {!free && siblings.length > 1 && (
           <>
             <button

@@ -35,7 +35,7 @@ export function makeComponent(root: Node, id: string): Node | null {
   const node = find(root, id)?.node;
   if (!node || node.master || !["block", "primitive"].includes(definition(node.kind)?.level ?? "")) return null;
   const count = componentsOf(root).length + 1;
-  const { place: _place, ...main } = { ...clone(node), links: [], name: `${definition(node.kind)!.name} ${count}` };
+  const main = { ...clone(node), place: undefined, links: [], name: `${definition(node.kind)!.name} ${count}` };
   const next = insert(root, root.id, "components", count, main);
   return next && update(next, id, (n) => ({ ...n, master: main.id }));
 }
@@ -46,11 +46,13 @@ export function copyOf(root: Node, id: string): Node | null {
   return main ? { ...clone(main), name: undefined, master: main.id } : null;
 }
 
-export const detach = (root: Node, id: string) =>
-  update(root, id, (n) => {
-    const { master: _master, ...rest } = n;
-    return rest;
-  });
+// a copy inside its own component would grow on every sync
+export function nestsIn(root: Node, parentId: string, component: string) {
+  const at = find(root, parentId);
+  return !!at && [...at.path, at.node].some((n) => n.id === component || n.master === component);
+}
+
+export const detach = (root: Node, id: string) => update(root, id, (n) => ({ ...n, master: undefined }));
 
 // deleting a component leaves its copies in place as plain nodes
 export function removeComponent(root: Node, id: string): Node {

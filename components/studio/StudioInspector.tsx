@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Play, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Component, Play, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -47,6 +47,8 @@ export type InspectorActions = {
   duplicate: (id: string) => void;
   remove: (id: string) => void;
   place: (id: string, place: { x: number; y: number }) => void;
+  makeComponent: (id: string) => void;
+  detach: (id: string) => void;
 };
 
 const NONE = "none";
@@ -597,6 +599,25 @@ export default function StudioInspector({
           </div>
         </Field>
       )}
+
+      {(def.level === "block" || def.level === "primitive") &&
+        (node.master ? (
+          <div className="flex items-center gap-3 rounded-xl bg-violet-500/10 px-3 py-2.5">
+            <Component className="size-4 shrink-0 text-violet-500" />
+            <p className="min-w-0 flex-1 text-xs leading-relaxed text-foreground/80">
+              A copy of <span className="font-semibold">{root.slots.components?.find((c) => c.id === node.master)?.name}</span>. Edits here
+              change every copy.
+            </p>
+            <Button size="sm" variant="ghost" onClick={() => actions.detach(node.id)}>
+              Detach
+            </Button>
+          </div>
+        ) : (
+          <Button size="sm" variant="secondary" onClick={() => actions.makeComponent(node.id)}>
+            <Component className="size-3.5" />
+            Make component
+          </Button>
+        ))}
 
       {placed && <Position node={node} onPlace={(place) => actions.place(node.id, place)} />}
 

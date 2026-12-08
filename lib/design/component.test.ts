@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { componentsOf, copyOf, dropOrphans, makeComponent, removeComponent, syncComponents } from "@/lib/design/component";
+import { componentsOf, copyOf, dropOrphans, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { parseDoc } from "@/lib/design/doc";
 import { build, createNode, find, insert, update, type Node } from "@/lib/design/node";
 
@@ -50,6 +50,14 @@ describe("components", () => {
     expect(dropOrphans(update(r, r.id, (t) => ({ ...t, slots: { ...t.slots, components: [] } })))).toEqual(
       update(gone, gone.id, (t) => t),
     );
+  });
+
+  it("knows when a spot sits inside a copy of the same component", () => {
+    const { root, page, card } = site();
+    const r = makeComponent(root, card.id)!;
+    const main = componentsOf(r)[0].id;
+    expect(nestsIn(r, card.id, main)).toBe(true);
+    expect(nestsIn(r, page.id, main)).toBe(false);
   });
 
   it("keeps copies linked through a save and load", () => {

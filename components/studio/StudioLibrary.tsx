@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Box,
   ChevronRight,
+  Component,
   Folder,
   FolderOpen,
   Image as ImageIcon,
@@ -134,11 +135,17 @@ function PeekCard({ peek }: { peek: Peek }) {
 }
 
 function Assets({
+  components,
   onAdd,
+  onAddComponent,
+  onRemoveComponent,
   onDrag,
   onTextStyle,
 }: {
+  components: Node[];
   onAdd: (kind: string) => void;
+  onAddComponent: (id: string) => void;
+  onRemoveComponent: (id: string) => void;
   onDrag: (drag: Drag) => void;
   onTextStyle: (id: string) => void;
 }) {
@@ -147,6 +154,7 @@ function Assets({
   const [peek, setPeek] = useState<Peek>(null);
   const q = query.trim().toLowerCase();
   const tree = buildTree(q);
+  const saved = components.filter((c) => !q || (c.name ?? "").toLowerCase().includes(q));
 
   // a search opens every folder that still has a match
   const isOpen = (id: string) => !!q || open.has(id);
@@ -246,8 +254,60 @@ function Assets({
         className="mt-3 h-10 w-full shrink-0 rounded-full border border-black/[0.06] bg-muted px-4 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-brand/60 dark:border-transparent"
       />
       <ul onScroll={() => setPeek(null)} className="no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-6">
+        {saved.length > 0 && (
+          <li>
+            <button
+              type="button"
+              aria-expanded={isOpen("components")}
+              onClick={() => toggle("components")}
+              style={indent(0)}
+              className={cn(ROW, "font-semibold")}
+            >
+              <ChevronRight className={cn("size-3 shrink-0 text-foreground/40 transition-transform", isOpen("components") && "rotate-90")} />
+              {isOpen("components") ? <FolderOpen className="size-3.5 shrink-0 text-foreground/40" /> : <Folder className="size-3.5 shrink-0 text-foreground/40" />}
+              <span className="min-w-0 flex-1 truncate">Components</span>
+              <span className="text-[11px] font-medium text-foreground/30 tabular-nums">{saved.length}</span>
+            </button>
+            {isOpen("components") && (
+              <ul className="flex flex-col gap-0.5">
+                {saved.map((c) => (
+                  <li key={c.id}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      draggable
+                      aria-label={`Add ${c.name}`}
+                      onClick={() => onAddComponent(c.id)}
+                      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onAddComponent(c.id))}
+                      onDragStart={(e) => drag(e, { kind: c.kind, component: c.id }, c.kind)}
+                      onDragEnd={() => onDrag(null)}
+                      style={indent(1)}
+                      className={cn(ROW, "cursor-grab active:cursor-grabbing")}
+                    >
+                      <span className="w-3 shrink-0" />
+                      <Component className="size-3.5 shrink-0 text-violet-500" />
+                      <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                      <button
+                        type="button"
+                        aria-label={`Delete the ${c.name} component`}
+                        title="Delete the component. Its copies stay as they are."
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveComponent(c.id);
+                        }}
+                        className={cn(ROW_BUTTON, "hover:text-red-500")}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        )}
         {tree.map((f) => folder(f, 0))}
-        {!tree.length && <p className="px-2 text-xs text-muted-foreground">Nothing matches &ldquo;{query}&rdquo;.</p>}
+        {!tree.length && !saved.length && <p className="px-2 text-xs text-muted-foreground">Nothing matches &ldquo;{query}&rdquo;.</p>}
       </ul>
       <PeekCard peek={peek} />
     </>
@@ -390,6 +450,8 @@ export default function StudioLibrary({
   selection,
   onSelect,
   onAdd,
+  onAddComponent,
+  onRemoveComponent,
   onDrag,
   onTextStyle,
   onMove,
@@ -399,6 +461,8 @@ export default function StudioLibrary({
   selection: Selection;
   onSelect: (id: string) => void;
   onAdd: (kind: string) => void;
+  onAddComponent: (id: string) => void;
+  onRemoveComponent: (id: string) => void;
   onDrag: (drag: Drag) => void;
   onTextStyle: (id: string) => void;
   onMove: (id: string, spot: Spot) => void;
@@ -418,7 +482,14 @@ export default function StudioLibrary({
       </div>
 
       {tab === "assets" ? (
-        <Assets onAdd={onAdd} onDrag={onDrag} onTextStyle={onTextStyle} />
+        <Assets
+          components={root.slots.components ?? []}
+          onAdd={onAdd}
+          onAddComponent={onAddComponent}
+          onRemoveComponent={onRemoveComponent}
+          onDrag={onDrag}
+          onTextStyle={onTextStyle}
+        />
       ) : (
         <ul className="no-scrollbar mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-6">
           {(root.slots.pages ?? []).map((page) => (

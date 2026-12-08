@@ -8,6 +8,7 @@ import StudioCanvas, { type BoardActions, type Drag, type Mode, type Place, type
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
+import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { emptyDoc, parseDoc, VERSION } from "@/lib/design/doc";
 import { BACK, type Interaction } from "@/lib/design/interaction";
 import {
@@ -96,7 +97,9 @@ const byPlace = (a: Node, b: Node) => (a.place?.y ?? 0) - (b.place?.y ?? 0) || (
 const BATCH = 500;
 
 export default function Studio() {
-  const [root, setRoot] = useState<Node>(load);
+  const [root, setRaw] = useState<Node>(load);
+  // every edit lets a changed component copy update the rest
+  const setRoot = (next: Node) => setRaw(syncComponents(root, next));
   const [selection, setSelection] = useState<Selection>(null);
   const [mode, setMode] = useState<Mode>("design");
   const [drag, setDrag] = useState<Drag>(null);
@@ -128,7 +131,7 @@ export default function Studio() {
     if (!prev) return;
     h.future.push(root);
     h.skip = true;
-    setRoot(prev);
+    setRaw(prev);
   };
 
   const redo = () => {
@@ -137,7 +140,7 @@ export default function Studio() {
     if (!next) return;
     h.past.push(root);
     h.skip = true;
-    setRoot(next);
+    setRaw(next);
   };
 
   useEffect(() => {
@@ -149,8 +152,9 @@ export default function Studio() {
   const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
   const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
 
-  const put = (kind: string, spot: Spot, place?: Place) => {
-    const node = build(kind);
+  const put = (kind: string, spot: Spot, place?: Place, component?: string) => {
+    if (component && nestsIn(root, spot.parent, component)) return;
+    const node = (component && copyOf(root, component)) || build(kind);
     if (place) node.place = place;
     const next = insert(root, spot.parent, spot.slot, spot.index, node);
     if (!next) return;
@@ -216,6 +220,11 @@ export default function Studio() {
       setSelection((sel) => (sel && find(at.node, sel.id) ? (at.parent!.id === root.id ? null : { id: at.parent!.id }) : sel));
     },
     setBackground,
+    makeComponent: (id) => {
+      const next = makeComponent(root, id);
+      if (next) setRaw(next);
+    },
+    detach: (id) => setRaw(detach(root, id)),
     setProp: (id, name, value) => {
       const before = find(root, id)?.node;
       if (!before) return;
@@ -266,7 +275,7 @@ export default function Studio() {
   };
 
   // a click in the library lands somewhere sensible: by the selection if it fits there, else on the current page
-  const add = (kind: string) => {
+  const add = (kind: string, component?: string) => {
     const def = definition(kind);
     if (!def) return;
     const page = pageOf(root, selection?.id) ?? pagesOf(root)[0];
@@ -276,13 +285,14 @@ export default function Studio() {
       return setBackground((owner ?? page).id, kind);
     }
     // blocks stack on the page and anything else lands on the page itself, never wrapped in a block of its own
-    const spot = (selection && dropSpot(root, selection.id, kind)) || dropSpot(root, page.id, kind);
+    const near = selection && dropSpot(root, selection.id, kind);
+    const spot = near && !(component && nestsIn(root, near.parent, component)) ? near : dropSpot(root, page.id, kind);
     if (!spot) return;
     const parent = find(root, spot.parent)!.node;
     const free = slotLayout(parent, spot.slot) === "free";
     const taken = parent.slots[spot.slot] ?? [];
     const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
-    put(kind, spot, place);
+    put(kind, spot, place, component);
   };
 
   const applyTextStyle = (style: string) => {
@@ -336,6 +346,11 @@ export default function Studio() {
               selection={selection}
               onSelect={(id) => select(id)}
               onAdd={add}
+              onAddComponent={(id) => {
+                const main = root.slots.components?.find((c) => c.id === id);
+                if (main) add(main.kind, id);
+              }}
+              onRemoveComponent={(id) => setRaw(removeComponent(root, id))}
               onDrag={setDrag}
               onTextStyle={applyTextStyle}
               onMove={(id, spot) => actions.move(id, spot)}
