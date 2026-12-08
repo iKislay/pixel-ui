@@ -44,6 +44,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { IconTile } from "@/components/ui/icon-tile";
 import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
@@ -801,6 +802,17 @@ function SearchFieldDemo() {
   return <SearchField shortcut="⌘K" className="w-64" />;
 }
 
+function IconTileDemo() {
+  return (
+    <div className="flex gap-3">
+      <IconTile label="Notifications" tone="violet" size="md"><Bell /></IconTile>
+      <IconTile label="Share" tone="sky" size="md"><Share /></IconTile>
+      <IconTile label="Ideas" tone="amber" size="md"><Lightbulb /></IconTile>
+      <IconTile label="Add" size="md"><Plus /></IconTile>
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -826,6 +838,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
+  "icon-tile": IconTileDemo,
   "search-field": SearchFieldDemo,
   "file-card": FileCardDemo,
   "list-item": ListItemDemo,

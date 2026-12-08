@@ -1115,4 +1115,24 @@ export function Demo() {
   return <SearchField shortcut="⌘K" onSearch={(q) => console.log(q)} />
 }`,
   }),
+  primitive("icon-tile", {
+    name: "Icon Tile",
+    category: "buttons",
+    released: "2026-12-09",
+    description: "A small square button that holds one icon in a colour.",
+    interaction:
+      "Press and the tile gives a little. Its label shows on hover and is read by screen readers.",
+    props: [
+      { name: "label", type: "string", description: "What it does, for the tooltip and screen readers." },
+      { name: "tone", type: '"plain" | "neutral" | "dark" | "brand" | "violet" | "sky" | "amber" | "emerald"', default: '"neutral"', options: ["plain", "neutral", "dark", "brand", "violet", "sky", "amber", "emerald"], description: "The fill colour." },
+      { name: "size", type: '"sm" | "md"', default: '"sm"', options: ["sm", "md"], description: "32 or 40 pixels." },
+      feedbackProp('"press"'), classNameProp,
+    ],
+    usage: `import { Mail } from "lucide-react"
+import { IconTile } from "@/components/ui/icon-tile"
+
+export function Demo() {
+  return <IconTile label="Mail" tone="violet"><Mail /></IconTile>
+}`,
+  }),
 ];

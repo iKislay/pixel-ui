@@ -1733,6 +1733,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "icon-tile",
+      "type": "registry:ui",
+      "title": "Icon Tile",
+      "description": "A small square button that holds one icon in a colour.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/icon-tile.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
