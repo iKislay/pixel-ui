@@ -55,7 +55,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   const reduce = useReducedMotion();
-  const [measure, bounds] = useMeasure();
+  // layout size, not the on-screen box, so a scaled parent never squeezes the label
+  const [measure, bounds] = useMeasure({ offsetSize: true });
   const busy = status !== "idle";
   const previous = useRef(status);
 

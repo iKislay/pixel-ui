@@ -33,7 +33,8 @@ export function OtpInput({
 }: OtpInputProps) {
   const reduce = useReducedMotion();
   const ringId = React.useId();
-  const [ref, bounds] = useMeasure();
+  // layout size, not the on-screen box, so a scaled parent never squeezes the content
+  const [ref, bounds] = useMeasure({ offsetSize: true });
   const [phase, setPhase] = React.useState<Phase>("idle");
   const [code, setCode] = React.useState("");
   const [focused, setFocused] = React.useState(false);
