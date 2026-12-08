@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { Check, Link2, Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import StudioCanvas, { type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
+import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
+import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
-import { BACK, type Interaction } from "@/lib/design/interaction";
+import { pack } from "@/lib/design/share";
+import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
   build,
   clone,
@@ -24,12 +26,11 @@ import {
   slotLayout,
   swapKind,
   update,
-  uid,
   walk,
   type Node,
   type Spot,
 } from "@/lib/design/node";
-import { canFlyInto, definition, slotOf, triggers, type Value } from "@/lib/design/registry";
+import { canFlyInto, definition, slotOf, triggers } from "@/lib/design/registry";
 
 // where pages saved before the node model live; read once and migrated
 const OLD_STORE = "pixel-ui:studio:v2";
@@ -59,16 +60,6 @@ const newPage = (root: Node) => {
   return createNode("page", { props: { name: `Page ${n}`, path: `/page-${n}` } });
 };
 
-const linkTo = (to: string, trigger: string, transition: Interaction["transition"], delay = 0): Interaction => ({
-  id: uid(),
-  trigger,
-  to,
-  transition,
-  duration: transition === "fly-through" ? 1000 : 600,
-  easing: "ease-in-out",
-  delay,
-});
-
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 // going free keeps everything where it was on screen, read from the board before the switch
@@ -77,8 +68,8 @@ function placeFromBoard(node: Node, slot: string): Node {
   if (!el) return node;
   const box = el.getBoundingClientRect();
   const z = box.width / el.offsetWidth || 1;
-  // a free section is three quarters of a screen tall, the screen being the frame's --screen
-  const height = 0.75 * (parseFloat(getComputedStyle(el).getPropertyValue("--screen")) || 900);
+  // a free group keeps the height it has now; a free section is three quarters of a screen tall
+  const height = node.kind === "group" ? el.offsetHeight : 0.75 * (parseFloat(getComputedStyle(el).getPropertyValue("--screen")) || 900);
   const kids = node.slots[slot].map((kid) => {
     if (kid.place) return kid;
     const r = document.querySelector(`[data-node="${kid.id}"]`)?.getBoundingClientRect();
@@ -88,6 +79,13 @@ function placeFromBoard(node: Node, slot: string): Node {
     return { ...kid, place: { x: clamp01(x), y: clamp01(y) } };
   });
   return { ...node, slots: { ...node.slots, [slot]: kids } };
+}
+
+// a group going free is pinned at the size it has on the board, so nothing inside jumps
+function groupSize(node: Node): Node {
+  const el = document.querySelector<HTMLElement>(`[data-node="${node.id}"]`);
+  if (node.kind !== "group" || !el) return node;
+  return { ...node, props: { ...node.props, w: Math.max(120, el.offsetWidth), h: Math.max(80, el.offsetHeight) } };
 }
 
 // going back to flowing keeps the reading order of where things were placed
@@ -107,6 +105,7 @@ export default function Studio() {
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [copied, setCopied] = useState(false);
   const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
   useEffect(() => {
@@ -143,6 +142,23 @@ export default function Studio() {
     h.past.push(root);
     h.skip = true;
     setRaw(next);
+  };
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  // the whole site rides in the link, so anyone can play it without an account or a server
+  const share = async () => {
+    const url = `${window.location.origin}/studio/play#site=${await pack(root)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      window.open(url, "_blank", "noopener");
+    }
   };
 
   useEffect(() => {
@@ -191,6 +207,31 @@ export default function Studio() {
 
   const actions: BoardActions & InspectorActions = {
     select,
+    pick: (id) => {
+      const now = picked(selection);
+      const ids = now.includes(id) ? now.filter((x) => x !== id) : [...now, id];
+      setSelection(ids.length ? { id: ids.at(-1)!, ids } : null);
+    },
+    removePicked: () => {
+      // each removal runs on the tree the last one left
+      let next = root;
+      for (const id of picked(selection)) if (definition(find(next, id)?.node.kind ?? "")?.level !== "page") next = remove(next, id);
+      setRoot(next);
+      setSelection(null);
+    },
+    group: () => {
+      const made = group(root, picked(selection));
+      if (!made) return;
+      setRoot(made.root);
+      select(made.id);
+    },
+    ungroup: (id) => {
+      const kids = find(root, id)?.node.slots.items?.map((k) => k.id) ?? [];
+      const next = ungroup(root, id);
+      if (!next) return;
+      setRoot(next);
+      setSelection(kids.length ? { id: kids[0], ids: kids } : null);
+    },
     insert: put,
     move: (id, spot, place) => {
       const next = move(root, id, spot.parent, spot.slot, spot.index);
@@ -239,7 +280,7 @@ export default function Studio() {
         if (was === now) continue;
         after =
           now === "free"
-            ? placeFromBoard(after, slot.name)
+            ? placeFromBoard(groupSize(after), slot.name)
             : { ...after, slots: { ...after.slots, [slot.name]: [...after.slots[slot.name]].sort(byPlace) } };
       }
       setRoot(update(root, id, () => after));
@@ -321,9 +362,14 @@ export default function Studio() {
       } else if (mod && key === "d" && selection) {
         e.preventDefault();
         actions.duplicate(selection.id);
+      } else if (mod && key === "g" && selection) {
+        e.preventDefault();
+        if (e.shiftKey) actions.ungroup(selection.id);
+        else actions.group();
       } else if ((e.key === "Delete" || e.key === "Backspace") && selection) {
         e.preventDefault();
         if (selection.link) actions.removeLink(selection.id, selection.link);
+        else if (picked(selection).length > 1) actions.removePicked();
         else actions.remove(selection.id);
       } else if (e.shiftKey && key === "p") setMode((m) => (m === "design" ? "prototype" : "design"));
     };
@@ -348,7 +394,7 @@ export default function Studio() {
             <StudioLibrary
               root={root}
               selection={selection}
-              onSelect={(id) => select(id)}
+              onSelect={(id, add) => (add ? actions.pick(id) : select(id))}
               onAdd={add}
               onAddComponent={(id) => {
                 const main = root.slots.components?.find((c) => c.id === id);
@@ -413,6 +459,10 @@ export default function Studio() {
                     {clearing ? "Click again to clear" : "Clear"}
                   </Button>
                 )}
+                <Button size="sm" variant="ghost" onClick={share} aria-live="polite">
+                  {copied ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+                  {copied ? "Link copied" : "Share"}
+                </Button>
                 <Button size="sm" onClick={() => setPreviewing(true)}>
                   <Play className="size-3.5 fill-current" />
                   Preview
@@ -432,16 +482,21 @@ export default function Studio() {
                       Build a <span className="italic">site</span>
                     </h1>
                     <p className="max-w-sm text-sm font-medium text-muted-foreground">
-                      Pages stack blocks, blocks hold primitives, and every part takes any style we make. Start from one of these, or
+                      Pages stack blocks, blocks hold primitives, and every part takes any style we make. Start from a template, or
                       drag a block onto the page.
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
-                      <Button size="sm" onClick={() => setRoot(signInFlow())}>
-                        Sign in flow
-                      </Button>
-                      <Button size="sm" variant="secondary" onClick={() => setRoot(heroIntoCorridor())}>
-                        Hero into corridor
-                      </Button>
+                    <div className="mt-2 grid w-full max-w-md grid-cols-2 gap-2">
+                      {TEMPLATES.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setRoot(t.make())}
+                          className="flex cursor-pointer flex-col gap-1 rounded-2xl bg-muted/60 p-3 text-left outline-none transition-[background-color,transform] duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[0.98]"
+                        >
+                          <span className="text-[13px] font-semibold">{t.name}</span>
+                          <span className="text-xs leading-relaxed text-muted-foreground">{t.description}</span>
+                        </button>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -463,38 +518,4 @@ export default function Studio() {
       )}
     </>
   );
-}
-
-// two pages that show the model off: a sign in placed straight on the page, wired to a welcome page and back
-function signInFlow(): Node {
-  const welcome = createNode("page", { props: { name: "Welcome", path: "/welcome" } });
-  const at = (kind: string, x: number, y: number, props: Record<string, Value> = {}) => {
-    const node = build(kind, props);
-    node.place = { x, y };
-    return node;
-  };
-  const otp = at("otp-input", 0.5, 0.46);
-  const passkey = at("passkey-button", 0.5, 0.58);
-  otp.links = [linkTo(welcome.id, "success", "push-left", 500)];
-  passkey.links = [linkTo(welcome.id, "verified", "zoom-in", 300)];
-  const signIn = createNode("page", {
-    props: { name: "Sign in", path: "/" },
-    slots: { background: [], blocks: [], items: [at("text", 0.5, 0.32, { content: "Sign in", style: "serif", size: "lg" }), otp, passkey] },
-  });
-  const out = at("button", 0.5, 0.6, { label: "Sign out", variant: "secondary" });
-  out.links = [linkTo(BACK, "press", "push-right")];
-  welcome.slots = {
-    background: [build("ascii-jellyfish")],
-    blocks: [],
-    items: [at("text", 0.5, 0.42, { content: "Welcome back", style: "display", size: "xl", effect: "glitch" }), out],
-  };
-  return createNode("template", { props: { name: "Sign in flow" }, slots: { pages: [signIn, welcome] } });
-}
-
-function heroIntoCorridor(): Node {
-  const work = createNode("page", { props: { name: "Work", path: "/work" }, slots: { background: [], blocks: [build("gallery-corridor")], items: [] } });
-  const hero = build("dimension-hero");
-  hero.links = [linkTo(work.id, "exit", "fly-through")];
-  const home = createNode("page", { props: { name: "Home", path: "/" }, slots: { background: [], blocks: [hero], items: [] } });
-  return createNode("template", { props: { name: "Portfolio" }, slots: { pages: [home, work] } });
 }

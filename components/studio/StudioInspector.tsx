@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, Component, Play, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Component, Group, Play, Plus, Trash2, Ungroup } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -14,7 +14,8 @@ import { ACTION_LABELS, EASING_LABELS, TRANSITION_LABELS, triggerLabel } from "@
 import { SOUND_NAMES, play } from "@/components/studio/sound";
 import { SCREEN, type Move } from "@/components/studio/StudioPlayer";
 import { Thumb } from "@/components/studio/thumb";
-import type { Mode, Selection } from "@/components/studio/StudioCanvas";
+import { picked, type Mode, type Selection } from "@/components/studio/StudioCanvas";
+import { groupable } from "@/lib/design/group";
 import { ACTIONS, actionOf, BACK, EASINGS, ON_ELEMENT, TRANSITIONS, type Interaction } from "@/lib/design/interaction";
 import { find, resolved, slotLayout, walk, type Node } from "@/lib/design/node";
 import { atSize, type Size } from "@/lib/design/responsive";
@@ -51,6 +52,9 @@ export type InspectorActions = {
   makeComponent: (id: string) => void;
   detach: (id: string) => void;
   resetSize: (id: string) => void;
+  group: () => void;
+  ungroup: (id: string) => void;
+  removePicked: () => void;
 };
 
 const NONE = "none";
@@ -573,6 +577,29 @@ export default function StudioInspector({
     );
   }
 
+  const many = picked(selection);
+  if (many.length > 1 && mode === "design") {
+    const ok = groupable(root, many);
+    return (
+      <div className="flex flex-col gap-4 p-6">
+        <SectionHeader title="Selection" />
+        <h2 className="text-[15px] font-semibold">{many.length} items</h2>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          {ok
+            ? "Group them to move them as one and lay them out in a column, a row or freely. Shift click to add or drop one."
+            : "Blocks and pages cannot go in a group. Shift click to drop them from the selection."}
+        </p>
+        <Button size="sm" disabled={!ok} onClick={actions.group}>
+          <Group className="size-3.5" />
+          Group
+        </Button>
+        <Button size="sm" variant="ghost" onClick={actions.removePicked} className="text-red-500 hover:text-red-600">
+          Remove all {many.length}
+        </Button>
+      </div>
+    );
+  }
+
   const values = resolved(node);
   const ownPage = [...found.path, node].find((n) => definition(n.kind)?.level === "page")?.id;
 
@@ -647,6 +674,13 @@ export default function StudioInspector({
             ))}
           </div>
         </Field>
+      )}
+
+      {node.kind === "group" && (
+        <Button size="sm" variant="secondary" onClick={() => actions.ungroup(node.id)}>
+          <Ungroup className="size-3.5" />
+          Ungroup
+        </Button>
       )}
 
       {(def.level === "block" || def.level === "primitive") &&

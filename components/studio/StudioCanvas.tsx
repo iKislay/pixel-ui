@@ -12,7 +12,21 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpLeft, Copy, GripVertical, Maximize, Minus, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpLeft,
+  Copy,
+  GripVertical,
+  Group,
+  Maximize,
+  Minus,
+  Plus,
+  Trash2,
+  Ungroup,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ACTION_LABELS, triggerLabel } from "@/components/studio/labels";
 import { play } from "@/components/studio/sound";
@@ -25,13 +39,20 @@ import { SIZES, type Size } from "@/lib/design/responsive";
 import { snap, type Box, type Line } from "@/lib/design/snap";
 
 export type Mode = "design" | "prototype";
-export type Selection = { id: string; link?: string } | null;
+// id is the one the inspector shows; ids holds everything picked with shift
+export type Selection = { id: string; link?: string; ids?: string[] } | null;
+export const picked = (s: Selection) => (s ? (s.ids ?? [s.id]) : []);
 export type Place = { x: number; y: number };
 // what is being dragged in from the library
 export type Drag = { kind?: string; textStyle?: string; component?: string } | null;
 
 export type BoardActions = {
   select: (id: string | null, link?: string) => void;
+  // shift picks: adds the node to what is picked, or drops it if it already is
+  pick: (id: string) => void;
+  group: () => void;
+  removePicked: () => void;
+  ungroup: (id: string) => void;
   // a component id inserts a copy of that component instead of a fresh kind
   insert: (kind: string, spot: Spot, place?: Place, component?: string) => void;
   move: (id: string, spot: Spot, place?: Place) => void;
@@ -230,6 +251,32 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
   };
 
   const block = def.level === "block";
+  const count = picked(b.selection).length;
+
+  if (count > 1) {
+    return (
+      <div
+        style={UNSCALE}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="absolute bottom-full left-1/2 z-50 origin-bottom -translate-x-1/2 pb-2"
+      >
+        <div className={CHIP}>
+          <span className="px-1.5 text-xs font-semibold">{count} selected</span>
+          <button type="button" aria-label="Group them (Ctrl G)" title="Group (Ctrl G)" onClick={b.actions.group} className={CHIP_BUTTON}>
+            <Group className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={`Remove all ${count}`}
+            onClick={b.actions.removePicked}
+            className={cn(CHIP_BUTTON, "hover:text-red-500")}
+          >
+            <Trash2 className="size-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -293,6 +340,11 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
             </button>
           </>
         )}
+        {node.kind === "group" && (
+          <button type="button" aria-label="Ungroup (Ctrl Shift G)" title="Ungroup (Ctrl Shift G)" onClick={() => b.actions.ungroup(node.id)} className={CHIP_BUTTON}>
+            <Ungroup className="size-3.5" />
+          </button>
+        )}
         <button type="button" aria-label={`Duplicate ${def.name}`} onClick={() => b.actions.duplicate(node.id)} className={CHIP_BUTTON}>
           <Copy className="size-3.5" />
         </button>
@@ -311,7 +363,7 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
 
 function EditorChrome({ node, def, free, className, style, children }: ChromeProps) {
   const b = useBoard();
-  const selected = b.selection?.id === node.id;
+  const selected = picked(b.selection).includes(node.id);
   const target = b.dropAt === node.id;
   const backdrop = def.level === "background";
   const page = def.level === "page";
@@ -326,6 +378,7 @@ function EditorChrome({ node, def, free, className, style, children }: ChromePro
         // a background sits behind everything, so a click there means the page or block it belongs to
         if (backdrop) return;
         e.stopPropagation();
+        if (e.shiftKey && b.mode === "design" && !page) return b.actions.pick(node.id);
         b.actions.select(node.id);
         if (free && b.mode === "design" && e.button === 0) dragFree(b, node, e, 4);
       }}
@@ -361,7 +414,7 @@ function EditorChrome({ node, def, free, className, style, children }: ChromePro
       )}
     >
       {children}
-      {selected && !page && !backdrop && b.mode === "design" && <Toolbar node={node} free={free} />}
+      {b.selection?.id === node.id && !page && !backdrop && b.mode === "design" && <Toolbar node={node} free={free} />}
       {wired && (
         <div
           className={cn(

@@ -29,7 +29,7 @@ import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { Segmented } from "@/components/studio/StudioInspector";
 import { Thumb } from "@/components/studio/thumb";
-import type { Drag, Selection } from "@/components/studio/StudioCanvas";
+import { picked, type Drag, type Selection } from "@/components/studio/StudioCanvas";
 import { canInsert, find, resolved, type Node, type Spot } from "@/lib/design/node";
 import {
   DEFINITIONS,
@@ -332,7 +332,8 @@ function Layer({
   node: Node;
   depth: number;
   selection: Selection;
-  onSelect: (id: string) => void;
+  // shift adds to what is picked
+  onSelect: (id: string, add?: boolean) => void;
   onMove: (id: string, spot: Spot) => void;
   onRemove: (id: string) => void;
 }) {
@@ -385,7 +386,7 @@ function Layer({
         style={indent(depth)}
         className={cn(
           ROW,
-          selection?.id === node.id && ACTIVE,
+          picked(selection).includes(node.id) && ACTIVE,
           def.level === "page" && "font-semibold",
           over === "before" && "shadow-[inset_0_2px_0_var(--brand)]",
           over === "after" && "shadow-[inset_0_-2px_0_var(--brand)]",
@@ -399,7 +400,7 @@ function Layer({
         >
           <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} />
         </button>
-        <button type="button" onClick={() => onSelect(node.id)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 outline-none">
+        <button type="button" onClick={(e) => onSelect(node.id, e.shiftKey)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 outline-none">
           <Icon className="size-3.5 shrink-0 text-foreground/40" />
           <span className="shrink-0 truncate">{label}</span>
           {detail && <span className="min-w-0 truncate text-foreground/35">{detail}</span>}
@@ -459,7 +460,7 @@ export default function StudioLibrary({
 }: {
   root: Node;
   selection: Selection;
-  onSelect: (id: string) => void;
+  onSelect: (id: string, add?: boolean) => void;
   onAdd: (kind: string) => void;
   onAddComponent: (id: string) => void;
   onRemoveComponent: (id: string) => void;
