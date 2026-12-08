@@ -6,7 +6,7 @@ import { fetchStarCount } from "@/lib/github";
 import { LEGAL_UPDATED, PRIVACY_SECTIONS } from "@/lib/legal";
 import { SITE_NAME } from "@/lib/site";
 
-const DESCRIPTION = `How ${SITE_NAME} handles your data: no accounts, no ads, no tracking cookies. What we collect, who processes it, how long we keep it, and how to reach us about it.`;
+const DESCRIPTION = `How ${SITE_NAME} handles your data: optional Google sign in, no ads, no tracking cookies. What we collect, who processes it, how long we keep it, and how to reach us about it.`;
 
 export const metadata: Metadata = {
   title: "Privacy Policy",

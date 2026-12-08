@@ -18,7 +18,7 @@ export const JURISDICTION = `the courts of ${BUSINESS_COUNTRY}`;
 
 export const DISPUTE_WINDOW = "30 days";
 
-export const LEGAL_UPDATED = "November 16, 2026";
+export const LEGAL_UPDATED = "December 9, 2026";
 
 export const MERCHANT_NAME = "Dodo Payments";
 
@@ -45,7 +45,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "The short version",
     body: [
-      "You do not need an account to browse the site or to install a component. We do not run ads, we do not use tracking cookies, and we do not sell or share your data with anyone for their own marketing.",
+      "You do not need an account to browse the site, use the studio or install a component. Signing in with Google is optional and only used to recognise Pro buyers. We do not run ads, we do not use tracking cookies, and we do not sell or share your data with anyone for their own marketing.",
       "The only personal data we hold is what a sponsor gives us in order to be listed, what we need to deliver a Pro purchase, and whatever you write to us directly.",
     ],
   },
@@ -85,6 +85,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       `${MERCHANT_NAME}: payment processing, subscription billing and invoicing for sponsorship.`,
       `${PRO_MERCHANT_NAME}: payment processing, invoicing and license keys for ${SITE_NAME} Pro.`,
       "Databuddy: privacy-focused, aggregated website analytics.",
+      "Google: signs you in when you choose Continue with Google, and shares your name, email address and profile photo with us.",
       "GitHub: hosts the open-source repository and the private Pro repository, serves the registry files, and provides the public star count shown on the site.",
       "Our hosting provider: serves the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
     ],
@@ -127,9 +128,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "If we add more paid products or accounts",
+    heading: "Signing in",
     body: [
-      `We sell sponsorship and ${SITE_NAME} Pro. If we later add anything that needs an account, that will introduce new categories of data, such as login credentials.`,
+      "If you sign in with Google, Google shares your name, email address and profile photo with us. We do not store them on our servers: they live in an encrypted cookie in your browser, used to show who is signed in and to recognise a Pro purchase. Signing out deletes that cookie. We never see your Google password.",
+      `If we later add anything that stores account data on our side, such as saved studio work, that will introduce new categories of data.`,
       "We will update this policy, and the date on it, before we start collecting anything new, and we will describe what is collected and why. We will not quietly apply this version of the policy to data it never covered.",
     ],
   },
