@@ -26,6 +26,7 @@ import {
   canFlyInto,
   definition,
   editable,
+  listed,
   family,
   triggers,
   type PropDef,
@@ -334,7 +335,7 @@ function LinkCard({
 function Slot({ node, slot, actions }: { node: Node; slot: SlotDef; actions: InspectorActions }) {
   const kids = node.slots[slot.name] ?? [];
   const full = slot.max !== undefined && kids.length >= slot.max;
-  const options = DEFINITIONS.filter((d) => accepts(slot, d.kind));
+  const options = DEFINITIONS.filter((d) => listed(d) && accepts(slot, d.kind));
 
   if (slot.name === "background") {
     const current = kids[0];

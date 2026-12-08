@@ -36,6 +36,7 @@ import {
   TEXT_STYLE_IDS,
   TEXT_STYLE_LABELS,
   definition,
+  listed,
   textStylesOffered,
   type Definition,
 } from "@/lib/design/registry";
@@ -73,7 +74,8 @@ type Folder = { id: string; label: string; folders?: Folder[]; items?: Definitio
 
 function buildTree(q: string): Folder[] {
   const hit = (...words: (string | undefined)[]) => !q || words.some((w) => w?.toLowerCase().includes(q));
-  const blocks = DEFINITIONS.filter((d) => d.level === "block" && hit(d.name, d.category, "block"));
+  const shown = DEFINITIONS.filter(listed);
+  const blocks = shown.filter((d) => d.level === "block" && hit(d.name, d.category, "block"));
   const tree: Folder[] = [
     {
       id: "blocks",
@@ -90,10 +92,10 @@ function buildTree(q: string): Folder[] {
       folders: Object.entries(FAMILIES).map(([id, label]) => ({
         id: `primitives/${id}`,
         label,
-        items: DEFINITIONS.filter((d) => d.level === "primitive" && d.family === id && hit(d.name, label, "primitive")),
+        items: shown.filter((d) => d.level === "primitive" && d.family === id && hit(d.name, label, "primitive")),
       })),
     },
-    { id: "backgrounds", label: "Backgrounds", items: DEFINITIONS.filter((d) => d.level === "background" && hit(d.name, d.category, "background")) },
+    { id: "backgrounds", label: "Backgrounds", items: shown.filter((d) => d.level === "background" && hit(d.name, d.category, "background")) },
     ...(textStylesOffered
       ? [{ id: "styles", label: "Text styles", styles: TEXT_STYLE_IDS.filter((id) => hit(id, TEXT_STYLE_LABELS[id], "text style")) }]
       : []),

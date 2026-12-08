@@ -204,7 +204,12 @@ function Toolbar({ node, free }: { node: Node; free: boolean }) {
       onPointerDown={(e) => e.stopPropagation()}
       className={cn(
         "absolute z-50",
-        block ? "top-3 left-3 origin-top-left" : "bottom-full left-1/2 origin-bottom -translate-x-1/2 pb-2",
+        block
+          ? "top-3 left-3 origin-top-left"
+          : // near the top edge the frame would clip it, so it hangs below instead
+            node.place && node.place.y < 0.15
+            ? "top-full left-1/2 origin-top -translate-x-1/2 pt-2"
+            : "bottom-full left-1/2 origin-bottom -translate-x-1/2 pb-2",
       )}
     >
       <div className={CHIP}>
@@ -422,10 +427,10 @@ function Frame({ page, index, count }: { page: Node; index: number; count: numbe
         )}
       >
         <NodeView node={page} />
-        {!page.slots.blocks?.length && (
+        {!page.slots.blocks?.length && !page.slots.items?.length && (
           <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--screen)/2)] -translate-y-1/2 text-center">
             <p style={UNSCALE} className="text-sm font-medium text-muted-foreground">
-              Drop a block here
+              Drop anything here
             </p>
           </div>
         )}
@@ -757,7 +762,7 @@ export default function StudioCanvas({
               data-ghost=""
               onDragOver={(e) => {
                 const level = drag?.kind && definition(drag.kind)?.level;
-                if (level === "block" || level === "background") e.preventDefault();
+                if (level) e.preventDefault();
               }}
               onDrop={(e) => {
                 e.preventDefault();
@@ -779,7 +784,7 @@ export default function StudioCanvas({
                   New page
                 </button>
                 <p className="max-w-48 text-xs leading-relaxed font-medium text-muted-foreground">
-                  {mode === "prototype" ? "Drop a noodle here to link a fresh page" : "or drop a block or background here"}
+                  {mode === "prototype" ? "Drop a noodle here to link a fresh page" : "or drop anything here to start one with it"}
                 </p>
               </div>
             </div>

@@ -27,7 +27,7 @@ import {
   type Node,
   type Spot,
 } from "@/lib/design/node";
-import { canFlyInto, definition, slotOf, triggers } from "@/lib/design/registry";
+import { canFlyInto, definition, slotOf, triggers, type Value } from "@/lib/design/registry";
 
 const STORE = "pixel-ui:studio:v3";
 // where pages saved before the node model live; read once and migrated
@@ -51,7 +51,7 @@ const editable = (t: EventTarget | null) =>
 const pagesOf = (root: Node) => root.slots.pages ?? [];
 const pageOf = (root: Node, id?: string) => pagesOf(root).find((p) => !!id && !!find(p, id));
 const isBlank = (root: Node) =>
-  pagesOf(root).length === 1 && !pagesOf(root)[0].slots.blocks?.length && !pagesOf(root)[0].slots.background?.length;
+  pagesOf(root).length === 1 && ["blocks", "background", "items"].every((slot) => !pagesOf(root)[0].slots[slot]?.length);
 
 const newPage = (root: Node) => {
   const n = pagesOf(root).length + 1;
@@ -257,6 +257,7 @@ export default function Studio() {
       const level = withKind ? definition(withKind)?.level : undefined;
       if (withKind && level === "block") page.slots.blocks = [build(withKind)];
       if (withKind && level === "background") page.slots.background = [build(withKind)];
+      if (withKind && level === "primitive") page.slots.items = [{ ...build(withKind), place: { x: 0.5, y: 0.5 } }];
       const next = insert(root, root.id, "pages", pagesOf(root).length, page);
       if (!next) return;
       setRoot(next);
@@ -274,25 +275,14 @@ export default function Studio() {
       const owner = path ? [path.node, ...[...path.path].reverse()].find((n) => slotOf(n.kind, "background")) : page;
       return setBackground((owner ?? page).id, kind);
     }
-    const blocks = page.slots.blocks ?? [];
-    const spot =
-      (selection && dropSpot(root, selection.id, kind)) ||
-      [...blocks].reverse().reduce<Spot | null>((s, b) => s ?? dropSpot(root, b.id, kind), null) ||
-      dropSpot(root, page.id, kind);
-    if (spot) {
-      const parent = find(root, spot.parent)!.node;
-      const free = slotLayout(parent, spot.slot) === "free";
-      const taken = parent.slots[spot.slot] ?? [];
-      const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
-      return put(kind, spot, place);
-    }
-    // nothing on the page can hold it yet, so it arrives in a fresh section
-    const section = createNode("section", { slots: { background: [], content: [build(kind)] } });
-    const next = insert(root, page.id, "blocks", blocks.length, section);
-    if (next) {
-      setRoot(next);
-      select(section.slots.content[0].id);
-    }
+    // blocks stack on the page and anything else lands on the page itself, never wrapped in a block of its own
+    const spot = (selection && dropSpot(root, selection.id, kind)) || dropSpot(root, page.id, kind);
+    if (!spot) return;
+    const parent = find(root, spot.parent)!.node;
+    const free = slotLayout(parent, spot.slot) === "free";
+    const taken = parent.slots[spot.slot] ?? [];
+    const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
+    put(kind, spot, place);
   };
 
   const applyTextStyle = (style: string) => {
@@ -435,46 +425,36 @@ export default function Studio() {
   );
 }
 
-// two pages that show the model off: a sign in built from primitives in a flowing section, wired to a welcome page and back
+// two pages that show the model off: a sign in placed straight on the page, wired to a welcome page and back
 function signInFlow(): Node {
   const welcome = createNode("page", { props: { name: "Welcome", path: "/welcome" } });
-  const otp = build("otp-input");
-  const passkey = build("passkey-button");
+  const at = (kind: string, x: number, y: number, props: Record<string, Value> = {}) => {
+    const node = build(kind, props);
+    node.place = { x, y };
+    return node;
+  };
+  const otp = at("otp-input", 0.5, 0.46);
+  const passkey = at("passkey-button", 0.5, 0.58);
   otp.links = [linkTo(welcome.id, "success", "push-left", 500)];
   passkey.links = [linkTo(welcome.id, "verified", "zoom-in", 300)];
   const signIn = createNode("page", {
     props: { name: "Sign in", path: "/" },
-    slots: {
-      background: [build("surface", { fill: "card" })],
-      blocks: [
-        createNode("section", {
-          props: { padding: "lg" },
-          slots: {
-            background: [],
-            content: [build("text", { content: "Sign in", style: "serif", size: "lg" }), otp, passkey],
-          },
-        }),
-      ],
-    },
+    slots: { background: [], blocks: [], items: [at("text", 0.5, 0.32, { content: "Sign in", style: "serif", size: "lg" }), otp, passkey] },
   });
-  const out = build("button", { label: "Sign out", variant: "secondary" });
+  const out = at("button", 0.5, 0.6, { label: "Sign out", variant: "secondary" });
   out.links = [linkTo(BACK, "press", "push-right")];
   welcome.slots = {
     background: [build("ascii-jellyfish")],
-    blocks: [
-      createNode("section", {
-        props: { padding: "lg" },
-        slots: { background: [], content: [build("text", { content: "Welcome back", style: "display", size: "xl", effect: "glitch" }), out] },
-      }),
-    ],
+    blocks: [],
+    items: [at("text", 0.5, 0.42, { content: "Welcome back", style: "display", size: "xl", effect: "glitch" }), out],
   };
   return createNode("template", { props: { name: "Sign in flow" }, slots: { pages: [signIn, welcome] } });
 }
 
 function heroIntoCorridor(): Node {
-  const work = createNode("page", { props: { name: "Work", path: "/work" }, slots: { background: [], blocks: [build("gallery-corridor")] } });
+  const work = createNode("page", { props: { name: "Work", path: "/work" }, slots: { background: [], blocks: [build("gallery-corridor")], items: [] } });
   const hero = build("dimension-hero");
   hero.links = [linkTo(work.id, "exit", "fly-through")];
-  const home = createNode("page", { props: { name: "Home", path: "/" }, slots: { background: [], blocks: [hero] } });
+  const home = createNode("page", { props: { name: "Home", path: "/" }, slots: { background: [], blocks: [hero], items: [] } });
   return createNode("template", { props: { name: "Portfolio" }, slots: { pages: [home, work] } });
 }
