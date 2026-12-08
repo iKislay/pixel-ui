@@ -1,119 +1,72 @@
 "use client";
 
-import { useEffect, useState, type DragEvent, type ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, GripVertical, Link2, Play, Plus, Trash2, Volume2, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { ENTRIES, entry, type StudioKind } from "@/components/studio/catalog";
-import { BlockBody, SOUND_NAMES, newBlock, play } from "@/components/studio/blocks";
-import type { Block } from "@/lib/studio";
+import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BLANK, canConnect, entry } from "@/components/studio/catalog";
+import { uid } from "@/components/studio/live";
+import StudioCanvas, { type CanvasActions, type Selection } from "@/components/studio/StudioCanvas";
+import StudioInspector from "@/components/studio/StudioInspector";
+import StudioLibrary, { DRAG } from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
+import { parsePage, type StudioElement, type StudioSection, type StudioValue } from "@/lib/studio";
 
-const STORE = "pixel-ui:studio";
-const BLOCK = "application/x-studio-block";
-const SOUND = "application/x-studio-sound";
+const STORE = "pixel-ui:studio:v2";
 
-type Tab = StudioKind | "sound";
+// quick adds take the first free spot so they never land on top of each other
+const SLOTS = [0.5, 0.25, 0.75].flatMap((y) => [0.5, 0.25, 0.75].map((x) => [x, y]));
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "component", label: "Components" },
-  { id: "primitive", label: "Primitives" },
-  { id: "sound", label: "Sounds" },
-];
-
-function load(): Block[] {
+function load() {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORE) ?? "[]");
-    if (!Array.isArray(saved)) return [];
-    return saved
-      .filter((b): b is Block => typeof b?.id === "string" && typeof b?.entry === "string" && !!entry(b.entry))
-      .map((b) => ({ ...b, fields: { ...b.fields }, link: b.link === "flow" ? "flow" : "stack" }));
+    return parsePage(JSON.parse(localStorage.getItem(STORE) ?? "[]"), (id) => !!entry(id));
   } catch {
     return [];
   }
 }
 
-const accepts = (e: DragEvent, type: string) => e.dataTransfer.types.includes(type);
+const newSection = (entryId: string): StudioSection => ({
+  id: uid(),
+  entry: entryId,
+  props: {},
+  sounds: {},
+  elements: [],
+  connect: false,
+});
 
-function Gap({
-  at,
-  dragging,
-  onDrop,
-  children,
-}: {
-  at: number;
-  dragging: boolean;
-  onDrop: (at: number, data: string) => void;
-  children?: ReactNode;
-}) {
-  const [over, setOver] = useState(false);
+const newElement = (entryId: string, x: number, y: number): StudioElement => ({
+  id: uid(),
+  entry: entryId,
+  props: {},
+  sounds: {},
+  x,
+  y,
+});
 
-  return (
-    <div
-      onDragOver={(e) => {
-        if (!accepts(e, BLOCK)) return;
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        setOver(false);
-        const data = e.dataTransfer.getData(BLOCK);
-        if (!data) return;
-        e.preventDefault();
-        onDrop(at, data);
-      }}
-      className={cn("relative flex items-center justify-center transition-[min-height]", dragging ? "min-h-14" : "min-h-8")}
-    >
-      <div
-        className={cn(
-          "absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full transition-colors",
-          over ? "bg-primary" : dragging ? "bg-border" : "bg-transparent",
-        )}
-      />
-      {children}
-    </div>
-  );
-}
-
-function SoundChip({ name, onClear }: { name: string; onClear: () => void }) {
-  return (
-    <span className="flex items-center gap-1 rounded-full bg-muted py-0.5 pr-1 pl-2 text-[11px] font-medium">
-      <Volume2 className="size-3" />
-      {name}
-      <button
-        type="button"
-        aria-label={`Remove the ${name} sound`}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClear();
-        }}
-        className="grid size-4 place-items-center rounded-full hover:bg-background"
-      >
-        <X className="size-3" />
-      </button>
-    </span>
-  );
-}
+// a new neighbour that can take the hand-off is connected straight away, since that is why it was placed there
+const insertSection = (list: StudioSection[], section: StudioSection, at: number) => {
+  const next = [...list.slice(0, at), section, ...list.slice(at)];
+  return next.map((s, i) => {
+    const after = next[i + 1];
+    const touched = s === section || after === section;
+    return touched && after && canConnect(s.entry, after.entry) ? { ...s, connect: true } : s;
+  });
+};
 
 export default function Studio() {
-  const [blocks, setBlocks] = useState<Block[]>(load);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("component");
-  const [query, setQuery] = useState("");
-  const [dragging, setDragging] = useState<"block" | "sound" | null>(null);
-  const [soundOver, setSoundOver] = useState<string | null>(null);
+  const [sections, setSections] = useState<StudioSection[]>(load);
+  const [selection, setSelection] = useState<Selection>(null);
+  const [dragging, setDragging] = useState<keyof typeof DRAG | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORE, JSON.stringify(blocks));
+      localStorage.setItem(STORE, JSON.stringify(sections));
     } catch {
-      // storage can be blocked; the studio still works for this visit
+      // storage can be blocked; the page still works for this visit
     }
-  }, [blocks]);
+  }, [sections]);
 
   useEffect(() => {
     if (!clearing) return;
@@ -121,442 +74,219 @@ export default function Studio() {
     return () => clearTimeout(timer);
   }, [clearing]);
 
-  const update = (id: string, patch: Partial<Block>) =>
-    setBlocks((bs) => bs.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelection(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  const add = (id: string, at = blocks.length) => {
-    const block = newBlock(id);
-    setBlocks((bs) => [...bs.slice(0, at), block, ...bs.slice(at)]);
-    setSelected(block.id);
+  const editSection = (id: string, fn: (s: StudioSection) => StudioSection) =>
+    setSections((list) => list.map((s) => (s.id === id ? fn(s) : s)));
+
+  const editElement = (sectionId: string, id: string, fn: (e: StudioElement) => StudioElement) =>
+    editSection(sectionId, (s) => ({ ...s, elements: s.elements.map((e) => (e.id === id ? fn(e) : e)) }));
+
+  const actions: CanvasActions = {
+    select: setSelection,
+    addSection: (entryId, at) => {
+      const section = newSection(entryId);
+      setSections((list) => insertSection(list, section, at));
+      setSelection({ section: section.id });
+    },
+    moveSection: (id, at) =>
+      setSections((list) => {
+        const from = list.findIndex((s) => s.id === id);
+        if (from < 0) return list;
+        const rest = list.filter((s) => s.id !== id);
+        rest.splice(from < at ? at - 1 : at, 0, list[from]);
+        return rest;
+      }),
+    shiftSection: (id, by) =>
+      setSections((list) => {
+        const from = list.findIndex((s) => s.id === id);
+        const to = from + by;
+        if (from < 0 || to < 0 || to >= list.length) return list;
+        const next = list.slice();
+        [next[from], next[to]] = [next[to], next[from]];
+        return next;
+      }),
+    removeSection: (id) => {
+      setSections((list) => list.filter((s) => s.id !== id));
+      setSelection((sel) => (sel?.section === id ? null : sel));
+    },
+    connect: (id, on) => editSection(id, (s) => ({ ...s, connect: on })),
+    addElement: (entryId, sectionId, x, y) => {
+      const el = newElement(entryId, x, y);
+      editSection(sectionId, (s) => ({ ...s, elements: [...s.elements, el] }));
+      setSelection({ section: sectionId, element: el.id });
+    },
+    moveElement: (sectionId, id, x, y) => editElement(sectionId, id, (e) => ({ ...e, x, y })),
+    transferElement: (sectionId, id, toSectionId, x, y) =>
+      setSections((list) => {
+        const el = list.find((s) => s.id === sectionId)?.elements.find((e) => e.id === id);
+        if (!el) return list;
+        return list.map((s) =>
+          s.id === sectionId
+            ? { ...s, elements: s.elements.filter((e) => e.id !== id) }
+            : s.id === toSectionId
+              ? { ...s, elements: [...s.elements, { ...el, x, y }] }
+              : s,
+        );
+      }),
+    duplicateElement: (sectionId, id) => {
+      const copy = uid();
+      editSection(sectionId, (s) => {
+        const el = s.elements.find((e) => e.id === id);
+        if (!el) return s;
+        return { ...s, elements: [...s.elements, { ...el, id: copy, x: Math.min(1, el.x + 0.04), y: Math.min(1, el.y + 0.06) }] };
+      });
+      setSelection({ section: sectionId, element: copy });
+    },
+    removeElement: (sectionId, id) => {
+      editSection(sectionId, (s) => ({ ...s, elements: s.elements.filter((e) => e.id !== id) }));
+      setSelection((sel) => (sel?.element === id ? { section: sectionId } : sel));
+    },
+    setSound: (sectionId, elementId, event, name) =>
+      editElement(sectionId, elementId, (e) => ({ ...e, sounds: { ...e.sounds, [event]: name } })),
   };
 
-  const drop = (at: number, data: string) => {
-    const { add: id, move } = JSON.parse(data) as { add?: string; move?: string };
-    if (id && entry(id)) return add(id, at);
-    setBlocks((bs) => {
-      const from = bs.findIndex((b) => b.id === move);
-      if (from < 0) return bs;
-      const next = bs.filter((b) => b.id !== move);
-      next.splice(from < at ? at - 1 : at, 0, bs[from]);
-      return next;
-    });
+  const sectionIndex = sections.findIndex((s) => s.id === selection?.section);
+  const selectedSection = sections[sectionIndex];
+  const selectedElement = selectedSection?.elements.find((e) => e.id === selection?.element);
+
+  const add = (entryId: string) => {
+    if (entry(entryId)?.kind === "section") {
+      return actions.addSection(entryId, sectionIndex >= 0 ? sectionIndex + 1 : sections.length);
+    }
+    const target = selectedSection ?? sections.at(-1);
+    if (target) {
+      const [x, y] = SLOTS.find(([sx, sy]) => target.elements.every((e) => Math.hypot(e.x - sx, e.y - sy) > 0.15)) ?? SLOTS[0];
+      return actions.addElement(entryId, target.id, x, y);
+    }
+    const section = newSection(BLANK);
+    const el = newElement(entryId, 0.5, 0.5);
+    setSections([{ ...section, elements: [el] }]);
+    setSelection({ section: section.id, element: el.id });
   };
 
-  const shift = (id: string, by: number) =>
-    setBlocks((bs) => {
-      const from = bs.findIndex((b) => b.id === id);
-      const to = from + by;
-      if (to < 0 || to >= bs.length) return bs;
-      const next = bs.slice();
-      [next[from], next[to]] = [next[to], next[from]];
-      return next;
-    });
-
-  const remove = (id: string) => {
-    setBlocks((bs) => bs.filter((b) => b.id !== id));
-    if (selected === id) setSelected(null);
+  const patch = (fn: (item: { props: Record<string, StudioValue>; sounds: Record<string, string> }) => object) => {
+    if (!selectedSection) return;
+    if (selectedElement) editElement(selectedSection.id, selectedElement.id, (e) => ({ ...e, ...fn(e) }));
+    else editSection(selectedSection.id, (s) => ({ ...s, ...fn(s) }));
   };
 
-  const dropSound = (e: DragEvent, apply: (name: string) => void) => {
-    const name = e.dataTransfer.getData(SOUND);
-    setSoundOver(null);
-    if (!name) return;
-    e.preventDefault();
-    play(name);
-    apply(name);
-  };
-
-  const startDrag = (e: DragEvent, type: string, data: string, kind: "block" | "sound") => {
-    e.dataTransfer.setData(type, data);
-    e.dataTransfer.effectAllowed = "copyMove";
-    setDragging(kind);
-  };
-
-  const q = query.trim().toLowerCase();
-  const items = ENTRIES.filter((e) => e.kind === tab && e.name.toLowerCase().includes(q));
-  const sounds = SOUND_NAMES.filter((n) => n.includes(q));
-  const current = blocks.find((b) => b.id === selected);
-  const currentEntry = current && entry(current.entry);
-  const currentIndex = current ? blocks.indexOf(current) : -1;
+  const elementCount = sections.reduce((n, s) => n + s.elements.length, 0);
 
   return (
     <>
       <AnimatePresence>
-        {previewing && <StudioPreview blocks={blocks} onOpenChange={setPreviewing} />}
+        {previewing && <StudioPreview sections={sections} onOpenChange={setPreviewing} />}
       </AnimatePresence>
 
       {/* the live canvas unmounts during the preview so its webgl contexts are freed */}
       {!previewing && (
-        <div className="flex min-h-svh flex-col bg-background text-foreground lg:h-svh">
-          <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
-            <Link
-              href="/"
-              aria-label="Back to Pixel UI"
-              className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <ArrowLeft className="size-4" />
-            </Link>
-            <h1 className="text-sm font-semibold">Studio</h1>
-            <span className="text-xs text-muted-foreground">
-              {blocks.length} {blocks.length === 1 ? "block" : "blocks"}
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              {blocks.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!clearing) return setClearing(true);
-                    setBlocks([]);
-                    setSelected(null);
-                    setClearing(false);
-                  }}
-                  className={cn(
-                    "h-8 rounded-full px-3 text-xs font-medium transition-colors",
-                    clearing ? "bg-destructive text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {clearing ? "Click again to clear" : "Clear"}
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!blocks.length}
-                onClick={() => setPreviewing(true)}
-                className="flex h-8 items-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity disabled:opacity-40"
-              >
-                <Eye className="size-3.5" />
-                Preview
-              </button>
-            </div>
-          </header>
+        <div className="flex h-svh gap-2 overflow-hidden bg-background p-2 text-foreground max-lg:h-auto max-lg:min-h-svh max-lg:flex-col max-lg:overflow-visible">
+          <aside className="flex w-[272px] shrink-0 flex-col p-4 max-lg:h-[50svh] max-lg:w-full">
+            <StudioLibrary onAdd={add} onDragging={setDragging} />
+          </aside>
 
-          <div className="grid min-h-0 flex-1 lg:grid-cols-[16rem_minmax(0,1fr)_18rem]">
-            <aside className="flex min-h-0 flex-col border-b lg:border-r lg:border-b-0">
-              <div className="flex gap-1 p-3 pb-2">
-                {TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-pressed={tab === t.id}
-                    onClick={() => setTab(t.id)}
-                    className="h-7 flex-1 rounded-full text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-              <div className="px-3 pb-2">
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search"
-                  aria-label={`Search ${TABS.find((t) => t.id === tab)?.label.toLowerCase()}`}
-                  className="h-8 w-full rounded-lg border bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
-              <ul className="max-h-72 min-h-0 flex-1 overflow-y-auto px-2 pb-3 lg:max-h-none">
-                {tab !== "sound" &&
-                  items.map((item) => (
-                    <li
-                      key={item.id}
-                      draggable
-                      onDragStart={(e) => startDrag(e, BLOCK, JSON.stringify({ add: item.id }), "block")}
-                      onDragEnd={() => setDragging(null)}
-                      className="group flex cursor-grab items-center gap-2 rounded-lg px-2 py-2 hover:bg-muted active:cursor-grabbing"
-                    >
-                      <GripVertical className="size-3.5 shrink-0 text-muted-foreground" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{item.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">{item.description}</p>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={`Add ${item.name}`}
-                        onClick={() => add(item.id)}
-                        className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
-                      >
-                        <Plus className="size-4" />
-                      </button>
-                    </li>
-                  ))}
-                {tab === "sound" && !SOUND_NAMES.length && (
-                  <li className="px-2 py-6 text-center text-xs leading-relaxed text-muted-foreground">
-                    Sounds load from the Pro repo, which is not in this build.{" "}
-                    <Link href="/sounds" className="underline underline-offset-4">
-                      Hear them
-                    </Link>
-                  </li>
-                )}
-                {tab === "sound" &&
-                  sounds.map((name) => (
-                    <li
-                      key={name}
-                      draggable
-                      onDragStart={(e) => startDrag(e, SOUND, name, "sound")}
-                      onDragEnd={() => setDragging(null)}
-                      className="flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted active:cursor-grabbing"
-                    >
-                      <button
-                        type="button"
-                        aria-label={`Play ${name}`}
-                        onClick={() => play(name)}
-                        className="grid size-7 shrink-0 place-items-center rounded-full bg-muted hover:bg-background"
-                      >
-                        <Play className="size-3" />
-                      </button>
-                      <span className="flex-1 truncate text-sm">{name}</span>
-                      {current && (
-                        <button
-                          type="button"
-                          aria-label={`Attach ${name} to ${currentEntry?.name}`}
-                          onClick={() => update(current.id, { sound: name })}
-                          className="grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
-                        >
-                          <Plus className="size-4" />
-                        </button>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-              {tab === "sound" && SOUND_NAMES.length > 0 && (
-                <p className="border-t px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                  Drop a sound on a block to play it when anything inside is pressed, or on a flow link to play it on the hand-off.
-                </p>
-              )}
-            </aside>
-
-            <main
-              className="min-h-[60svh] overflow-y-auto bg-muted/40 px-4 py-4 sm:px-8"
-              onClick={(e) => e.target === e.currentTarget && setSelected(null)}
-            >
-              {!blocks.length ? (
-                <div
-                  onDragOver={(e) => accepts(e, BLOCK) && e.preventDefault()}
-                  onDrop={(e) => {
-                    const data = e.dataTransfer.getData(BLOCK);
-                    if (data) drop(0, data);
-                  }}
-                  className={cn(
-                    "flex h-full min-h-[420px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-8 text-center transition-colors",
-                    dragging === "block" && "border-primary bg-primary/5",
-                  )}
-                >
-                  <p className="text-sm font-medium">Drag a component here to start a page</p>
-                  <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-                    Stack blocks top to bottom, link two so one flows into the next, and drop sounds on anything you can press.
-                  </p>
-                  <button
-                    type="button"
+          <main className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex h-10 shrink-0 items-center gap-3 px-3">
+              <p className="text-[13px] font-medium text-muted-foreground">
+                {sections.length} {sections.length === 1 ? "section" : "sections"}, {elementCount}{" "}
+                {elementCount === 1 ? "element" : "elements"}
+              </p>
+              <div className="ml-auto flex items-center gap-2">
+                {sections.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant={clearing ? "destructive" : "ghost"}
                     onClick={() => {
-                      const hero = newBlock("component:dimension-hero");
-                      setBlocks([hero, newBlock("component:gallery-corridor")]);
-                      setSelected(hero.id);
+                      if (!clearing) return setClearing(true);
+                      setSections([]);
+                      setSelection(null);
+                      setClearing(false);
                     }}
-                    className="h-8 rounded-full border bg-background px-4 text-xs font-medium transition-colors hover:bg-muted"
                   >
-                    Try the hero flowing into the corridor
-                  </button>
-                </div>
-              ) : (
-                <div className="mx-auto max-w-5xl">
-                  {blocks.map((block, i) => {
-                    const item = entry(block.entry)!;
-                    const prev = blocks[i - 1];
-                    return (
-                      <div key={block.id}>
-                        <Gap at={i} dragging={dragging === "block"} onDrop={drop}>
-                          {prev && (
-                            <div
-                              onDragOver={(e) => {
-                                if (prev.link !== "flow" || !accepts(e, SOUND)) return;
-                                e.preventDefault();
-                                setSoundOver(`link:${prev.id}`);
-                              }}
-                              onDragLeave={() => setSoundOver(null)}
-                              onDrop={(e) => dropSound(e, (name) => update(prev.id, { linkSound: name }))}
-                              className={cn(
-                                "relative z-10 flex items-center gap-1.5 rounded-full border bg-background p-0.5 text-[11px] font-medium transition-shadow",
-                                soundOver === `link:${prev.id}` && "ring-2 ring-primary",
-                              )}
-                            >
-                              <button
-                                type="button"
-                                aria-pressed={prev.link === "flow"}
-                                onClick={() => update(prev.id, { link: prev.link === "flow" ? "stack" : "flow" })}
-                                className="flex h-6 items-center gap-1 rounded-full px-2.5 text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                              >
-                                {prev.link === "flow" ? <Link2 className="size-3" /> : <ArrowDown className="size-3" />}
-                                {prev.link === "flow" ? "Flows into" : "Stacked"}
-                              </button>
-                              {prev.link === "flow" && prev.linkSound && (
-                                <SoundChip name={prev.linkSound} onClear={() => update(prev.id, { linkSound: undefined })} />
-                              )}
-                            </div>
-                          )}
-                        </Gap>
-                        <section
-                          aria-label={item.name}
-                          onClick={() => setSelected(block.id)}
-                          onDragOver={(e) => {
-                            if (!accepts(e, SOUND)) return;
-                            e.preventDefault();
-                            setSoundOver(block.id);
-                          }}
-                          onDragLeave={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node)) setSoundOver(null);
-                          }}
-                          onDrop={(e) => dropSound(e, (name) => update(block.id, { sound: name }))}
-                          className={cn(
-                            "overflow-hidden rounded-2xl border bg-background transition-shadow",
-                            selected === block.id && "ring-2 ring-foreground/70",
-                            soundOver === block.id && "ring-2 ring-primary",
-                          )}
-                        >
-                          <header
-                            draggable
-                            onDragStart={(e) => startDrag(e, BLOCK, JSON.stringify({ move: block.id }), "block")}
-                            onDragEnd={() => setDragging(null)}
-                            className="flex cursor-grab items-center gap-2 border-b px-3 py-2 active:cursor-grabbing"
-                          >
-                            <GripVertical className="size-3.5 text-muted-foreground" />
-                            <span className="text-sm font-medium">{item.name}</span>
-                            <span className="text-[11px] text-muted-foreground capitalize">{item.kind}</span>
-                            {block.sound && <SoundChip name={block.sound} onClear={() => update(block.id, { sound: undefined })} />}
-                            <div className="ml-auto flex items-center">
-                              <button
-                                type="button"
-                                aria-label={`Move ${item.name} up`}
-                                disabled={i === 0}
-                                onClick={() => shift(block.id, -1)}
-                                className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
-                              >
-                                <ArrowUp className="size-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Move ${item.name} down`}
-                                disabled={i === blocks.length - 1}
-                                onClick={() => shift(block.id, 1)}
-                                className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
-                              >
-                                <ArrowDown className="size-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                aria-label={`Remove ${item.name}`}
-                                onClick={() => remove(block.id)}
-                                className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
-                            </div>
-                          </header>
-                          <BlockBody block={block} stage={false} onDone={() => {}} />
-                        </section>
-                      </div>
-                    );
-                  })}
-                  <Gap at={blocks.length} dragging={dragging === "block"} onDrop={drop} />
-                </div>
-              )}
-            </main>
+                    {clearing ? "Click again to clear" : "Clear"}
+                  </Button>
+                )}
+                <Button size="sm" disabled={!sections.length} onClick={() => setPreviewing(true)}>
+                  <Eye className="size-4" />
+                  Preview
+                </Button>
+              </div>
+            </div>
 
-            <aside className="border-t p-4 lg:overflow-y-auto lg:border-t-0 lg:border-l">
-              {!current || !currentEntry ? (
-                <p className="text-xs leading-relaxed text-muted-foreground">Select a block to edit it.</p>
+            <div
+              onClick={(e) => e.target === e.currentTarget && setSelection(null)}
+              onDragOver={(e) => !sections.length && e.dataTransfer.types.length > 0 && e.preventDefault()}
+              onDrop={(e) => {
+                if (sections.length) return;
+                const sectionId = e.dataTransfer.getData(DRAG.section);
+                const elementId = e.dataTransfer.getData(DRAG.element);
+                if (sectionId) actions.addSection(sectionId, 0);
+                else if (elementId) add(elementId);
+              }}
+              style={{ cornerShape: "squircle" } as React.CSSProperties}
+              className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto rounded-[45px] bg-card p-6 max-lg:min-h-[70svh]"
+            >
+              {sections.length ? (
+                <StudioCanvas sections={sections} selection={selection} dragging={dragging} actions={actions} />
               ) : (
-                <div className="flex flex-col gap-5">
-                  <div>
-                    <p className="text-sm font-semibold">{currentEntry.name}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{currentEntry.description}</p>
-                    <Link
-                      href={currentEntry.href}
-                      className="mt-2 inline-block text-xs underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
+                <div className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-center">
+                  <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
+                    Build a <span className="italic">page</span>
+                  </h1>
+                  <p className="max-w-sm text-sm font-medium text-muted-foreground">
+                    Drag a section here, then drop primitives and components anywhere on it.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        actions.addSection("dimension-hero", 0);
+                        actions.addSection("gallery-corridor", 1);
+                      }}
                     >
-                      Open the docs
-                    </Link>
+                      Hero into corridor
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => actions.addSection(BLANK, 0)}>
+                      Blank section
+                    </Button>
                   </div>
-
-                  {currentEntry.fields.map((field) => (
-                    <label key={field.name} className="flex flex-col gap-1.5 text-xs font-medium">
-                      {field.label}
-                      <input
-                        value={current.fields[field.name] ?? ""}
-                        placeholder={field.placeholder}
-                        onChange={(e) => update(current.id, { fields: { ...current.fields, [field.name]: e.target.value } })}
-                        className="h-8 rounded-lg border bg-transparent px-3 text-sm font-normal outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                      />
-                    </label>
-                  ))}
-
-                  {SOUND_NAMES.length > 0 && (
-                    <label className="flex flex-col gap-1.5 text-xs font-medium">
-                      Sound on press
-                      <select
-                        value={current.sound ?? ""}
-                        onChange={(e) => {
-                          play(e.target.value);
-                          update(current.id, { sound: e.target.value || undefined });
-                        }}
-                        className="h-8 rounded-lg border bg-background px-2 text-sm font-normal"
-                      >
-                        <option value="">None</option>
-                        {SOUND_NAMES.map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-
-                  {currentIndex < blocks.length - 1 && (
-                    <div className="flex flex-col gap-1.5 text-xs font-medium">
-                      Into the next block
-                      <div className="flex gap-1 rounded-lg bg-muted p-0.5">
-                        {(["stack", "flow"] as const).map((link) => (
-                          <button
-                            key={link}
-                            type="button"
-                            aria-pressed={current.link === link}
-                            onClick={() => update(current.id, { link })}
-                            className="h-7 flex-1 rounded-md text-xs font-medium text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground"
-                          >
-                            {link === "stack" ? "Stack below" : "Flow into it"}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="font-normal leading-relaxed text-muted-foreground">
-                        {current.link === "stack"
-                          ? "The next block sits under this one, like the next section of a page."
-                          : currentEntry.finishes
-                            ? "The next block takes over the screen when this one finishes, or from the Next button."
-                            : "The next block takes over the screen from the Next button in the preview."}
-                      </p>
-                    </div>
-                  )}
-
-                  {current.link === "flow" && currentIndex < blocks.length - 1 && SOUND_NAMES.length > 0 && (
-                    <label className="flex flex-col gap-1.5 text-xs font-medium">
-                      Sound on hand-off
-                      <select
-                        value={current.linkSound ?? ""}
-                        onChange={(e) => {
-                          play(e.target.value);
-                          update(current.id, { linkSound: e.target.value || undefined });
-                        }}
-                        className="h-8 rounded-lg border bg-background px-2 text-sm font-normal"
-                      >
-                        <option value="">None</option>
-                        {SOUND_NAMES.map((n) => (
-                          <option key={n}>{n}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
                 </div>
               )}
-            </aside>
-          </div>
+            </div>
+          </main>
+
+          <aside className="no-scrollbar w-[300px] shrink-0 overflow-y-auto rounded-2xl bg-background max-lg:w-full">
+            <StudioInspector
+              key={selection?.element ?? selection?.section ?? "none"}
+              item={selectedElement ?? selectedSection}
+              sections={sections}
+              onProp={(name, value) => patch((item) => ({ props: { ...item.props, [name]: value } }))}
+              onSound={(event, name) =>
+                patch((item) => {
+                  const sounds = { ...item.sounds };
+                  if (name) sounds[event] = name;
+                  else delete sounds[event];
+                  return { sounds };
+                })
+              }
+              onConnect={(on) => selectedSection && actions.connect(selectedSection.id, on)}
+              onAddAfter={(entryId) => actions.addSection(entryId, sectionIndex + 1)}
+              onDuplicate={
+                selectedElement && selectedSection
+                  ? () => actions.duplicateElement(selectedSection.id, selectedElement.id)
+                  : undefined
+              }
+              onRemove={() => {
+                if (selectedElement && selectedSection) actions.removeElement(selectedSection.id, selectedElement.id);
+                else if (selectedSection) actions.removeSection(selectedSection.id);
+              }}
+            />
+          </aside>
         </div>
       )}
     </>

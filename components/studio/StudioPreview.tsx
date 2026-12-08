@@ -4,79 +4,87 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronUp, Monitor, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { entry } from "@/components/studio/catalog";
-import { BlockBody, play } from "@/components/studio/blocks";
-import { chains, type Block } from "@/lib/studio";
+import { canConnect, entry } from "@/components/studio/catalog";
+import { Live, Surface, placeAt, play } from "@/components/studio/live";
+import { chains, type StudioSection } from "@/lib/studio";
 
 const EASE = [0.83, 0, 0.17, 1] as const;
 
-function Chain({ chain }: { chain: Block[] }) {
+const PILL_BUTTON =
+  "grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground outline-none transition-[color,background-color,transform] duration-150 hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60 active:scale-95 aria-pressed:bg-foreground/[0.07] aria-pressed:text-foreground";
+
+function Section({ section, onExit }: { section: StudioSection; onExit?: () => void }) {
+  return (
+    <Surface section={section} onExit={onExit} className="h-svh">
+      {section.elements.map((el) => (
+        <div key={el.id} style={placeAt(el)} className="absolute z-10 -translate-x-1/2 -translate-y-1/2">
+          <Live item={el} />
+        </div>
+      ))}
+    </Surface>
+  );
+}
+
+function Chain({ chain }: { chain: StudioSection[] }) {
   const [at, setAt] = useState(0);
   const reduced = useReducedMotion();
 
-  if (chain.length === 1) return <BlockBody block={chain[0]} stage onDone={() => {}} />;
+  if (chain.length === 1) return <Section section={chain[0]} />;
 
-  const block = chain[at];
-  const next = chain[at + 1] && entry(chain[at + 1].entry);
+  const current = chain[at];
+  const next = chain[at + 1];
   const advance = () => {
     if (!next) return;
-    play(block.linkSound);
+    play(current.sounds.exit);
     setAt(at + 1);
   };
 
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden",
-        chain.some((b) => entry(b.entry)?.section) ? "h-svh" : "min-h-[600px]",
-      )}
-    >
+    <div className="relative h-svh overflow-hidden">
       <AnimatePresence initial={false}>
         <motion.div
-          key={block.id}
-          className="absolute inset-0 overflow-y-auto"
+          key={current.id}
+          className="absolute inset-0"
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.4 }}
           transition={{ duration: reduced ? 0 : 1, ease: EASE }}
         >
-          <BlockBody block={block} stage onDone={advance} />
+          <Section section={current} onExit={advance} />
         </motion.div>
       </AnimatePresence>
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2">
-        {at > 0 && (
-          <button
-            type="button"
-            onClick={() => setAt(at - 1)}
-            aria-label="Back to the previous block"
-            className="pointer-events-auto grid size-9 place-items-center rounded-full border bg-background/80 backdrop-blur transition-colors hover:bg-muted"
-          >
-            <ChevronUp className="size-4" />
-          </button>
-        )}
-        {next && (
-          <button
-            type="button"
-            onClick={advance}
-            className="pointer-events-auto flex h-9 items-center gap-1.5 rounded-full border bg-background/80 px-4 text-xs font-medium backdrop-blur transition-colors hover:bg-muted"
-          >
-            Next: {next.name}
-            <ChevronDown className="size-3.5" />
-          </button>
-        )}
+      <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg backdrop-blur">
+        <button
+          type="button"
+          aria-label="Back to the previous section"
+          disabled={at === 0}
+          onClick={() => setAt(at - 1)}
+          className={cn(PILL_BUTTON, "disabled:pointer-events-none disabled:opacity-30")}
+        >
+          <ChevronUp className="size-4" />
+        </button>
+        <button
+          type="button"
+          aria-label={next ? `Continue into ${entry(next.entry)?.name}` : "Last section"}
+          disabled={!next}
+          onClick={advance}
+          className={cn(PILL_BUTTON, "disabled:pointer-events-none disabled:opacity-30")}
+        >
+          <ChevronDown className="size-4" />
+        </button>
       </div>
     </div>
   );
 }
 
 export default function StudioPreview({
-  blocks,
+  sections,
   onOpenChange,
 }: {
-  blocks: Block[];
+  sections: StudioSection[];
   onOpenChange: (open: boolean) => void;
 }) {
-  const [mobile, setMobile] = useState(false);
+  const [phone, setPhone] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -105,41 +113,24 @@ export default function StudioPreview({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2, ease: "easeOut" }}
-      className="fixed inset-0 z-[70] overflow-y-auto bg-background"
+      className={cn("fixed inset-0 z-[70] overflow-y-auto", phone ? "bg-card" : "bg-background")}
     >
-      <div className="fixed top-3 right-3 z-20 flex items-center gap-1 rounded-full border bg-background/80 p-1 backdrop-blur">
-        <button
-          type="button"
-          aria-pressed={!mobile}
-          aria-label="Desktop width"
-          onClick={() => setMobile(false)}
-          className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
-        >
+      <div className="fixed top-4 right-4 z-30 flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg backdrop-blur">
+        <button type="button" aria-pressed={!phone} aria-label="Desktop width" onClick={() => setPhone(false)} className={PILL_BUTTON}>
           <Monitor className="size-4" />
         </button>
-        <button
-          type="button"
-          aria-pressed={mobile}
-          aria-label="Phone width"
-          onClick={() => setMobile(true)}
-          className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
-        >
+        <button type="button" aria-pressed={phone} aria-label="Phone width" onClick={() => setPhone(true)} className={PILL_BUTTON}>
           <Smartphone className="size-4" />
         </button>
-        <button
-          ref={closeRef}
-          type="button"
-          aria-label="Close preview"
-          onClick={() => onOpenChange(false)}
-          className="grid size-8 place-items-center rounded-full transition-colors hover:bg-muted"
-        >
+        <span className="mx-0.5 h-4 w-px bg-foreground/10" />
+        <button ref={closeRef} type="button" aria-label="Close preview" onClick={() => onOpenChange(false)} className={PILL_BUTTON}>
           <X className="size-4" />
         </button>
       </div>
       {/* shortcut: the phone frame narrows the page but media queries still see the real window, move to an iframe when that matters */}
-      <div className={cn("mx-auto", mobile && "my-16 w-[390px] max-w-full overflow-hidden rounded-[2rem] border")}>
-        {chains(blocks).map((chain) => (
-          <Chain key={chain.map((b) => b.id).join()} chain={chain} />
+      <div className={cn(phone && "mx-auto my-16 w-[390px] max-w-full overflow-hidden rounded-[45px] shadow-xl")}>
+        {chains(sections, canConnect).map((chain) => (
+          <Chain key={chain.map((s) => s.id).join()} chain={chain} />
         ))}
       </div>
     </motion.div>
