@@ -16,6 +16,10 @@ export type PropDef =
   // a reference to a shared text style, so a new style shows up in every slot at once
   | { kind: "text-style"; name: string; label: string; default: string };
 
+// kept in the data and set by starters, but not offered in the inspector
+const hidden = (p: PropDef) => ({ ...p, hidden: true });
+export const editable = (p: PropDef) => !(p as { hidden?: boolean }).hidden;
+
 // "level:block", "family:button" or a kind id
 export type Selector = `level:${Level}` | `family:${string}` | (string & {});
 
@@ -226,7 +230,8 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("content", "Text", "Pixel perfect"),
       textStyle("style", "Style", "display"),
-      pick("size", "Size", ["xl", "lg", "md", "sm"]),
+      // text size is fixed for now; starters still size headlines above body text
+      hidden(pick("size", "Size", ["xl", "lg", "md", "sm"])),
       pick("effect", "Effect", TEXT_EFFECTS),
     ],
     events: [],

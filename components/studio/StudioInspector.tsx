@@ -25,6 +25,7 @@ import {
   accepts,
   canFlyInto,
   definition,
+  editable,
   family,
   triggers,
   type PropDef,
@@ -502,7 +503,7 @@ export default function StudioInspector({
         </Field>
       )}
 
-      {def.props.map((prop) => (
+      {def.props.filter(editable).map((prop) => (
         <Field key={prop.name} label={prop.label} value={prop.kind === "range" ? String(values[prop.name]) : undefined}>
           <Control prop={prop} value={values[prop.name]} onChange={(v) => actions.setProp(node.id, prop.name, v)} />
         </Field>
