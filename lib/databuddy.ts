@@ -200,7 +200,7 @@ function componentPages(results: QueryResult[]): PageCount[] {
         pageviews: num(row.pageviews) ?? 0,
         visitors: num(row.visitors) ?? 0,
       }))
-      .filter((page) => page.path.startsWith("/components/"))
+      .filter((page) => /^\/(components|blocks|primitives)\//.test(page.path))
       // top_pages ranks by visitors, the list ranks by the pageviews it shows
       .sort((a, b) => b.pageviews - a.pageviews)
   );

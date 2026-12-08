@@ -91,10 +91,10 @@ export default function HeroCta() {
           bgClassName="bg-brand transition-colors duration-150 ease-out group-hover:bg-brand-hover"
         />
         <Link
-          href="/components"
+          href="/blocks"
           className="relative flex h-12 items-center px-6 text-sm font-semibold font-rund text-white"
         >
-          Browse components
+          Browse blocks
         </Link>
       </motion.div>
     </div>

@@ -154,12 +154,12 @@ export default async function McpPage() {
         >
           <div className="flex flex-col gap-3">
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              The shadcn CLI installs the same files. Browse everything on the{" "}
+              The shadcn CLI installs the same files. Browse them on the{" "}
               <Link
-                href="/components"
+                href="/blocks"
                 className="text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-foreground"
               >
-                components
+                blocks
               </Link>{" "}
               page.
             </p>
