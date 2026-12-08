@@ -573,7 +573,13 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
   const b = useBoard();
   const sources: { node: Node; link: Node["links"][number] }[] = [];
   walk(b.root, (n) => n.links.forEach((link) => sources.push({ node: n, link })));
-  const focus = b.selection?.id;
+  const pageOf = (id: string) => {
+    const hit = find(b.root, id);
+    return hit && [...hit.path, hit.node].find((n) => n.id in anchors.frames)?.id;
+  };
+  const focus = b.selection?.id && pageOf(b.selection.id);
+  // every link at once is spaghetti, so a focused page shows only its own and the rest stay a faint hint
+  const shown = (node: Node, to: string) => !focus || focus === to || focus === pageOf(node.id);
 
   return (
     <>
@@ -581,12 +587,13 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
         {sources.map(({ node, link }) => {
           const from = anchors.sources[node.id];
           const frame = anchors.frames[link.to];
-          if (!from || !frame) return null;
+          if (!from || !frame || !shown(node, link.to)) return null;
           const { path, arrow, back } = noodle(from, frame, z);
           const active = b.selection?.link === link.id;
-          const dim = !active && focus !== undefined && focus !== node.id;
+          const own = b.selection?.id === node.id;
+          const faint = !focus || (!active && !own && b.selection?.id !== focus);
           return (
-            <g key={link.id} className={cn("text-brand transition-opacity duration-150", dim && "opacity-30")}>
+            <g key={link.id} className={cn("text-brand transition-opacity duration-200", faint ? "opacity-25 hover:opacity-100" : !active && !own && focus !== pageOf(node.id) && "opacity-60")}>
               <path
                 d={path}
                 fill="none"
@@ -609,7 +616,7 @@ function Noodles({ anchors, z }: { anchors: Anchors; z: number }) {
         const active = b.selection?.link === link.id;
         // anything that does not lead to a page is a chip beside its source, stacked when there are several
         const local = !(link.to in anchors.frames);
-        if (!from || (!local && !active)) return null;
+        if (!from || (!local && !active) || !shown(node, link.to)) return null;
         const row = node.links.filter((l) => !(l.to in anchors.frames)).indexOf(link);
         const at = local ? { x: from.x + 30 / z, y: from.y + (row * 30) / z } : noodle(from, frame, z).mid;
         const action = link.to === BACK ? "back" : actionOf(link);
