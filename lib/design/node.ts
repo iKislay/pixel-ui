@@ -15,6 +15,8 @@ export type Node = {
   master?: string;
   // a component's own name, only on its main copy
   name?: string;
+  // smaller screens can move or hide it; each size builds on the one above
+  at?: Partial<Record<"tablet" | "phone", { place?: { x: number; y: number }; hidden?: boolean }>>;
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);

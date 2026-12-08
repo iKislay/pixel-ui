@@ -25,6 +25,16 @@ export function emptyDoc(): Doc {
   return { version: VERSION, root: createNode("template", { slots: { pages: [page] } }) };
 }
 
+const sizes = (at: Record<string, unknown>): Node["at"] =>
+  Object.fromEntries(
+    (["tablet", "phone"] as const).flatMap((size) => {
+      const o = at[size];
+      if (!isRecord(o)) return [];
+      const place = isRecord(o.place) ? { x: clamp01(Number(o.place.x) || 0), y: clamp01(Number(o.place.y) || 0) } : undefined;
+      return [[size, { ...(place ? { place } : {}), ...(typeof o.hidden === "boolean" ? { hidden: o.hidden } : {}) }]];
+    }),
+  );
+
 // anything read from storage is rebuilt against the registry: unknown kinds and children a slot cannot take are dropped
 // "free" children always have a place, "maybe" keep one only if they were saved with it
 function sanitize(raw: unknown, free: "free" | "maybe" | false): Node | null {
@@ -52,6 +62,7 @@ function sanitize(raw: unknown, free: "free" | "maybe" | false): Node | null {
     links: parseInteractions(raw.links),
     ...(typeof raw.master === "string" ? { master: raw.master } : {}),
     ...(typeof raw.name === "string" ? { name: raw.name.slice(0, 80) } : {}),
+    ...(isRecord(raw.at) ? { at: sizes(raw.at) } : {}),
     ...(free === "free" || (free === "maybe" && isRecord(raw.place))
       ? { place: { x: clamp01(Number(place.x) || 0.5), y: clamp01(Number(place.y) || 0.5) } }
       : {}),
