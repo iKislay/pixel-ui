@@ -53,6 +53,14 @@ export const SECTIONS: Section[] = [
   },
   { id: "haptics", label: "Haptics", href: "/haptics", group: "feel", live: false },
   { id: "effects", label: "Effects", href: "/effects", group: "feel", live: false },
+  {
+    id: "templates",
+    label: "Templates",
+    href: "/templates",
+    group: "studio",
+    live: true,
+    description: "Whole flows built from primitives, wired page to page. Open one in the studio and make it yours.",
+  },
   { id: "studio", label: "Studio", href: "/studio", group: "studio", live: false },
 ];
 
