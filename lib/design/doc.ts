@@ -1,6 +1,7 @@
 import { BACK, parseInteractions } from "@/lib/design/interaction";
 import { createNode, uid, walk, type Node } from "@/lib/design/node";
 import { accepts, definition, type Value } from "@/lib/design/registry";
+import { dropOrphans } from "@/lib/design/component";
 import { parsePage, type StudioElement, type StudioSection } from "@/lib/design/legacy";
 
 export const VERSION = 3;
@@ -49,6 +50,8 @@ function sanitize(raw: unknown, free: "free" | "maybe" | false): Node | null {
     slots,
     sounds: names(raw.sounds),
     links: parseInteractions(raw.links),
+    ...(typeof raw.master === "string" ? { master: raw.master } : {}),
+    ...(typeof raw.name === "string" ? { name: raw.name.slice(0, 80) } : {}),
     ...(free === "free" || (free === "maybe" && isRecord(raw.place))
       ? { place: { x: clamp01(Number(place.x) || 0.5), y: clamp01(Number(place.y) || 0.5) } }
       : {}),
@@ -97,7 +100,7 @@ export function fromV2(sections: StudioSection[]): Node {
 export function parseDoc(raw: unknown): Doc {
   if (isRecord(raw) && raw.version === VERSION) {
     const root = sanitize(raw.root, false);
-    if (root && root.kind === "template") return { version: VERSION, root: pruneLinks(dedupe(root)) };
+    if (root && root.kind === "template") return { version: VERSION, root: dropOrphans(pruneLinks(dedupe(root))) };
   }
   if (Array.isArray(raw)) {
     const sections = parsePage(raw, (id) => !!definition(id) || LEGACY.has(id));

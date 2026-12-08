@@ -36,6 +36,8 @@ export type SlotDef = {
   layout: "stack" | "row" | "free" | "single";
   // a flowing slot that turns free while its node has this prop value
   freeWhen?: { prop: string; value: string };
+  // storage that is never rendered, offered or dropped into
+  internal?: true;
 };
 
 export type Definition = {
@@ -165,7 +167,11 @@ export const DEFINITIONS: Definition[] = [
       color("accent", "Accent", "#4785ff"),
       range("radius", "Corner radius", 0, 24, 6),
     ],
-    slots: [{ name: "pages", label: "Pages", accepts: ["level:page"], layout: "stack" }],
+    slots: [
+      { name: "pages", label: "Pages", accepts: ["level:page"], layout: "stack" },
+      // the main copy of each saved component; copies on pages point here by id
+      { name: "components", label: "Components", accepts: ["level:block", "level:primitive"], layout: "stack", internal: true },
+    ],
   }),
   def({
     kind: "page",

@@ -11,6 +11,10 @@ export type Node = {
   links: Interaction[];
   // fractions of the parent, only for children of a free slot
   place?: { x: number; y: number };
+  // the component this node is a copy of; its content follows every other copy
+  master?: string;
+  // a component's own name, only on its main copy
+  name?: string;
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -164,7 +168,7 @@ export function swapKind(node: Node, kind: string): Node {
     d.slots.map((slot) => [slot.name, (node.slots[slot.name] ?? []).filter((c) => accepts(slot, c.kind)).slice(0, slot.max)]),
   );
   return {
-    ...createNode(kind, { id: node.id, place: node.place, slots }),
+    ...createNode(kind, { id: node.id, place: node.place, master: node.master, slots }),
     props: Object.fromEntries(Object.entries(node.props).filter(([k]) => names.has(k))),
     sounds: Object.fromEntries(Object.entries(node.sounds).filter(([e]) => events.includes(e))),
     links: node.links.map((l) => (events.includes(l.trigger) ? l : { ...l, trigger: events[0] ?? l.trigger })),
@@ -176,7 +180,7 @@ export type Spot = { parent: string; slot: string; index: number };
 // the most specific slot of a node that can still take this kind
 function bestSlot(root: Node, node: Node, kind: string, skip?: string): Spot | null {
   const slot = (definition(node.kind)?.slots ?? [])
-    .filter((s) => s.name !== skip && canInsert(root, node.id, s.name, kind))
+    .filter((s) => s.name !== skip && !s.internal && canInsert(root, node.id, s.name, kind))
     .sort((a, b) => specificity(a, kind) - specificity(b, kind))[0];
   return slot ? { parent: node.id, slot: slot.name, index: node.slots[slot.name]?.length ?? 0 } : null;
 }
