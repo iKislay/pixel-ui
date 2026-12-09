@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/pro.mjs && node scripts/migrate.mjs && shadcn build && next build",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "registry:build": "shadcn build",
     "og:skyline": "node scripts/og-skyline.mjs",
     "start": "next start",
