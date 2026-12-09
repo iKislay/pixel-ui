@@ -3,8 +3,10 @@
 import { createContext, Suspense, useContext, type CSSProperties, type ReactNode } from "react";
 import { RENDERERS } from "@/components/studio/render";
 import { resolved, slotLayout, type Node } from "@/lib/design/node";
-import { frameSize, sitting } from "@/lib/design/classes";
-import { definition, type Definition } from "@/lib/design/registry";
+import { LoaderCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { frameSize, SCREEN, sitting } from "@/lib/design/classes";
+import { definition, isPart, type Definition } from "@/lib/design/registry";
 import { atSize, type Size } from "@/lib/design/responsive";
 
 export type ChromeProps = {
@@ -32,6 +34,13 @@ const ViewContext = createContext<View>({ Chrome: Plain, fire: () => {} });
 
 export const ViewProvider = ViewContext.Provider;
 
+// a lazy block holds its screen while it loads, a part holds a small spot
+const Loading = ({ part }: { part: boolean }) => (
+  <div role="status" aria-label="Loading" className={cn("grid place-items-center", part ? "size-10" : cn(SCREEN, "w-full"))}>
+    <LoaderCircle className="size-5 animate-spin text-muted-foreground/60 motion-reduce:animate-none" />
+  </div>
+);
+
 export function NodeView({ node: own, free = false }: { node: Node; free?: boolean }) {
   const { Chrome, fire, size = "desktop" } = useContext(ViewContext);
   const node = atSize(own, size);
@@ -55,7 +64,7 @@ export function NodeView({ node: own, free = false }: { node: Node; free?: boole
         ...(free && node.place ? { left: `${node.place.x * 100}%`, top: `${node.place.y * 100}%` } : {}),
       }}
     >
-      <Suspense fallback={<span className="text-xs text-muted-foreground">Loading</span>}>
+      <Suspense fallback={def.level === "background" ? null : <Loading part={isPart(def.level)} />}>
         {render({ node, props: resolved(node), slot, fire: (event) => fire(node, event) })}
       </Suspense>
     </Chrome>
