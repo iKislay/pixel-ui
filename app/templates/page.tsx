@@ -1,21 +1,17 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { TEMPLATES } from "@/lib/design/templates";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Templates",
+export const metadata = sectionMetadata({
+  title: "React Page Templates",
   description:
     "Whole flows built from Pixel UI primitives: sign in, launch pages, pricing and more. Open one in the studio and make it yours.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/templates",
-  },
-};
+  path: "/templates",
+});
 
 export default async function TemplatesIndexPage() {
   const stars = await fetchStarCount();

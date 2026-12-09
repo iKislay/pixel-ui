@@ -84,6 +84,27 @@ export function componentMetaDescription(item: ComponentItem): string {
   return item.description;
 }
 
+// a page without its own openGraph inherits the homepage's title and url, so every page sets its own
+export function sectionMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  const full = `${title} | ${SITE_NAME}`;
+  return {
+    title,
+    description,
+    keywords: SITE_KEYWORDS,
+    alternates: { canonical: path },
+    openGraph: { title: full, description, url: path, siteName: SITE_NAME, locale: "en_US", type: "website" },
+    twitter: { card: "summary_large_image", title: full, description },
+  };
+}
+
 export function componentPageMetadata(href: string): Metadata {
   const item = activeComponent(href);
   if (!item) return {};

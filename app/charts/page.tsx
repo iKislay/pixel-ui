@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import ChartDemo from "@/components/charts/demos";
 import Footer from "@/components/Footer";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
@@ -6,17 +5,14 @@ import GooeyNavbar from "@/components/GooeyNavbar";
 import { charts } from "@/lib/charts";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Charts",
+export const metadata = sectionMetadata({
+  title: "Animated React Chart Components",
   description:
     "Hand-drawn SVG charts for React from Pixel UI: line, area, bar, donut, heatmap, sparkline and more, each one file with keyboard reading, a data table for screen readers and calm Motion.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/charts",
-  },
-};
+  path: "/charts",
+});
 
 const sections = CATEGORY_ORDER.map((id) => ({
   id,

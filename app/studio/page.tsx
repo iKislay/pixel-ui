@@ -1,18 +1,16 @@
-import type { Metadata } from "next";
 import { headers } from "next/headers";
 import StudioLoader from "@/components/studio/StudioLoader";
 import type { ProCheck } from "@/components/studio/Studio";
 import { auth } from "@/lib/auth";
 import { hasProAccount } from "@/lib/pro-account";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Studio",
+export const metadata = sectionMetadata({
+  title: "Visual Page Builder for React",
   description:
     "Drag components, primitives and sounds onto one page, link them so one flows into the next, and preview it full screen.",
-  keywords: SITE_KEYWORDS,
-  alternates: { canonical: "/studio" },
-};
+  path: "/studio",
+});
 
 async function signedInPro(request: Headers): Promise<ProCheck> {
   // a rejected promise would take the whole studio down, so every failure becomes an answer

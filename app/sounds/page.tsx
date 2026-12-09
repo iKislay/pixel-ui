@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import ProDemo from "@/components/ProDemo";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sounds",
-  description: "UI sounds made in code, not audio files. Tap a blob to hear it, open it to retune it, copy its code.",
-  keywords: SITE_KEYWORDS,
-  alternates: { canonical: "/sounds" },
-};
+export const metadata = sectionMetadata({
+  title: "UI Sound Effects for React",
+  description:
+    "UI sound effects for React, made in code, not audio files. Tap a blob to hear it, open it to retune it, copy its code.",
+  path: "/sounds",
+});
 
 export default async function SoundsPage() {
   const stars = await fetchStarCount();

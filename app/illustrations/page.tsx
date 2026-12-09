@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { fetchStarCount } from "@/lib/github";
 import { illustrations } from "@/lib/illustrations";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Illustrations",
+export const metadata = sectionMetadata({
+  title: "Animated React Illustrations",
   description:
     "Small animated React illustrations from Pixel UI for the moments between screens, like an email that just went out.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/illustrations",
-  },
-};
+  path: "/illustrations",
+});
 
 export default async function IllustrationsIndexPage() {
   const stars = await fetchStarCount();

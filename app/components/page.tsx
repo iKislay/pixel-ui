@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { gallerySections } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS, componentsJsonLd } from "@/lib/seo";
+import { componentsJsonLd, sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = sectionMetadata({
   title: "Animated React Components",
   description:
     "Browse every Pixel UI (PixelUI) component in action. Animated React components built with Tailwind CSS and Motion, from heroes to cursors and toasts. Install any with the shadcn CLI.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/components",
-  },
-};
+  path: "/components",
+});
 
 export default async function ComponentsIndexPage() {
   const stars = await fetchStarCount();

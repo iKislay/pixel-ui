@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { backgrounds } from "@/lib/backgrounds";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Backgrounds",
+export const metadata = sectionMetadata({
+  title: "Animated ASCII Backgrounds for React",
   description:
     "Living React backgrounds from Pixel UI: ASCII jellyfish and butterflies that fill their container, react to the pointer and sit behind a page or a block.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/backgrounds",
-  },
-};
+  path: "/backgrounds",
+});
 
 export default async function BackgroundsIndexPage() {
   const stars = await fetchStarCount();

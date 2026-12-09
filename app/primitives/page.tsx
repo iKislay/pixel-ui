@@ -1,21 +1,17 @@
-import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { allPrimitives, CATEGORY_LABELS, CATEGORY_ORDER, components } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS } from "@/lib/seo";
+import { sectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Primitives",
+export const metadata = sectionMetadata({
+  title: "React UI Primitives: Buttons, Inputs, Menus",
   description:
     "Small, accessible React building blocks from Pixel UI: buttons, inputs, selects, dialogs, menus and more, each one file with soft squircle corners and restrained Motion.",
-  keywords: SITE_KEYWORDS,
-  alternates: {
-    canonical: "/primitives",
-  },
-};
+  path: "/primitives",
+});
 
 const sections = CATEGORY_ORDER.map((id) => ({
   id,
