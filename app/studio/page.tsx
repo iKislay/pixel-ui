@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import StudioLoader from "@/components/studio/StudioLoader";
+import type { ProCheck } from "@/components/studio/Studio";
 import { auth } from "@/lib/auth";
 import { hasPro } from "@/lib/pro";
 import { SITE_KEYWORDS } from "@/lib/seo";
@@ -13,17 +14,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/studio" },
 };
 
-async function signedInPro() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user.emailVerified) return false;
+async function signedInPro(): Promise<ProCheck> {
+  // a rejected promise would take the whole studio down, so every failure becomes an answer
   try {
-    return await hasPro(session.user.email);
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user.emailVerified) return "no";
+    return (await hasPro(session.user.email)) ? "yes" : "no";
   } catch (error) {
     console.error("pro check failed", error);
-    return false;
+    return "unknown";
   }
 }
 
-export default async function StudioPage() {
-  return <StudioLoader pro={await signedInPro()} />;
+// not awaited: the studio opens at once and only the copy code button waits for the answer
+export default function StudioPage() {
+  return <StudioLoader pro={signedInPro()} />;
 }

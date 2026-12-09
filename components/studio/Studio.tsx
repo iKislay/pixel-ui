@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Link2, Monitor, Play, Redo2, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { Check, Code2, Link2, Monitor, Play, Redo2, RotateCw, Smartphone, Tablet, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
@@ -112,7 +113,7 @@ const byPlace = (a: Node, b: Node) => (a.place?.y ?? 0) - (b.place?.y ?? 0) || (
 // edits are grouped when they land within this window, so one drag is one undo
 const BATCH = 500;
 
-export default function Studio({ pro: bought = false }: { pro?: boolean }) {
+export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [opening] = useState(start);
   const [root, setRaw] = useState<Node>(opening.root);
   const [offer, setOffer] = useState(opening.offer);
@@ -200,9 +201,9 @@ export default function Studio({ pro: bought = false }: { pro?: boolean }) {
   };
 
   // anyone can design with pro parts and share them, but only buyers copy their code
-  const pro = bought ? [] : proParts(root).map((kind) => (kind === "sound" ? "sounds" : (definition(kind)?.name ?? kind)));
+  const pro = proParts(root).map((kind) => (kind === "sound" ? "sounds" : (definition(kind)?.name ?? kind)));
 
-  const copyCode = async () => {
+  const copyCode = async (bought = false) => {
     const code = exportCode(root, bought);
     if (!code) return;
     try {
@@ -509,17 +510,11 @@ export default function Studio({ pro: bought = false }: { pro?: boolean }) {
                   </Button>
                 )}
                 {pro.length ? (
-                  <Tooltip side="bottom" content={`Copying ${pro.join(", ")} needs Pro. Remove them, or sign in with the Google account you bought Pro with.`}>
-                    <Button size="sm" variant="ghost" aria-disabled className="cursor-not-allowed opacity-45">
-                      <Code2 className="size-3.5" />
-                      Copy code
-                    </Button>
-                  </Tooltip>
+                  <Suspense fallback={<LockedCode parts={pro} />}>
+                    <ProCopyCode check={check} parts={pro} copied={copied === "code"} onCopy={() => copyCode(true)} />
+                  </Suspense>
                 ) : (
-                  <Button size="sm" variant="ghost" onClick={copyCode} aria-live="polite">
-                    {copied === "code" ? <Check className="size-3.5" /> : <Code2 className="size-3.5" />}
-                    {copied === "code" ? "Code copied" : "Copy code"}
-                  </Button>
+                  <CopyCodeButton copied={copied === "code"} onCopy={() => copyCode()} />
                 )}
                 <Button size="sm" variant="ghost" onClick={share} aria-live="polite">
                   {copied === "link" ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
@@ -605,5 +600,42 @@ export default function Studio({ pro: bought = false }: { pro?: boolean }) {
         </div>
       )}
     </>
+  );
+}
+
+export type ProCheck = "yes" | "no" | "unknown";
+
+function CopyCodeButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
+  return (
+    <Button size="sm" variant="ghost" onClick={onCopy} aria-live="polite">
+      {copied ? <Check className="size-3.5" /> : <Code2 className="size-3.5" />}
+      {copied ? "Code copied" : "Copy code"}
+    </Button>
+  );
+}
+
+function LockedCode({ parts }: { parts: string[] }) {
+  return (
+    <Tooltip side="bottom" content={`Copying ${parts.join(", ")} needs Pro. Remove them, or sign in with the Google account you bought Pro with.`}>
+      <Button size="sm" variant="ghost" aria-disabled className="cursor-not-allowed opacity-45">
+        <Code2 className="size-3.5" />
+        Copy code
+      </Button>
+    </Tooltip>
+  );
+}
+
+function ProCopyCode({ check, parts, copied, onCopy }: { check: Promise<ProCheck>; parts: string[]; copied: boolean; onCopy: () => void }) {
+  const answer = use(check);
+  const router = useRouter();
+  if (answer === "yes") return <CopyCodeButton copied={copied} onCopy={onCopy} />;
+  if (answer === "no") return <LockedCode parts={parts} />;
+  return (
+    <Tooltip side="bottom" content="We could not reach the store to check your Pro. Try again.">
+      <Button size="sm" variant="ghost" onClick={() => router.refresh()}>
+        <RotateCw className="size-3.5" />
+        Check Pro again
+      </Button>
+    </Tooltip>
   );
 }
