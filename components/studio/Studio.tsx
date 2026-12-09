@@ -49,14 +49,16 @@ function load(): Node {
   }
 }
 
+// false when storage is blocked or full; the studio still works for this visit
 function flush(unsaved: { current: Node | null }) {
-  if (!unsaved.current) return;
+  if (!unsaved.current) return true;
   try {
     localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root: unsaved.current }));
+    unsaved.current = null;
+    return true;
   } catch {
-    // storage can be blocked; the studio still works for this visit
+    return false;
   }
-  unsaved.current = null;
 }
 
 const editable = (t: EventTarget | null) =>
@@ -134,9 +136,10 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
 
   // saved once edits settle, so a drag is not written to storage every frame; leaving the page or the studio saves at once
   const unsaved = useRef<Node | null>(null);
+  const [stored, setStored] = useState(true);
   useEffect(() => {
     unsaved.current = root;
-    const timer = setTimeout(() => flush(unsaved), 300);
+    const timer = setTimeout(() => setStored(flush(unsaved)), 300);
     return () => clearTimeout(timer);
   }, [root]);
   useEffect(() => {
@@ -482,6 +485,13 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   <Redo2 className="size-4" />
                 </Button>
               </div>
+              {stored ? (
+                <span className="text-xs text-muted-foreground max-xl:hidden">Saved on this device</span>
+              ) : (
+                <span role="status" className="text-xs text-destructive">
+                  Not saved: this browser blocks storage
+                </span>
+              )}
               <div role="group" aria-label="Screen size" className="flex items-center gap-0.5 rounded-full bg-muted/60 p-0.5">
                 {(
                   [
