@@ -268,6 +268,8 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   // the whole site rides in the link, so anyone can play it without an account or a server
   const share = async () => {
     const url = `${window.location.origin}/studio/play#site=${await pack(root)}`;
+    // chat apps and mail clients can cut links much past this
+    if (url.length > 8000) setNotice("This link is long and some apps may cut it. Download as a file to send it whole.");
     try {
       await navigator.clipboard.writeText(url);
       setCopied("link");
