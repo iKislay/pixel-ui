@@ -476,6 +476,9 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
           </aside>
 
           <main className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className="hidden rounded-2xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground max-lg:block">
+              The studio is made for a bigger screen. You can still look around and press Preview.
+            </p>
             <div className="flex h-10 shrink-0 items-center gap-3 px-3">
               <div className="flex items-center gap-0.5">
                 <Button size="icon" variant="ghost" aria-label="Undo (Ctrl Z)" disabled={!steps.back} onClick={undo}>
