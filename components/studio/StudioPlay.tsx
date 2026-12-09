@@ -56,6 +56,7 @@ export default function StudioPlay() {
       start={doc.start}
       size={size}
       onClose={embedded() ? () => window.parent.postMessage({ type: "studio:close" }, window.location.origin) : undefined}
+      remix={!embedded() && shared() ? `/studio${window.location.hash}` : undefined}
     />
   );
 }

@@ -15,7 +15,7 @@ import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
 import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
-import { pack } from "@/lib/design/share";
+import { pack, unpack } from "@/lib/design/share";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
   build,
@@ -118,7 +118,7 @@ const BATCH = 500;
 export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [opening] = useState(start);
   const [root, setRaw] = useState<Node>(opening.root);
-  const [offer, setOffer] = useState(opening.offer);
+  const [offer, setOffer] = useState<{ name: string; make: () => Node } | undefined>(opening.offer);
   // every edit lets a changed component copy update the rest
   const setRoot = (next: Node) => setRaw(syncComponents(root, next));
   const [selection, setSelection] = useState<Selection>(null);
@@ -182,6 +182,18 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     h.skip = true;
     setRaw(next);
   };
+
+  // a shared site opened for remixing loads like a template: straight onto a blank board, or offered over real work
+  useEffect(() => {
+    const code = window.location.hash.match(/^#site=([\w-]+)$/)?.[1];
+    if (!code) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    unpack(code).then(({ root: shared }) => {
+      if (isBlank(shared)) return;
+      if (isBlank(opening.root)) setRaw(shared);
+      else setOffer({ name: "the shared site", make: () => shared });
+    });
+  }, [opening.root]);
 
   useEffect(() => {
     const url = new URL(window.location.href);

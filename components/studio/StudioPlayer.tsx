@@ -119,7 +119,19 @@ function PlayChrome({ node, def, className, style, children }: ChromeProps) {
 }
 
 // a whole site played full screen at whatever size the window is
-export default function StudioPlayer({ root, start, size, onClose }: { root: Node; start?: string; size: Size; onClose?: () => void }) {
+export default function StudioPlayer({
+  root,
+  start,
+  size,
+  onClose,
+  remix,
+}: {
+  root: Node;
+  start?: string;
+  size: Size;
+  onClose?: () => void;
+  remix?: string;
+}) {
   const reduced = useReducedMotion();
   const pages = root.slots.pages ?? [];
   const first = pages.find((p) => p.id === start) ?? pages[0];
@@ -300,6 +312,14 @@ export default function StudioPlayer({ root, start, size, onClose }: { root: Nod
         <button type="button" aria-label="Next page" disabled={index >= pages.length - 1} onClick={() => step(1)} className={PILL_BUTTON}>
           <ChevronRight className="size-4" />
         </button>
+        {remix && (
+          <a
+            href={remix}
+            className="rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-background outline-none transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-brand/60"
+          >
+            Remix in Studio
+          </a>
+        )}
       </div>
     </div>
   );
