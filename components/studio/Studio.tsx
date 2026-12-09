@@ -48,6 +48,16 @@ function load(): Node {
   }
 }
 
+function flush(unsaved: { current: Node | null }) {
+  if (!unsaved.current) return;
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root: unsaved.current }));
+  } catch {
+    // storage can be blocked; the studio still works for this visit
+  }
+  unsaved.current = null;
+}
+
 const editable = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
@@ -118,12 +128,23 @@ export default function Studio({ pro: bought = false }: { pro?: boolean }) {
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
+  // saved once edits settle, so a drag is not written to storage every frame; leaving the page or the studio saves at once
+  const unsaved = useRef<Node | null>(null);
   useEffect(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root }));
-    } catch {
-      // storage can be blocked; the studio still works for this visit
-    }
+    unsaved.current = root;
+    const timer = setTimeout(() => flush(unsaved), 300);
+    return () => clearTimeout(timer);
+  }, [root]);
+  useEffect(() => {
+    const leave = () => flush(unsaved);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, []);
+
+  useEffect(() => {
     const h = history.current;
     if (h.last === root) return;
     if (h.skip) h.skip = false;
