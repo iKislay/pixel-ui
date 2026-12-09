@@ -147,3 +147,24 @@ export function retryAfter(ip: string, now = Date.now()) {
   const entry = failures.get(ip);
   return entry ? Math.max(1, Math.ceil((entry.until - now) / 1000)) : 1;
 }
+
+const emailId = (email: string) => digest(`email:${email.trim().toLowerCase()}`);
+
+// a buyer whose google email differs from the one they paid with links their key once; each key belongs to one account
+export async function linkLicense(email: string, key: string): Promise<"linked" | "invalid" | "taken"> {
+  if (!(await isLicensed(key))) return "invalid";
+  const owner = await emailId(email);
+  const claimed = `prokey:${await digest(key)}`;
+  await redis("SET", claimed, owner, "NX");
+  if ((await redis<string | null>("GET", claimed)) !== owner) return "taken";
+  await redis("SET", `prolink:${owner}`, key);
+  return "linked";
+}
+
+// the purchase email first, then a linked key, checked again each time so a revoked key stops working
+export async function hasProAccount(email: string) {
+  if (await hasPro(email)) return true;
+  if (!hasRedis()) return false;
+  const key = await redis<string | null>("GET", `prolink:${await emailId(email)}`);
+  return !!key && (await isLicensed(key));
+}

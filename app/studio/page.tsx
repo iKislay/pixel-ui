@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import StudioLoader from "@/components/studio/StudioLoader";
 import type { ProCheck } from "@/components/studio/Studio";
 import { auth } from "@/lib/auth";
-import { hasPro } from "@/lib/pro";
+import { hasProAccount } from "@/lib/pro";
 import { SITE_KEYWORDS } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ async function signedInPro(): Promise<ProCheck> {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session?.user.emailVerified) return "no";
-    return (await hasPro(session.user.email)) ? "yes" : "no";
+    return (await hasProAccount(session.user.email)) ? "yes" : "no";
   } catch (error) {
     console.error("pro check failed", error);
     return "unknown";
