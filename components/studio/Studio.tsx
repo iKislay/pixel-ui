@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Download, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
+import { Check, Code2, Download, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
@@ -701,19 +701,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                       },
                     },
                     { label: "Open a file", icon: <Upload className="size-3.5" />, onSelect: () => fileInput.current?.click() },
-                    "separator",
-                    {
-                      label: "Clear this site",
-                      icon: <Trash2 className="size-3.5" />,
-                      destructive: true,
-                      disabled: isBlank(root),
-                      onSelect: () => {
-                        setRoot(emptyDoc().root);
-                        setSelection(null);
-                        setPicking(true);
-                        setNotice("Cleared. Undo brings it back.");
-                      },
-                    },
                   ]}
                 />
                 <LinkLicense open={linking} onOpenChange={setLinking} />
