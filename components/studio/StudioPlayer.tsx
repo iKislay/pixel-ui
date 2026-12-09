@@ -41,7 +41,7 @@ const enter = ({ transition: t }: Move) =>
     ? { ...OFF[t], opacity: 1, scale: 1 }
     : { opacity: 0, x: 0, y: 0, scale: t === "zoom-in" ? 0.6 : t === "zoom-out" ? 1.4 : t === "fly-through" ? 0.9 : 1 };
 
-// a page with another on top of it stays mounted underneath, so going back finds it as it was
+// a page with another on top of it stays mounted underneath, so going back finds it as it was; content-visibility pauses its scenes
 const covered = (m: Move) => {
   const t = m.transition;
   const out =
@@ -52,13 +52,13 @@ const covered = (m: Move) => {
         : t.startsWith("slide")
           ? { opacity: 1 }
           : { opacity: 0, scale: t === "zoom-in" || t === "fly-through" ? 1.4 : t === "zoom-out" ? 0.6 : 1 };
-  return { ...out, zIndex: 0, transition: timing(m), transitionEnd: { visibility: "hidden" } };
+  return { ...out, zIndex: 0, transition: timing(m), transitionEnd: { visibility: "hidden", contentVisibility: "hidden" } };
 };
 
 // variants take the move as `custom`, so the page leaving animates with the move that replaced it
 export const SCREEN = {
   enter,
-  center: (m: Move) => ({ opacity: 1, x: 0, y: 0, scale: 1, zIndex: 1, visibility: "visible", transition: timing(m) }),
+  center: (m: Move) => ({ opacity: 1, x: 0, y: 0, scale: 1, zIndex: 1, visibility: "visible", contentVisibility: "visible", transition: timing(m) }),
   exit: (m: Move) => (m.back ? { ...enter(m), zIndex: 2, pointerEvents: "none", transition: timing(m) } : covered(m)),
   covered,
 };
