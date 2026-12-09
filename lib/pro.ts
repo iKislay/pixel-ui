@@ -10,6 +10,13 @@ export const PRO_SALE_DISCOUNT_ID = "9f95dea9-380f-418e-ae18-fd857fdd71b0";
 export const onSale = () => Date.now() < SALE_ENDS;
 export const proPrice = () => (onSale() ? PRO_SALE_PRICE : PRO_PRICE);
 
+// affiliate links set this cookie; checkout copies it onto the polar order as metadata.ref
+export const REF_COOKIE = "pixelui_ref";
+export const cleanRef = (value?: string | null) => {
+  const ref = value?.trim().toLowerCase();
+  return ref && /^[a-z0-9_-]{1,32}$/.test(ref) ? ref : null;
+};
+
 export const PRO_REGISTRY = "@pixel-ui-pro";
 
 export const PRO_KEY_ENV = "PIXEL_UI_PRO_KEY";

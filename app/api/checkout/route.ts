@@ -1,7 +1,9 @@
-import { POLAR_API, PRO_PRODUCT_ID, PRO_SALE_DISCOUNT_ID, onSale } from "@/lib/pro";
+import { cookies } from "next/headers";
+import { POLAR_API, PRO_PRODUCT_ID, PRO_SALE_DISCOUNT_ID, REF_COOKIE, cleanRef, onSale } from "@/lib/pro";
 
 export async function POST(request: Request) {
   const pricing = new URL("/pricing", request.url);
+  const ref = cleanRef((await cookies()).get(REF_COOKIE)?.value);
 
   try {
     const res = await fetch(`${POLAR_API}/v1/checkouts/`, {
@@ -13,6 +15,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         products: [PRO_PRODUCT_ID],
         ...(onSale() && { discount_id: PRO_SALE_DISCOUNT_ID }),
+        ...(ref && { metadata: { ref } }),
         success_url: `${pricing}?checkout=success`,
       }),
       cache: "no-store",
