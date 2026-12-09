@@ -18,7 +18,8 @@ async function signedInPro(request: Headers): Promise<ProCheck> {
   // a rejected promise would take the whole studio down, so every failure becomes an answer
   try {
     const session = await auth.api.getSession({ headers: request });
-    if (!session?.user.emailVerified) return "no";
+    if (!session) return "out";
+    if (!session.user.emailVerified) return "no";
     return (await hasProAccount(session.user.email)) ? "yes" : "no";
   } catch (error) {
     console.error("pro check failed", error);

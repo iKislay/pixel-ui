@@ -3,23 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Download, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Undo2, Upload, X } from "lucide-react";
+import { Check, FileArchive, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, Share2, Sparkles, Smartphone, Tablet, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import LinkLicense from "@/components/studio/LinkLicense";
+import ShareGate, { type Gate } from "@/components/studio/ShareGate";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
-import { exportCode, proParts } from "@/lib/design/export";
+import { exportCode } from "@/lib/design/export";
+import { aiPrompt } from "@/lib/design/prompt";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { shareLink, sharedSite } from "@/lib/design/share";
 import { mergeCloud, parseSites, setAside, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
+import { zip } from "@/lib/zip";
 import {
   build,
   clone,
@@ -132,7 +135,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [size, setSize] = useState<Size>("desktop");
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
-  const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const [copied, setCopied] = useState<"link" | "prompt" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [steps, setSteps] = useState({ back: 0, forward: 0 });
   // copied parts live for this visit only
@@ -297,10 +300,10 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     setOffer(undefined);
   };
 
-  const download = () => {
+  const save = (blob: Blob, name: string) => {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: VERSION, root })], { type: "application/json" }));
-    a.download = `${siteName(root).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -322,7 +325,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const share = async () => {
     const { url, short } = await shareLink(root, window.location.origin);
     // chat apps and mail clients can cut links much past this
-    if (!short && url.length > 8000) setNotice("This link is long and some apps may cut it. Download as a file to send it whole.");
+    if (!short && url.length > 8000) setNotice("This link is long and some apps may cut it.");
     try {
       await navigator.clipboard.writeText(url);
       setCopied("link");
@@ -331,50 +334,42 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     }
   };
 
-  // anyone can design with pro parts and share them, but only buyers copy their code
-  const pro = proParts(root).map((kind) => (kind === "sound" ? "sounds" : (definition(kind)?.name ?? kind)));
-
-  const copyCode = async (bought = false) => {
-    const code = exportCode(root, bought);
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied("code");
-    } catch {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
-      a.download = "site.tsx";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-  };
-
-  // only the copy code item waits on the pro check, so the studio never does
+  // only the export items wait on the pro check, so the studio never does
   const router = useRouter();
   const [bought, setBought] = useState<ProCheck | null>(null);
   useEffect(() => {
     check.then(setBought);
   }, [check]);
 
+  // anyone can design and share a link; the code leaves the studio only for pro buyers
+  const [gate, setGate] = useState<Gate>(null);
+  const unlocked = () => {
+    if (bought === "out") setGate("sign-in");
+    else if (bought === "no") setGate("pro");
+    else if (bought !== "yes") setNotice(bought ? "Could not check Pro. Try again in a moment." : "Checking Pro. Try again in a moment.");
+    if (bought === "unknown") router.refresh();
+    return bought === "yes";
+  };
+
+  const downloadZip = () => {
+    if (!unlocked()) return;
+    const code = exportCode(root, true) ?? "";
+    const files = { "site.tsx": code, "PROMPT.md": aiPrompt(root, code), "site.json": JSON.stringify({ version: VERSION, root }) };
+    save(zip(files), `${siteName(root).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.zip`);
+  };
+
+  const copyPrompt = async () => {
+    if (!unlocked()) return;
+    const prompt = aiPrompt(root, exportCode(root, true) ?? "");
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied("prompt");
+    } catch {
+      save(new Blob([prompt], { type: "text/markdown" }), "PROMPT.md");
+    }
+  };
+
   const [linking, setLinking] = useState(false);
-  const codeItem = !pro.length
-    ? { label: "Copy code", icon: <Code2 className="size-3.5" />, onSelect: () => copyCode() }
-    : bought === "yes"
-      ? { label: "Copy code", icon: <Code2 className="size-3.5" />, onSelect: () => copyCode(true) }
-      : bought === "unknown"
-        ? { label: "Could not check Pro: try again", icon: <RotateCw className="size-3.5" />, onSelect: () => router.refresh() }
-        : {
-            label: (
-              <span className="flex flex-col">
-                Copy code
-                <span className="text-xs text-muted-foreground">
-                  {bought ? `${pro.join(", ")} need Pro` : "Checking Pro"}
-                </span>
-              </span>
-            ),
-            icon: <Code2 className="size-3.5" />,
-            disabled: true,
-          };
 
   const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
   const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
@@ -719,18 +714,19 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   trigger={
                     <Button size="sm" variant="ghost" aria-live="polite">
                       {copied ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
-                      {copied === "link" ? "Link copied" : copied === "code" ? "Code copied" : "Share"}
+                      {copied === "link" ? "Link copied" : copied === "prompt" ? "Prompt copied" : "Share"}
                     </Button>
                   }
                   items={[
+                    { label: "Download zip", icon: <FileArchive className="size-3.5" />, onSelect: downloadZip },
+                    { label: "Copy AI prompt", icon: <Sparkles className="size-3.5" />, onSelect: copyPrompt },
                     { label: "Copy link", icon: <Link2 className="size-3.5" />, onSelect: share },
-                    codeItem,
-                    ...(pro.length && bought === "no"
+                    ...(bought === "no"
                       ? [{ label: "Link your license key", icon: <KeyRound className="size-3.5" />, onSelect: () => setLinking(true) }]
                       : []),
-                    { label: "Download as a file", icon: <Download className="size-3.5" />, onSelect: download },
                   ]}
                 />
+                <ShareGate gate={gate} onClose={() => setGate(null)} />
                 <Button size="sm" onClick={() => setPreviewing(true)}>
                   <Play className="size-3.5 fill-current" />
                   Preview
@@ -834,5 +830,5 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   );
 }
 
-export type ProCheck = "yes" | "no" | "unknown";
+export type ProCheck = "yes" | "no" | "out" | "unknown";
 
