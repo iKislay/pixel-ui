@@ -18,7 +18,7 @@ import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { shareLink, sharedSite } from "@/lib/design/share";
-import { mergeCloud, parseSites, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
+import { mergeCloud, parseSites, setAside, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
   build,
@@ -280,7 +280,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
 
   // another site starts its own history, so undo never carries one site into the next
   const switchTo = (next: Node, rest: Site[] = sites) => {
-    const list = isBlank(root) ? rest : shelve(rest, root);
+    const list = isBlank(root) ? rest : shelve(rest, setAside(root, next));
     if (cloud !== "off" && list !== rest) pushSite(list[0]);
     setSites(list);
     try {

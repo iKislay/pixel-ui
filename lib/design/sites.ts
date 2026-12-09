@@ -1,5 +1,5 @@
 import { parseDoc, VERSION } from "@/lib/design/doc";
-import type { Node } from "@/lib/design/node";
+import { uid, type Node } from "@/lib/design/node";
 
 // the sites set aside on this device; the open one lives in STORE
 export const SITES = "pixel-ui:studio:sites";
@@ -29,6 +29,10 @@ export const shelve = (sites: Site[], root: Node, now = Date.now()): Site[] => [
   { root, saved: now },
   ...sites.filter((s) => s.root.id !== root.id),
 ];
+
+// opening another version of the open site keeps this one as a copy, so neither overwrites the other
+export const setAside = (root: Node, next: Node): Node =>
+  next.id === root.id ? { ...root, id: uid(), props: { ...root.props, name: `${siteName(root)} copy` } } : root;
 
 // sites from the account join the list when they are new here or newer than the copy here; the open one is left to the caller
 export function mergeCloud(local: Site[], cloud: Site[], openId: string): Site[] {

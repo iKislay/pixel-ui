@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createNode } from "@/lib/design/node";
-import { mergeCloud, parseSites, shelve, siteName } from "@/lib/design/sites";
+import { mergeCloud, parseSites, setAside, shelve, siteName } from "@/lib/design/sites";
 
 const site = (name: string) =>
   createNode("template", { props: { name }, slots: { pages: [createNode("page", { props: { name: "Home", path: "/" } })] } });
@@ -22,6 +22,15 @@ describe("sites on this device", () => {
     const b = site("B");
     const list = shelve(shelve(shelve([], a, 1), b, 2), { ...a, props: { name: "A2" } }, 3);
     expect(list.map((s) => siteName(s.root))).toEqual(["A2", "B"]);
+  });
+
+  it("sets the open site aside as a copy when another version of it opens", () => {
+    const a = site("Shop");
+    const other = site("Blog");
+    expect(setAside(a, other)).toBe(a);
+    const kept = setAside(a, { ...a, props: { name: "Shop newer" } });
+    expect(kept.id).not.toBe(a.id);
+    expect(siteName(kept)).toBe("Shop copy");
   });
 
   it("takes account sites that are new or newer, never the open one", () => {
