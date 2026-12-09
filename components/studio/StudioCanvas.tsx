@@ -162,14 +162,15 @@ function dragFree(b: Board, node: Node, e: PointerEvent, threshold = 0) {
   let moving = threshold === 0;
   if (moving) document.body.style.cursor = "grabbing";
 
-  const move = (m: globalThis.PointerEvent) => {
+  let raf = 0;
+  let latest: globalThis.PointerEvent | null = null;
+  const apply = () => {
+    raf = 0;
+    const m = latest;
+    latest = null;
+    if (!m) return;
     const dx = m.clientX - start.x;
     const dy = m.clientY - start.y;
-    if (!moving) {
-      if (Math.hypot(dx, dy) < threshold) return;
-      moving = true;
-      document.body.style.cursor = "grabbing";
-    }
     const raw = { x: own.left + dx, y: own.top + dy, w: own.width, h: own.height };
     const at = m.ctrlKey || m.metaKey ? { ...raw, guides: [] } : snap(raw, frame, others, 6);
     b.setGuides(at.guides);
@@ -178,7 +179,19 @@ function dragFree(b: Board, node: Node, e: PointerEvent, threshold = 0) {
       y: clamp01((at.y + own.height / 2 - frame.y) / frame.h),
     });
   };
+  // one write per frame: each write re-renders the board and syncs components
+  const move = (m: globalThis.PointerEvent) => {
+    if (!moving) {
+      if (Math.hypot(m.clientX - start.x, m.clientY - start.y) < threshold) return;
+      moving = true;
+      document.body.style.cursor = "grabbing";
+    }
+    latest = m;
+    raf ||= requestAnimationFrame(apply);
+  };
   const up = (u: globalThis.PointerEvent) => {
+    cancelAnimationFrame(raf);
+    apply();
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     document.body.style.removeProperty("cursor");
