@@ -1,12 +1,11 @@
 "use client";
 
-import { Suspense, use, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Smartphone, Tablet, Undo2, Upload } from "lucide-react";
+import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { Tooltip } from "@/components/ui/tooltip";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
@@ -129,7 +128,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [size, setSize] = useState<Size>("desktop");
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
-  const [clearing, setClearing] = useState(false);
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const [steps, setSteps] = useState({ back: 0, forward: 0 });
   // copied parts live for this visit only
@@ -296,11 +294,31 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     }
   };
 
+  // only the copy code item waits on the pro check, so the studio never does
+  const router = useRouter();
+  const [bought, setBought] = useState<ProCheck | null>(null);
   useEffect(() => {
-    if (!clearing) return;
-    const timer = setTimeout(() => setClearing(false), 3000);
-    return () => clearTimeout(timer);
-  }, [clearing]);
+    check.then(setBought);
+  }, [check]);
+
+  const codeItem = !pro.length
+    ? { label: "Copy code", icon: <Code2 className="size-3.5" />, onSelect: () => copyCode() }
+    : bought === "yes"
+      ? { label: "Copy code", icon: <Code2 className="size-3.5" />, onSelect: () => copyCode(true) }
+      : bought === "unknown"
+        ? { label: "Could not check Pro: try again", icon: <RotateCw className="size-3.5" />, onSelect: () => router.refresh() }
+        : {
+            label: (
+              <span className="flex flex-col">
+                Copy code
+                <span className="text-xs text-muted-foreground">
+                  {bought ? `${pro.join(", ")} need Pro` : "Checking Pro"}
+                </span>
+              </span>
+            ),
+            icon: <Code2 className="size-3.5" />,
+            disabled: true,
+          };
 
   const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
   const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
@@ -559,17 +577,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   <Redo2 className="size-4" />
                 </Button>
               </div>
-              {notice ? (
-                <span role="status" className="text-xs text-destructive">
-                  {notice}
-                </span>
-              ) : stored ? (
-                <span className="text-xs text-muted-foreground max-xl:hidden">Saved on this device</span>
-              ) : (
-                <span role="status" className="text-xs text-destructive">
-                  Not saved: this browser blocks storage
-                </span>
-              )}
               <div role="group" aria-label="Screen size" className="flex items-center gap-0.5 rounded-full bg-muted/60 p-0.5">
                 {(
                   [
@@ -593,16 +600,19 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
               <div className="mx-auto w-56" title="Switch with Shift P">
                 <Segmented label="Mode" options={["design", "prototype"]} value={mode} onChange={(v) => setMode(v as Mode)} />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
                 <DropdownMenu
                   align="end"
                   trigger={
-                    <Button size="sm" variant="ghost">
+                    <Button size="sm" variant="ghost" aria-label={`Site: ${siteName(root)}${stored ? "" : ", not saved"}`}>
                       <FolderOpen className="size-3.5" />
                       <span className="max-w-32 truncate">{siteName(root)}</span>
+                      {!stored && <span className="size-1.5 rounded-full bg-destructive" />}
                     </Button>
                   }
                   items={[
+                    { label: stored ? "Saved on this device" : "Not saved: this browser blocks storage", disabled: true },
+                    "separator",
                     ...sites.map((s, i) => ({
                       label: (
                         <span className="flex gap-2">
@@ -615,8 +625,19 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     })),
                     ...(sites.length ? ["separator" as const] : []),
                     { label: "New site", icon: <Plus className="size-3.5" />, disabled: isBlank(root), onSelect: () => switchTo(emptyDoc().root) },
-                    { label: "Download as a file", icon: <Download className="size-3.5" />, onSelect: download },
                     { label: "Open a file", icon: <Upload className="size-3.5" />, onSelect: () => fileInput.current?.click() },
+                    "separator",
+                    {
+                      label: "Clear this site",
+                      icon: <Trash2 className="size-3.5" />,
+                      destructive: true,
+                      disabled: isBlank(root),
+                      onSelect: () => {
+                        setRoot(emptyDoc().root);
+                        setSelection(null);
+                        setNotice("Cleared. Undo brings it back.");
+                      },
+                    },
                   ]}
                 />
                 <input
@@ -629,31 +650,20 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     e.target.value = "";
                   }}
                 />
-                {!isBlank(root) && (
-                  <Button
-                    size="sm"
-                    variant={clearing ? "destructive" : "ghost"}
-                    onClick={() => {
-                      if (!clearing) return setClearing(true);
-                      setRoot(emptyDoc().root);
-                      setSelection(null);
-                      setClearing(false);
-                    }}
-                  >
-                    {clearing ? "Click again to clear" : "Clear"}
-                  </Button>
-                )}
-                {pro.length ? (
-                  <Suspense fallback={<LockedCode parts={pro} />}>
-                    <ProCopyCode check={check} parts={pro} copied={copied === "code"} onCopy={() => copyCode(true)} />
-                  </Suspense>
-                ) : (
-                  <CopyCodeButton copied={copied === "code"} onCopy={() => copyCode()} />
-                )}
-                <Button size="sm" variant="ghost" onClick={share} aria-live="polite">
-                  {copied === "link" ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
-                  {copied === "link" ? "Link copied" : "Share"}
-                </Button>
+                <DropdownMenu
+                  align="end"
+                  trigger={
+                    <Button size="sm" variant="ghost" aria-live="polite">
+                      {copied ? <Check className="size-3.5" /> : <Share2 className="size-3.5" />}
+                      {copied === "link" ? "Link copied" : copied === "code" ? "Code copied" : "Share"}
+                    </Button>
+                  }
+                  items={[
+                    { label: "Copy link", icon: <Link2 className="size-3.5" />, onSelect: share },
+                    codeItem,
+                    { label: "Download as a file", icon: <Download className="size-3.5" />, onSelect: download },
+                  ]}
+                />
                 <Button size="sm" onClick={() => setPreviewing(true)}>
                   <Play className="size-3.5 fill-current" />
                   Preview
@@ -666,6 +676,14 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
               className="relative min-h-0 flex-1 overflow-hidden rounded-[45px] bg-card max-lg:min-h-[70svh]"
             >
               <StudioCanvas root={root} selection={selection} mode={mode} drag={drag} size={size} actions={actions} />
+              {notice && (
+                <p
+                  role="status"
+                  className="absolute bottom-4 left-1/2 z-30 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-popover/95 px-4 py-2 text-[13px] font-medium shadow-xl backdrop-blur"
+                >
+                  {notice}
+                </p>
+              )}
               {offer && (
                 <div
                   role="group"
@@ -739,37 +757,3 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
 
 export type ProCheck = "yes" | "no" | "unknown";
 
-function CopyCodeButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
-  return (
-    <Button size="sm" variant="ghost" onClick={onCopy} aria-live="polite">
-      {copied ? <Check className="size-3.5" /> : <Code2 className="size-3.5" />}
-      {copied ? "Code copied" : "Copy code"}
-    </Button>
-  );
-}
-
-function LockedCode({ parts }: { parts: string[] }) {
-  return (
-    <Tooltip side="bottom" content={`Copying ${parts.join(", ")} needs Pro. Remove them, or sign in with the Google account you bought Pro with.`}>
-      <Button size="sm" variant="ghost" aria-disabled className="cursor-not-allowed opacity-45">
-        <Code2 className="size-3.5" />
-        Copy code
-      </Button>
-    </Tooltip>
-  );
-}
-
-function ProCopyCode({ check, parts, copied, onCopy }: { check: Promise<ProCheck>; parts: string[]; copied: boolean; onCopy: () => void }) {
-  const answer = use(check);
-  const router = useRouter();
-  if (answer === "yes") return <CopyCodeButton copied={copied} onCopy={onCopy} />;
-  if (answer === "no") return <LockedCode parts={parts} />;
-  return (
-    <Tooltip side="bottom" content="We could not reach the store to check your Pro. Try again.">
-      <Button size="sm" variant="ghost" onClick={() => router.refresh()}>
-        <RotateCw className="size-3.5" />
-        Check Pro again
-      </Button>
-    </Tooltip>
-  );
-}
