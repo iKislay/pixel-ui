@@ -86,6 +86,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       `${PRO_MERCHANT_NAME}: payment processing, invoicing and license keys for ${SITE_NAME} Pro.`,
       "Databuddy: privacy-focused, aggregated website analytics.",
       "Google: signs you in when you choose Continue with Google, and shares your name, email address and profile photo with us.",
+      "Neon: hosts our database, which holds accounts, sign in sessions, linked license keys and saved and shared studio sites.",
+      "Upstash: holds short-lived counters that limit repeated requests, and a cache of Pro checks, stored under one-way hashes rather than as emails or keys.",
       "GitHub: hosts the open-source repository and the private Pro repository, serves the registry files, and provides the public star count shown on the site.",
       "Our hosting provider: serves the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
     ],
@@ -105,7 +107,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "How long we keep it",
     body: [
-      "Invoice, sponsorship and Pro purchase records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Aggregated analytics holds no personal data and is retained indefinitely.",
+      "Invoice, sponsorship and Pro purchase records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Your account, your saved studio sites and any linked license key are kept until you ask us to delete them. A sign in session ends when you sign out, or after 7 days without a visit. Shared studio links expire a year after they are made. Aggregated analytics holds no personal data and is retained indefinitely.",
     ],
   },
   {
@@ -118,7 +120,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Security",
     body: [
-      "The site is served over HTTPS. License keys are checked over HTTPS and never written to our logs. Payment data is handled entirely by our payment processors on PCI compliant infrastructure. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.",
+      "The site is served over HTTPS. License keys are checked over HTTPS and never written to our logs or our database: a linked key is stored only as Polar's id for it. The sign in tokens Google gives us are encrypted before they are stored. Payment data is handled entirely by our payment processors on PCI compliant infrastructure. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.",
     ],
   },
   {
@@ -130,8 +132,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Signing in",
     body: [
-      "If you sign in with Google, Google shares your name, email address and profile photo with us. We do not store them on our servers: they live in an encrypted cookie in your browser, used to show who is signed in and to recognise a Pro purchase. Signing out deletes that cookie. We never see your Google password.",
-      `If we later add anything that stores account data on our side, such as saved studio work, that will introduce new categories of data.`,
+      "If you sign in with Google, Google shares your name, email address and profile photo with us, and we keep them in our database as your account. We use them to show who is signed in, to recognise a Pro purchase made with that email, and to keep your studio sites in your account. We never see your Google password.",
+      "If you link a license key to your account, we keep Polar's id for that key, not the key itself, so a key can serve one account. Each sign in creates a session, stored in our database with the IP address and browser it came from, so it can be ended early. Signing out ends it.",
       "We will update this policy, and the date on it, before we start collecting anything new, and we will describe what is collected and why. We will not quietly apply this version of the policy to data it never covered.",
     ],
   },
