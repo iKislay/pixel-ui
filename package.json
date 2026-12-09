@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/pro.mjs && shadcn build && next build",
+    "build": "node scripts/pro.mjs && node scripts/migrate.mjs && shadcn build && next build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
     "registry:build": "shadcn build",
     "og:skyline": "node scripts/og-skyline.mjs",
     "start": "next start",
@@ -15,6 +17,7 @@
   },
   "dependencies": {
     "@databuddy/sdk": "^2.4.20",
+    "@neondatabase/serverless": "^1.2.2",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-slot": "^1.2.5",
     "@squircle-js/react": "^1.3.0",
@@ -23,6 +26,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "distortion-waves": "^0.1.0",
+    "drizzle-orm": "^0.45.4",
     "figma-squircle": "^1.1.0",
     "flubber": "^0.4.2",
     "lucide-react": "^1.20.0",
@@ -41,6 +45,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.0",
+    "@electric-sql/pglite": "^0.6.3",
     "@storybook/addon-a11y": "^10.6.5",
     "@storybook/addon-docs": "^10.6.5",
     "@storybook/addon-mcp": "^10.6.5",
@@ -54,6 +59,7 @@
     "@types/three": "^0.178.1",
     "@vitest/browser-playwright": "^4",
     "@vitest/coverage-v8": "^4",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "eslint-plugin-storybook": "^10.6.5",
