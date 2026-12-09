@@ -213,7 +213,7 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("headline", "Headline", "Draw outside the frame"),
       hidden(textStyle("headlineStyle", "Headline style", "display")),
-      text("tagline", "Tagline", "Every flat page hides a little depth. The pill knows where."),
+      text("tagline", "Tagline", "Every flat page hides a little depth. Scroll to find it."),
       hidden(textStyle("taglineStyle", "Tagline style", "sans")),
     ],
     events: ["exit"],

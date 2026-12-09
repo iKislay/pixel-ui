@@ -359,7 +359,7 @@ function ComicGlitchControls() {
 }
 
 export const DIMENSION_HEADLINE = "Draw outside the frame";
-export const DIMENSION_TAGLINE = "Every flat page hides a little depth. The pill knows where.";
+export const DIMENSION_TAGLINE = "Every flat page hides a little depth. Scroll to find it.";
 
 function DimensionHeroControls() {
   const [headline, setHeadline] = usePreviewControl("headline", DIMENSION_HEADLINE);
