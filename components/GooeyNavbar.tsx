@@ -45,7 +45,7 @@ function ProductsPanel({
       transition={reduceMotion ? { duration: 0.15 } : morphSpring}
       style={{ transformOrigin: "top center" }}
       id="products-panel"
-      className="pointer-events-auto absolute inset-x-0 top-full hidden pt-2.5 md:block"
+      className="pointer-events-auto absolute left-1/2 top-full hidden w-full max-w-[760px] -translate-x-1/2 pt-2.5 md:block"
     >
       <div className="rounded-[30px] border border-black/[0.08] bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,0.04),0_24px_64px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_2px_4px_rgba(0,0,0,0.35),0_24px_64px_rgba(0,0,0,0.6)]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A1A0AB] dark:text-[#6E6D78]">
@@ -84,19 +84,11 @@ const INSET = 12;
 
 export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
   const [menuFrame, setMenuFrame] = useState({ top: 0, right: 0, width: 0 });
   const navRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -142,7 +134,6 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   };
 
   const spring = { type: "spring", stiffness: 300, damping: 30 } as const;
-  const animateLayout = !reduceMotion;
 
   const collapsed = reduceMotion
     ? { opacity: 0 }
@@ -171,22 +162,18 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-2 z-50 flex justify-center px-5 sm:px-6 md:top-2">
-      <motion.nav
+    <div className="pointer-events-none fixed inset-x-0 top-2 z-50 flex justify-center px-5 sm:px-6 md:top-0 md:px-2">
+      <nav
         ref={navRef}
-        layout={animateLayout}
-        transition={spring}
-        style={{ borderRadius: 9999 }}
+        // same squircle curve and side inset as the hero card, on the bottom corners only
+        style={{ cornerShape: "squircle" } as React.CSSProperties}
         onMouseLeave={() => setProductsOpen(false)}
         className={cn(
           // equal 1fr side columns squeezed the links and wrapped the brand once the nav grew to four links
-          "relative z-10 flex w-full max-w-5xl items-center justify-between md:grid md:grid-cols-[auto_1fr_auto] md:gap-3 md:liquid-glass",
-          !scrolled && "md:w-auto",
+          "relative z-10 flex w-full items-center justify-between md:grid md:grid-cols-[auto_1fr_auto] md:gap-3 md:rounded-b-[45px] md:border-t-0 md:px-3 md:py-1 md:liquid-glass",
         )}
       >
         <motion.div
-          layout={animateLayout}
-          transition={spring}
           className="pointer-events-auto flex items-center"
         >
           <Link
@@ -246,8 +233,6 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </motion.div>
 
         <motion.div
-          layout={animateLayout}
-          transition={spring}
           className={cn(
             "mx-3 min-w-0 flex-1 transition-opacity duration-150 md:mx-0 md:w-60 md:justify-self-center",
             menuOpen && "opacity-0 [&_button]:pointer-events-none",
@@ -260,8 +245,6 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </motion.div>
 
         <motion.div
-          layout={animateLayout}
-          transition={spring}
           className="pointer-events-auto hidden items-center gap-2 justify-self-end md:flex md:pr-1"
         >
           <NavbarActions stars={stars} inNavbar variant="default" />
@@ -274,8 +257,6 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         </AnimatePresence>
 
         <motion.button
-          layout={animateLayout}
-          transition={spring}
           type="button"
           onClick={toggleMenu}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -302,7 +283,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
             ))}
           </span>
         </motion.button>
-      </motion.nav>
+      </nav>
 
       <AnimatePresence>
         {menuOpen && (
@@ -355,7 +336,7 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
                   <Link
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className={cn(
+          className={cn(
                       "block py-1 text-[28px] font-semibold tracking-[-0.02em] transition-colors duration-150 ease-out",
                       pathname === link.href
                         ? "text-foreground"
