@@ -493,7 +493,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   </button>
                 ))}
               </div>
-              <div className="mx-auto w-56">
+              <div className="mx-auto w-56" title="Switch with Shift P">
                 <Segmented label="Mode" options={["design", "prototype"]} value={mode} onChange={(v) => setMode(v as Mode)} />
               </div>
               <div className="flex items-center gap-2">
