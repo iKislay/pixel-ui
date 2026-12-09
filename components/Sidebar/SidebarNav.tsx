@@ -14,6 +14,7 @@ import {
 } from "@/lib/components";
 import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
+import { illustrations } from "@/lib/illustrations";
 import { sectionFor } from "@/lib/sections";
 import Tag from "@/components/Tag";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ const componentGroups = groupItems(components.filter((c) => c.href.startsWith("/
 const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
   blocks: groupItems(blocks),
   primitives: groupItems(allPrimitives),
+  illustrations: groupItems(illustrations),
   backgrounds: groupItems(backgrounds),
   charts: groupItems(charts),
 };

@@ -1,6 +1,7 @@
 import { TEXT_STYLES } from "@/components/ui/text";
 import { components } from "@/lib/components";
 import { backgrounds } from "@/lib/backgrounds";
+import { illustrations } from "@/lib/illustrations";
 import { primitives } from "@/lib/primitives";
 import { charts } from "@/lib/charts";
 import { ICON_NAMES } from "@/lib/design/icons";
@@ -96,7 +97,7 @@ export const FAMILIES: Record<string, string> = {
 };
 export const TEXT_EFFECTS = ["none", "glitch"];
 
-const docs = (href: string) => [...components, ...primitives, ...backgrounds].find((c) => c.href === href);
+const docs = (href: string) => [...components, ...primitives, ...illustrations, ...backgrounds].find((c) => c.href === href);
 const docProp = (href: string, name: string) => docs(href)?.props?.find((p) => p.name === name);
 const unquote = (s?: string) => s?.replace(/^"|"$/g, "");
 
@@ -425,7 +426,7 @@ export const DEFINITIONS: Definition[] = [
     ],
   }),
   def({ ...primitive("separator", "display", "Display"), props: [text("label", "Label", "")] }),
-  def({ ...primitive("mail-sent", "", "Illustrations"), level: "illustration", family: undefined }),
+  def({ ...primitive("mail-sent", "", "Illustrations"), ...about("/illustrations/mail-sent"), level: "illustration", family: undefined }),
 
   def({
     ...primitive("tooltip", "overlay", "Overlays"),

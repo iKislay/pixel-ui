@@ -31,6 +31,14 @@ export const SECTIONS: Section[] = [
     preview: "dimension-hero",
   },
   {
+    id: "illustrations",
+    label: "Illustrations",
+    href: "/illustrations",
+    group: "build",
+    live: true,
+    description: "Small animated pictures for the moments between screens, like an email that just went out.",
+  },
+  {
     id: "backgrounds",
     label: "Backgrounds",
     href: "/backgrounds",

@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
         : "./lib/pro-fallback/sound.ts",
     },
   },
-  // backgrounds, blocks and primitives moved out of components into sections of their own
+  // backgrounds and illustrations moved into sections of their own
   async redirects() {
     return [
       ...["ascii-jellyfish", "ascii-butterflies"].map((slug) => ({
@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
         destination: `/backgrounds/${slug}`,
         permanent: true,
       })),
+      { source: "/primitives/mail-sent", destination: "/illustrations/mail-sent", permanent: true },
       { source: "/components", destination: "/blocks", permanent: true },
       ...["dimension-hero", "gallery-corridor", "poster-sphere"].map((slug) => ({
         source: `/components/${slug}`,

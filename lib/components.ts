@@ -3,6 +3,7 @@ import { MotionIcon } from "@/components/Description/icons";
 import { PRO_REGISTRY } from "@/lib/pro";
 import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
+import { illustrations } from "@/lib/illustrations";
 import { primitives } from "@/lib/primitives";
 
 export type Dependency = {
@@ -1520,8 +1521,8 @@ export const gallerySections: ComponentSection[] = [
   })),
 ].filter((section) => section.items.length > 0);
 
-// every page that renders in the docs shell: components, primitives, backgrounds and charts
-export const docsItems = [...components, ...primitives, ...backgrounds, ...charts];
+// every page that renders in the docs shell: components, primitives, illustrations, backgrounds and charts
+export const docsItems = [...components, ...primitives, ...illustrations, ...backgrounds, ...charts];
 
 export function activeComponent(pathname: string): ComponentItem | undefined {
   return docsItems.find((c) => c.href === pathname);

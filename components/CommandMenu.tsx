@@ -20,6 +20,7 @@ import {
 } from "@/lib/components";
 import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
+import { illustrations } from "@/lib/illustrations";
 import { primitives } from "@/lib/primitives";
 import { useOpenSound } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -60,8 +61,8 @@ const suggestOrder = [...components]
   .sort((a, b) => rankCategory(a) - rankCategory(b))
   .sort((a, b) => promote(b) - promote(a));
 
-// primitives, backgrounds and charts are searchable but stay out of the empty-query suggestions
-const searchable = [...suggestOrder, ...primitives, ...backgrounds, ...charts];
+// primitives, illustrations, backgrounds and charts are searchable but stay out of the empty-query suggestions
+const searchable = [...suggestOrder, ...primitives, ...illustrations, ...backgrounds, ...charts];
 
 const categories = CATEGORY_ORDER.filter((c) =>
   docsItems.some((item) => item.category === c),
