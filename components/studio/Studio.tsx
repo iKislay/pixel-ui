@@ -3,8 +3,9 @@
 import { Suspense, use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Link2, Monitor, Play, Redo2, RotateCw, Smartphone, Tablet, Undo2 } from "lucide-react";
+import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Smartphone, Tablet, Undo2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Tooltip } from "@/components/ui/tooltip";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
@@ -16,6 +17,7 @@ import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { pack, unpack } from "@/lib/design/share";
+import { parseSites, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
   build,
@@ -207,6 +209,61 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     const timer = setTimeout(() => setCopied(null), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
+
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const [sites, setSites] = useState<Site[]>(() => {
+    try {
+      return parseSites(localStorage.getItem(SITES));
+    } catch {
+      return [];
+    }
+  });
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  // another site starts its own history, so undo never carries one site into the next
+  const switchTo = (next: Node, rest: Site[] = sites) => {
+    const list = isBlank(root) ? rest : shelve(rest, root);
+    setSites(list);
+    try {
+      localStorage.setItem(SITES, JSON.stringify(list));
+    } catch {
+      setNotice("Not saved: this browser blocks storage");
+    }
+    const h = history.current;
+    h.past = [];
+    h.future = [];
+    h.skip = true;
+    setRaw(next);
+    setSelection(null);
+    setOffer(undefined);
+  };
+
+  const download = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: VERSION, root })], { type: "application/json" }));
+    a.download = `${siteName(root).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const openFile = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 5_000_000) return setNotice("That file is too big to be a site");
+    let next: Node;
+    try {
+      next = parseDoc(JSON.parse(await file.text())).root;
+    } catch {
+      return setNotice("That file is not a Pixel UI site");
+    }
+    if (isBlank(next)) return setNotice("That file is not a Pixel UI site");
+    switchTo(next);
+  };
 
   // the whole site rides in the link, so anyone can play it without an account or a server
   const share = async () => {
@@ -500,7 +557,11 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   <Redo2 className="size-4" />
                 </Button>
               </div>
-              {stored ? (
+              {notice ? (
+                <span role="status" className="text-xs text-destructive">
+                  {notice}
+                </span>
+              ) : stored ? (
                 <span className="text-xs text-muted-foreground max-xl:hidden">Saved on this device</span>
               ) : (
                 <span role="status" className="text-xs text-destructive">
@@ -531,6 +592,41 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                 <Segmented label="Mode" options={["design", "prototype"]} value={mode} onChange={(v) => setMode(v as Mode)} />
               </div>
               <div className="flex items-center gap-2">
+                <DropdownMenu
+                  align="end"
+                  trigger={
+                    <Button size="sm" variant="ghost">
+                      <FolderOpen className="size-3.5" />
+                      <span className="max-w-32 truncate">{siteName(root)}</span>
+                    </Button>
+                  }
+                  items={[
+                    ...sites.map((s, i) => ({
+                      label: (
+                        <span className="flex gap-2">
+                          {siteName(s.root)}
+                          <span className="text-muted-foreground">{new Date(s.saved).toLocaleDateString()}</span>
+                        </span>
+                      ),
+                      icon: <FileText className="size-3.5" />,
+                      onSelect: () => switchTo(s.root, sites.filter((_, j) => j !== i)),
+                    })),
+                    ...(sites.length ? ["separator" as const] : []),
+                    { label: "New site", icon: <Plus className="size-3.5" />, disabled: isBlank(root), onSelect: () => switchTo(emptyDoc().root) },
+                    { label: "Download as a file", icon: <Download className="size-3.5" />, onSelect: download },
+                    { label: "Open a file", icon: <Upload className="size-3.5" />, onSelect: () => fileInput.current?.click() },
+                  ]}
+                />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  onChange={(e) => {
+                    openFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
                 {!isBlank(root) && (
                   <Button
                     size="sm"
