@@ -148,23 +148,35 @@ export function retryAfter(ip: string, now = Date.now()) {
   return entry ? Math.max(1, Math.ceil((entry.until - now) / 1000)) : 1;
 }
 
-const emailId = (email: string) => digest(`email:${email.trim().toLowerCase()}`);
-
-// a buyer whose google email differs from the one they paid with links their key once; each key belongs to one account
-export async function linkLicense(email: string, key: string): Promise<"linked" | "invalid" | "taken"> {
-  if (!(await isLicensed(key))) return "invalid";
-  const owner = await emailId(email);
-  const claimed = `prokey:${await digest(key)}`;
-  await redis("SET", claimed, owner, "NX");
-  if ((await redis<string | null>("GET", claimed)) !== owner) return "taken";
-  await redis("SET", `prolink:${owner}`, key);
-  return "linked";
+// who owns a key, asked fresh each time: only called when someone links a key, which is rate limited
+export async function keyOwner(key: string) {
+  const res = await fetch(`${POLAR_API}/v1/license-keys/validate`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
+    body: JSON.stringify({ key, organization_id: process.env.POLAR_ORGANIZATION_ID, benefit_id: process.env.POLAR_PRO_BENEFIT_ID }),
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (res.status !== 200) throw new Error(`polar validate failed: ${res.status}`);
+  const body = (await res.json()) as { id: string; customer_id: string; status: string };
+  return body.status === "granted" ? { id: body.id, customerId: body.customer_id } : null;
 }
 
-// the purchase email first, then a linked key, checked again each time so a revoked key stops working
-export async function hasProAccount(email: string) {
-  if (await hasPro(email)) return true;
-  if (!hasRedis()) return false;
-  const key = await redis<string | null>("GET", `prolink:${await emailId(email)}`);
-  return !!key && (await isLicensed(key));
+// a linked key is checked by polar's id for it, so the key itself is never stored; revoking, disabling or refunding it ends pro
+export async function isKeyGranted(id: string, now = Date.now()) {
+  const cacheId = `key-id:${id}`;
+  const hit = await cached(cacheId, now);
+  if (hit !== undefined) return hit;
+
+  const res = await fetch(`${POLAR_API}/v1/license-keys/${encodeURIComponent(id)}`, {
+    headers: { authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
+    cache: "no-store",
+  });
+  if (res.status !== 200 && res.status !== 404) throw new Error(`polar license key failed: ${res.status}`);
+  const key = res.status === 200 ? ((await res.json()) as { status: string; benefit_id: string; expires_at: string | null }) : null;
+  const valid =
+    !!key && key.status === "granted" && key.benefit_id === process.env.POLAR_PRO_BENEFIT_ID && (!key.expires_at || Date.parse(key.expires_at) > now);
+
+  await remember(cacheId, valid, now);
+  return valid;
 }
