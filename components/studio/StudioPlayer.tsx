@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
 import { NodeView, ViewProvider, type ChromeProps } from "@/components/studio/view";
-import { actionOf, BACK, reverse, twoWay, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
+import { actionOf, BACK, twoWay, type Easing, type Interaction, type Transition } from "@/lib/design/interaction";
 import { find, resolved, type Node } from "@/lib/design/node";
 import { isPart } from "@/lib/design/registry";
 import type { Size } from "@/lib/design/responsive";
 
-export type Move = { transition: Transition; duration: number; easing: Easing };
+// back plays the move that led here in reverse: the page leaving retraces its entrance
+export type Move = { transition: Transition; duration: number; easing: Easing; back?: boolean };
 
 const INSTANT: Move = { transition: "instant", duration: 0, easing: "linear" };
 const STEP: Move = { transition: "dissolve", duration: 300, easing: "ease-out" };
@@ -35,25 +36,31 @@ const OFF: Partial<Record<Transition, { x?: string; y?: string }>> = {
   "push-right": { x: "-100%" },
 };
 
+const enter = ({ transition: t }: Move) =>
+  OFF[t]
+    ? { ...OFF[t], opacity: 1, scale: 1 }
+    : { opacity: 0, x: 0, y: 0, scale: t === "zoom-in" ? 0.6 : t === "zoom-out" ? 1.4 : t === "fly-through" ? 0.9 : 1 };
+
+// a page with another on top of it stays mounted underneath, so going back finds it as it was
+const covered = (m: Move) => {
+  const t = m.transition;
+  const out =
+    t === "push-left"
+      ? { x: "-100%" }
+      : t === "push-right"
+        ? { x: "100%" }
+        : t.startsWith("slide")
+          ? { opacity: 1 }
+          : { opacity: 0, scale: t === "zoom-in" || t === "fly-through" ? 1.4 : t === "zoom-out" ? 0.6 : 1 };
+  return { ...out, zIndex: 0, transition: timing(m), transitionEnd: { visibility: "hidden" } };
+};
+
 // variants take the move as `custom`, so the page leaving animates with the move that replaced it
 export const SCREEN = {
-  enter: ({ transition: t }: Move) =>
-    OFF[t]
-      ? { ...OFF[t], opacity: 1, scale: 1 }
-      : { opacity: 0, x: 0, y: 0, scale: t === "zoom-in" ? 0.6 : t === "zoom-out" ? 1.4 : t === "fly-through" ? 0.9 : 1 },
-  center: (m: Move) => ({ opacity: 1, x: 0, y: 0, scale: 1, zIndex: 1, transition: timing(m) }),
-  exit: (m: Move) => {
-    const t = m.transition;
-    const out =
-      t === "push-left"
-        ? { x: "-100%" }
-        : t === "push-right"
-          ? { x: "100%" }
-          : t.startsWith("slide")
-            ? { opacity: 1 }
-            : { opacity: 0, scale: t === "zoom-in" || t === "fly-through" ? 1.4 : t === "zoom-out" ? 0.6 : 1 };
-    return { ...out, zIndex: 0, transition: timing(m) };
-  },
+  enter,
+  center: (m: Move) => ({ opacity: 1, x: 0, y: 0, scale: 1, zIndex: 1, visibility: "visible", transition: timing(m) }),
+  exit: (m: Move) => (m.back ? { ...enter(m), zIndex: 2, pointerEvents: "none", transition: timing(m) } : covered(m)),
+  covered,
 };
 
 export const PILL_BUTTON =
@@ -62,6 +69,9 @@ export const PILL_BUTTON =
 export const PILL = "flex items-center gap-1 rounded-full bg-popover/90 p-1 shadow-lg backdrop-blur";
 
 type PlayState = { flash: boolean; fire: (node: Node, event: string) => void; shown: (node: Node) => boolean };
+// how many pages of the history stay alive, so stepping around cannot pile up live 3d scenes
+const KEEP = 3;
+
 const Play = createContext<PlayState>({ flash: false, fire: () => {}, shown: () => true });
 
 // how a part arrives as it scrolls into view, from the same opacity, rise, blur and scale the components use
@@ -137,7 +147,8 @@ export default function StudioPlayer({
   const first = pages.find((p) => p.id === start) ?? pages[0];
   const look = theme(root);
   const [flash, setFlash] = useState(false);
-  const [stack, setStack] = useState([{ id: first.id, move: INSTANT, returns: false }]);
+  const [stack, setStack] = useState([{ id: first.id, move: INSTANT, returns: false, key: 0 }]);
+  const keys = useRef(1);
   const [move, setMove] = useState(INSTANT);
   // a page shown on top of the current one, closed by close, back or a click outside it
   const [overlay, setOverlay] = useState<string | null>(null);
@@ -145,12 +156,13 @@ export default function StudioPlayer({
   const [visible, setVisible] = useState<Record<string, boolean>>({});
   const timers = useRef<number[]>([]);
   const lastWheel = useRef(0);
+  const pull = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const current = pages.find((p) => p.id === stack.at(-1)?.id) ?? first;
   const index = pages.indexOf(current);
 
-  const show = (m: Move) => setMove(reduced && m.transition !== "instant" ? { ...STEP, duration: 200 } : m);
+  const show = (m: Move) => setMove(reduced && m.transition !== "instant" ? { ...STEP, duration: 200, back: m.back } : m);
 
   const shown = (node: Node) => visible[node.id] ?? !resolved(node).hidden;
 
@@ -174,14 +186,13 @@ export default function StudioPlayer({
     setVisible({});
     if (link.to === BACK) {
       if (stack.length < 2) return;
-      const last = stack.at(-1)!.move;
-      show({ ...last, transition: reverse(last.transition) });
+      show({ ...stack.at(-1)!.move, back: true });
       setStack(stack.slice(0, -1));
       return;
     }
     if (!pages.some((p) => p.id === link.to)) return;
     show(link);
-    setStack([...stack, { id: link.to, move: link, returns }]);
+    setStack([...stack, { id: link.to, move: link, returns, key: keys.current++ }]);
   };
 
   const run = (link: Interaction) => timers.current.push(window.setTimeout(() => act(link), link.delay));
@@ -215,7 +226,7 @@ export default function StudioPlayer({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // escape inside the hero's 3d view leaves that view, then an overlay, then the preview
-      if (panelRef.current?.querySelector("[data-lifted]")) return;
+      if (panelRef.current?.querySelector("[data-top] [data-lifted]")) return;
       if (overlay) setOverlay(null);
       else onClose?.();
     };
@@ -238,24 +249,37 @@ export default function StudioPlayer({
       <Play.Provider value={{ flash, fire, shown }}>
         <ViewProvider value={{ Chrome: PlayChrome, fire, size }}>
           <AnimatePresence initial={false} custom={move}>
-            <motion.div
-              key={`${current.id}-${stack.length}`}
-              custom={move}
-              variants={SCREEN}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
-              onWheel={(e) => {
-                // only a fresh upward gesture at the top goes back, so momentum from scrolling up the page cannot
-                const fresh = e.timeStamp - lastWheel.current > 250;
-                lastWheel.current = e.timeStamp;
-                if (fresh && e.deltaY < 0 && !e.defaultPrevented && e.currentTarget.scrollTop <= 0 && stack.at(-1)?.returns) go({ to: BACK, ...INSTANT });
-              }}
-              className="no-scrollbar absolute inset-0 overflow-y-auto"
-            >
-              <NodeView node={current} />
-            </motion.div>
+            {stack.map((entry, i) => {
+              if (i < stack.length - KEEP) return null;
+              const top = i === stack.length - 1;
+              return (
+                <motion.div
+                  key={entry.key}
+                  custom={move}
+                  variants={SCREEN}
+                  initial="enter"
+                  animate={top ? "center" : "covered"}
+                  exit="exit"
+                  inert={!top}
+                  data-top={top || undefined}
+                  onClick={(e) => e.target instanceof Element && !e.target.closest("[data-hotspot]") && setFlash(true)}
+                  onWheel={(e) => {
+                    // a fresh upward gesture at the top goes back, or a long steady pull, so a scroll that just reached the top cannot
+                    const fresh = e.timeStamp - lastWheel.current > 250;
+                    lastWheel.current = e.timeStamp;
+                    const atTop = e.deltaY < 0 && !e.defaultPrevented && e.currentTarget.scrollTop <= 0;
+                    pull.current = atTop ? pull.current - e.deltaY : 0;
+                    if (atTop && (fresh || pull.current > 400) && entry.returns) {
+                      pull.current = 0;
+                      go({ to: BACK, ...INSTANT });
+                    }
+                  }}
+                  className="no-scrollbar absolute inset-0 overflow-y-auto"
+                >
+                  <NodeView node={pages.find((p) => p.id === entry.id) ?? first} />
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
 
           <AnimatePresence>
@@ -294,7 +318,7 @@ export default function StudioPlayer({
           disabled={stack.length < 2}
           onClick={() => {
             show(STEP);
-            setStack([{ id: first.id, move: STEP, returns: false }]);
+            setStack([{ id: first.id, move: STEP, returns: false, key: keys.current++ }]);
           }}
           className={PILL_BUTTON}
         >
