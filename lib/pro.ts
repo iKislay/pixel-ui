@@ -1,3 +1,4 @@
+import { hasRedis, redis } from "@/lib/redis";
 import { SITE_URL } from "@/lib/site";
 
 export const PRO_PRICE = 99;
@@ -32,10 +33,37 @@ const MAX_CACHED = 10_000;
 
 const cache = new Map<string, { valid: boolean; until: number }>();
 
-// shortcut: cache lives per server instance, move to a shared store if polar rate limits us
-export async function isLicensed(key: string, now = Date.now()) {
-  const hit = cache.get(key);
+const digest = async (id: string) =>
+  Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id))).toString("hex");
+
+// memory first, then redis so every server instance shares one answer; keys and emails are hashed before they reach redis
+async function cached(id: string, now: number) {
+  const hit = cache.get(id);
   if (hit && hit.until > now) return hit.valid;
+  if (!hasRedis()) return undefined;
+  try {
+    const stored = await redis<string | null>("GET", `pro:${await digest(id)}`);
+    return stored === null ? undefined : stored === "1";
+  } catch {
+    return undefined;
+  }
+}
+
+async function remember(id: string, valid: boolean, now: number) {
+  const ttl = valid ? VALID_TTL : INVALID_TTL;
+  if (cache.size >= MAX_CACHED) cache.clear();
+  cache.set(id, { valid, until: now + ttl });
+  if (!hasRedis()) return;
+  try {
+    await redis("SET", `pro:${await digest(id)}`, valid ? "1" : "0", "PX", ttl);
+  } catch {
+    // the memory cache still holds it
+  }
+}
+
+export async function isLicensed(key: string, now = Date.now()) {
+  const hit = await cached(key, now);
+  if (hit !== undefined) return hit;
 
   const res = await fetch(`${POLAR_API}/v1/license-keys/validate`, {
     method: "POST",
@@ -58,8 +86,7 @@ export async function isLicensed(key: string, now = Date.now()) {
   const valid =
     res.status === 200 && (await res.json()).status === "granted";
 
-  if (cache.size >= MAX_CACHED) cache.clear();
-  cache.set(key, { valid, until: now + (valid ? VALID_TTL : INVALID_TTL) });
+  await remember(key, valid, now);
   return valid;
 }
 
@@ -76,8 +103,8 @@ async function polar(path: string) {
 export async function hasPro(email: string, now = Date.now()) {
   const address = email.trim().toLowerCase();
   const id = `email:${address}`;
-  const hit = cache.get(id);
-  if (hit && hit.until > now) return hit.valid;
+  const hit = await cached(id, now);
+  if (hit !== undefined) return hit;
 
   const query = new URLSearchParams({ email: address });
   if (process.env.POLAR_ORGANIZATION_ID) query.set("organization_id", process.env.POLAR_ORGANIZATION_ID);
@@ -90,8 +117,7 @@ export async function hasPro(email: string, now = Date.now()) {
     if (valid) break;
   }
 
-  if (cache.size >= MAX_CACHED) cache.clear();
-  cache.set(id, { valid, until: now + (valid ? VALID_TTL : INVALID_TTL) });
+  await remember(id, valid, now);
   return valid;
 }
 
