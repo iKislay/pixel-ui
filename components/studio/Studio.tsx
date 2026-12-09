@@ -771,20 +771,13 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   className="absolute top-4 left-1/2 z-30 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-4 gap-y-2 rounded-[22px] bg-popover/95 py-2 pr-2 pl-5 shadow-xl backdrop-blur"
                 >
                   <p className="text-[13px] font-medium">
-                    Open {offer.name}? <span className="text-muted-foreground">It replaces your board; undo brings it back.</span>
+                    Open {offer.name}? <span className="text-muted-foreground">Yours moves to the sites menu.</span>
                   </p>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" onClick={() => setOffer(undefined)}>
                       Keep mine
                     </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        setRoot(offer.make());
-                        setSelection(null);
-                        setOffer(undefined);
-                      }}
-                    >
+                    <Button size="sm" onClick={() => switchTo(offer.make())}>
                       Replace
                     </Button>
                   </div>
