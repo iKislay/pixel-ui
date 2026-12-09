@@ -38,12 +38,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/primitives/mail-sent", destination: "/illustrations/mail-sent", permanent: true },
-      { source: "/components", destination: "/blocks", permanent: true },
-      ...["dimension-hero", "gallery-corridor", "poster-sphere"].map((slug) => ({
-        source: `/components/${slug}`,
-        destination: `/blocks/${slug}`,
-        permanent: true,
-      })),
+      // /blocks briefly replaced /components, which already ranked
+      { source: "/blocks", destination: "/components", permanent: true },
+      { source: "/blocks/:slug", destination: "/components/:slug", permanent: true },
       ...["metal-button", "passkey-button", "theme-toggle", "otp-input", "voice-bar"].map((slug) => ({
         source: `/components/${slug}`,
         destination: `/primitives/${slug}`,

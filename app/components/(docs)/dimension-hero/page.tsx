@@ -2,7 +2,7 @@ import JsonLd from "@/components/JsonLd";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 import Demo from "./demo";
 
-const HREF = "/blocks/gallery-corridor";
+const HREF = "/components/dimension-hero";
 
 export const metadata = componentPageMetadata(HREF);
 

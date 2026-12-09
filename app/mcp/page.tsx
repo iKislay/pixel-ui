@@ -156,10 +156,10 @@ export default async function McpPage() {
             <p className="text-[15px] leading-relaxed text-muted-foreground">
               The shadcn CLI installs the same files. Browse them on the{" "}
               <Link
-                href="/blocks"
+                href="/components"
                 className="text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-foreground"
               >
-                blocks
+                components
               </Link>{" "}
               page.
             </p>

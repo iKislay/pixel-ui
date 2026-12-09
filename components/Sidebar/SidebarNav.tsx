@@ -7,8 +7,7 @@ import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
   allPrimitives,
-  blocks,
-  components,
+  galleryComponents,
   type ComponentCategory,
   type ComponentItem,
 } from "@/lib/components";
@@ -42,10 +41,8 @@ const groupItems = (list: ComponentItem[]) => {
     }));
 };
 
-// the pages left at /components are unlisted, so their sidebar shows only each other
-const componentGroups = groupItems(components.filter((c) => c.href.startsWith("/components/")));
+const componentGroups = groupItems(galleryComponents);
 const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
-  blocks: groupItems(blocks),
   primitives: groupItems(allPrimitives),
   illustrations: groupItems(illustrations),
   backgrounds: groupItems(backgrounds),

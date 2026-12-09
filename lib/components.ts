@@ -599,7 +599,7 @@ export function Driven() {
   },
   {
     name: "Poster Sphere",
-    href: "/blocks/poster-sphere",
+    href: "/components/poster-sphere",
     released: "2026-11-19",
     category: "sections",
     registry: "poster-sphere",
@@ -1011,7 +1011,7 @@ export function Demo() {
   },
   {
     name: "Dimension Hero",
-    href: "/blocks/dimension-hero",
+    href: "/components/dimension-hero",
     released: "2026-11-15",
     category: "sections",
     registry: "dimension-hero",
@@ -1089,7 +1089,7 @@ export function Demo() {
   },
   {
     name: "Gallery Corridor",
-    href: "/blocks/gallery-corridor",
+    href: "/components/gallery-corridor",
     released: "2026-11-13",
     category: "sections",
     registry: "gallery-corridor",
@@ -1497,8 +1497,8 @@ const NEW_FOR_DAYS = 30;
 export const isNew = (item: ComponentItem) =>
   Number(process.env.BUILD_TIME) - Date.parse(item.released) < NEW_FOR_DAYS * 86_400_000;
 
-// only whole sections are blocks; the rest of this list lives under primitives or stays unlisted at /components
-export const blocks = components.filter((c) => c.href.startsWith("/blocks/"));
+// what the /components gallery lists; primitives, backgrounds and the rest have their own sections
+export const galleryComponents = components.filter((c) => c.href.startsWith("/components/"));
 
 export const allPrimitives = [...primitives, ...components.filter((c) => c.href.startsWith("/primitives/"))];
 
@@ -1512,12 +1512,12 @@ export const gallerySections: ComponentSection[] = [
   {
     id: "new",
     label: "New releases",
-    items: latest.filter((c) => isNew(c) && blocks.includes(c)),
+    items: latest.filter((c) => isNew(c) && galleryComponents.includes(c)),
   },
   ...CATEGORY_ORDER.map((id) => ({
     id,
     label: CATEGORY_LABELS[id],
-    items: blocks.filter((c) => c.category === id),
+    items: galleryComponents.filter((c) => c.category === id),
   })),
 ].filter((section) => section.items.length > 0);
 

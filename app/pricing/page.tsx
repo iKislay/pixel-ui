@@ -238,10 +238,10 @@ export default async function PricingPage({
                     </form>
                   ) : (
                     <Link
-                      href="/blocks"
+                      href="/components"
                       className="flex h-12 items-center justify-center rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-white/90"
                     >
-                      Browse blocks
+                      Browse components
                     </Link>
                   )}
                 </section>

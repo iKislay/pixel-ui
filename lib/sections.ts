@@ -22,12 +22,12 @@ export const SECTIONS: Section[] = [
     preview: "primitives",
   },
   {
-    id: "blocks",
-    label: "Blocks",
-    href: "/blocks",
+    id: "components",
+    label: "Components",
+    href: "/components",
     group: "build",
     live: true,
-    description: "Whole animated sections, like heroes and showcases. Install any with the shadcn CLI.",
+    description: "Animated React components built with Tailwind CSS and Motion. Install any with the shadcn CLI.",
     preview: "dimension-hero",
   },
   {

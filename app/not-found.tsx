@@ -6,12 +6,12 @@ import HeroIntro from "@/components/HeroIntro";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import ViewAllCard from "@/components/gallery/ViewAllCard";
 import CtaLink from "@/components/not-found/CtaLink";
-import { blocks, components } from "@/lib/components";
+import { galleryComponents, components } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "This page does not exist. Browse the blocks instead.",
+  description: "This page does not exist. Browse the components instead.",
 };
 
 const DIGITS = [
@@ -68,7 +68,7 @@ export default async function NotFound() {
                 sub="The link is broken or the page moved. Every component is still right where you left it."
               >
                 <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row">
-                  <CtaLink href="/blocks" label="Browse blocks" primary />
+                  <CtaLink href="/components" label="Browse components" primary />
                   <CtaLink href="/" label="Back home" />
                 </div>
               </HeroIntro>
@@ -91,7 +91,7 @@ export default async function NotFound() {
           {components.slice(0, 2).map((item) => (
             <ComponentCard key={item.href} item={item} autoPlay />
           ))}
-          <ViewAllCard count={blocks.length} className="sm:col-span-2 lg:col-span-1" />
+          <ViewAllCard count={galleryComponents.length} className="sm:col-span-2 lg:col-span-1" />
         </div>
       </section>
 

@@ -4,37 +4,37 @@ import ComponentCard from "@/components/gallery/ComponentCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { gallerySections } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
-import { SITE_KEYWORDS, blocksJsonLd } from "@/lib/seo";
+import { SITE_KEYWORDS, componentsJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Blocks",
+  title: "Animated React Components",
   description:
-    "Whole animated sections from Pixel UI (PixelUI), like heroes and showcases, built with React, Tailwind CSS and Motion. Install any of them with the shadcn CLI.",
+    "Browse every Pixel UI (PixelUI) component in action. Animated React components built with Tailwind CSS and Motion, from heroes to cursors and toasts. Install any with the shadcn CLI.",
   keywords: SITE_KEYWORDS,
   alternates: {
-    canonical: "/blocks",
+    canonical: "/components",
   },
 };
 
-export default async function BlocksIndexPage() {
+export default async function ComponentsIndexPage() {
   const stars = await fetchStarCount();
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blocksJsonLd()) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(componentsJsonLd()) }}
       />
       <GooeyNavbar stars={stars} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-32 sm:px-6 md:pt-40">
         <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="max-w-2xl text-balance font-serif text-3xl font-normal tracking-tight sm:text-4xl md:text-5xl">
-            Whole <span className="italic">sections</span>
+            Interactive UI <span className="italic">components</span>
           </h1>
           <p className="max-w-lg text-balance text-sm font-medium text-muted-foreground sm:text-base">
-            Heroes and showcases that fill a page. Each block is a single file
-            you own, not a dependency you install. Add any of them with the shadcn CLI, or from{" "}
+            Every component is a single file you own, not a dependency you
+            install. Add any of them with the shadcn CLI, or from{" "}
             <a
               href="/mcp"
               className="text-foreground underline decoration-foreground/25 underline-offset-4"

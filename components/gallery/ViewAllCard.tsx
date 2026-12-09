@@ -11,7 +11,7 @@ export default function ViewAllCard({
 }) {
   return (
     <Link
-      href="/blocks"
+      href="/components"
       className={cn(
         "group relative flex h-full min-h-45 flex-col justify-between overflow-hidden rounded-[44px] bg-brand p-6 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25)] transition-colors duration-200 ease-out hover:bg-brand-hover [transform:translateZ(0)] sm:rounded-[56px] sm:p-8 lg:rounded-[64px] lg:p-9",
         className,
@@ -37,7 +37,7 @@ export default function ViewAllCard({
       <span className="relative text-3xl font-medium tracking-tight sm:text-4xl">
         View <span className="font-serif font-normal italic">all</span>
         <br />
-        {count} blocks
+        {count} components
       </span>
     </Link>
   );

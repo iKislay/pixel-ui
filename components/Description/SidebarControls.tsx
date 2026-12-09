@@ -831,10 +831,10 @@ export default function SidebarControls({
       {pathname === "/components/swarm-reveal" && <SwarmControls />}
       {pathname === "/components/comic-glitch-text" && <ComicGlitchControls />}
       {pathname === "/components/toast" && <ToastControls />}
-      {pathname === "/blocks/dimension-hero" && <DimensionHeroControls />}
+      {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
-      {pathname === "/blocks/poster-sphere" && <PosterSphereControls />}
+      {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}
       {pathname === "/components/voice-glow" && <VoiceGlowControls />}
       {pathname === "/primitives/metal-button" && <MetalControls />}

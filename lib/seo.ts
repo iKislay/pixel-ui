@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { sectionFor } from "@/lib/sections";
-import { type ComponentItem, activeComponent, blocks } from "@/lib/components";
+import { type ComponentItem, activeComponent, galleryComponents } from "@/lib/components";
 import {
   SITE_ALT_NAMES,
   SITE_DESCRIPTION,
@@ -42,11 +42,11 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Hover the metal ring to dent it and watch the halo drift around the edge.",
   "/components/voice-glow":
     "Talk and colored light climbs up from the bottom edge, then sweeps as a beam while processing.",
-  "/blocks/poster-sphere":
+  "/components/poster-sphere":
     "Drag a bulging wall of movie posters and click one to open it full screen.",
-  "/blocks/gallery-corridor":
+  "/components/gallery-corridor":
     "Scroll down a bending wireframe corridor and click a piece to peel it off the wall.",
-  "/blocks/dimension-hero":
+  "/components/dimension-hero":
     "Scroll to turn the headline into 3D letters and swing around them.",
   "/components/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
@@ -194,24 +194,24 @@ export function siteJsonLd() {
         operatingSystem: "Web",
         url: SITE_URL,
         description: SITE_DESCRIPTION,
-        softwareHelp: `${SITE_URL}/blocks`,
+        softwareHelp: `${SITE_URL}/components`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       },
     ],
   };
 }
 
-export function blocksJsonLd() {
+export function componentsJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: `${SITE_NAME} Blocks`,
-    url: `${SITE_URL}/blocks`,
+    name: `${SITE_NAME} Components`,
+    url: `${SITE_URL}/components`,
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: blocks.length,
-      itemListElement: blocks.map((item, index) => ({
+      numberOfItems: galleryComponents.length,
+      itemListElement: galleryComponents.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: item.name,
