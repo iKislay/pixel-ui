@@ -5,6 +5,14 @@ import { SITE_URL } from "@/lib/site";
 
 const lastModified = new Date("2026-07-30");
 
+// a section changes whenever something lands in it; iso dates compare as strings
+const newestIn = (href: string) =>
+  new Date(
+    docsItems
+      .filter((item) => item.href.startsWith(`${href}/`))
+      .reduce((newest, item) => (item.released > newest ? item.released : newest), "2026-07-30"),
+  );
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
@@ -15,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...liveSections.map((section) => ({
       url: `${SITE_URL}${section.href}`,
-      lastModified,
+      lastModified: newestIn(section.href),
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
@@ -51,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...docsItems.map((component) => ({
       url: `${SITE_URL}${component.href}`,
-      lastModified,
+      lastModified: new Date(component.released),
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
