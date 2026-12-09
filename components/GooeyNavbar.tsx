@@ -45,7 +45,7 @@ function ProductsPanel({
       transition={reduceMotion ? { duration: 0.15 } : morphSpring}
       style={{ transformOrigin: "top center" }}
       id="products-panel"
-      className="pointer-events-auto absolute left-1/2 top-full hidden w-full max-w-[760px] -translate-x-1/2 pt-2.5 md:block"
+      className="pointer-events-auto absolute left-0 top-full hidden w-[760px] max-w-[calc(100vw-11rem)] pt-5 md:block"
     >
       <div className="rounded-[30px] border border-black/[0.08] bg-white p-6 shadow-[0_2px_4px_rgba(0,0,0,0.04),0_24px_64px_rgba(0,0,0,0.18)] dark:border-white/10 dark:bg-[#1C1C1E] dark:shadow-[0_2px_4px_rgba(0,0,0,0.35),0_24px_64px_rgba(0,0,0,0.6)]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A1A0AB] dark:text-[#6E6D78]">
@@ -188,37 +188,44 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
           </Link>
 
           <div className="hidden h-12 items-center md:flex">
-            <button
-              type="button"
-              aria-expanded={productsOpen}
-              aria-controls="products-panel"
-              onMouseEnter={() => setProductsOpen(true)}
-              // hover already opened it, so a toggle here would close it on the same click
-              onClick={() => setProductsOpen(true)}
-              className={cn(
-                desktopLink(
-                  productsOpen || PRODUCTS.some((item) => pathname.startsWith(item.href)),
-                ),
-                "flex items-center gap-1",
-              )}
-            >
-              Products
-              <svg
-                viewBox="0 0 12 12"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={productsOpen}
+                aria-controls="products-panel"
+                onMouseEnter={() => setProductsOpen(true)}
+                // hover already opened it, so a toggle here would close it on the same click
+                onClick={() => setProductsOpen(true)}
                 className={cn(
-                  "size-3 transition-transform duration-200 motion-reduce:transition-none",
-                  productsOpen && "rotate-180",
+                  desktopLink(
+                    productsOpen || PRODUCTS.some((item) => pathname.startsWith(item.href)),
+                  ),
+                  "flex items-center gap-1",
                 )}
               >
-                <path d="m3 4.5 3 3 3-3" />
-              </svg>
-            </button>
+                Products
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                  className={cn(
+                    "size-3 transition-transform duration-200 motion-reduce:transition-none",
+                    productsOpen && "rotate-180",
+                  )}
+                >
+                  <path d="m3 4.5 3 3 3-3" />
+                </svg>
+              </button>
+              <AnimatePresence>
+                {productsOpen && (
+                  <ProductsPanel pathname={pathname} onClose={() => setProductsOpen(false)} />
+                )}
+              </AnimatePresence>
+            </div>
             {EXTRA_LINKS.map((link) => (
               <Link
                 key={link.href}
@@ -249,12 +256,6 @@ export default function GooeyNavbar({ stars }: { stars?: number | null }) {
         >
           <NavbarActions stars={stars} inNavbar variant="default" />
         </motion.div>
-
-        <AnimatePresence>
-          {productsOpen && (
-            <ProductsPanel pathname={pathname} onClose={() => setProductsOpen(false)} />
-          )}
-        </AnimatePresence>
 
         <motion.button
           type="button"
