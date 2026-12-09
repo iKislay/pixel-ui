@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import StudioLoader from "@/components/studio/StudioLoader";
+import { auth } from "@/lib/auth";
+import { hasPro } from "@/lib/pro";
 import { SITE_KEYWORDS } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -10,6 +13,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/studio" },
 };
 
-export default function StudioPage() {
-  return <StudioLoader />;
+async function signedInPro() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user.emailVerified) return false;
+  try {
+    return await hasPro(session.user.email);
+  } catch (error) {
+    console.error("pro check failed", error);
+    return false;
+  }
+}
+
+export default async function StudioPage() {
+  return <StudioLoader pro={await signedInPro()} />;
 }
