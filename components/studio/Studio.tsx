@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
+import { Check, Code2, Download, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
+import LinkLicense from "@/components/studio/LinkLicense";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
@@ -355,6 +356,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     check.then(setBought);
   }, [check]);
 
+  const [linking, setLinking] = useState(false);
   const codeItem = !pro.length
     ? { label: "Copy code", icon: <Code2 className="size-3.5" />, onSelect: () => copyCode() }
     : bought === "yes"
@@ -714,6 +716,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     },
                   ]}
                 />
+                <LinkLicense open={linking} onOpenChange={setLinking} />
                 <input
                   ref={fileInput}
                   type="file"
@@ -735,6 +738,9 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   items={[
                     { label: "Copy link", icon: <Link2 className="size-3.5" />, onSelect: share },
                     codeItem,
+                    ...(pro.length && bought === "no"
+                      ? [{ label: "Link your license key", icon: <KeyRound className="size-3.5" />, onSelect: () => setLinking(true) }]
+                      : []),
                     { label: "Download as a file", icon: <Download className="size-3.5" />, onSelect: download },
                   ]}
                 />
