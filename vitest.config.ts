@@ -27,6 +27,8 @@ export default defineConfig({
           name: 'unit',
           include: ['lib/**/*.test.ts', 'pro/**/*.test.ts'],
           environment: 'node',
+          // tests that start an in-memory postgres can pass 5s when the whole suite runs at once
+          testTimeout: 30_000,
         },
       },
       {
