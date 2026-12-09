@@ -62,7 +62,10 @@ const PLANS = [
     was: onSale() ? `$${PRO_PRICE}` : undefined,
     note: onSale() ? "one time, Christmas sale until Dec 31" : "one time",
     features: [
-      "Every Pro component, including future ones",
+      "Voice Glow and Distortion Wave",
+      "UI sounds, phone haptics and the chart dither effect",
+      "Code export and AI prompt from the Studio",
+      "Every Pro component released later",
       "Lifetime access and updates, no subscription",
       "Install with the shadcn CLI or MCP",
       "Personal and commercial projects",
