@@ -829,7 +829,7 @@ export default function SidebarControls({
       {pathname === "/backgrounds/ascii-butterflies" && <ButterfliesControls />}
       {pathname === "/backgrounds/ascii-jellyfish" && <JellyfishControls />}
       {pathname === "/components/swarm-reveal" && <SwarmControls />}
-      {pathname === "/components/comic-glitch-text" && <ComicGlitchControls />}
+      {pathname === "/primitives/comic-glitch-text" && <ComicGlitchControls />}
       {pathname === "/components/toast" && <ToastControls />}
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}

@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       // /blocks briefly replaced /components, which already ranked
       { source: "/blocks", destination: "/components", permanent: true },
       { source: "/blocks/:slug", destination: "/components/:slug", permanent: true },
-      ...["metal-button", "passkey-button", "theme-toggle", "otp-input", "voice-bar"].map((slug) => ({
+      ...["metal-button", "passkey-button", "theme-toggle", "otp-input", "voice-bar", "comic-glitch-text"].map((slug) => ({
         source: `/components/${slug}`,
         destination: `/primitives/${slug}`,
         permanent: true,

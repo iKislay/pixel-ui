@@ -48,7 +48,7 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Scroll down a bending wireframe corridor and click a piece to peel it off the wall.",
   "/components/dimension-hero":
     "Scroll to turn the headline into 3D letters and swing around them.",
-  "/components/comic-glitch-text":
+  "/primitives/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
   "/components/swarm-reveal":
     "Cursors fly in, draw selection boxes, and build each element.",

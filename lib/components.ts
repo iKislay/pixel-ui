@@ -969,7 +969,7 @@ export function Demo() {
   },
   {
     name: "Comic Glitch Text",
-    href: "/components/comic-glitch-text",
+    href: "/primitives/comic-glitch-text",
     released: "2026-11-13",
     category: "text",
     registry: "comic-glitch-text",
