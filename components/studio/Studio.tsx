@@ -236,7 +236,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   });
   const fileInput = useRef<HTMLInputElement>(null);
 
-  // signed in with redis on, every site is also kept in the account; off means this device only
+  // signed in, every site is also kept in the account; off means this device only
   const [cloud, setCloud] = useState<"off" | "on" | "failed">("off");
   const pushSite = (site: Site) =>
     fetch("/api/sites", { method: "PUT", body: JSON.stringify(site) }).then(
