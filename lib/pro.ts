@@ -3,6 +3,13 @@ import { SITE_URL } from "@/lib/site";
 
 export const PRO_PRICE = 99;
 
+// polar's XMAS discount takes $30 off and expires on its own on jan 1 2027
+const SALE_ENDS = Date.parse("2027-01-01T00:00:00Z");
+export const PRO_SALE_PRICE = 69;
+export const PRO_SALE_DISCOUNT_ID = "9f95dea9-380f-418e-ae18-fd857fdd71b0";
+export const onSale = () => Date.now() < SALE_ENDS;
+export const proPrice = () => (onSale() ? PRO_SALE_PRICE : PRO_PRICE);
+
 export const PRO_REGISTRY = "@pixel-ui-pro";
 
 export const PRO_KEY_ENV = "PIXEL_UI_PRO_KEY";

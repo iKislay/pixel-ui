@@ -14,9 +14,14 @@ import {
   PRO_ENV,
   PRO_KEY_ENV,
   PRO_PRICE,
+  onSale,
+  proPrice,
   PRO_REGISTRY,
 } from "@/lib/pro";
 import { SITE_NAME } from "@/lib/site";
+
+// the sale flips off within the hour after it ends, without a deploy
+export const revalidate = 3600;
 
 const DESCRIPTION = `Every ${SITE_NAME} component is free. Pro adds premium components for a one-time $${PRO_PRICE}, including every one released later.`;
 
@@ -53,8 +58,9 @@ const PLANS = [
   },
   {
     name: "Pro",
-    price: `$${PRO_PRICE}`,
-    note: "one time",
+    price: `$${proPrice()}`,
+    was: onSale() ? `$${PRO_PRICE}` : undefined,
+    note: onSale() ? "one time, Christmas sale until Dec 31" : "one time",
     features: [
       "Every Pro component, including future ones",
       "Lifetime access and updates, no subscription",
@@ -210,6 +216,9 @@ export default async function PricingPage({
                       <span className="text-4xl font-medium tracking-tight">
                         {plan.price}
                       </span>
+                      {"was" in plan && plan.was && (
+                        <s className="text-lg text-muted-foreground">{plan.was}</s>
+                      )}
                       <span className="text-sm text-muted-foreground">
                         {plan.note}
                       </span>
@@ -233,7 +242,7 @@ export default async function PricingPage({
                         type="submit"
                         className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
                       >
-                        Get Pro for ${PRO_PRICE}
+                        Get Pro for ${proPrice()}
                       </button>
                     </form>
                   ) : (

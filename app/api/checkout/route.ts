@@ -1,4 +1,4 @@
-import { POLAR_API, PRO_PRODUCT_ID } from "@/lib/pro";
+import { POLAR_API, PRO_PRODUCT_ID, PRO_SALE_DISCOUNT_ID, onSale } from "@/lib/pro";
 
 export async function POST(request: Request) {
   const pricing = new URL("/pricing", request.url);
@@ -12,6 +12,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         products: [PRO_PRODUCT_ID],
+        ...(onSale() && { discount_id: PRO_SALE_DISCOUNT_ID }),
         success_url: `${pricing}?checkout=success`,
       }),
       cache: "no-store",

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import Tag from "@/components/Tag";
-import { PRO_PRICE } from "@/lib/pro";
+import { proPrice } from "@/lib/pro";
 import { cn } from "@/lib/utils";
 
 export default function ProDialog({
@@ -65,7 +65,7 @@ export default function ProDialog({
           href="/pricing"
           className="btn-primary flex h-11 items-center justify-center rounded-full text-sm font-semibold text-white"
         >
-          Get Pro for ${PRO_PRICE}
+          Get Pro for ${proPrice()}
         </Link>
       </div>
     </dialog>

@@ -3,7 +3,7 @@
 import GoogleSignIn from "@/components/auth/GoogleSignIn";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { PRO_PRICE } from "@/lib/pro";
+import { proPrice } from "@/lib/pro";
 
 export type Gate = "sign-in" | "pro" | null;
 
@@ -26,7 +26,7 @@ export default function ShareGate({ gate, onClose }: { gate: Gate; onClose: () =
         description="Downloading the code and copying the AI prompt come with Pro. Your site stays right here while you check out."
       >
         <form action="/api/checkout" method="post" className="flex flex-col">
-          <Button type="submit">Get Pro for ${PRO_PRICE}</Button>
+          <Button type="submit">Get Pro for ${proPrice()}</Button>
         </form>
       </Dialog>
     </>
