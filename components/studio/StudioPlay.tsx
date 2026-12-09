@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import StudioPlayer from "@/components/studio/StudioPlayer";
 import { parseDoc, STORE } from "@/lib/design/doc";
-import { unpack } from "@/lib/design/share";
+import { isShared, sharedSite } from "@/lib/design/share";
 import type { Node } from "@/lib/design/node";
 import { sizeFor } from "@/lib/design/responsive";
 
 type Loaded = { root: Node; start?: string };
 
 const embedded = () => window.parent !== window;
-const shared = () => window.location.hash.match(/^#site=([\w-]+)$/)?.[1];
+const shared = () => isShared(window.location);
 
 function saved(): Loaded {
   try {
@@ -25,8 +25,7 @@ export default function StudioPlay() {
   const [doc, setDoc] = useState<Loaded | null>(() => (embedded() || shared() ? null : saved()));
 
   useEffect(() => {
-    const code = shared();
-    if (code && !embedded()) unpack(code).then(({ root }) => setDoc({ root }));
+    if (!embedded()) sharedSite(window.location).then((got) => got && setDoc({ root: got.root }));
   }, []);
   const [size, setSize] = useState(() => sizeFor(window.innerWidth));
 
@@ -56,7 +55,7 @@ export default function StudioPlay() {
       start={doc.start}
       size={size}
       onClose={embedded() ? () => window.parent.postMessage({ type: "studio:close" }, window.location.origin) : undefined}
-      remix={!embedded() && shared() ? `/studio${window.location.hash}` : undefined}
+      remix={!embedded() && shared() ? `/studio${window.location.search}${window.location.hash}` : undefined}
     />
   );
 }

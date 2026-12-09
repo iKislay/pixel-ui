@@ -15,7 +15,7 @@ import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
 import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
-import { pack, unpack } from "@/lib/design/share";
+import { shareLink, sharedSite } from "@/lib/design/share";
 import { parseSites, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
@@ -129,6 +129,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [drag, setDrag] = useState<Drag>(null);
   const [previewing, setPreviewing] = useState(false);
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [steps, setSteps] = useState({ back: 0, forward: 0 });
   // copied parts live for this visit only
   const clipboard = useRef<Node | null>(null);
@@ -185,11 +186,15 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
 
   // a shared site opened for remixing loads like a template: straight onto a blank board, or offered over real work
   useEffect(() => {
-    const code = window.location.hash.match(/^#site=([\w-]+)$/)?.[1];
-    if (!code) return;
-    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
-    unpack(code).then(({ root: shared }) => {
-      if (isBlank(shared)) return;
+    const url = new URL(window.location.href);
+    const loading = sharedSite(url);
+    url.hash = "";
+    url.searchParams.delete("s");
+    window.history.replaceState(window.history.state, "", url);
+    loading.then((got) => {
+      const shared = got?.root;
+      if (!shared) return;
+      if (isBlank(shared)) return setNotice("That shared site has expired or does not exist");
       if (isBlank(opening.root)) setRaw(shared);
       else setOffer({ name: "the shared site", make: () => shared });
     });
@@ -208,7 +213,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     return () => clearTimeout(timer);
   }, [copied]);
 
-  const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 4000);
@@ -265,9 +269,9 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
 
   // the whole site rides in the link, so anyone can play it without an account or a server
   const share = async () => {
-    const url = `${window.location.origin}/studio/play#site=${await pack(root)}`;
+    const { url, short } = await shareLink(root, window.location.origin);
     // chat apps and mail clients can cut links much past this
-    if (url.length > 8000) setNotice("This link is long and some apps may cut it. Download as a file to send it whole.");
+    if (!short && url.length > 8000) setNotice("This link is long and some apps may cut it. Download as a file to send it whole.");
     try {
       await navigator.clipboard.writeText(url);
       setCopied("link");

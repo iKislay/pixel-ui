@@ -23,3 +23,42 @@ export async function unpack(code: string): Promise<Doc> {
     return parseDoc(null);
   }
 }
+
+export const SHARE_ID = /^[a-f0-9]{12}$/;
+
+// stored links last a year; rate limits keep the store from filling up
+export const SHARE_TTL = 365 * 24 * 3600;
+
+const packedIn = (hash: string) => hash.match(/^#site=([\w-]+)$/)?.[1];
+const storedIn = (search: string) => {
+  const id = new URLSearchParams(search).get("s");
+  return id && SHARE_ID.test(id) ? id : undefined;
+};
+
+export const isShared = (url: Location | URL) => !!(packedIn(url.hash) || storedIn(url.search));
+
+// the site a link carries, packed after #site= or stored under ?s=; a missing one comes back empty
+export async function sharedSite(url: Location | URL): Promise<Doc | null> {
+  const code = packedIn(url.hash);
+  if (code) return unpack(code);
+  const id = storedIn(url.search);
+  if (!id) return null;
+  try {
+    const res = await fetch(`/api/share/${id}`);
+    return parseDoc(res.ok ? await res.json() : null);
+  } catch {
+    return parseDoc(null);
+  }
+}
+
+// a short link when the store takes the site, else the whole site packed into the link
+export async function shareLink(root: Node, origin: string): Promise<{ url: string; short: boolean }> {
+  try {
+    const res = await fetch("/api/share", { method: "POST", body: JSON.stringify({ root }) });
+    const { id } = (await res.json()) as { id?: string };
+    if (res.ok && id && SHARE_ID.test(id)) return { url: `${origin}/studio/play?s=${id}`, short: true };
+  } catch {
+    // the long link below always works
+  }
+  return { url: `${origin}/studio/play#site=${await pack(root)}`, short: false };
+}
