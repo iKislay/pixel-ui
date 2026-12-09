@@ -534,6 +534,13 @@ function createWorld(
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
   const tick = (now: number) => {
+    // kept alive under another page, it waits without drawing, and can fly through again once back
+    if (!root.checkVisibility()) {
+      last = 0;
+      through = false;
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     frame = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
