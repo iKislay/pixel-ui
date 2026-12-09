@@ -127,6 +127,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [previewing, setPreviewing] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
+  const [steps, setSteps] = useState({ back: 0, forward: 0 });
   const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
   // saved once edits settle, so a drag is not written to storage every frame; leaving the page or the studio saves at once
@@ -156,6 +157,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
       h.future = [];
     }
     h.last = root;
+    setSteps({ back: h.past.length, forward: h.future.length });
   }, [root]);
 
   const undo = () => {
@@ -464,10 +466,10 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
           <main className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex h-10 shrink-0 items-center gap-3 px-3">
               <div className="flex items-center gap-0.5">
-                <Button size="icon" variant="ghost" aria-label="Undo (Ctrl Z)" onClick={undo}>
+                <Button size="icon" variant="ghost" aria-label="Undo (Ctrl Z)" disabled={!steps.back} onClick={undo}>
                   <Undo2 className="size-4" />
                 </Button>
-                <Button size="icon" variant="ghost" aria-label="Redo (Ctrl Shift Z)" onClick={redo}>
+                <Button size="icon" variant="ghost" aria-label="Redo (Ctrl Shift Z)" disabled={!steps.forward} onClick={redo}>
                   <Redo2 className="size-4" />
                 </Button>
               </div>
