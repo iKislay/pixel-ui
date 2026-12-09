@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, FileArchive, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, Share2, Sparkles, Smartphone, Tablet, Undo2, Upload, X } from "lucide-react";
+import { Check, FileArchive, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, Share2, Sparkles, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
@@ -282,8 +283,8 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   }, [root, cloud === "off"]);
 
   // another site starts its own history, so undo never carries one site into the next
-  const switchTo = (next: Node, rest: Site[] = sites) => {
-    const list = isBlank(root) ? rest : shelve(rest, setAside(root, next));
+  const switchTo = (next: Node, rest: Site[] = sites, keep = true) => {
+    const list = !keep || isBlank(root) ? rest : shelve(rest, setAside(root, next));
     if (cloud !== "off" && list !== rest) pushSite(list[0]);
     setSites(list);
     try {
@@ -298,6 +299,18 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     setRaw(next);
     setSelection(null);
     setOffer(undefined);
+  };
+
+  // deleting opens the latest other site, or a blank board with the template picker
+  const [deleting, setDeleting] = useState(false);
+  const deleteSite = () => {
+    // the account drops a site sent up with nothing on it
+    if (cloud !== "off") pushSite({ root: { ...emptyDoc().root, id: root.id }, saved: 0 });
+    const [next, ...rest] = sites;
+    switchTo(next?.root ?? emptyDoc().root, rest, false);
+    setPicking(!next);
+    setDeleting(false);
+    setNotice(`Deleted ${siteName(root)}`);
   };
 
   const save = (blob: Blob, name: string) => {
@@ -696,8 +709,31 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                       },
                     },
                     { label: "Open a file", icon: <Upload className="size-3.5" />, onSelect: () => fileInput.current?.click() },
+                    "separator",
+                    {
+                      label: "Delete this site",
+                      icon: <Trash2 className="size-3.5" />,
+                      destructive: true,
+                      disabled: isBlank(root) && !sites.length,
+                      onSelect: () => setDeleting(true),
+                    },
                   ]}
                 />
+                <Dialog
+                  open={deleting}
+                  onOpenChange={setDeleting}
+                  title={`Delete ${siteName(root)}?`}
+                  description={`It is removed from this device${cloud === "on" ? " and your account" : ""} for good.`}
+                >
+                  <div className="flex justify-end gap-2">
+                    <Button variant="ghost" onClick={() => setDeleting(false)}>
+                      Keep it
+                    </Button>
+                    <Button variant="destructive" onClick={deleteSite}>
+                      Delete
+                    </Button>
+                  </div>
+                </Dialog>
                 <LinkLicense open={linking} onOpenChange={setLinking} />
                 <input
                   ref={fileInput}
