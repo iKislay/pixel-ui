@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createNode } from "@/lib/design/node";
-import { parseSites, shelve, siteName } from "@/lib/design/sites";
+import { mergeCloud, parseSites, shelve, siteName } from "@/lib/design/sites";
 
 const site = (name: string) =>
   createNode("template", { props: { name }, slots: { pages: [createNode("page", { props: { name: "Home", path: "/" } })] } });
@@ -22,5 +22,19 @@ describe("sites on this device", () => {
     const b = site("B");
     const list = shelve(shelve(shelve([], a, 1), b, 2), { ...a, props: { name: "A2" } }, 3);
     expect(list.map((s) => siteName(s.root))).toEqual(["A2", "B"]);
+  });
+
+  it("takes account sites that are new or newer, never the open one", () => {
+    const open = site("Open");
+    const a = site("A");
+    const b = site("B");
+    const local = [{ root: a, saved: 10 }];
+    const cloud = [
+      { root: { ...a, props: { name: "A newer" } }, saved: 20 },
+      { root: b, saved: 5 },
+      { root: { ...open, props: { name: "Open elsewhere" } }, saved: 99 },
+    ];
+    expect(mergeCloud(local, cloud, open.id).map((s) => siteName(s.root))).toEqual(["A newer", "B"]);
+    expect(mergeCloud([{ root: a, saved: 30 }], cloud, open.id).map((s) => siteName(s.root))).toEqual(["A", "B"]);
   });
 });

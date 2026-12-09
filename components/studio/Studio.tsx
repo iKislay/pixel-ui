@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload } from "lucide-react";
+import { Check, Code2, Download, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, RotateCw, Share2, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import TemplatePreview from "@/components/gallery/TemplatePreview";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import StudioLibrary from "@/components/studio/StudioLibrary";
@@ -16,7 +17,7 @@ import { exportCode, proParts } from "@/lib/design/export";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { shareLink, sharedSite } from "@/lib/design/share";
-import { parseSites, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
+import { mergeCloud, parseSites, shelve, siteName, SITES, type Site } from "@/lib/design/sites";
 import { linkTo, TEMPLATES } from "@/lib/design/templates";
 import {
   build,
@@ -41,12 +42,12 @@ const OLD_STORE = "pixel-ui:studio:v2";
 // quick adds onto a free canvas take the first open spot so they never land on top of each other
 const SLOTS = [0.5, 0.3, 0.7].flatMap((y) => [0.5, 0.25, 0.75].map((x) => ({ x, y })));
 
-function load(): Node {
+function load(): Site {
   try {
-    const saved = localStorage.getItem(STORE) ?? localStorage.getItem(OLD_STORE);
-    return parseDoc(saved ? JSON.parse(saved) : null).root;
+    const raw = JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem(OLD_STORE) ?? "null");
+    return { root: parseDoc(raw).root, saved: typeof raw?.saved === "number" ? raw.saved : 0 };
   } catch {
-    return emptyDoc().root;
+    return { root: emptyDoc().root, saved: 0 };
   }
 }
 
@@ -54,7 +55,7 @@ function load(): Node {
 function flush(unsaved: { current: Node | null }) {
   if (!unsaved.current) return true;
   try {
-    localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root: unsaved.current }));
+    localStorage.setItem(STORE, JSON.stringify({ version: VERSION, root: unsaved.current, saved: Date.now() }));
     unsaved.current = null;
     return true;
   } catch {
@@ -72,9 +73,9 @@ const isBlank = (root: Node) =>
 
 // a template asked for in the link opens straight away on a blank board, and waits for a yes over real work
 function start() {
-  const saved = load();
+  const { root: saved, saved: at } = load();
   const asked = TEMPLATES.find((t) => t.id === new URLSearchParams(window.location.search).get("template"));
-  return asked && isBlank(saved) ? { root: asked.make() } : { root: saved, offer: asked };
+  return asked && isBlank(saved) ? { root: asked.make(), saved: 0 } : { root: saved, saved: at, offer: asked };
 }
 
 const newPage = (root: Node) => {
@@ -120,6 +121,8 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [opening] = useState(start);
   const [root, setRaw] = useState<Node>(opening.root);
   const [offer, setOffer] = useState<{ name: string; make: () => Node } | undefined>(opening.offer);
+  // the template picker shows over a blank board until it is closed
+  const [picking, setPicking] = useState(true);
   // every edit lets a changed component copy update the rest
   const setRoot = (next: Node) => setRaw(syncComponents(root, next));
   const [selection, setSelection] = useState<Selection>(null);
@@ -228,9 +231,56 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   });
   const fileInput = useRef<HTMLInputElement>(null);
 
+  // signed in with redis on, every site is also kept in the account; off means this device only
+  const [cloud, setCloud] = useState<"off" | "on" | "failed">("off");
+  const pushSite = (site: Site) =>
+    fetch("/api/sites", { method: "PUT", body: JSON.stringify(site) }).then(
+      (res) => setCloud(res.ok ? "on" : "failed"),
+      () => setCloud("failed"),
+    );
+
+  // the account's sites join the menu; a newer copy of the open one is offered, an older or missing one is sent up
+  useEffect(() => {
+    fetch("/api/sites")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { sites?: unknown } | null) => {
+        if (!body) return;
+        setCloud("on");
+        const remote = parseSites(JSON.stringify(body.sites ?? []));
+        const open = remote.find((s) => s.root.id === opening.root.id);
+        if (open && open.saved > opening.saved) {
+          setOffer({ name: `the newer copy of ${siteName(open.root)} from your account`, make: () => open.root });
+        } else if (!isBlank(opening.root)) {
+          pushSite({ root: opening.root, saved: opening.saved || Date.now() });
+        }
+        for (const s of sites) {
+          const there = remote.find((r) => r.root.id === s.root.id);
+          if (!there || there.saved < s.saved) pushSite(s);
+        }
+        const merged = mergeCloud(sites, remote, opening.root.id);
+        setSites(merged);
+        try {
+          localStorage.setItem(SITES, JSON.stringify(merged));
+        } catch {
+          // the menu still shows them for this visit
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // sent a few seconds after edits settle; the site as it opened is already handled above
+  useEffect(() => {
+    if (cloud === "off" || root === opening.root) return;
+    const timer = setTimeout(() => pushSite({ root, saved: Date.now() }), 4000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [root, cloud === "off"]);
+
   // another site starts its own history, so undo never carries one site into the next
   const switchTo = (next: Node, rest: Site[] = sites) => {
     const list = isBlank(root) ? rest : shelve(rest, root);
+    if (cloud !== "off" && list !== rest) pushSite(list[0]);
     setSites(list);
     try {
       localStorage.setItem(SITES, JSON.stringify(list));
@@ -508,8 +558,10 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
       if (previewing || editable(e.target)) return;
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
-      if (e.key === "Escape") setSelection(null);
-      else if (mod && key === "z") {
+      if (e.key === "Escape") {
+        setSelection(null);
+        setPicking(false);
+      } else if (mod && key === "z") {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
@@ -615,7 +667,16 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     </Button>
                   }
                   items={[
-                    { label: stored ? "Saved on this device" : "Not saved: this browser blocks storage", disabled: true },
+                    {
+                      label: !stored
+                        ? "Not saved: this browser blocks storage"
+                        : cloud === "on"
+                          ? "Saved on this device and your account"
+                          : cloud === "failed"
+                            ? "Saved on this device only: your account did not answer"
+                            : "Saved on this device. Sign in to keep it in your account.",
+                      disabled: true,
+                    },
                     "separator",
                     ...sites.map((s, i) => ({
                       label: (
@@ -628,7 +689,15 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                       onSelect: () => switchTo(s.root, sites.filter((_, j) => j !== i)),
                     })),
                     ...(sites.length ? ["separator" as const] : []),
-                    { label: "New site", icon: <Plus className="size-3.5" />, disabled: isBlank(root), onSelect: () => switchTo(emptyDoc().root) },
+                    {
+                      label: "New site",
+                      icon: <Plus className="size-3.5" />,
+                      disabled: isBlank(root),
+                      onSelect: () => {
+                        switchTo(emptyDoc().root);
+                        setPicking(true);
+                      },
+                    },
                     { label: "Open a file", icon: <Upload className="size-3.5" />, onSelect: () => fileInput.current?.click() },
                     "separator",
                     {
@@ -639,6 +708,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                       onSelect: () => {
                         setRoot(emptyDoc().root);
                         setSelection(null);
+                        setPicking(true);
                         setNotice("Cleared. Undo brings it back.");
                       },
                     },
@@ -714,27 +784,46 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                   </div>
                 </div>
               )}
-              {isBlank(root) && (
+              {isBlank(root) && picking && (
                 <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
-                  <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-[32px] bg-popover/90 px-10 py-9 text-center shadow-xl backdrop-blur">
-                    <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
-                      Build a <span className="italic">site</span>
+                  <div
+                    role="dialog"
+                    aria-labelledby="studio-templates"
+                    className="pointer-events-auto relative flex max-h-full w-full max-w-2xl flex-col items-center gap-3 overflow-y-auto rounded-[32px] bg-popover/90 px-10 py-9 text-center shadow-xl backdrop-blur"
+                  >
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Close and start from a blank page"
+                      onClick={() => setPicking(false)}
+                      className="absolute top-4 right-4"
+                    >
+                      <X className="size-4" />
+                    </Button>
+                    <h1 id="studio-templates" className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
+                      Start with a <span className="italic">template</span>
                     </h1>
                     <p className="max-w-sm text-sm font-medium text-muted-foreground">
-                      Pages stack blocks, blocks hold primitives, and every part takes any style we make. Start from a template, or
-                      drag a block onto the page.
+                      Every page comes linked and every part is yours to change. Close this to start from a blank page.
                     </p>
-                    <div className="mt-2 grid w-full max-w-md grid-cols-2 gap-2">
+                    <div className="mt-2 flex w-full flex-wrap justify-center gap-3">
                       {TEMPLATES.map((t) => (
-                        <button
+                        // a div, since the live preview inside holds buttons of its own
+                        <div
                           key={t.id}
-                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Start with ${t.name}`}
                           onClick={() => setRoot(t.make())}
-                          className="flex cursor-pointer flex-col gap-1 rounded-2xl bg-muted/60 p-3 text-left outline-none transition-[background-color,transform] duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[0.98]"
+                          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setRoot(t.make()))}
+                          className="flex w-64 cursor-pointer flex-col gap-2 rounded-[36px] bg-muted/60 p-2 text-left outline-none transition-[background-color,transform] duration-150 hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-[0.98]"
                         >
-                          <span className="text-[13px] font-semibold">{t.name}</span>
-                          <span className="text-xs leading-relaxed text-muted-foreground">{t.description}</span>
-                        </button>
+                          <TemplatePreview id={t.id} />
+                          <span className="flex flex-col gap-1 px-3 pb-2">
+                            <span className="text-[13px] font-semibold">{t.name}</span>
+                            <span className="text-xs leading-relaxed text-muted-foreground">{t.description}</span>
+                          </span>
+                        </div>
                       ))}
                     </div>
                   </div>

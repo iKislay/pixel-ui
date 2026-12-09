@@ -29,3 +29,14 @@ export const shelve = (sites: Site[], root: Node, now = Date.now()): Site[] => [
   { root, saved: now },
   ...sites.filter((s) => s.root.id !== root.id),
 ];
+
+// sites from the account join the list when they are new here or newer than the copy here; the open one is left to the caller
+export function mergeCloud(local: Site[], cloud: Site[], openId: string): Site[] {
+  const here = new Map(local.map((s) => [s.root.id, s]));
+  for (const s of cloud) {
+    if (s.root.id === openId) continue;
+    const mine = here.get(s.root.id);
+    if (!mine || s.saved > mine.saved) here.set(s.root.id, s);
+  }
+  return [...here.values()].sort((a, b) => b.saved - a.saved);
+}
