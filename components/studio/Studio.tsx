@@ -128,6 +128,8 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const [clearing, setClearing] = useState(false);
   const [copied, setCopied] = useState<"link" | "code" | null>(null);
   const [steps, setSteps] = useState({ back: 0, forward: 0 });
+  // copied parts live for this visit only
+  const clipboard = useRef<Node | null>(null);
   const history = useRef({ past: [] as Node[], future: [] as Node[], last: root, at: 0, skip: false });
 
   // saved once edits settle, so a drag is not written to storage every frame; leaving the page or the studio saves at once
@@ -229,9 +231,9 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
   const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
 
-  const put = (kind: string, spot: Spot, place?: Place, component?: string) => {
+  const put = (kind: string, spot: Spot, place?: Place, component?: string, made?: Node) => {
     if (component && nestsIn(root, spot.parent, component)) return;
-    const node = (component && copyOf(root, component)) || build(kind);
+    const node = made ?? ((component && copyOf(root, component)) || build(kind));
     if (place) node.place = place;
     const next = insert(root, spot.parent, spot.slot, spot.index, node);
     if (!next) return;
@@ -379,7 +381,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   };
 
   // a click in the library lands somewhere sensible: by the selection if it fits there, else on the current page
-  const add = (kind: string, component?: string) => {
+  const add = (kind: string, component?: string, made?: Node) => {
     const def = definition(kind);
     if (!def) return;
     const page = pageOf(root, selection?.id) ?? pagesOf(root)[0];
@@ -396,7 +398,7 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     const free = slotLayout(parent, spot.slot) === "free";
     const taken = parent.slots[spot.slot] ?? [];
     const place = free ? (SLOTS.find((p) => taken.every((t) => !t.place || Math.hypot(t.place.x - p.x, t.place.y - p.y) > 0.15)) ?? SLOTS[0]) : undefined;
-    put(kind, spot, place, component);
+    put(kind, spot, place, component, made);
   };
 
   const applyTextStyle = (style: string) => {
@@ -418,6 +420,13 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
       } else if (mod && key === "y") {
         e.preventDefault();
         redo();
+      } else if (mod && key === "c" && selection && !selection.link) {
+        clipboard.current = find(root, selection.id)?.node ?? null;
+      } else if (mod && key === "v" && clipboard.current) {
+        e.preventDefault();
+        const copy = clone(clipboard.current);
+        if (definition(copy.kind)?.level === "page") copy.props = { ...copy.props, name: `${String(copy.props.name ?? "Page")} copy` };
+        add(copy.kind, undefined, copy);
       } else if (mod && key === "d" && selection) {
         e.preventDefault();
         actions.duplicate(selection.id);
