@@ -14,10 +14,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/studio" },
 };
 
-async function signedInPro(): Promise<ProCheck> {
+async function signedInPro(request: Headers): Promise<ProCheck> {
   // a rejected promise would take the whole studio down, so every failure becomes an answer
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await auth.api.getSession({ headers: request });
     if (!session?.user.emailVerified) return "no";
     return (await hasProAccount(session.user.email)) ? "yes" : "no";
   } catch (error) {
@@ -26,7 +26,7 @@ async function signedInPro(): Promise<ProCheck> {
   }
 }
 
-// not awaited: the studio opens at once and only the copy code button waits for the answer
-export default function StudioPage() {
-  return <StudioLoader pro={signedInPro()} />;
+// headers are read here so the page stays per request; the check itself is not awaited, so the studio opens at once
+export default async function StudioPage() {
+  return <StudioLoader pro={signedInPro(await headers())} />;
 }
