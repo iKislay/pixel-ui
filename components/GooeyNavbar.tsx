@@ -24,12 +24,14 @@ const desktopLink = (active: boolean) =>
       : "text-foreground/65 hover:bg-black/[0.04] hover:text-foreground dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white",
   );
 
-function ProductsPanel({
+export function ProductsPanel({
   pathname,
   onClose,
+  hrefFor = (item) => item.href,
 }: {
   pathname: string;
   onClose: () => void;
+  hrefFor?: (item: (typeof PRODUCTS)[number]) => string;
 }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -58,7 +60,7 @@ function ProductsPanel({
           onActive={setActive}
           onPick={(item) => {
             onClose();
-            router.push(item.href);
+            router.push(hrefFor(item));
           }}
           label="Products"
           previewOnMobile={false}
