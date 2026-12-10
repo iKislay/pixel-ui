@@ -1,6 +1,6 @@
 import JsonLd from "@/components/JsonLd";
+import ProDemo from "@/components/ProDemo";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
-import Demo from "./demo";
 
 const HREF = "/components/voice-bar";
 
@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={componentJsonLd(HREF)} />
-      <Demo />
+      <ProDemo name="voice-bar" />
     </>
   );
 }

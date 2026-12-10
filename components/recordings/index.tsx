@@ -25,7 +25,6 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "passkey-button": dynamic(() => import("./passkey-button"), { ssr: false }),
   "pull-to-refresh": dynamic(() => import("./pull-to-refresh"), { ssr: false }),
   "spider-cursor": dynamic(() => import("./spider-cursor"), { ssr: false }),
-  "voice-bar": dynamic(() => import("./voice-bar"), { ssr: false }),
   primitives: dynamic(() => import("./primitives"), { ssr: false }),
   charts: dynamic(() => import("./charts"), { ssr: false }),
   "ledger-terrain": dynamic(() => import("./backgrounds").then((m) => m.Ledger), { ssr: false }),

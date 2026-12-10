@@ -182,34 +182,6 @@
       ]
     },
     {
-      "name": "ai-prompt-box",
-      "type": "registry:ui",
-      "title": "Ai Prompt Box",
-      "description": "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
-      "dependencies": [
-        "lucide-react",
-        "motion",
-        "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/ai-prompt-box.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/ui/dropdown-menu.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "components/ui/voice-bar.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "ai-image-reveal",
       "type": "registry:ui",
       "title": "AI Image Reveal",
@@ -380,24 +352,6 @@
         {
           "path": "lib/webgl.ts",
           "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "voice-bar",
-      "type": "registry:ui",
-      "title": "Voice Bar",
-      "description": "A prompt bar for typing or talking to an AI, with a wave of soft pixels along the bottom that listens, thinks and speaks.",
-      "dependencies": [
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/voice-bar.tsx",
-          "type": "registry:ui"
         }
       ]
     },

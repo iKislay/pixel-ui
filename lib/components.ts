@@ -197,10 +197,10 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     href: "/components/ai-prompt-box",
     released: "2026-12-10",
     category: "ai",
+    pro: true,
     registry: "ai-prompt-box",
     description:
       "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-prompt-box.tsx`,
     dependencies: [{ name: "lucide-react" }, { name: "motion" }, { name: "@radix-ui/react-slot" }],
     interaction:
       "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill. An effort switch at the bottom of the list sets how hard the model works, and Left and Right arrows change it too. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
@@ -439,10 +439,10 @@ export function Demo({ url }: { url?: string }) {
     href: "/components/voice-bar",
     released: "2026-11-25",
     category: "ai",
+    pro: true,
     registry: "voice-bar",
     description:
       "A prompt bar for typing or talking to an AI, with a wave of soft pixels along the bottom that listens, thinks and speaks.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/voice-bar.tsx`,
     dependencies: [{ name: "lucide-react" }],
     interaction:
       "Type and the prompt grows line by line up to six lines, with a tick in the wave under each key; Enter sends and Shift+Enter adds a line. Tap the waveform and it splits into a mic and a close button while sparks fly out to light a wave along the bottom edge. The wave moves with your voice, and each new word you say forms out of it before the text appears. Muting flattens it into a dotted line. While the reply is worked out, the wave cools into a beam that sweeps side to side, then swells in the middle as the reply is spoken. Press the X or Escape to pull everything back into the button. Honors prefers-reduced-motion: the wave holds still and controls swap without sparks.",
