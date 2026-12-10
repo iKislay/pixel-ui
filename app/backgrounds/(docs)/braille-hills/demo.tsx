@@ -1,7 +1,12 @@
 "use client";
 
 import { BrailleHills } from "@/components/ui/braille-hills";
+import { LockKeyhole } from "lucide-react";
+import { Caption } from "@/components/ui/caption";
+import { Card, CardTitle } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
 import { OtpInput } from "@/components/ui/otp-input";
+import { ResendTimer } from "@/components/ui/resend-timer";
 import { useBackgroundControls } from "@/lib/background-controls";
 
 // silver is undefined so the component's own theme defaults show through
@@ -28,7 +33,17 @@ export default function Demo() {
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">
-        <OtpInput />
+        <Card className="w-full max-w-sm items-center bg-card/85 text-center backdrop-blur-md">
+          <IconTile label="Secure sign in" tone="dark" size="md">
+            <LockKeyhole />
+          </IconTile>
+          <div className="flex flex-col gap-1">
+            <CardTitle>Check your email</CardTitle>
+            <Caption>We sent a six digit code to ada@example.com</Caption>
+          </div>
+          <OtpInput />
+          <ResendTimer seconds={30} />
+        </Card>
       </div>
     </BrailleHills>
   );
