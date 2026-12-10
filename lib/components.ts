@@ -295,9 +295,9 @@ export default function Demo() {
     href: "/components/streaming-text",
     released: "2026-12-10",
     category: "ai",
+    pro: true,
     registry: "streaming-text",
     description: "A paragraph for AI replies that shows text as it streams in, word by word.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/streaming-text.tsx`,
     interaction:
       "New words fade in at the end of the text, the newest two tinted, then settle into the body color. A caret pulses after the last word while the reply is streaming and disappears once it is done. Honors prefers-reduced-motion: words appear without fading and the caret holds still.",
     usage: `import { StreamingText } from "@/components/ui/streaming-text"

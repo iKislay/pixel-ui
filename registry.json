@@ -210,21 +210,6 @@
       ]
     },
     {
-      "name": "streaming-text",
-      "type": "registry:ui",
-      "title": "Streaming Text",
-      "description": "A paragraph for AI replies that shows text as it streams in, word by word.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "components/ui/streaming-text.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "ai-image-reveal",
       "type": "registry:ui",
       "title": "AI Image Reveal",
