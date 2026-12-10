@@ -1168,4 +1168,23 @@ export function Demo() {
   return <Disclosure title="Today">Two new messages</Disclosure>
 }`,
   }),
+  primitive("halo-text", {
+    name: "Halo Text",
+    category: "text",
+    released: "2026-12-10",
+    description: "Text filled with a soft multicolour gradient.",
+    interaction: "Reads like plain text and stays selectable; the colours run across the letters.",
+    props: [
+      { name: "palette", type: '"dusk" | "ocean" | "ember" | "aurora"', default: '"dusk"', options: ["dusk", "ocean", "ember", "aurora"], description: "The colour set. Dusk runs blue to orange." },
+      { name: "colors", type: "string[]", description: "Your own stops. Replaces the palette." },
+      { name: "angle", type: "number", default: "90", description: "Gradient direction in degrees. 90 runs left to right." },
+      { name: "as", type: '"span" | "p" | "h1" | "h2" | "h3" | "h4"', default: '"span"', description: "The element to render." },
+      classNameProp,
+    ],
+    usage: `import { HaloText } from "@/components/ui/halo-text"
+
+export function Demo() {
+  return <HaloText as="h2" className="text-4xl font-semibold">Plus</HaloText>
+}`,
+  }),
 ];

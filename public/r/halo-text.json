@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "halo-text",
+  "title": "Halo Text",
+  "description": "Text filled with a soft multicolour gradient.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/halo-text.tsx",
+      "content": "import type { ElementType, HTMLAttributes } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport const HALO_PALETTES = {\n  dusk: [\"#4f7cff\", \"#a35cff\", \"#ff4f8b\", \"#ff9a3d\"],\n  ocean: [\"#2563eb\", \"#06b6d4\", \"#34d399\"],\n  ember: [\"#f43f5e\", \"#f97316\", \"#facc15\"],\n  aurora: [\"#22d3ee\", \"#a78bfa\", \"#f472b6\"],\n};\n\nexport type HaloTextProps = HTMLAttributes<HTMLElement> & {\n  palette?: keyof typeof HALO_PALETTES;\n  colors?: string[];\n  angle?: number;\n  as?: \"span\" | \"p\" | \"h1\" | \"h2\" | \"h3\" | \"h4\";\n};\n\nexport function HaloText({ palette = \"dusk\", colors, angle = 90, as = \"span\", className, style, ...props }: HaloTextProps) {\n  const Tag: ElementType = as;\n  return (\n    <Tag\n      data-slot=\"halo-text\"\n      style={{ backgroundImage: `linear-gradient(${angle}deg, ${(colors ?? HALO_PALETTES[palette]).join(\", \")})`, ...style }}\n      className={cn(\"bg-clip-text text-transparent [-webkit-background-clip:text] [box-decoration-break:clone]\", className)}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

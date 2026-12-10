@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { Disclosure } from "@/components/ui/disclosure";
 import { IconTile } from "@/components/ui/icon-tile";
+import { HaloText, HALO_PALETTES } from "@/components/ui/halo-text";
 import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
@@ -830,6 +831,18 @@ function DisclosureDemo() {
   );
 }
 
+function HaloTextDemo() {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      {(Object.keys(HALO_PALETTES) as (keyof typeof HALO_PALETTES)[]).map((palette) => (
+        <HaloText key={palette} as="p" palette={palette} className="text-4xl font-semibold tracking-tight capitalize">
+          {palette}
+        </HaloText>
+      ))}
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -857,6 +870,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "mail-sent": MailSentDemo,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
+  "halo-text": HaloTextDemo,
   "search-field": SearchFieldDemo,
   "file-card": FileCardDemo,
   "list-item": ListItemDemo,
