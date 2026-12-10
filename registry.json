@@ -171,9 +171,6 @@
       "type": "registry:ui",
       "title": "AI Image Reveal",
       "description": "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
-      "dependencies": [
-        "lucide-react"
-      ],
       "registryDependencies": [
         "utils"
       ],
