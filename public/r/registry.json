@@ -167,6 +167,21 @@
       ]
     },
     {
+      "name": "dot-globe",
+      "type": "registry:ui",
+      "title": "Dot Globe",
+      "description": "A dot sphere loader for AI agents, with one animation for each state an agent can be in.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dot-globe.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "streaming-text",
       "type": "registry:ui",
       "title": "Streaming Text",
