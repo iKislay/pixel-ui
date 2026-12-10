@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export type DotGlobeAnimation = "think" | "ponder" | "process" | "work" | "reason" | "read" | "transfer" | "search" | "compact" | "parallel";
 export type DotGlobePattern = "rings" | "fibonacci" | "grid";
-type Direction = "left" | "right" | "up" | "down";
+export type DotGlobeDirection = "left" | "right" | "up" | "down";
 
 type DotGlobeProps = Omit<ComponentProps<"div">, "color"> & {
   animation?: DotGlobeAnimation;
@@ -17,7 +17,7 @@ type DotGlobeProps = Omit<ComponentProps<"div">, "color"> & {
   duration?: number;
   gap?: number;
   stagger?: number;
-  direction?: Direction;
+  direction?: DotGlobeDirection;
   from?: "top" | "bottom";
   lift?: number;
   depth?: number;
@@ -35,7 +35,7 @@ type Motion = {
   duration: number;
   gap: number;
   stagger: number;
-  direction: Direction;
+  direction: DotGlobeDirection;
   from: "top" | "bottom";
   lift: number;
   depth: number;
