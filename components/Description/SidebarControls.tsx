@@ -979,7 +979,7 @@ export default function SidebarControls({
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
-      {pathname === "/components/referral-modal" && <ModalControls />}
+      {(pathname === "/components/referral-modal" || pathname === "/components/referral-reward-modal") && <ModalControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
       {pathname === "/components/streaming-text" && <StreamingTextControls />}
       {pathname === "/components/dot-globe" && <DotGlobeControls />}

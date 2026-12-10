@@ -1785,6 +1785,59 @@ export function Demo({ onClose }: { onClose: () => void }) {
 }`,
   },
   {
+    name: "Referral Reward Modal",
+    href: "/components/referral-reward-modal",
+    released: "2026-12-10",
+    category: "modals",
+    pro: true,
+    registry: "referral-reward-modal",
+    description: "A referral pass that fills a notch for every friend who joins, then turns into a button to claim the reward.",
+    dependencies: [{ name: "lucide-react" }, { name: "motion" }],
+    interaction:
+      "Copy your link, or type emails and press Enter, comma or space to turn each into a chip; pasting a list works too. Bad or already invited emails show struck through with the reason below. Send invites goes to Sending, then Sent, and the friends slide into the list. When a friend joins, their face flies from the list up into the next notch and their row turns to Joined. Once every notch is full, the track turns into the Claim button. Pick the background behind the pass, and turn click sounds on or off, from the controls. Honors prefers-reduced-motion.",
+    props: [
+      { name: "link", type: "string", required: true, description: "Your personal invite link, shown on the pass with a Copy button." },
+      {
+        name: "friends",
+        type: "ReferralRewardFriend[]",
+        required: true,
+        description: 'Everyone you invited, newest first. Each has an id, email, optional name, and a status of "invited" or "joined".',
+      },
+      { name: "goal", type: "number", required: true, description: "How many friends must join to unlock the reward. One notch each." },
+      { name: "reward", type: "string", required: true, description: 'What you get, such as "a free month of Pro".' },
+      { name: "offer", type: "string", description: "A line under the link saying what your friends get." },
+      { name: "background", type: "ReactNode", description: "Any background, drawn behind the pass under a tint of your primary color. The pass is a flat primary color without it." },
+      {
+        name: "onFeedback",
+        type: '(event: "copy" | "add" | "remove" | "send" | "sent" | "join" | "claim" | "claimed" | "error") => void',
+        description: "Called at each moment worth hearing, such as a chip added, invites sent or a friend landing in a notch, for wiring sound or haptics.",
+      },
+      { name: "claimed", type: "boolean", description: "Marks the reward claimed. Without it, the pass tracks this itself after onClaim resolves." },
+      {
+        name: "onInvite",
+        type: "(emails: string[]) => Promise<unknown> | void",
+        description: "Sends the invites. Throw an Error and its message shows under the field; the chips stay.",
+      },
+      { name: "onClaim", type: "() => Promise<unknown> | void", description: "Gives the reward. Throw an Error and its message shows under the button." },
+      { name: "className", type: "string", description: "Merged onto the root element." },
+    ],
+    usage: `import { ReferralRewardModal, type ReferralRewardFriend } from "@/components/ui/referral-reward-modal"
+
+export function Invite({ friends }: { friends: ReferralRewardFriend[] }) {
+  return (
+    <ReferralRewardModal
+      link="https://example.com/r/ada"
+      friends={friends}
+      goal={3}
+      reward="a free month of Pro"
+      offer="Friends get 20% off their first year."
+      onInvite={(emails) => fetch("/api/invites", { method: "POST", body: JSON.stringify(emails) })}
+      onClaim={() => fetch("/api/rewards/claim", { method: "POST" })}
+    />
+  )
+}`,
+  },
+  {
     name: "Pricing Section",
     href: "/components/pricing-section",
     released: "2026-12-10",

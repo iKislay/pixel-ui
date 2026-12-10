@@ -30,6 +30,8 @@ export const SITE_KEYWORDS = [
 const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
   "/components/referral-modal":
     "Share a fresh invite from a card with a live background and a one-click copy link.",
+  "/components/referral-reward-modal":
+    "Invite friends by email and watch each one fly into a notch until the reward unlocks.",
   "/components/audio-chat-room":
     "Click to open, join with live voice badges, and toggle mic controls.",
   "/components/toast":
