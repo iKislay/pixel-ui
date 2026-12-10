@@ -1797,6 +1797,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "ledger-terrain",
+      "type": "registry:ui",
+      "title": "Ledger Terrain",
+      "description": "A dark rolling terrain drawn in currency glyphs, with bright contour lines tracing the hills.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ledger-terrain.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

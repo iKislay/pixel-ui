@@ -98,4 +98,34 @@ export function Demo() {
   return <DawnSky variant="dawn" className="h-96 w-full rounded-2xl" />
 }`,
   },
+  {
+    name: "Ledger Terrain",
+    href: "/backgrounds/ledger-terrain",
+    released: "2026-12-10",
+    category: "display",
+    registry: "ledger-terrain",
+    description: "A dark rolling terrain drawn in currency glyphs, with bright contour lines tracing the hills.",
+    source: `${SITE_REPO}/blob/main/components/ui/ledger-terrain.tsx`,
+    interaction:
+      "Hills and valleys of glyphs drift slowly across the frame, and bright contour bands slide over them like a moving map. Anything you put inside sits on top. Honors prefers-reduced-motion: the terrain holds still.",
+    props: [
+      { name: "glyphs", type: "string", default: '"·/$£"', description: "Four characters, from the darkest ground to the brightest ridge." },
+      { name: "colors", type: "[string, string, string, string]", default: '["#1a1918", "#2c2a28", "#524e4a", "#959089"]', description: "One colour per glyph, darkest first." },
+      { name: "background", type: "string", default: '"#0c0c0b"', description: "The fill behind the glyphs." },
+      { name: "speed", type: "number", default: "0.9", description: "How fast the terrain moves. 0 holds it still." },
+      { name: "scale", type: "number", default: "0.13", description: "How much terrain fits in the frame. Smaller is broader hills." },
+      { name: "contourSpacing", type: "number", default: "0.08", description: "The gap between contour bands. Smaller draws more of them." },
+      { name: "cellWidth", type: "number", default: "12", description: "Width of one glyph cell in px." },
+      { name: "cellHeight", type: "number", default: "14", description: "Height of one glyph cell in px." },
+      { name: "fontSize", type: "number", default: "12", description: "Glyph size in px." },
+      { name: "fontFamily", type: "string", default: '"ui-monospace, monospace"', description: "Font used for the glyphs." },
+      { name: "opacity", type: "number", default: "1", description: "Opacity of the glyph layer, from 0 to 1." },
+      { name: "paused", type: "boolean", default: "false", description: "Freezes the terrain on its current frame." },
+    ],
+    usage: `import { LedgerTerrain } from "@/components/ui/ledger-terrain"
+
+export function Demo() {
+  return <LedgerTerrain className="h-96 w-full rounded-2xl" />
+}`,
+  },
 ];
