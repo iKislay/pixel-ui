@@ -101,11 +101,11 @@ export const components: ComponentItem[] = [
     category: "ai",
     registry: "ai-image-reveal",
     description:
-      "An image frame for AI generation where a cloud of particles gathers into the finished picture.",
+      "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
     dependencies: [{ name: "lucide-react" }],
     interaction:
-      "While the image is generating, colored pixels swirl in a cloud and a pill shows the status. Once it is ready, the pixels fly out to their place and take on the picture's colors, starting from the middle. The picture then sharpens from a flickering mosaic into the finished image. Honors prefers-reduced-motion: the cloud holds still and the image appears without the reveal.",
+      "While the image is generating, glowing dots swirl in a tilted galaxy and a pill shows the status. Once it is ready, the dots swoop to their place in a grid and take on the picture's colors, starting from the middle. A soft ring then spreads out from the center, dissolving the dots into the picture as it comes into focus. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
     usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
@@ -150,18 +150,18 @@ export function Demo({ url }: { url?: string }) {
         name: "generatingLabel",
         type: "string",
         default: '"Generating…"',
-        description: "Text in the status pill while the cloud swirls and gathers.",
+        description: "Text in the status pill while the dots swirl and gather.",
       },
       {
         name: "colors",
         type: "string[]",
-        description: "Hex colors for the cloud's pixels. Defaults to violet, indigo, blue, cyan, pink and amber.",
+        description: "Hex colors for the glowing dots. Defaults to violet, indigo, blue, cyan, pink and amber.",
       },
       {
         name: "density",
         type: "number",
         default: "1",
-        description: "How many pixels make up the cloud, from 0.4 to 2. Higher means finer pixels.",
+        description: "How many dots make up the galaxy, from 0.4 to 2. Higher means smaller, finer dots.",
       },
       {
         name: "duration",
@@ -173,7 +173,7 @@ export function Demo({ url }: { url?: string }) {
         name: "crossOrigin",
         type: '"anonymous" | "use-credentials" | ""',
         default: '"anonymous"',
-        description: "CORS mode for loading the image. Without CORS the pixels keep the cloud's colors instead of the picture's.",
+        description: "CORS mode for loading the image. Without CORS the dots keep their own colors instead of the picture's.",
       },
       {
         name: "onReveal",
@@ -183,7 +183,7 @@ export function Demo({ url }: { url?: string }) {
       {
         name: "onImageError",
         type: "() => void",
-        description: "Runs when the image fails to load. The cloud keeps swirling.",
+        description: "Runs when the image fails to load. The dots keep swirling.",
       },
       {
         name: "ref",
