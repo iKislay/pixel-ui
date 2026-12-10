@@ -18,7 +18,7 @@ export const JURISDICTION = `the courts of ${BUSINESS_COUNTRY}`;
 
 export const DISPUTE_WINDOW = "30 days";
 
-export const LEGAL_UPDATED = "December 9, 2026";
+export const LEGAL_UPDATED = "December 10, 2026";
 
 export const MERCHANT_NAME = "Dodo Payments";
 
@@ -223,7 +223,6 @@ export const TERMS_SECTIONS: LegalSection[] = [
       `You can cancel at any time from the billing portal link in your receipt, or by emailing ${SUPPORT_EMAIL}. Cancelling stops future charges. Your placement stays live until the end of the period you have already paid for, and is then removed.`,
       "If you cancel within 14 days of your first payment, email us and we refund that payment in full. After 14 days, and for renewal payments, charges are not refundable, because the placement has already been delivered for that month.",
       "If we remove your placement early through no fault of yours, or take the site down, we refund the unused part of the month.",
-      `For ${SITE_NAME} Pro, you can request a full refund within 14 days of purchase if it is faulty or not as described. Refunds are issued to the original payment method by ${PRO_MERCHANT_NAME} and usually appear within 5 to 10 business days. Your license key is revoked when the refund is issued.`,
     ],
   },
   {

@@ -152,10 +152,6 @@ const FAQ: FaqItem[] = [
     answer:
       "No. A key is for you. Redistributing Pro components or sharing a key gets the key revoked.",
   },
-  {
-    question: "Can I get a refund?",
-    answer: `If Pro is faulty or not as described, email ${SUPPORT_EMAIL} within 14 days of purchase for a full refund. The key is revoked with the refund.`,
-  },
 ];
 
 const CHECKOUT_NOTICE: Record<string, string> = {
