@@ -49,6 +49,13 @@ const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
   charts: groupItems(charts),
 };
 
+// switching product lands on its first item, sections without items open their index
+export const firstHref = (section: { href: string }) => {
+  const id = section.href.slice(1);
+  const groups = id === "components" ? componentGroups : sectionGroups[id];
+  return groups?.[0]?.items[0]?.href ?? section.href;
+};
+
 const SidebarGroup = ({
   label,
   items,

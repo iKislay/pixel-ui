@@ -1,12 +1,14 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { CaretUpDownIcon } from "@phosphor-icons/react";
+import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
-import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { ProductsPanel } from "@/components/GooeyNavbar";
 import { liveSections } from "@/lib/sections";
 import { cn } from "@/lib/utils";
+import { firstHref } from "./SidebarNav";
 
 export default function SidebarHeader({
   onNavigate,
@@ -16,13 +18,39 @@ export default function SidebarHeader({
   className?: string;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState({ left: 0, top: 0 });
+  const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const current = liveSections.find(
     (section) => pathname === section.href || pathname.startsWith(`${section.href}/`),
   );
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!ref.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  const show = () => {
+    const box = ref.current?.getBoundingClientRect();
+    if (box) setAt({ left: box.left, top: box.bottom });
+    setOpen(true);
+  };
+
   return (
-    <div className={cn("flex items-center min-w-0 gap-1.5", className)}>
+    <div className={cn("flex min-w-0 flex-1 items-center justify-between gap-3", className)}>
       <Link
         href="/"
         onClick={onNavigate}
@@ -31,29 +59,35 @@ export default function SidebarHeader({
         <BrandLogo textClassName="truncate" />
       </Link>
       {current && (
-        <>
-          <span aria-hidden className="text-foreground/20">/</span>
-          <DropdownMenu
-            trigger={
-              <button
-                type="button"
-                aria-label={`Section: ${current.label}. Switch section`}
-                className="flex min-w-0 cursor-pointer items-center gap-1 rounded-lg px-1 py-0.5 text-sm font-medium text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-1 focus-visible:ring-brand/60"
-              >
-                <span className="truncate">{current.label}</span>
-                <CaretUpDownIcon aria-hidden className="size-3.5 shrink-0" />
-              </button>
-            }
-            items={liveSections.map((section) => ({
-              label: section.label,
-              disabled: section.id === current.id,
-              onSelect: () => {
-                onNavigate?.();
-                router.push(section.href);
-              },
-            }))}
-          />
-        </>
+        <div ref={ref} onMouseLeave={() => setOpen(false)} className="relative z-50 min-w-0">
+          <button
+            type="button"
+            aria-label={`Section: ${current.label}. Switch section`}
+            aria-expanded={open}
+            aria-controls="products-panel"
+            onMouseEnter={show}
+            // hover already opened it, so a toggle here would close it on the same click
+            onClick={show}
+            className="block cursor-pointer truncate rounded-lg px-1 font-serif text-xl italic outline-none transition-opacity hover:opacity-75 focus-visible:ring-1 focus-visible:ring-brand/60"
+          >
+            {current.label}
+          </button>
+          {/* portalled: the sidebar's squircle clip-path would cut the panel off */}
+          {open &&
+            createPortal(
+              <div ref={panelRef} style={at} onMouseLeave={() => setOpen(false)} className="fixed z-[60]">
+                <ProductsPanel
+                  pathname={pathname}
+                  hrefFor={firstHref}
+                  onClose={() => {
+                    setOpen(false);
+                    onNavigate?.();
+                  }}
+                />
+              </div>,
+              document.body,
+            )}
+        </div>
       )}
     </div>
   );
