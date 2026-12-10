@@ -204,7 +204,7 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     registry: "agent-lanes",
     description: "A live timeline with one lane per AI agent, showing its tasks, hand-offs and the approvals waiting on you.",
     interaction:
-      "Each agent gets a lane, and its tasks wipe in and grow toward now, a light sweeping across the ones still running. Hover a block to see what it did, how long it took and which tools it used; everything it did not hand work to or from fades back, and the line to the agent it handed off to lights up. Move across the lanes and a hairline reads off the time under the cursor. A block that needs you glows; click it or press Enter to Approve or Reject right there, and Escape closes it. Below 520px wide the names fold into avatars. Honors prefers-reduced-motion: blocks appear without wiping, and nothing sweeps or glows.",
+      "Each agent gets a lane, and its tasks wipe in and grow toward now, a light sweeping across the ones still running. Hover a block to see what it did, how long it took and which tools it used; everything it did not hand work to or from fades back, and the line to the agent it handed off to lights up. Move across the lanes and a hairline reads off the time under the cursor. A block that needs you glows; click it or press Enter to Approve or Reject right there, and Escape closes it. The top bar counts what is waiting on you, and clicking that count opens the first one. Below 520px wide the names fold into avatars. Honors prefers-reduced-motion: blocks appear without wiping, and nothing sweeps or glows.",
     usage: `import { AgentLanes, type LaneAgent, type LaneTask } from "@/components/ui/agent-lanes"
 
 const agents: LaneAgent[] = [
