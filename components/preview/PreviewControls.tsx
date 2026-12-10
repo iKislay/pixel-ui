@@ -30,6 +30,12 @@ export function PreviewControlsProvider({
   );
 }
 
+export function usePreviewValues() {
+  const pathname = usePathname();
+  const values = useContext(PreviewControlsContext)?.values;
+  return (name: string): string | undefined => values?.[`${pathname}:${name}`];
+}
+
 export function usePreviewControl(name: string, fallback: string) {
   const pathname = usePathname();
   const ctx = useContext(PreviewControlsContext);
