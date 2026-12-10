@@ -77,6 +77,7 @@ export const SECTIONS: Section[] = [
     group: "studio",
     live: true,
     description: "Whole flows built from primitives, wired page to page. Open one in the studio and make it yours.",
+    preview: "templates",
   },
   {
     id: "studio",
@@ -85,6 +86,7 @@ export const SECTIONS: Section[] = [
     group: "studio",
     live: true,
     description: "Lay out pages from blocks and primitives, wire them together and play the result.",
+    preview: "studio",
   },
 ];
 

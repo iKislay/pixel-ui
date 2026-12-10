@@ -33,6 +33,8 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "film-grain": dynamic(() => import("./backgrounds").then((m) => m.Grain), { ssr: false }),
   "rising-glow": dynamic(() => import("./backgrounds").then((m) => m.Glow), { ssr: false }),
   "mail-sent": dynamic(() => import("./mail-sent"), { ssr: false }),
+  templates: dynamic(() => import("./templates"), { ssr: false }),
+  studio: dynamic(() => import("./studio"), { ssr: false }),
   ...PRO_RECORDINGS,
 };
 
