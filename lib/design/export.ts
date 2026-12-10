@@ -44,6 +44,7 @@ const IMPORTS: Record<string, string> = {
   "gallery-corridor": "GalleryCorridor",
   input: "Input",
   "mail-sent": "MailSent",
+  "empty-mailbox": "EmptyMailbox",
   "metal-button": "MetalButton",
   "otp-input": "OtpInput",
   "passkey-button": "PasskeyButton",
@@ -514,6 +515,8 @@ export function exportCode(root: Node, pro = false): string | null {
         return el(need("separator"), [attr("label", s(p.label)), 'className="w-64"']);
       case "mail-sent":
         return el(need("mail-sent"), []);
+      case "empty-mailbox":
+        return el(need("empty-mailbox"), []);
       case "tooltip":
         return el(need("tooltip"), [attr("content", s(p.content)), attr("side", p.side), feedback(node)], el(need("button"), ['variant="secondary"'], text(s(p.label))));
       case "popover":

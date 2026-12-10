@@ -451,6 +451,7 @@ export const DEFINITIONS: Definition[] = [
   }),
   def({ ...primitive("separator", "display", "Display"), props: [text("label", "Label", "")] }),
   def({ ...primitive("mail-sent", "", "Illustrations"), ...about("/illustrations/mail-sent"), level: "illustration", family: undefined }),
+  def({ ...primitive("empty-mailbox", "", "Illustrations"), ...about("/illustrations/empty-mailbox"), level: "illustration", family: undefined }),
 
   def({
     ...primitive("tooltip", "overlay", "Overlays"),

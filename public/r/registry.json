@@ -817,6 +817,24 @@
       ]
     },
     {
+      "name": "empty-mailbox",
+      "type": "registry:ui",
+      "title": "Empty Mailbox",
+      "description": "A mailbox with its door open and nothing inside, for an empty inbox.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/empty-mailbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",

@@ -20,4 +20,21 @@ export function Demo() {
   return <MailSent />
 }`,
   },
+  {
+    href: "/illustrations/empty-mailbox",
+    registry: "empty-mailbox",
+    source: `${SITE_REPO}/blob/main/components/ui/empty-mailbox.tsx`,
+    name: "Empty Mailbox",
+    category: "display",
+    released: "2026-12-10",
+    description: "A mailbox with its door open and nothing inside, for an empty inbox.",
+    interaction:
+      "The mailbox rises into place, then its door swings open to show it is empty. Screen readers hear that there is no mail. Honors prefers-reduced-motion: it is simply there, door open.",
+    props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
+    usage: `import { EmptyMailbox } from "@/components/ui/empty-mailbox"
+
+export function Demo() {
+  return <EmptyMailbox />
+}`,
+  },
 ];

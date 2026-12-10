@@ -20,6 +20,7 @@ import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { MailSent } from "@/components/ui/mail-sent";
+import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { OtpInput } from "@/components/ui/otp-input";
 import { PasskeyButton } from "@/components/ui/passkey-button";
 import { Popover } from "@/components/ui/popover";
@@ -316,6 +317,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   },
   separator: ({ props }) => <Separator label={s(props.label) || undefined} className="w-64" />,
   "mail-sent": () => <MailSent />,
+  "empty-mailbox": () => <EmptyMailbox />,
 
   tooltip: ({ props, fire }) => (
     <Tooltip content={s(props.content)} side={s(props.side) as "top"} onFeedback={fire}>
