@@ -643,7 +643,7 @@ function email(): Node {
   tools(s);
   doors(s);
   dialogs(s);
-  for (const p of full) p.slots.background = [el("dawn-sky")];
+  for (const p of full) p.slots.background = [el("rising-glow", { lines: "", emphasis: "" })];
 
   return site({ name: "Email app", scheme: "light", accent: "#1d7cf2", radius: 10 }, [...full, ...over]);
 }

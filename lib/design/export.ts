@@ -25,7 +25,11 @@ const IMPORTS: Record<string, string> = {
   card: "Card",
   checkbox: "Checkbox",
   "comic-glitch-text": "ComicGlitchText",
-  "dawn-sky": "DawnSky",
+  "ledger-terrain": "LedgerTerrain",
+  "dither-tide": "DitherTide",
+  "braille-hills": "BrailleHills",
+  "film-grain": "FilmGrain",
+  "rising-glow": "RisingGlow",
   disclosure: "Disclosure",
   "file-card": "FileCard",
   "icon-tile": "IconTile",
@@ -244,8 +248,29 @@ export function exportCode(root: Node, pro = false): string | null {
           [attr("className", cn("relative isolate w-full", CANVAS_HEIGHT[s(p.height)] ?? SCREEN))],
           [backdrop(node), slot(node, "items")].filter(Boolean).join("\n"),
         );
-      case "dawn-sky":
-        return el(need("dawn-sky"), [attr("variant", p.variant), 'className="absolute inset-0"']);
+      case "ledger-terrain":
+      case "braille-hills":
+        return el(need(node.kind), [attr("theme", p.theme), attr("speed", p.speed), attr("scale", p.scale), 'className="absolute inset-0"']);
+      case "dither-tide":
+        return el(need("dither-tide"), [
+          attr("theme", p.theme),
+          attr("matrix", Number(p.matrix)),
+          attr("density", p.density),
+          attr("speed", p.speed),
+          'className="absolute inset-0"',
+        ]);
+      case "film-grain":
+        return el(need("film-grain"), [attr("theme", p.theme), attr("tint", p.tint), attr("opacity", p.opacity)]);
+      case "rising-glow":
+        return el(need("rising-glow"), [
+          attr("theme", p.theme),
+          attr("shape", p.shape),
+          attr("lines", lines(p.lines)),
+          // always written, since an empty emphasis means no headline rather than the default one
+          `emphasis={${q(s(p.emphasis))}}`,
+          attr("interactive", p.interactive === true),
+          'className="absolute inset-0"',
+        ]);
       case "frame":
         return el(
           "div",

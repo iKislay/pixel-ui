@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // layout classes shared by the board and the copied code, so the two cannot drift
 
 // scenes too heavy to start up inside a card or a library preview
-export const HEAVY = new Set(["dimension-hero", "gallery-corridor", "poster-sphere", "ascii-jellyfish", "ascii-butterflies"]);
+export const HEAVY = new Set(["dimension-hero", "gallery-corridor", "poster-sphere", "ascii-jellyfish", "ascii-butterflies", "ledger-terrain", "dither-tide", "braille-hills"]);
 
 // a block that fills the screen reads its height from --screen, set by the board frame or the preview
 export const SCREEN = "h-[var(--screen)]";

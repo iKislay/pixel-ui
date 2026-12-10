@@ -9,7 +9,6 @@ import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ComicGlitchText } from "@/components/ui/comic-glitch-text";
 import { Dialog } from "@/components/ui/dialog";
-import { DawnSky } from "@/components/ui/dawn-sky";
 import { Disclosure } from "@/components/ui/disclosure";
 import { FileCard } from "@/components/ui/file-card";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -55,6 +54,11 @@ export type RenderContext = {
 const DimensionHero = lazy(() => import("@/components/ui/dimension-hero").then((m) => ({ default: m.DimensionHero })));
 const GalleryCorridor = lazy(() => import("@/components/ui/gallery-corridor").then((m) => ({ default: m.GalleryCorridor })));
 const PosterSphere = lazy(() => import("@/components/ui/poster-sphere").then((m) => ({ default: m.PosterSphere })));
+const LedgerTerrain = lazy(() => import("@/components/ui/ledger-terrain").then((m) => ({ default: m.LedgerTerrain })));
+const DitherTide = lazy(() => import("@/components/ui/dither-tide").then((m) => ({ default: m.DitherTide })));
+const BrailleHills = lazy(() => import("@/components/ui/braille-hills").then((m) => ({ default: m.BrailleHills })));
+const FilmGrain = lazy(() => import("@/components/ui/film-grain").then((m) => ({ default: m.FilmGrain })));
+const RisingGlow = lazy(() => import("@/components/ui/rising-glow").then((m) => ({ default: m.RisingGlow })));
 const AsciiJellyfish = lazy(() => import("@/components/ui/ascii-jellyfish").then((m) => ({ default: m.AsciiJellyfish })));
 const AsciiButterflies = lazy(() =>
   import("@/components/ui/ascii-butterflies").then((m) => ({ default: m.AsciiButterflies })),
@@ -356,7 +360,26 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
     />
   ),
 
-  "dawn-sky": ({ props }) => <DawnSky variant={s(props.variant) as "dawn"} className="absolute inset-0" />,
+  "ledger-terrain": ({ props }) => (
+    <LedgerTerrain theme={s(props.theme) as "auto"} speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
+  ),
+  "dither-tide": ({ props }) => (
+    <DitherTide theme={s(props.theme) as "auto"} matrix={n(props.matrix) as 8} density={n(props.density)} speed={n(props.speed)} className="absolute inset-0" />
+  ),
+  "braille-hills": ({ props }) => (
+    <BrailleHills theme={s(props.theme) as "auto"} speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
+  ),
+  "film-grain": ({ props }) => <FilmGrain theme={s(props.theme) as "auto"} tint={s(props.tint) as "mono"} opacity={n(props.opacity)} />,
+  "rising-glow": ({ props }) => (
+    <RisingGlow
+      theme={s(props.theme) as "auto"}
+      shape={s(props.shape) as "twin"}
+      lines={lines(props.lines)}
+      emphasis={s(props.emphasis)}
+      interactive={props.interactive === true}
+      className="absolute inset-0"
+    />
+  ),
   frame: ({ props, slot }) => (
     <div className={cn("relative isolate", frameClass(props))} style={frameStyle(props)}>
       <Backdrop>{slot("background")}</Backdrop>

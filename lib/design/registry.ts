@@ -269,9 +269,40 @@ export const DEFINITIONS: Definition[] = [
     props: [choice("/backgrounds/ascii-jellyfish", "variant", "Style"), range("count", "Jellyfish", 1, 6, 4)],
   }),
   def({
-    ...component("dawn-sky", "background", "Ambient"),
-    ...about("/backgrounds/dawn-sky"),
-    props: [choice("/backgrounds/dawn-sky", "variant", "Time of day")],
+    ...component("ledger-terrain", "background", "Ambient"),
+    ...about("/backgrounds/ledger-terrain"),
+    props: [choice("/backgrounds/ledger-terrain", "theme", "Theme"), range("speed", "Speed", 0, 4, 0.9, 0.1), range("scale", "Terrain scale", 0.03, 0.4, 0.13, 0.01)],
+  }),
+  def({
+    ...component("dither-tide", "background", "Ambient"),
+    ...about("/backgrounds/dither-tide"),
+    props: [
+      choice("/backgrounds/dither-tide", "theme", "Theme"),
+      choice("/backgrounds/dither-tide", "matrix", "Dither matrix"),
+      range("density", "Density", 0, 1, 0.74, 0.01),
+      range("speed", "Speed", 0, 6, 1, 0.1),
+    ],
+  }),
+  def({
+    ...component("braille-hills", "background", "Ambient"),
+    ...about("/backgrounds/braille-hills"),
+    props: [choice("/backgrounds/braille-hills", "theme", "Theme"), range("speed", "Speed", 0, 4, 1, 0.1), range("scale", "Terrain scale", 0.01, 0.2, 0.06, 0.005)],
+  }),
+  def({
+    ...component("film-grain", "background", "Ambient"),
+    ...about("/backgrounds/film-grain"),
+    props: [choice("/backgrounds/film-grain", "theme", "Theme"), choice("/backgrounds/film-grain", "tint", "Tint"), range("opacity", "Opacity", 0, 1, 0.2, 0.01)],
+  }),
+  def({
+    ...component("rising-glow", "background", "Ambient"),
+    ...about("/backgrounds/rising-glow"),
+    props: [
+      choice("/backgrounds/rising-glow", "theme", "Theme"),
+      choice("/backgrounds/rising-glow", "shape", "Shape"),
+      list("lines", "Lines", ["We build the", "small details"]),
+      text("emphasis", "Emphasis", "that matter"),
+      toggle("interactive", "Wheel and drag", false),
+    ],
   }),
   def({
     ...component("ascii-butterflies", "background", "Ambient"),
