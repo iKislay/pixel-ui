@@ -27,6 +27,11 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "voice-bar": dynamic(() => import("./voice-bar"), { ssr: false }),
   primitives: dynamic(() => import("./primitives"), { ssr: false }),
   charts: dynamic(() => import("./charts"), { ssr: false }),
+  "ledger-terrain": dynamic(() => import("./backgrounds").then((m) => m.Ledger), { ssr: false }),
+  "dither-tide": dynamic(() => import("./backgrounds").then((m) => m.Tide), { ssr: false }),
+  "braille-hills": dynamic(() => import("./backgrounds").then((m) => m.Braille), { ssr: false }),
+  "film-grain": dynamic(() => import("./backgrounds").then((m) => m.Grain), { ssr: false }),
+  "rising-glow": dynamic(() => import("./backgrounds").then((m) => m.Glow), { ssr: false }),
   ...PRO_RECORDINGS,
 };
 
