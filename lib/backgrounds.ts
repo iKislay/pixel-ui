@@ -129,4 +129,35 @@ export function Demo() {
   return <LedgerTerrain className="h-96 w-full rounded-2xl" />
 }`,
   },
+  {
+    name: "Dither Tide",
+    href: "/backgrounds/dither-tide",
+    released: "2026-12-10",
+    category: "display",
+    registry: "dither-tide",
+    description: "Slow drifting bands of ordered dither in two colours, like a halftone print that breathes.",
+    source: `${SITE_REPO}/blob/main/components/ui/dither-tide.tsx`,
+    interaction:
+      "Soft bands of dots roll across the frame like a slow tide. Move a mouse over it and the pattern bends around the pointer, then settles when you leave. Touch screens skip the bend. Follows your light or dark theme. Honors prefers-reduced-motion: the bands hold still.",
+    props: [
+      { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme." },
+      { name: "color", type: "string", default: '"#1f2de6" light, "#4352ff" dark', description: "Hex colour of the dots." },
+      { name: "paperColor", type: "string", default: '"#eef0f3" light, "#0b0d12" dark', description: "Hex colour behind the dots." },
+      { name: "pixelSize", type: "number", default: "2.5", description: "Size of one dither dot in px." },
+      { name: "density", type: "number", default: "0.74", description: "How much of the frame is dots, from 0 to 1." },
+      { name: "speed", type: "number", default: "1", description: "How fast the bands drift. 0 holds them still." },
+      { name: "scale", type: "number", default: "1", description: "Wave size. Higher packs more bands into the frame." },
+      { name: "angle", type: "number", default: "0", description: "Turns the bands, in degrees." },
+      { name: "matrix", type: "2 | 4 | 8", default: "8", options: ["8", "4", "2"], description: "Dither pattern size. 2 is coarse and blocky, 8 is fine." },
+      { name: "interactive", type: "boolean", default: "true", description: "Bends the pattern around a mouse pointer." },
+      { name: "warp", type: "number", default: "0.22", description: "How hard the pointer bends the pattern." },
+      { name: "warpRadius", type: "number", default: "0.3", description: "How far the bend reaches, as a share of the frame height." },
+      { name: "paused", type: "boolean", default: "false", description: "Freezes the bands on their current frame." },
+    ],
+    usage: `import { DitherTide } from "@/components/ui/dither-tide"
+
+export function Demo() {
+  return <DitherTide className="h-96 w-full rounded-2xl" />
+}`,
+  },
 ];

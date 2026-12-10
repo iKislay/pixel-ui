@@ -1812,6 +1812,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "dither-tide",
+      "type": "registry:ui",
+      "title": "Dither Tide",
+      "description": "Slow drifting bands of ordered dither in two colours, like a halftone print that breathes.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dither-tide.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
