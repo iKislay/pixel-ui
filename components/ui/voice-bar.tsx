@@ -40,6 +40,7 @@ export type VoiceBarProps = Omit<
   onAttach?: () => void;
   placeholder?: string;
   disabled?: boolean;
+  tickOnType?: boolean;
 };
 
 type Rgb = [number, number, number];
@@ -1052,6 +1053,7 @@ export function VoiceBar({
   onAttach,
   placeholder = "Ask me anything...",
   disabled = false,
+  tickOnType = true,
   className,
   onKeyDown,
   ...props
@@ -1146,7 +1148,7 @@ export function VoiceBar({
   const onType = (next: string) => {
     if (submitError) setSubmitError(null);
     setText(next);
-    if (active || !next) return;
+    if (active || !next || !tickOnType) return;
     const line = next.slice(0, inputRef.current?.selectionStart ?? next.length).split("\n").pop() ?? "";
     fieldRef.current?.pulse({ kind: "tick", origin: clamp(0.07 + line.length * 0.018, 0.08, 0.78), strength: 0.55 });
   };

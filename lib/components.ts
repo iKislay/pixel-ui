@@ -531,6 +531,12 @@ export default function Demo() {
         description: "Turns off typing and every button.",
       },
       {
+        name: "tickOnType",
+        type: "boolean",
+        default: "true",
+        description: "Sends a tick through the wave under each key. Set it to false to keep the wave for voice only.",
+      },
+      {
         name: "ref",
         type: "Ref<{ pulse(options?) }>",
         description:
