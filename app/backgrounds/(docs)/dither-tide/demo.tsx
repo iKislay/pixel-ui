@@ -1,7 +1,14 @@
 "use client";
 
 import { DitherTide } from "@/components/ui/dither-tide";
+import { Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardDescription } from "@/components/ui/card";
 import { MetalButton } from "@/components/ui/metal-button";
+import { Switch } from "@/components/ui/switch";
+import { Text } from "@/components/ui/text";
+
+const FEATURES = ["Every component and template", "Studio exports to code", "Priority requests"];
 import { useBackgroundControls } from "@/lib/background-controls";
 
 // cobalt is undefined so the component's own theme defaults show through
@@ -33,11 +40,34 @@ export default function Demo() {
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">
-        <MetalButton preset="chromatic">
-          <button type="button" className="rounded-full bg-black px-6 py-3 text-white">
-            Upgrade to Pro
-          </button>
-        </MetalButton>
+        <Card className="w-full max-w-xs bg-card/90 backdrop-blur-md">
+          <div className="flex items-center justify-between">
+            <Badge tone="brand">Pro</Badge>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              Yearly
+              <Switch defaultChecked />
+            </label>
+          </div>
+          <div className="flex items-baseline gap-1">
+            <Text variant="serif" as="span" className="text-5xl">
+              $12
+            </Text>
+            <CardDescription>/ month</CardDescription>
+          </div>
+          <ul className="flex flex-col gap-2 text-sm">
+            {FEATURES.map((feature) => (
+              <li key={feature} className="flex items-center gap-2">
+                <Check className="size-4 text-brand" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <MetalButton preset="chromatic" className="self-center">
+            <button type="button" className="rounded-full bg-black px-6 py-3 text-white">
+              Upgrade to Pro
+            </button>
+          </MetalButton>
+        </Card>
       </div>
     </DitherTide>
   );
