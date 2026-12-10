@@ -182,6 +182,29 @@
       ]
     },
     {
+      "name": "ai-prompt-box",
+      "type": "registry:ui",
+      "title": "Ai Prompt Box",
+      "description": "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ai-prompt-box.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/voice-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "streaming-text",
       "type": "registry:ui",
       "title": "Streaming Text",
