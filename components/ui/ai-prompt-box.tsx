@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown, Plus, Search } from "lucide-react";
+import { Camera, Check, ChevronsUpDown, Globe, ImagePlus, Paperclip, Plus, Search, Telescope } from "lucide-react";
 import {
   AnimatePresence,
   animate,
@@ -12,7 +12,8 @@ import {
   type Variants,
 } from "motion/react";
 import { cn } from "@/lib/utils";
-import { VoiceBar, type VoiceBarHandle, type VoiceBarProps } from "@/components/ui/voice-bar";
+import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { VoiceBar, type VoiceBarProps } from "@/components/ui/voice-bar";
 
 export type PromptModel = {
   id: string;
@@ -531,8 +532,9 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
   );
 }
 
-export type AiPromptBoxProps = Omit<VoiceBarProps, "leading"> & {
+export type AiPromptBoxProps = Omit<VoiceBarProps, "leading" | "tickOnType"> & {
   models: PromptModel[];
+  actions?: DropdownMenuItem[];
   model?: string;
   defaultModel?: string;
   onModelChange?: (id: string) => void;
@@ -540,8 +542,8 @@ export type AiPromptBoxProps = Omit<VoiceBarProps, "leading"> & {
 };
 
 export function AiPromptBox({
-  ref,
   models,
+  actions,
   model,
   defaultModel,
   onModelChange,
@@ -551,32 +553,38 @@ export function AiPromptBox({
   className,
   ...props
 }: AiPromptBoxProps) {
-  const barRef = React.useRef<VoiceBarHandle>(null);
-  const attachRef = React.useRef<HTMLButtonElement>(null);
-  React.useImperativeHandle(ref, () => ({ pulse: (p) => barRef.current?.pulse(p) }), []);
+  const items = actions ?? [
+    { label: "Add photos and files", icon: <Paperclip />, onSelect: onAttach },
+    { label: "Take a screenshot", icon: <Camera /> },
+    "separator",
+    { label: "Create image", icon: <ImagePlus /> },
+    { label: "Web search", icon: <Globe /> },
+    { label: "Deep research", icon: <Telescope /> },
+  ];
 
   return (
     <VoiceBar
-      ref={barRef}
       data-slot="ai-prompt-box"
       disabled={disabled}
+      tickOnType={false}
       // the model panel opens past the bar's edge, so the canvas clips to the corners instead of the root
       className={cn("min-h-[132px] overflow-visible [&>canvas]:rounded-[inherit]", className)}
       leading={
         <>
-          <button
-            ref={attachRef}
-            type="button"
-            disabled={disabled}
-            aria-label="Add attachment"
-            onClick={() => {
-              barRef.current?.pulse({ kind: "ripple", origin: attachRef.current, strength: 0.85 });
-              onAttach?.();
-            }}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-foreground outline-none transition-transform duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.94] disabled:cursor-default disabled:opacity-45 motion-reduce:transition-none"
-          >
-            <Plus className="size-[17px]" strokeWidth={1.9} />
-          </button>
+          <DropdownMenu
+            items={items}
+            className="top-auto bottom-full mt-0 mb-2 origin-bottom-left"
+            trigger={
+              <button
+                type="button"
+                disabled={disabled}
+                aria-label="Add files and more"
+                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-muted text-foreground outline-none transition-transform duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60 active:scale-[0.94] disabled:cursor-default disabled:opacity-45 motion-reduce:transition-none"
+              >
+                <Plus className="size-[17px]" strokeWidth={1.9} />
+              </button>
+            }
+          />
           <ModelPicker
             models={models}
             value={model}

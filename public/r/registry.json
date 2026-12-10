@@ -188,7 +188,8 @@
       "description": "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "@radix-ui/react-slot"
       ],
       "registryDependencies": [
         "utils"
@@ -196,6 +197,10 @@
       "files": [
         {
           "path": "components/ui/ai-prompt-box.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/dropdown-menu.tsx",
           "type": "registry:ui"
         },
         {

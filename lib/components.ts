@@ -201,9 +201,9 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     description:
       "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-prompt-box.tsx`,
-    dependencies: [{ name: "lucide-react" }, { name: "motion" }],
+    dependencies: [{ name: "lucide-react" }, { name: "motion" }, { name: "@radix-ui/react-slot" }],
     interaction:
-      "Click the model name and the pill unfolds into a searchable list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill, and speed and intelligence meters describe the highlighted model. Type to send a prompt, or tap the waveform to talk: the wave listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
+      "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a searchable list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill, and speed and intelligence meters describe the highlighted model. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
     usage: `import { useState } from "react";
 import { Sparkles, Zap } from "lucide-react";
 import { AiPromptBox } from "@/components/ui/ai-prompt-box";
@@ -259,15 +259,21 @@ export default function Demo() {
         description: "Shows a search field at the top of the list.",
       },
       {
+        name: "actions",
+        type: "DropdownMenuItem[]",
+        description:
+          'The options in the + menu, each with a label, icon and onSelect, or "separator". Defaults to add files, screenshot, create image, web search and deep research.',
+      },
+      {
         name: "onAttach",
         type: "() => void",
-        description: "Runs when the + button is pressed. A ripple runs out of the button into the wave.",
+        description: "Runs when Add photos and files is picked from the default menu.",
       },
       {
         name: "...VoiceBarProps",
         type: "VoiceBarProps",
         description:
-          "Every Voice Bar prop except leading: state, onSubmit, onVoiceStart, onCancel, transcript, getLevel, getSpectrum and the rest work the same way.",
+          "Every Voice Bar prop except leading and tickOnType: state, onSubmit, onVoiceStart, onCancel, transcript, getLevel, getSpectrum and the rest work the same way.",
       },
     ],
   },
