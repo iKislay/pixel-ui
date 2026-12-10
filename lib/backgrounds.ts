@@ -188,4 +188,35 @@ export function Demo() {
   return <BrailleHills className="h-96 w-full rounded-2xl" />
 }`,
   },
+  {
+    name: "Film Grain",
+    href: "/backgrounds/film-grain",
+    released: "2026-12-10",
+    category: "display",
+    registry: "film-grain",
+    description: "Flickering film grain that lays over a page or a single block.",
+    source: `${SITE_REPO}/blob/main/components/ui/film-grain.tsx`,
+    interaction:
+      "Fine grain flickers over everything beneath it, jumping 12 times a second like real film, and gathers a little thicker toward the edges. Clicks pass straight through. Follows your light or dark theme. Honors prefers-reduced-motion: the grain holds still.",
+    props: [
+      { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme. It picks the blend when blendMode is auto." },
+      { name: "opacity", type: "number", default: "0.2", description: "Strength of the grain, from 0 to 1." },
+      { name: "blendMode", type: '"auto" | CSSProperties["mixBlendMode"]', default: '"auto"', description: "How the grain mixes with what is under it. Auto uses multiply on light and screen on dark." },
+      { name: "grainSize", type: "number", default: "1", description: "Size of one grain in px. Larger reads coarser." },
+      { name: "fps", type: "number", default: "12", description: "How many times a second the grain jumps." },
+      { name: "vignette", type: "number", default: "0.35", description: "How much the grain fades out of the middle, from 0 to 1. 0 is even all over." },
+      { name: "tint", type: '"mono" | "warm" | "cool" | "color"', default: '"mono"', options: ["mono", "warm", "cool", "color"], description: "Colour of the grain. Color mixes every hue." },
+      { name: "fixed", type: "boolean", default: "false", description: "Pins the grain over the whole viewport. Off, it fills the nearest positioned parent." },
+      { name: "paused", type: "boolean", default: "false", description: "Freezes the grain on its current frame." },
+    ],
+    usage: `import { FilmGrain } from "@/components/ui/film-grain"
+
+export function Demo() {
+  return (
+    <div className="relative h-96 w-full rounded-2xl bg-neutral-100">
+      <FilmGrain />
+    </div>
+  )
+}`,
+  },
 ];

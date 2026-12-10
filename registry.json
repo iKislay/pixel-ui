@@ -1842,6 +1842,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "film-grain",
+      "type": "registry:ui",
+      "title": "Film Grain",
+      "description": "Flickering film grain that lays over a page or a single block.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/film-grain.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
