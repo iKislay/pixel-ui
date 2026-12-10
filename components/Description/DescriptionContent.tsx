@@ -10,6 +10,7 @@ import DependencyPill from "./DependencyPill";
 import PropsTable from "./PropsTable";
 import { ChartEffectNotice } from "../charts/ChartEffectControls";
 import { useChartEffect } from "@/lib/chart-effects";
+import { useLiveUsage } from "@/lib/live-usage";
 
 type DescriptionContentProps = {
   item?: ComponentItem;
@@ -37,6 +38,7 @@ export default function DescriptionContent({
   className,
 }: DescriptionContentProps) {
   const { choice: effect } = useChartEffect();
+  const usage = useLiveUsage(item);
   return (
     <div className={cn("flex flex-col gap-12 text-left", className)}>
       <div className="flex flex-col gap-4">
@@ -68,10 +70,10 @@ export default function DescriptionContent({
         </div>
       )}
 
-      {item?.usage && (
+      {usage && (
         <div className="flex flex-col gap-3">
           <SectionLabel as="h2">How to use</SectionLabel>
-          <PanelCode code={item.usage} maxLines={15} />
+          <PanelCode code={usage} maxLines={15} />
         </div>
       )}
 
