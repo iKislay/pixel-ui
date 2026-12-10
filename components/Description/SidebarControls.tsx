@@ -21,6 +21,8 @@ import { VOICE_PICKERS, VOICE_SLIDERS, useVoiceStyle } from "@/lib/voice-glow-co
 import { METAL_PICKERS, METAL_SLIDERS, useMetalStyle } from "@/lib/metal-button-controls";
 import { takesEffect, useChartEffect } from "@/lib/chart-effects";
 import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-controls";
+import { GLOBE_PICKERS, globeDirection, globeSliders, globeTakesFrom, useGlobeStyle } from "@/lib/dot-globe-controls";
+import type { DotGlobeAnimation } from "@/components/ui/dot-globe";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
 
 type SidebarControlsProps = {
@@ -799,6 +801,44 @@ function DistortionWaveControls() {
   );
 }
 
+function DotGlobeControls() {
+  const [animation] = usePreviewControl(GLOBE_PICKERS.animation.name, "think");
+  const [style, setStyle, resetStyle] = useGlobeStyle();
+  const active = animation as DotGlobeAnimation;
+  const direction = globeDirection(active);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker {...GLOBE_PICKERS.animation} />
+      <WavePicker {...GLOBE_PICKERS.pattern} />
+      {direction && <WavePicker key={direction.name} {...direction} />}
+      {globeTakesFrom(active) && <WavePicker {...GLOBE_PICKERS.from} />}
+      <WavePicker {...GLOBE_PICKERS.paused} />
+
+      <div className="flex flex-col gap-3">
+        <SectionHeader title="Tuning" />
+        {globeSliders(active).map(({ key, fallback, ...slider }) => (
+          <WaveRange
+            key={key}
+            {...slider}
+            value={style[key] ?? fallback}
+            changed={key in style}
+            onChange={(v) => setStyle(key, v)}
+          />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={resetStyle}
+        className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
+      >
+        Reset tuning
+      </button>
+    </div>
+  );
+}
+
 function VoiceGlowControls() {
   const [style, setStyle, resetStyle] = useVoiceStyle();
 
@@ -929,6 +969,7 @@ export default function SidebarControls({
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
       {pathname === "/components/streaming-text" && <StreamingTextControls />}
+      {pathname === "/components/dot-globe" && <DotGlobeControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}
