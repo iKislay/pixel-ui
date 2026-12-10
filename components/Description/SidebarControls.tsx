@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { usePreviewControl } from "../preview/PreviewControls";
 import { toast } from "../ui/toast";
 import { Slider } from "../ui/slider";
+import { Select } from "../ui/select";
 import ColorSwatches from "../preview/ColorSwatches";
 import PreviewBehaviorControls from "../preview/PreviewBehaviorControls";
 import SectionHeader from "../preview/SectionHeader";
@@ -625,6 +626,19 @@ function WavePicker({
   const [stored, setStored] = usePreviewControl(name, options[0]);
   const value = controlled.value ?? stored;
   const setValue = controlled.onChange ?? setStored;
+  if (options.length > 4)
+    return (
+      <div className="flex flex-col gap-2">
+        <SectionHeader title={title} />
+        <Select
+          aria-label={title}
+          options={options.map((v) => ({ value: v, label: <span className="capitalize">{v}</span> }))}
+          value={value}
+          onValueChange={setValue}
+          className="w-full"
+        />
+      </div>
+    );
   return (
     <div className="flex flex-col gap-2">
       <SectionHeader title={title} />
