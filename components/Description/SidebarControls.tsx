@@ -685,6 +685,20 @@ function AIImageRevealControls() {
   );
 }
 
+function StreamingTextControls() {
+  const [run, setRun] = usePreviewControl("stream", "0");
+
+  return (
+    <button
+      type="button"
+      onClick={() => setRun(String(Number(run) + 1))}
+      className="rounded-xl bg-muted/40 py-2.5 px-3 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
+    >
+      Stream again
+    </button>
+  );
+}
+
 function PricingSectionControls() {
   return (
     <div className="flex flex-col gap-5">
@@ -914,6 +928,7 @@ export default function SidebarControls({
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
+      {pathname === "/components/streaming-text" && <StreamingTextControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}
