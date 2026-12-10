@@ -29,13 +29,15 @@ type Particle = {
   speed: number;
   phase: number;
   size: number;
-  color: RGB;
-  glow: HTMLCanvasElement;
+  pick: number;
   cell: number;
   delay: number;
   swoop: number;
 };
 const PALETTE = ["#a78bfa", "#818cf8", "#60a5fa", "#22d3ee", "#f472b6", "#fbbf24"];
+// deeper shades of the same hues, so the dots keep their contrast on a light frame
+const LIGHT_PALETTE = ["#7c3aed", "#4f46e5", "#2563eb", "#0891b2", "#db2777", "#d97706"];
+const FADE_MS = 600;
 const CELL = 12;
 const FLIGHT = 0.32;
 const SETTLE = 0.5;
@@ -112,8 +114,19 @@ function meltOrder(colors: RGB[] | null, cols: number, rows: number) {
   return order;
 }
 
-function makeParticles(cols: number, rows: number, palette: RGB[]): Particle[] {
-  const glows = palette.map(sprite);
+const MOTION = "(prefers-reduced-motion: reduce)";
+const watchMotion = (change: () => void) => {
+  const query = window.matchMedia(MOTION);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+
+function makeTone(colors: string[]) {
+  const rgb = colors.map(hex);
+  return { colors: rgb, fills: rgb.map((c) => `rgb(${c})`), glows: rgb.map(sprite) };
+}
+
+function makeParticles(cols: number, rows: number, hues: number): Particle[] {
   const count = cols * rows;
   const cells = Array.from({ length: count }, (_, i) => i);
   for (let i = count - 1; i > 0; i--) {
@@ -122,7 +135,6 @@ function makeParticles(cols: number, rows: number, palette: RGB[]): Particle[] {
   }
   return cells.map((cell) => {
     const orbit = 0.12 + 0.88 * Math.sqrt(Math.random());
-    const pick = Math.floor(Math.random() * palette.length);
     return {
       angle: Math.random() * Math.PI * 2,
       orbit,
@@ -130,8 +142,7 @@ function makeParticles(cols: number, rows: number, palette: RGB[]): Particle[] {
       speed: (0.16 + Math.random() * 0.1) / (0.25 + orbit),
       phase: Math.random() * Math.PI * 2,
       size: 0.8 + Math.random() * 1.4,
-      color: palette[pick],
-      glow: glows[pick],
+      pick: Math.floor(Math.random() * hues),
       cell,
       delay: Math.random() * 0.36,
       swoop: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.18),
@@ -159,18 +170,23 @@ export function AIImageReveal({
   const frameRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const imgRef = React.useRef<HTMLImageElement>(null);
-  const field = React.useRef<{ key: string; particles: Particle[] } | null>(null);
+  const field = React.useRef<{
+    key: string;
+    particles: Particle[];
+    tones: { dark: ReturnType<typeof makeTone>; light: ReturnType<typeof makeTone> };
+  } | null>(null);
   const callbacks = React.useRef({ onReveal, onImageError });
   const [size, setSize] = React.useState({ w: 0, h: 0 });
   const [loaded, setLoaded] = React.useState<{ src: string; img: HTMLImageElement } | null>(null);
   const [run, setRun] = React.useState(0);
   const [doneFor, setDoneFor] = React.useState("");
+  const reduce = React.useSyncExternalStore(watchMotion, () => window.matchMedia(MOTION).matches, () => false);
 
   const img = src && loaded?.src === src ? loaded.img : null;
   const ready = !!img && !(generating ?? !src);
   const runKey = `${src}|${run}`;
   const isDone = ready && doneFor === runKey;
-  const paletteKey = (colors?.length ? colors : PALETTE).join(",");
+  const paletteKey = colors?.length ? colors.join(",") : "";
 
   React.useEffect(() => {
     callbacks.current = { onReveal, onImageError };
@@ -202,8 +218,9 @@ export function AIImageReveal({
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
+    const frame = frameRef.current;
     const { w, h } = size;
-    if (!canvas || !w || !h || isDone) return;
+    if (!canvas || !frame || !w || !h || isDone) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
@@ -218,9 +235,23 @@ export function AIImageReveal({
     const ch = h / rows;
     const dot = Math.min(cw, ch) * 0.46;
     const key = `${cols}x${rows}|${w}x${h}|${paletteKey}`;
-    if (field.current?.key !== key)
-      field.current = { key, particles: makeParticles(cols, rows, paletteKey.split(",").map(hex)) };
-    const { particles } = field.current;
+    if (field.current?.key !== key) {
+      const own = paletteKey ? paletteKey.split(",") : null;
+      field.current = {
+        key,
+        particles: makeParticles(cols, rows, own?.length ?? PALETTE.length),
+        tones: { dark: makeTone(own ?? PALETTE), light: makeTone(own ?? LIGHT_PALETTE) },
+      };
+    }
+    const { particles, tones } = field.current;
+    const css = getComputedStyle(frame);
+    // the frame's own background decides the theme, so any dark-mode setup the app uses just works
+    const isDark = () => {
+      const [r, g, b] = (css.backgroundColor.match(/[\d.]+/g) ?? ["0", "0", "0"]).map(Number);
+      return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    };
+    let dark = isDark();
+    let tone = dark ? tones.dark : tones.light;
     const n = particles.length;
     const xs = new Float32Array(n);
     const ys = new Float32Array(n);
@@ -228,22 +259,26 @@ export function AIImageReveal({
     const halo = new Float32Array(n);
     const core = new Float32Array(n);
     const fills: string[] = new Array(n);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // reduced motion freezes the galaxy at one moment and only fades, with no dot moving
+    const still = reduce ? 1.6 : null;
     const sampled = ready && img && !reduce ? sample(img, cols, rows) : null;
     const melt = meltOrder(sampled, cols, rows);
     const cx = w / 2;
     const cy = h / 2;
     let start = 0;
     let raf = 0;
+    let drawn = false;
 
+    // additive light would wash out to white on a light frame, so there the glow is a soft tint instead
     const paint = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+      const glow = dark ? 1 : 0.35;
       for (let i = 0; i < n; i++) {
         if (halo[i] <= 0.01) continue;
         const g = rs[i] * 9;
-        ctx.globalAlpha = halo[i];
-        ctx.drawImage(particles[i].glow, xs[i] - g / 2, ys[i] - g / 2, g, g);
+        ctx.globalAlpha = halo[i] * glow;
+        ctx.drawImage(tone.glows[particles[i].pick], xs[i] - g / 2, ys[i] - g / 2, g, g);
       }
       ctx.globalCompositeOperation = "source-over";
       for (let i = 0; i < n; i++) {
@@ -273,13 +308,21 @@ export function AIImageReveal({
       const el = imgRef.current;
       if (!el) return;
       el.style.opacity = String(f);
+      if (reduce) return;
       el.style.filter = `blur(${(1 - f) * 10}px)`;
       el.style.transform = `scale(${1.03 - 0.03 * f})`;
     };
 
     const tick = (now: number) => {
-      const t = now / 1000;
+      raf = requestAnimationFrame(tick);
+      const t = still ?? now / 1000;
+      const wasDark = dark;
+      dark = isDark();
+      tone = dark ? tones.dark : tones.light;
       if (!ready || !img) {
+        // a still galaxy only needs painting again when the theme flips
+        if (reduce && drawn && wasDark === dark) return;
+        drawn = true;
         for (let i = 0; i < n; i++) {
           const p = particles[i];
           orbit(p, t, at);
@@ -288,44 +331,44 @@ export function AIImageReveal({
           rs[i] = p.size * at[2];
           halo[i] = at[3] * 0.55;
           core[i] = at[3];
-          fills[i] = `rgb(${p.color})`;
+          fills[i] = tone.fills[p.pick];
         }
         paint();
         setDoneFor((d) => (d ? "" : d));
       } else {
         start ||= now;
-        const time = reduce ? 1 : (now - start) / 1000 / Math.max(0.1, duration);
-        const f = ease(clamp((time - SETTLE) / (1 - SETTLE)));
+        const time = reduce ? (now - start) / FADE_MS : (now - start) / 1000 / Math.max(0.1, duration);
+        const f = reduce ? smooth(clamp(time)) : ease(clamp((time - SETTLE) / (1 - SETTLE)));
         for (let i = 0; i < n; i++) {
           const p = particles[i];
           orbit(p, t, at);
-          const e = ease(clamp((time - p.delay) / FLIGHT));
+          const e = reduce ? 0 : ease(clamp((time - p.delay) / FLIGHT));
+          const from = tone.colors[p.pick];
           const dx = ((p.cell % cols) + 0.5) * cw - at[0];
           const dy = (Math.floor(p.cell / cols) + 0.5) * ch - at[1];
           const arc = Math.sin(Math.PI * e) * p.swoop;
-          const to = sampled?.[p.cell] ?? p.color;
-          const fade = 1 - smooth(clamp((f - melt[p.cell] * 0.6) / 0.4));
+          const to = sampled?.[p.cell] ?? from;
+          const fade = reduce ? 1 - f : 1 - smooth(clamp((f - melt[p.cell] * 0.6) / 0.4));
           xs[i] = at[0] + dx * e - dy * arc;
           ys[i] = at[1] + dy * e + dx * arc;
-          rs[i] = mix(p.size * at[2], dot, e) * (0.7 + 0.3 * fade);
+          rs[i] = mix(p.size * at[2], dot, e) * (reduce ? 1 : 0.7 + 0.3 * fade);
           halo[i] = mix(at[3] * 0.55, 0.05, e) * fade;
           core[i] = mix(at[3], 1, e) * fade;
-          fills[i] = `rgb(${mix(p.color[0], to[0], e)},${mix(p.color[1], to[1], e)},${mix(p.color[2], to[2], e)})`;
+          fills[i] = `rgb(${mix(from[0], to[0], e)},${mix(from[1], to[1], e)},${mix(from[2], to[2], e)})`;
         }
         paint();
         if (f > 0) focus(f);
         if (time >= 1) {
           if (imgRef.current) imgRef.current.style.cssText = "";
+          cancelAnimationFrame(raf);
           setDoneFor(runKey);
           callbacks.current.onReveal?.();
-          return;
         }
       }
-      if (!reduce) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [size, ready, img, runKey, isDone, density, duration, paletteKey]);
+  }, [size, ready, img, runKey, isDone, density, duration, paletteKey, reduce]);
 
   return (
     <figure
@@ -336,12 +379,12 @@ export function AIImageReveal({
     >
       <div
         ref={frameRef}
-        className="relative w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10"
+        className="relative w-full overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 dark:bg-neutral-950 dark:ring-white/10"
         style={{ aspectRatio: String(aspectRatio) }}
       >
         <div
           aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.14),transparent_65%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.14),transparent_65%)]"
         />
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
