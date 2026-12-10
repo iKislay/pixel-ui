@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ChartNoAxesColumnIncreasing, Grid2x2Plus, Lightbulb, Video, WandSparkles } from "lucide-react";
-import { PricingSection } from "@/components/ui/pricing-section";
+import { PricingCard, PricingSection } from "@/components/ui/pricing-section";
 import { Button } from "@/components/ui/button";
 import { RisingGlow } from "@/components/ui/rising-glow";
 import { DitherTide } from "@/components/ui/dither-tide";
@@ -42,8 +42,13 @@ export default function Demo() {
   const [halo] = usePreviewControl("halo", "dusk");
 
   return (
-    <div className="flex min-h-[640px] w-full flex-wrap items-center justify-center gap-8 px-6 py-10">
+    <div className="flex min-h-[640px] w-full justify-center px-6 py-14">
       <PricingSection
+        title="Payment plans suitable for every team"
+        description="We offer payment plans tailored to suit every team's needs and budget, ensuring accessibility and convenience for all."
+        className="max-w-[51rem]"
+      >
+      <PricingCard
         title="Plus"
         price="$15"
         period={PERIOD}
@@ -56,7 +61,7 @@ export default function Demo() {
         features={FEATURES.map((label, i) => ({ label, icon: ICONS[i] }))}
         footer="Need higher limits?"
       />
-      <PricingSection
+      <PricingCard
         title="Plus"
         halo={halo as keyof typeof HALO_PALETTES}
         price="$15"
@@ -70,6 +75,7 @@ export default function Demo() {
         features={FEATURES.map((label) => ({ label }))}
         footer="Need higher limits?"
       />
+      </PricingSection>
     </div>
   );
 }

@@ -1877,7 +1877,7 @@
       "name": "pricing-section",
       "type": "registry:ui",
       "title": "Pricing Section",
-      "description": "A plan card with a price, a call to action and a feature list over a live background.",
+      "description": "A headline and caption over plan cards, each with a price, a call to action and features on a live background.",
       "dependencies": [
         "lucide-react"
       ],

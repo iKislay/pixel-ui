@@ -1325,11 +1325,14 @@ export function Demo() {
     released: "2026-12-10",
     category: "sections",
     registry: "pricing-section",
-    description: "A plan card with a price, a call to action and a feature list over a live background.",
+    description: "A headline and caption over plan cards, each with a price, a call to action and features on a live background.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/pricing-section.tsx`,
     interaction:
       "The background moves behind the plan name and price, then fades out above the feature list. Without a background, a hairline splits the card instead. Pick the background and the halo palette from the controls.",
     props: [
+      { name: "PricingSection title", type: "ReactNode", description: "The serif headline above the cards." },
+      { name: "PricingSection description", type: "ReactNode", description: "A caption under the headline." },
+      { name: "PricingSection children", type: "ReactNode", description: "The plan cards. They wrap onto new rows on narrow screens." },
       { name: "title", type: "ReactNode", required: true, description: "The plan name." },
       { name: "price", type: "ReactNode", required: true, description: "The large price." },
       { name: "period", type: "ReactNode", description: "Small text beside the price, such as the billing period." },
@@ -1342,19 +1345,21 @@ export function Demo() {
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
     usage: `import { Video } from "lucide-react"
-import { PricingSection } from "@/components/ui/pricing-section"
+import { PricingCard, PricingSection } from "@/components/ui/pricing-section"
 import { Button } from "@/components/ui/button"
 
 export function Demo() {
   return (
-    <PricingSection
-      title="Plus"
-      price="$15"
-      period="per editor / month"
-      action={<Button block>Get started</Button>}
-      features={[{ label: "10 videos / month", icon: <Video /> }, { label: "Smart prompt ideas" }]}
-      footer="Need higher limits?"
-    />
+    <PricingSection title="Plans for every team" description="Pick the plan that fits.">
+      <PricingCard
+        title="Plus"
+        price="$15"
+        period="per editor / month"
+        action={<Button block>Get started</Button>}
+        features={[{ label: "10 videos / month", icon: <Video /> }, { label: "Smart prompt ideas" }]}
+        footer="Need higher limits?"
+      />
+    </PricingSection>
   )
 }`,
   },

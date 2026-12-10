@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Card, type CardProps } from "@/components/ui/card";
 import { Caption } from "@/components/ui/caption";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export type PricingFeature = { label: ReactNode; icon?: ReactNode };
 
-export type PricingSectionProps = Omit<CardProps, "title"> & {
+export type PricingCardProps = Omit<CardProps, "title"> & {
   title: ReactNode;
   price: ReactNode;
   period?: ReactNode;
@@ -23,7 +23,7 @@ export type PricingSectionProps = Omit<CardProps, "title"> & {
 
 const DEFAULT_BACKGROUND = <RisingGlow lines={[]} emphasis="" interactive={false} />;
 
-export function PricingSection({
+export function PricingCard({
   title,
   price,
   period,
@@ -35,10 +35,10 @@ export function PricingSection({
   className,
   children,
   ...props
-}: PricingSectionProps) {
+}: PricingCardProps) {
   return (
     <Card
-      data-slot="pricing-section"
+      data-slot="pricing-card"
       className={cn("w-full max-w-sm gap-0 rounded-[32px] border border-foreground/[0.06] p-0 shadow-xl shadow-foreground/[0.06]", className)}
       {...props}
     >
@@ -81,5 +81,24 @@ export function PricingSection({
         {footer && <Caption className="pt-1">{footer}</Caption>}
       </div>
     </Card>
+  );
+}
+
+export type PricingSectionProps = Omit<ComponentProps<"section">, "title"> & {
+  title?: ReactNode;
+  description?: ReactNode;
+};
+
+export function PricingSection({ title, description, className, children, ...props }: PricingSectionProps) {
+  return (
+    <section data-slot="pricing-section" className={cn("flex w-full flex-col gap-12", className)} {...props}>
+      {(title || description) && (
+        <div className="flex max-w-xl flex-col gap-5">
+          {title && <h2 className="font-serif text-5xl leading-[1.05] tracking-[-0.02em] text-balance sm:text-6xl">{title}</h2>}
+          {description && <Caption className="max-w-md">{description}</Caption>}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-8">{children}</div>
+    </section>
   );
 }
