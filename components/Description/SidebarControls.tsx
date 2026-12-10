@@ -664,23 +664,15 @@ function WaveRange({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <span className="flex items-center justify-between text-xs">
         <span className={changed ? "font-semibold text-foreground" : "text-muted-foreground"}>
           {title}
         </span>
         <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{value}</span>
       </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full cursor-pointer accent-brand"
-      />
-    </label>
+      <Slider aria-label={title} min={min} max={max} step={step} value={value} onValueChange={onChange} />
+    </div>
   );
 }
 
@@ -829,10 +821,7 @@ function BackgroundControls({ href }: { href: string }) {
       <div className="flex flex-col gap-4">
         <SectionHeader title="Tuning" />
         {set.sliders.map(({ key, title, min, max, step }) => (
-          <div key={key} className="flex flex-col gap-1.5">
-            <span className={cn("text-xs", key in style ? "font-semibold text-foreground" : "text-muted-foreground")}>{title}</span>
-            <Slider aria-label={title} min={min} max={max} step={step} value={num(key)} onValueChange={(v) => update(key, v)} />
-          </div>
+          <WaveRange key={key} title={title} min={min} max={max} step={step} value={num(key)} changed={key in style} onChange={(v) => update(key, v)} />
         ))}
       </div>
 
