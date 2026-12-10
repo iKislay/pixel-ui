@@ -107,11 +107,12 @@ export function Demo() {
     description: "A dark rolling terrain drawn in currency glyphs, with bright contour lines tracing the hills.",
     source: `${SITE_REPO}/blob/main/components/ui/ledger-terrain.tsx`,
     interaction:
-      "Hills and valleys of glyphs drift slowly across the frame, and bright contour bands slide over them like a moving map. Anything you put inside sits on top. Honors prefers-reduced-motion: the terrain holds still.",
+      "Hills and valleys of glyphs drift slowly across the frame, and contour bands slide over them like a moving map. Anything you put inside sits on top. Follows your light or dark theme. Honors prefers-reduced-motion: the terrain holds still.",
     props: [
-      { name: "glyphs", type: "string", default: '"·/$£"', description: "Four characters, from the darkest ground to the brightest ridge." },
-      { name: "colors", type: "[string, string, string, string]", default: '["#1a1918", "#2c2a28", "#524e4a", "#959089"]', description: "One colour per glyph, darkest first." },
-      { name: "background", type: "string", default: '"#0c0c0b"', description: "The fill behind the glyphs." },
+      { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme." },
+      { name: "glyphs", type: "string", default: '"·/$£"', description: "Four characters, from the low ground to the highest ridge." },
+      { name: "color", type: "string", default: '"#959089" dark, "#3d3a36" light', description: "Hex colour of the ridges. Lower ground fades from it toward the background." },
+      { name: "background", type: "string", default: '"#0c0c0b" dark, "#f4f2ee" light', description: "Hex fill behind the glyphs." },
       { name: "speed", type: "number", default: "0.9", description: "How fast the terrain moves. 0 holds it still." },
       { name: "scale", type: "number", default: "0.13", description: "How much terrain fits in the frame. Smaller is broader hills." },
       { name: "contourSpacing", type: "number", default: "0.08", description: "The gap between contour bands. Smaller draws more of them." },

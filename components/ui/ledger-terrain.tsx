@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export type LedgerTerrainProps = ComponentProps<"div"> & {
+  theme?: "auto" | "light" | "dark";
   glyphs?: string;
-  colors?: [string, string, string, string];
+  color?: string;
   background?: string;
   speed?: number;
   opacity?: number;
@@ -19,6 +20,29 @@ export type LedgerTerrainProps = ComponentProps<"div"> & {
 };
 
 const THRESHOLDS = [15, 50, 100, 160];
+const RAMP = [0.1, 0.22, 0.5, 1];
+const THEMES = {
+  dark: { color: "#959089", background: "#0c0c0b" },
+  light: { color: "#3d3a36", background: "#f4f2ee" },
+};
+
+const onThemeChange = (notify: () => void) => {
+  const observer = new MutationObserver(notify);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+};
+const useDark = (theme: "auto" | "light" | "dark") => {
+  const auto = useSyncExternalStore(onThemeChange, () => document.documentElement.classList.contains("dark"), () => false);
+  return theme === "auto" ? auto : theme === "dark";
+};
+
+const rgb = (hex: string) => (/^#[0-9a-f]{6}$/i.test(hex) ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) : null);
+const mix = (from: string, to: string, t: number) => {
+  const a = rgb(from);
+  const b = rgb(to);
+  if (!a || !b) return to;
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+};
 
 function waves(x: number, y: number, t: number) {
   return (
@@ -48,9 +72,10 @@ function brightness(x: number, y: number, t: number, spacing: number) {
 const finite = (value: number, fallback: number, min: number) => (Number.isFinite(value) ? Math.max(min, value) : fallback);
 
 export function LedgerTerrain({
+  theme = "auto",
   glyphs = "·/$£",
-  colors = ["#1a1918", "#2c2a28", "#524e4a", "#959089"],
-  background = "#0c0c0b",
+  color,
+  background,
   speed = 0.9,
   opacity = 1,
   cellWidth = 12,
@@ -67,7 +92,9 @@ export function LedgerTerrain({
 }: LedgerTerrainProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [c0, c1, c2, c3] = colors;
+  const palette = THEMES[useDark(theme) ? "dark" : "light"];
+  const ink = color ?? palette.color;
+  const ground = background ?? palette.background;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -75,7 +102,8 @@ export function LedgerTerrain({
     const ctx = canvas?.getContext("2d");
     if (!host || !canvas || !ctx) return;
     const chars = Array.from(glyphs.padEnd(4, " ")).slice(0, 4);
-    const tones = [c0, c1, c2, c3];
+    // ground to ridge: each glyph tier is the ink mixed further out of the background
+    const tones = RAMP.map((t) => mix(ground, ink, t));
     const cw = finite(cellWidth, 12, 4);
     const ch = finite(cellHeight, 14, 4);
     const size = finite(fontSize, 12, 1);
@@ -162,14 +190,14 @@ export function LedgerTerrain({
       reduced.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [glyphs, c0, c1, c2, c3, speed, opacity, cellWidth, cellHeight, fontSize, fontFamily, scale, contourSpacing, paused]);
+  }, [glyphs, ink, ground, speed, opacity, cellWidth, cellHeight, fontSize, fontFamily, scale, contourSpacing, paused]);
 
   return (
     <div
       ref={hostRef}
       data-slot="ledger-terrain"
       className={cn("relative isolate size-full overflow-hidden", className)}
-      style={{ backgroundColor: background, ...style }}
+      style={{ backgroundColor: ground, ...style }}
       {...props}
     >
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />

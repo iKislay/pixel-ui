@@ -4,22 +4,23 @@ import { LedgerTerrain } from "@/components/ui/ledger-terrain";
 import DemoSearch from "@/components/preview/DemoSearch";
 import { useBackgroundControls } from "@/lib/background-controls";
 
-const PALETTES: Record<string, { colors: [string, string, string, string]; background: string }> = {
-  ash: { colors: ["#1a1918", "#2c2a28", "#524e4a", "#959089"], background: "#0c0c0b" },
-  mint: { colors: ["#0f1d17", "#173126", "#2f6b52", "#7fe0b3"], background: "#07100c" },
-  amber: { colors: ["#1f160a", "#3a2810", "#7a5420", "#f0b35a"], background: "#0e0a05" },
-  rose: { colors: ["#1f0f14", "#371a23", "#73354a", "#f08fb0"], background: "#0e070a" },
+// ash is undefined so the component's own theme defaults show through
+const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
+  ash: undefined,
+  mint: { dark: "#7fe0b3", light: "#1d6b4a" },
+  amber: { dark: "#f0b35a", light: "#8a5a12" },
+  rose: { dark: "#f08fb0", light: "#9c2f55" },
 };
 
 export default function Demo() {
-  const { str, num } = useBackgroundControls("/backgrounds/ledger-terrain");
-  const palette = PALETTES[str("palette")] ?? PALETTES.ash;
+  const { theme, dark, str, num } = useBackgroundControls("/backgrounds/ledger-terrain");
+  const palette = PALETTES[str("palette")];
 
   return (
     <LedgerTerrain
+      theme={theme}
       glyphs={str("glyphs")}
-      colors={palette.colors}
-      background={palette.background}
+      color={palette?.[dark ? "dark" : "light"]}
       paused={str("paused") === "on"}
       speed={num("speed")}
       scale={num("scale")}
