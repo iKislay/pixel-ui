@@ -664,6 +664,17 @@ function WavePicker({
   );
 }
 
+export const PRICING_BACKGROUNDS = ["rising glow", "dither tide", "braille hills", "film grain", "ledger terrain", "ascii jellyfish", "ascii butterflies", "none"] as const;
+
+function PricingCardControls() {
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker name="background" title="Background" options={PRICING_BACKGROUNDS} />
+      <WavePicker name="halo" title="Halo palette" options={["dusk", "ocean", "ember", "aurora"]} />
+    </div>
+  );
+}
+
 function WaveRange({
   title,
   min,
@@ -882,6 +893,7 @@ export default function SidebarControls({
       {pathname === "/components/toast" && <ToastControls />}
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
+      {pathname === "/components/pricing-card" && <PricingCardControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}

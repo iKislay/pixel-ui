@@ -1320,6 +1320,45 @@ export function Demo() {
 }`,
   },
   {
+    name: "Pricing Card",
+    href: "/components/pricing-card",
+    released: "2026-12-10",
+    category: "display",
+    registry: "pricing-card",
+    description: "A plan card with a price, a call to action and a feature list over a live background.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/pricing-card.tsx`,
+    interaction:
+      "The background moves behind the plan name and price, then fades out above the feature list. Without a background, a hairline splits the card instead. Pick the background and the halo palette from the controls.",
+    props: [
+      { name: "title", type: "ReactNode", required: true, description: "The plan name." },
+      { name: "price", type: "ReactNode", required: true, description: "The large price." },
+      { name: "period", type: "ReactNode", description: "Small text beside the price, such as the billing period." },
+      { name: "action", type: "ReactNode", description: "The call to action under the price, usually a button." },
+      { name: "features", type: "{ label: ReactNode; icon?: ReactNode }[]", description: "The feature list. Items without an icon get a check." },
+      { name: "footer", type: "ReactNode", description: "A quiet caption at the bottom of the card." },
+      { name: "background", type: "ReactNode", default: "<RisingGlow />", description: "Any background, drawn behind the top of the card. Pass null for none." },
+      { name: "halo", type: '"dusk" | "ocean" | "ember" | "aurora"', options: ["dusk", "ocean", "ember", "aurora"], description: "Fills the title with a halo text gradient. Plain by default." },
+      { name: "children", type: "ReactNode", description: "Extra content between the features and the footer." },
+      { name: "className", type: "string", description: "Merged onto the root element." },
+    ],
+    usage: `import { Video } from "lucide-react"
+import { PricingCard } from "@/components/ui/pricing-card"
+import { Button } from "@/components/ui/button"
+
+export function Demo() {
+  return (
+    <PricingCard
+      title="Plus"
+      price="$15"
+      period="per editor / month"
+      action={<Button block>Get started</Button>}
+      features={[{ label: "10 videos / month", icon: <Video /> }, { label: "Smart prompt ideas" }]}
+      footer="Need higher limits?"
+    />
+  )
+}`,
+  },
+  {
     name: "Member Selector",
     href: "/components/member-selector",
     released: "2026-11-05",
