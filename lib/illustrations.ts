@@ -46,7 +46,7 @@ export function Demo() {
     released: "2026-12-10",
     description: "A dazed calendar with nothing on it, for when there are no meetings yet.",
     interaction:
-      "The calendar rises into place, its dazed face pops in, then two small sparkles pop beside it. Screen readers hear that there are no meetings. Honors prefers-reduced-motion: it is simply there.",
+      "The calendar rises into place, then its dazed face pops in. Screen readers hear that there are no meetings. Honors prefers-reduced-motion: it is simply there.",
     props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
     usage: `import { EmptyCalendar } from "@/components/ui/empty-calendar"
 
