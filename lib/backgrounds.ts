@@ -219,4 +219,38 @@ export function Demo() {
   )
 }`,
   },
+  {
+    name: "Rising Glow",
+    href: "/backgrounds/rising-glow",
+    released: "2026-12-10",
+    category: "display",
+    registry: "rising-glow",
+    description: "A soft coloured glow that rises behind a headline and fills the frame as you scroll.",
+    source: `${SITE_REPO}/blob/main/components/ui/rising-glow.tsx`,
+    interaction:
+      "On first view the glow rises from the bottom edge and settles behind the headline. Scroll or drag over it and the glow keeps climbing until it floods the frame, while the plain lines blur away and the italic line stays sharp. At either end the page scrolls on as normal. Follows your light or dark theme. Honors prefers-reduced-motion: the glow jumps straight to its resting point.",
+    props: [
+      { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme." },
+      { name: "shape", type: '"twin" | "dome" | "spire"', default: '"twin"', options: ["twin", "dome", "spire"], description: "Twin rises as two offset peaks, dome as one wide bell, spire as one narrow peak." },
+      { name: "lines", type: "string[]", default: '["We build the", "small details"]', description: "Plain headline lines. They blur out as the glow fills the frame." },
+      { name: "emphasis", type: "string", default: '"that matter"', description: "The italic line that stays sharp. Leave both empty to hide the headline." },
+      { name: "color", type: "string", default: '"#6db1f0" light, "#2f7fd0" dark', description: "Hex colour of the main glow. The frame tints toward it as the glow rises." },
+      { name: "glow", type: "string", default: '"#75e1ff" light, "#3fc3ea" dark', description: "Colour of the lighter glow behind it." },
+      { name: "background", type: "string", default: '"#ffffff" light, "#05070c" dark', description: "Hex colour of the frame before the glow rises." },
+      { name: "textColor", type: "string", default: '"#ffffff"', description: "Colour of the headline." },
+      { name: "rest", type: "number", default: "0.2", description: "Where the glow settles on first view, from 0 (hidden) to 0.45 (full)." },
+      { name: "blur", type: "number", default: "70", description: "Softness of the glow edge in px, at a 900px tall frame." },
+      { name: "glowOpacity", type: "number", default: "0.8", description: "Opacity of the glow, from 0 to 1." },
+      { name: "textBlur", type: "number", default: "5", description: "How far the plain lines blur in px, at a 900px tall frame." },
+      { name: "smoothing", type: "number", default: "0.7", description: "How lazily the glow follows your scroll, from 0 (instant) to 0.95." },
+      { name: "introMs", type: "number", default: "1800", description: "Length of the first rise in ms. 0 skips it." },
+      { name: "scrollHeights", type: "number", default: "11", description: "How many frame heights of scrolling run the whole effect." },
+      { name: "interactive", type: "boolean", default: "true", description: "Lets wheel and drag move the glow. Off, it only plays the first rise." },
+    ],
+    usage: `import { RisingGlow } from "@/components/ui/rising-glow"
+
+export function Demo() {
+  return <RisingGlow className="h-96 w-full rounded-2xl" />
+}`,
+  },
 ];
