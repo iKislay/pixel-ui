@@ -23,15 +23,31 @@ export type AIImageRevealProps = Omit<React.HTMLAttributes<HTMLElement>, "childr
 };
 
 type RGB = [number, number, number];
-type Particle = { angle: number; radius: number; speed: number; phase: number; size: number; color: RGB; cell: number; delay: number };
+type Particle = {
+  angle: number;
+  orbit: number;
+  lift: number;
+  speed: number;
+  phase: number;
+  size: number;
+  color: RGB;
+  glow: HTMLCanvasElement;
+  cell: number;
+  dist: number;
+  delay: number;
+  swoop: number;
+};
 type Stage = "gather" | "resolve" | "done";
 
-const PALETTE = ["#8b5cf6", "#6366f1", "#3b82f6", "#06b6d4", "#ec4899", "#f59e0b"];
+const PALETTE = ["#a78bfa", "#818cf8", "#60a5fa", "#22d3ee", "#f472b6", "#fbbf24"];
 const CELL = 12;
-const GATHER = 0.55;
+const FLIGHT = 0.32;
+const FRONT = 0.5;
+const SOFT = 0.25;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const smooth = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function hex(value: string): RGB {
@@ -41,7 +57,21 @@ function hex(value: string): RGB {
   return Number.isNaN(n) || h.length !== 6 ? [128, 128, 128] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-// matches object-cover on the finished img, so the last frame and the img line up
+// a soft halo drawn once per color, so glowing thousands of particles stays a cheap drawImage
+function sprite([r, g, b]: RGB) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const ctx = c.getContext("2d")!;
+  const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+  grad.addColorStop(0.15, `rgba(${r},${g},${b},0.75)`);
+  grad.addColorStop(0.4, `rgba(${r},${g},${b},0.16)`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  return c;
+}
+
 function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number) {
   const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const dw = img.naturalWidth * s;
@@ -64,26 +94,32 @@ function sample(img: HTMLImageElement, cols: number, rows: number): RGB[] | null
   }
 }
 
-function makeParticles(cols: number, rows: number, palette: RGB[]): Particle[] {
+function makeParticles(cols: number, rows: number, w: number, h: number, palette: RGB[]): Particle[] {
+  const glows = palette.map(sprite);
   const count = cols * rows;
   const cells = Array.from({ length: count }, (_, i) => i);
   for (let i = count - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [cells[i], cells[j]] = [cells[j], cells[i]];
   }
+  const reach = Math.hypot(w, h) / 2;
   return cells.map((cell) => {
-    const radius = Math.sqrt(Math.random());
-    const cx = ((cell % cols) + 0.5) / cols - 0.5;
-    const cy = (Math.floor(cell / cols) + 0.5) / rows - 0.5;
+    const orbit = 0.12 + 0.88 * Math.sqrt(Math.random());
+    const pick = Math.floor(Math.random() * palette.length);
+    const dist = Math.hypot(((cell % cols) + 0.5) * (w / cols) - w / 2, (Math.floor(cell / cols) + 0.5) * (h / rows) - h / 2) / reach;
     return {
       angle: Math.random() * Math.PI * 2,
-      radius,
-      speed: (0.25 + Math.random() * 0.35) / (0.4 + radius),
+      orbit,
+      lift: ((Math.random() + Math.random() + Math.random()) / 1.5 - 1) * (1 - orbit * 0.6) * 0.22,
+      speed: (0.16 + Math.random() * 0.1) / (0.25 + orbit),
       phase: Math.random() * Math.PI * 2,
-      size: 1.5 + Math.random() * 2.5,
-      color: palette[Math.floor(Math.random() * palette.length)],
+      size: 0.8 + Math.random() * 1.4,
+      color: palette[pick],
+      glow: glows[pick],
       cell,
-      delay: Math.hypot(cx, cy) * 0.64 + Math.random() * 0.15,
+      dist,
+      delay: dist * 0.3 + Math.random() * 0.1,
+      swoop: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.18),
     };
   });
 }
@@ -107,7 +143,8 @@ export function AIImageReveal({
 }: AIImageRevealProps) {
   const frameRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const field = React.useRef<{ key: string; particles: Particle[] } | null>(null);
+  const imgRef = React.useRef<HTMLImageElement>(null);
+  const field = React.useRef<{ key: string; particles: Particle[]; flash: HTMLCanvasElement } | null>(null);
   const callbacks = React.useRef({ onReveal, onImageError });
   const [size, setSize] = React.useState({ w: 0, h: 0 });
   const [loaded, setLoaded] = React.useState<{ src: string; img: HTMLImageElement } | null>(null);
@@ -118,6 +155,7 @@ export function AIImageReveal({
   const ready = !!img && !(generating ?? !src);
   const runKey = `${src}|${run}`;
   const current = ready && stage.key === runKey ? stage.value : "gather";
+  const isDone = current === "done";
   const paletteKey = (colors?.length ? colors : PALETTE).join(",");
 
   React.useEffect(() => {
@@ -127,12 +165,11 @@ export function AIImageReveal({
   React.useImperativeHandle(ref, () => ({ replay: () => setRun((r) => r + 1) }), []);
 
   React.useEffect(() => {
-    const frame = frameRef.current!;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       setSize({ w: Math.round(width), h: Math.round(height) });
     });
-    ro.observe(frame);
+    ro.observe(frameRef.current!);
     return () => ro.disconnect();
   }, []);
 
@@ -149,14 +186,12 @@ export function AIImageReveal({
     };
   }, [src, crossOrigin]);
 
-  const isDone = current === "done";
-
   React.useEffect(() => {
     const canvas = canvasRef.current;
     const { w, h } = size;
     if (!canvas || !w || !h || isDone) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext("2d")!;
@@ -167,90 +202,127 @@ export function AIImageReveal({
     const rows = Math.max(4, Math.round(h / cell));
     const cw = w / cols;
     const ch = h / rows;
-    const key = `${cols}x${rows}|${paletteKey}`;
-    if (field.current?.key !== key) field.current = { key, particles: makeParticles(cols, rows, paletteKey.split(",").map(hex)) };
-    const particles = field.current.particles;
+    const dot = Math.min(cw, ch) * 0.46;
+    const key = `${cols}x${rows}|${w}x${h}|${paletteKey}`;
+    if (field.current?.key !== key)
+      field.current = { key, particles: makeParticles(cols, rows, w, h, paletteKey.split(",").map(hex)), flash: sprite([255, 255, 255]) };
+    const { particles, flash } = field.current;
+    const n = particles.length;
+    const xs = new Float32Array(n);
+    const ys = new Float32Array(n);
+    const rs = new Float32Array(n);
+    const halo = new Float32Array(n);
+    const core = new Float32Array(n);
+    const pops = new Float32Array(n);
+    const fills: string[] = new Array(n);
     const sampled = ready && img ? sample(img, cols, rows) : null;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const off = document.createElement("canvas");
-    const offCtx = off.getContext("2d")!;
     const cx = w / 2;
     const cy = h / 2;
-    const reach = Math.min(w, h) * 0.38;
+    const reach = Math.hypot(w, h) / 2;
     let start = 0;
     let resolving = false;
     let raf = 0;
 
-    const cloud = (p: Particle, t: number) => {
+    const paint = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < n; i++) {
+        if (halo[i] <= 0.01) continue;
+        const g = rs[i] * 9;
+        ctx.globalAlpha = halo[i];
+        ctx.drawImage(particles[i].glow, xs[i] - g / 2, ys[i] - g / 2, g, g);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      for (let i = 0; i < n; i++) {
+        if (core[i] <= 0.01) continue;
+        ctx.globalAlpha = core[i];
+        ctx.fillStyle = fills[i];
+        ctx.beginPath();
+        ctx.arc(xs[i], ys[i], rs[i], 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < n; i++) {
+        if (pops[i] <= 0.01) continue;
+        const g = dot * 7;
+        ctx.globalAlpha = pops[i];
+        ctx.drawImage(flash, xs[i] - g / 2, ys[i] - g / 2, g, g);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    };
+
+    // a tilted disc seen from slightly above, so the swirl reads as depth instead of a flat spin
+    const orbit = (p: Particle, t: number, out: number[]) => {
       const a = p.angle + t * p.speed;
-      const r = p.radius * reach * (1 + 0.08 * Math.sin(t * 1.3 + p.phase));
-      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85];
+      const depth = (Math.sin(a) + 1) / 2;
+      const r = p.orbit * Math.min(w * 0.42, h * 0.95) * (1 + 0.03 * Math.sin(t * 0.8));
+      out[0] = cx + Math.cos(a) * r;
+      out[1] = cy + Math.sin(a) * r * 0.3 + p.lift * h + Math.sin(t * 0.9 + p.phase) * 2;
+      out[2] = 0.6 + 0.6 * depth;
+      out[3] = 0.35 + 0.65 * depth * (0.6 + 0.4 * Math.sin(t * 2.2 + p.phase) ** 2);
     };
+    const at = [0, 0, 0, 0];
 
-    const drawCloud = (t: number) => {
-      for (const p of particles) {
-        const [x, y] = cloud(p, t);
-        ctx.globalAlpha = 0.45 + 0.4 * Math.sin(t * 2 + p.phase) ** 2;
-        ctx.fillStyle = `rgb(${p.color})`;
-        ctx.fillRect(x - p.size / 2, y - p.size / 2, p.size, p.size);
-      }
-      ctx.globalAlpha = 1;
-    };
-
-    const drawGather = (g: number, t: number) => {
-      for (const p of particles) {
-        const e = ease(clamp((g - p.delay) / 0.4));
-        const [x0, y0] = cloud(p, t);
-        const x = mix(x0, ((p.cell % cols) + 0.5) * cw, e);
-        const y = mix(y0, (Math.floor(p.cell / cols) + 0.5) * ch, e);
-        const sw = mix(p.size, cw + 0.5, e * e);
-        const sh = mix(p.size, ch + 0.5, e * e);
-        const to = sampled?.[p.cell] ?? p.color;
-        ctx.globalAlpha = mix(0.8, 1, e);
-        ctx.fillStyle = `rgb(${mix(p.color[0], to[0], e)},${mix(p.color[1], to[1], e)},${mix(p.color[2], to[2], e)})`;
-        ctx.fillRect(x - sw / 2, y - sh / 2, sw, sh);
-      }
-      ctx.globalAlpha = 1;
-    };
-
-    const drawResolve = (r: number, image: HTMLImageElement) => {
-      // blocks shrink geometrically so each step reads as a sharper pass, not a linear blur
-      const f = (w / cols) ** ease(r);
-      if (f >= (w / cols) * 0.95) drawCover(ctx, image, w, h);
-      else {
-        off.width = Math.max(1, Math.round(cols * f));
-        off.height = Math.max(1, Math.round(rows * f));
-        drawCover(offCtx, image, off.width, off.height);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(off, 0, 0, w, h);
-        ctx.imageSmoothingEnabled = true;
-      }
-      const noise = (1 - r) ** 2 * 0.5;
-      for (let i = 0; i < cols * rows; i++) {
-        if (Math.random() > noise) continue;
-        ctx.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${Math.random() * 0.3})` : `rgba(0,0,0,${Math.random() * 0.3})`;
-        ctx.fillRect((i % cols) * cw, Math.floor(i / cols) * ch, cw, ch);
-      }
+    const style = (f: number) => {
+      const el = imgRef.current;
+      if (!el) return;
+      const edge = f * (1 + SOFT) * reach;
+      el.style.opacity = f > 0 ? "1" : "0";
+      el.style.filter = `blur(${(1 - f) * 12}px) saturate(${1 + (1 - f) * 0.4})`;
+      el.style.transform = `scale(${1.06 - 0.06 * f})`;
+      el.style.maskImage = `radial-gradient(circle at 50% 50%, #000 ${edge - SOFT * reach}px, transparent ${edge}px)`;
     };
 
     const tick = (now: number) => {
       const t = now / 1000;
-      ctx.clearRect(0, 0, w, h);
       if (!ready || !img) {
-        drawCloud(t);
+        for (let i = 0; i < n; i++) {
+          const p = particles[i];
+          orbit(p, t, at);
+          xs[i] = at[0];
+          ys[i] = at[1];
+          rs[i] = p.size * at[2];
+          halo[i] = at[3] * 0.55;
+          core[i] = at[3];
+          pops[i] = 0;
+          fills[i] = `rgb(${p.color})`;
+        }
+        paint();
         setStage((s) => (s.value === "gather" ? s : { key: "", value: "gather" }));
       } else {
         start ||= now;
-        const p = reduce ? 1 : (now - start) / 1000 / Math.max(0.1, duration);
-        if (p < GATHER) drawGather(p / GATHER, t);
-        else if (p < 1) {
-          if (!resolving) {
-            resolving = true;
-            setStage({ key: runKey, value: "resolve" });
-          }
-          drawResolve((p - GATHER) / (1 - GATHER), img);
-        } else {
-          drawCover(ctx, img, w, h);
+        const time = reduce ? 1 : (now - start) / 1000 / Math.max(0.1, duration);
+        const f = ease(clamp((time - FRONT) / (1 - FRONT)));
+        const front = f * (1 + SOFT);
+        for (let i = 0; i < n; i++) {
+          const p = particles[i];
+          orbit(p, t, at);
+          const e = ease(clamp((time - p.delay) / FLIGHT));
+          const tx = ((p.cell % cols) + 0.5) * cw;
+          const ty = (Math.floor(p.cell / cols) + 0.5) * ch;
+          const dx = tx - at[0];
+          const dy = ty - at[1];
+          const arc = Math.sin(Math.PI * e) * p.swoop;
+          const gone = smooth(clamp((front - p.dist) / SOFT));
+          const to = sampled?.[p.cell] ?? p.color;
+          xs[i] = at[0] + dx * e - dy * arc;
+          ys[i] = at[1] + dy * e + dx * arc;
+          rs[i] = mix(p.size * at[2], dot, e) * (1 - 0.4 * gone);
+          halo[i] = mix(at[3] * 0.55, 0.05, e) * (1 - gone);
+          core[i] = mix(at[3], 1, e) * (1 - gone);
+          pops[i] = Math.sin(Math.PI * gone) * 0.22;
+          fills[i] = `rgb(${mix(p.color[0], to[0], e)},${mix(p.color[1], to[1], e)},${mix(p.color[2], to[2], e)})`;
+        }
+        paint();
+        style(f);
+        if (time >= FRONT && !resolving) {
+          resolving = true;
+          setStage({ key: runKey, value: "resolve" });
+        }
+        if (time >= 1) {
+          if (imgRef.current) imgRef.current.style.cssText = "";
           setStage({ key: runKey, value: "done" });
           callbacks.current.onReveal?.();
           return;
@@ -271,32 +343,35 @@ export function AIImageReveal({
     >
       <div
         ref={frameRef}
-        className="relative w-full overflow-hidden rounded-2xl bg-muted"
+        className="relative w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10"
         style={{ aspectRatio: String(aspectRatio) }}
       >
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(129,140,248,0.14),transparent_65%)]"
+        />
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            ref={imgRef}
             src={img.src}
             alt={alt}
             crossOrigin={crossOrigin || undefined}
-            className={cn("absolute inset-0 size-full object-cover", !isDone && "opacity-0")}
+            className={cn("absolute inset-0 size-full object-cover will-change-[filter,transform]", !isDone && "opacity-0")}
           />
         )}
-        <canvas
-          ref={canvasRef}
-          aria-hidden
-          className={cn("absolute inset-0 size-full", isDone && "opacity-0")}
-        />
-        {current === "gather" && (
-          <span
-            role="status"
-            className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs backdrop-blur"
-          >
-            <Sparkles className="size-3.5 motion-safe:animate-pulse" aria-hidden />
-            {generatingLabel}
-          </span>
-        )}
+        <canvas ref={canvasRef} aria-hidden className={cn("absolute inset-0 size-full", isDone && "hidden")} />
+        <span
+          role="status"
+          aria-hidden={current !== "gather"}
+          className={cn(
+            "absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/90 ring-1 ring-white/15 backdrop-blur-md transition-[opacity,translate] duration-500",
+            current !== "gather" && "-translate-y-1 opacity-0",
+          )}
+        >
+          <Sparkles className="size-3.5 motion-safe:animate-pulse" aria-hidden />
+          {generatingLabel}
+        </span>
       </div>
       {prompt && <figcaption className="text-sm text-muted-foreground">{prompt}</figcaption>}
     </figure>

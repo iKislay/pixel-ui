@@ -170,7 +170,7 @@
       "name": "ai-image-reveal",
       "type": "registry:ui",
       "title": "AI Image Reveal",
-      "description": "An image frame for AI generation where a cloud of particles gathers into the finished picture.",
+      "description": "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
       "dependencies": [
         "lucide-react"
       ],
