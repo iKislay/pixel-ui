@@ -37,6 +37,7 @@ export const SECTIONS: Section[] = [
     group: "build",
     live: true,
     description: "Small animated pictures for the moments between screens, like an email that just went out.",
+    preview: "mail-sent",
   },
   {
     id: "backgrounds",
