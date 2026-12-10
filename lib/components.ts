@@ -95,6 +95,53 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 
 export const components: ComponentItem[] = [
   {
+    name: "Streaming Text",
+    href: "/components/streaming-text",
+    released: "2026-12-10",
+    category: "ai",
+    registry: "streaming-text",
+    description: "A paragraph for AI replies that shows text as it streams in, word by word.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/streaming-text.tsx`,
+    interaction:
+      "New words fade in at the end of the text, the newest two tinted, then settle into the body color. A caret pulses after the last word while the reply is streaming and disappears once it is done. Honors prefers-reduced-motion: words appear without fading and the caret holds still.",
+    usage: `import { StreamingText } from "@/components/ui/streaming-text"
+
+export function Reply({ text, done }: { text: string; done: boolean }) {
+  // text is everything received so far
+  return <StreamingText text={text} streaming={!done} color="#3b82f6" />
+}`,
+    props: [
+      {
+        name: "text",
+        type: "string",
+        required: true,
+        description: "Everything received so far. Grow it as tokens arrive.",
+      },
+      {
+        name: "streaming",
+        type: "boolean",
+        default: "false",
+        description: "Tints the newest two words and shows the caret. Set it to false when the reply is complete.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#3b82f6"',
+        options: ["#3b82f6", "#8b5cf6", "#10b981", "#f97316", "#f43f5e", "none"],
+        control: "swatch",
+        optionColors: {
+          "#3b82f6": "#3b82f6",
+          "#8b5cf6": "#8b5cf6",
+          "#10b981": "#10b981",
+          "#f97316": "#f97316",
+          "#f43f5e": "#f43f5e",
+          none: "var(--foreground)",
+        },
+        description: 'Any CSS color for the newest words and the caret. Pass "none" to dim the newest words instead of tinting them.',
+      },
+    ],
+  },
+  {
     name: "AI Image Reveal",
     href: "/components/ai-image-reveal",
     released: "2026-12-10",
