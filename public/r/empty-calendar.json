@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-calendar",
+  "title": "Empty Calendar",
+  "description": "A calendar page with no events on it, for when there are no meetings yet.",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "components/ui/empty-calendar.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type EmptyCalendarProps = ComponentProps<\"div\">;\n\nconst spring = { type: \"spring\", stiffness: 420, damping: 26 } as const;\nconst days = Array.from({ length: 12 }, (_, i) => ({ x: 22 + (i % 4) * 10, y: 40 + Math.floor(i / 4) * 8 }));\nconst sparkles = [\n  { x: 9, y: 24, delay: 0.75 },\n  { x: 71, y: 62, delay: 0.9 },\n];\n\nexport function EmptyCalendar({ className, ...props }: EmptyCalendarProps) {\n  const reduce = useReducedMotion();\n\n  return (\n    <div data-slot=\"empty-calendar\" role=\"img\" aria-label=\"No meetings\" className={cn(\"relative size-20\", className)} {...props}>\n      <motion.svg\n        viewBox=\"0 0 80 80\"\n        fill=\"none\"\n        aria-hidden\n        initial={reduce ? false : { opacity: 0, y: 10, scale: 0.92 }}\n        animate={{ opacity: 1, y: 0, scale: 1 }}\n        transition={spring}\n        className=\"absolute inset-0 size-full text-foreground\"\n      >\n        <rect x=\"14\" y=\"18\" width=\"52\" height=\"50\" rx=\"9\" className=\"fill-foreground/[0.04]\" stroke=\"currentColor\" strokeOpacity=\"0.16\" strokeWidth=\"2\" />\n        <path d=\"M14 27a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v5H14Z\" className=\"fill-sky-500\" />\n        <rect x=\"27\" y=\"12\" width=\"5\" height=\"11\" rx=\"2.5\" className=\"fill-background\" stroke=\"currentColor\" strokeOpacity=\"0.4\" strokeWidth=\"2\" />\n        <rect x=\"48\" y=\"12\" width=\"5\" height=\"11\" rx=\"2.5\" className=\"fill-background\" stroke=\"currentColor\" strokeOpacity=\"0.4\" strokeWidth=\"2\" />\n        {days.map((d, i) => (\n          <motion.rect\n            key={i}\n            x={d.x}\n            y={d.y}\n            width=\"6\"\n            height=\"4\"\n            rx=\"2\"\n            className=\"fill-foreground/[0.1]\"\n            initial={reduce ? false : { opacity: 0 }}\n            animate={{ opacity: 1 }}\n            transition={{ duration: 0.25, delay: 0.2 + i * 0.03 }}\n          />\n        ))}\n        {sparkles.map((s) => (\n          <motion.path\n            key={s.x}\n            d={`M${s.x} ${s.y - 4}v8M${s.x - 4} ${s.y}h8`}\n            stroke=\"currentColor\"\n            strokeOpacity=\"0.3\"\n            strokeWidth=\"1.6\"\n            strokeLinecap=\"round\"\n            initial={reduce ? false : { opacity: 0, scale: 0.3 }}\n            animate={{ opacity: 1, scale: 1 }}\n            transition={{ ...spring, delay: reduce ? 0 : s.delay }}\n          />\n        ))}\n      </motion.svg>\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

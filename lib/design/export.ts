@@ -45,6 +45,7 @@ const IMPORTS: Record<string, string> = {
   input: "Input",
   "mail-sent": "MailSent",
   "empty-mailbox": "EmptyMailbox",
+  "empty-calendar": "EmptyCalendar",
   "metal-button": "MetalButton",
   "otp-input": "OtpInput",
   "passkey-button": "PasskeyButton",
@@ -517,6 +518,8 @@ export function exportCode(root: Node, pro = false): string | null {
         return el(need("mail-sent"), []);
       case "empty-mailbox":
         return el(need("empty-mailbox"), []);
+      case "empty-calendar":
+        return el(need("empty-calendar"), []);
       case "tooltip":
         return el(need("tooltip"), [attr("content", s(p.content)), attr("side", p.side), feedback(node)], el(need("button"), ['variant="secondary"'], text(s(p.label))));
       case "popover":

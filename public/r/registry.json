@@ -835,6 +835,24 @@
       ]
     },
     {
+      "name": "empty-calendar",
+      "type": "registry:ui",
+      "title": "Empty Calendar",
+      "description": "A calendar page with no events on it, for when there are no meetings yet.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/empty-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",

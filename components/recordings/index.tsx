@@ -34,6 +34,7 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "rising-glow": dynamic(() => import("./backgrounds").then((m) => m.Glow), { ssr: false }),
   "mail-sent": dynamic(() => import("./mail-sent"), { ssr: false }),
   "empty-mailbox": dynamic(() => import("./empty-mailbox"), { ssr: false }),
+  "empty-calendar": dynamic(() => import("./empty-calendar"), { ssr: false }),
   templates: dynamic(() => import("./templates"), { ssr: false }),
   studio: dynamic(() => import("./studio"), { ssr: false }),
   ...PRO_RECORDINGS,

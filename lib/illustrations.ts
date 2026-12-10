@@ -37,4 +37,21 @@ export function Demo() {
   return <EmptyMailbox />
 }`,
   },
+  {
+    href: "/illustrations/empty-calendar",
+    registry: "empty-calendar",
+    source: `${SITE_REPO}/blob/main/components/ui/empty-calendar.tsx`,
+    name: "Empty Calendar",
+    category: "display",
+    released: "2026-12-10",
+    description: "A calendar page with no events on it, for when there are no meetings yet.",
+    interaction:
+      "The calendar rises into place, its empty days fade in one by one, then two small sparkles pop beside it. Screen readers hear that there are no meetings. Honors prefers-reduced-motion: it is simply there.",
+    props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
+    usage: `import { EmptyCalendar } from "@/components/ui/empty-calendar"
+
+export function Demo() {
+  return <EmptyCalendar />
+}`,
+  },
 ];

@@ -78,6 +78,7 @@ import { ResendTimer } from "@/components/ui/resend-timer";
 import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
+import { EmptyCalendar } from "@/components/ui/empty-calendar";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -519,6 +520,19 @@ function CaptionDemo() {
   );
 }
 
+function EmptyCalendarDemo() {
+  const [checked, setChecked] = useState(0);
+
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <EmptyCalendar key={checked} className="size-24" />
+      <Button size="sm" variant="secondary" onClick={() => setChecked((n) => n + 1)}>
+        Check again
+      </Button>
+    </div>
+  );
+}
+
 function EmptyMailboxDemo() {
   const [checked, setChecked] = useState(0);
 
@@ -883,6 +897,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
   "empty-mailbox": EmptyMailboxDemo,
+  "empty-calendar": EmptyCalendarDemo,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
   "halo-text": HaloTextDemo,
