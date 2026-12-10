@@ -6,9 +6,9 @@ import { fetchStarCount } from "@/lib/github";
 import { sectionMetadata } from "@/lib/seo";
 
 export const metadata = sectionMetadata({
-  title: "Animated ASCII Backgrounds for React",
+  title: "Animated Backgrounds for React",
   description:
-    "Living React backgrounds from Pixel UI: ASCII jellyfish and butterflies that fill their container, react to the pointer and sit behind a page or a block.",
+    "Living React backgrounds from Pixel UI: ASCII sea life, glyph and braille terrains, dither tides, film grain and a scroll driven glow. Each one fills its container and follows your light or dark theme.",
   path: "/backgrounds",
 });
 
