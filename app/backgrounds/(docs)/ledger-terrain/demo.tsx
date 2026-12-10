@@ -1,6 +1,9 @@
 "use client";
 
 import { LedgerTerrain } from "@/components/ui/ledger-terrain";
+import { Button } from "@/components/ui/button";
+import { Card, CardTitle } from "@/components/ui/card";
+import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { StatTile } from "@/components/ui/stat-tile";
 import { useBackgroundControls } from "@/lib/background-controls";
 
@@ -31,15 +34,42 @@ export default function Demo() {
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">
-        <StatTile
-          label="Revenue"
-          value={48210}
-          change={12.4}
-          caption="vs last month"
-          trend={[31, 34, 33, 38, 41, 40, 46, 48]}
-          format={(n) => "$" + Math.round(n).toLocaleString()}
-          className="w-full max-w-xs"
-        />
+        <Card className="w-full max-w-lg bg-card/85 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            <CardTitle>December books</CardTitle>
+            <Button size="sm" variant="secondary">
+              Export
+            </Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <StatTile
+              label="Revenue"
+              value={48210}
+              change={12.4}
+              caption="vs last month"
+              trend={[31, 34, 33, 38, 41, 40, 46, 48]}
+              format={(n) => "$" + Math.round(n).toLocaleString()}
+            />
+            <StatTile
+              label="Burn"
+              value={18940}
+              change={-3.1}
+              caption="vs last month"
+              trend={[22, 21, 23, 20, 19, 20, 18, 19]}
+              format={(n) => "$" + Math.round(n).toLocaleString()}
+              invert
+            />
+          </div>
+          <SegmentedBar
+            label="Where it went"
+            data={[
+              { label: "Payroll", value: 11200 },
+              { label: "Cloud", value: 4100 },
+              { label: "Tools", value: 2300 },
+              { label: "Travel", value: 1340 },
+            ]}
+          />
+        </Card>
       </div>
     </LedgerTerrain>
   );
