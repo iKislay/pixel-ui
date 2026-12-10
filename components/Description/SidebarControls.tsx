@@ -18,6 +18,7 @@ import {
 import { VOICE_PICKERS, VOICE_SLIDERS, useVoiceStyle } from "@/lib/voice-glow-controls";
 import { METAL_PICKERS, METAL_SLIDERS, useMetalStyle } from "@/lib/metal-button-controls";
 import { takesEffect, useChartEffect } from "@/lib/chart-effects";
+import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-controls";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
 
 type SidebarControlsProps = {
@@ -802,6 +803,53 @@ function MetalControls() {
   );
 }
 
+function BackgroundControls({ href }: { href: string }) {
+  const { set, style, str, num, update, reset } = useBackgroundControls(href);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {set.pickers.map(({ key, title, options }) => (
+        <div key={key} className="flex flex-col gap-2">
+          <SectionHeader title={title} />
+          <div className="flex flex-wrap gap-1 rounded-xl bg-muted/60 p-1">
+            {options.map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={str(key) === v}
+                onClick={() => update(key, v)}
+                className={cn(
+                  "flex-1 rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize whitespace-nowrap transition-all",
+                  str(key) === v
+                    ? "bg-popover text-foreground shadow-xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="flex flex-col gap-3">
+        <SectionHeader title="Tuning" />
+        {set.sliders.map(({ key, title, min, max, step }) => (
+          <WaveRange key={key} title={title} min={min} max={max} step={step} value={num(key)} changed={key in style} onChange={(v) => update(key, v)} />
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={reset}
+        className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
+      >
+        Reset background
+      </button>
+    </div>
+  );
+}
+
 export default function SidebarControls({
   item,
   onOpenCode,
@@ -828,6 +876,7 @@ export default function SidebarControls({
 
       {pathname === "/backgrounds/ascii-butterflies" && <ButterfliesControls />}
       {pathname === "/backgrounds/ascii-jellyfish" && <JellyfishControls />}
+      {pathname in BACKGROUND_CONTROLS && <BackgroundControls href={pathname} />}
       {pathname === "/components/swarm-reveal" && <SwarmControls />}
       {pathname === "/primitives/comic-glitch-text" && <ComicGlitchControls />}
       {pathname === "/components/toast" && <ToastControls />}
