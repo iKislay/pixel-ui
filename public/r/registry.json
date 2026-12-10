@@ -838,7 +838,7 @@
       "name": "empty-calendar",
       "type": "registry:ui",
       "title": "Empty Calendar",
-      "description": "A calendar page with no events on it, for when there are no meetings yet.",
+      "description": "A dazed calendar with nothing on it, for when there are no meetings yet.",
       "dependencies": [
         "motion"
       ],

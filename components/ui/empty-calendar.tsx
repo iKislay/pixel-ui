@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 export type EmptyCalendarProps = ComponentProps<"div">;
 
 const spring = { type: "spring", stiffness: 420, damping: 26 } as const;
-const days = Array.from({ length: 12 }, (_, i) => ({ x: 22 + (i % 4) * 10, y: 40 + Math.floor(i / 4) * 8 }));
+const line = { stroke: "currentColor", strokeOpacity: 0.45, strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const sparkles = [
-  { x: 9, y: 24, delay: 0.75 },
-  { x: 71, y: 62, delay: 0.9 },
+  { x: 15, y: 25, delay: 0.7 },
+  { x: 66, y: 60, delay: 0.85 },
 ];
 
 export function EmptyCalendar({ className, ...props }: EmptyCalendarProps) {
@@ -27,32 +27,31 @@ export function EmptyCalendar({ className, ...props }: EmptyCalendarProps) {
         transition={spring}
         className="absolute inset-0 size-full text-foreground"
       >
-        <rect x="14" y="18" width="52" height="50" rx="9" className="fill-foreground/[0.04]" stroke="currentColor" strokeOpacity="0.16" strokeWidth="2" />
-        <path d="M14 27a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v5H14Z" className="fill-sky-500" />
-        <rect x="27" y="12" width="5" height="11" rx="2.5" className="fill-background" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
-        <rect x="48" y="12" width="5" height="11" rx="2.5" className="fill-background" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
-        {days.map((d, i) => (
-          <motion.rect
-            key={i}
-            x={d.x}
-            y={d.y}
-            width="6"
-            height="4"
-            rx="2"
-            className="fill-foreground/[0.1]"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.25, delay: 0.2 + i * 0.03 }}
-          />
-        ))}
+        <circle cx="40" cy="40" r="30" className="fill-foreground/[0.05]" />
+        <g transform="rotate(-8 40 40)">
+          <rect x="27" y="24" width="36" height="34" rx="5" className="fill-background" {...line} strokeOpacity={0.25} />
+          <rect x="21" y="21" width="38" height="35" rx="6" className="fill-background" {...line} />
+          <path d="M21 30h38" {...line} />
+          {[29, 38, 47].map((x) => (
+            <path key={x} d={`M${x} 26v-7a2.5 2.5 0 0 1 5 0v3`} {...line} />
+          ))}
+          <motion.g
+            initial={reduce ? false : { opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ ...spring, delay: reduce ? 0 : 0.35 }}
+          >
+            <path d="M31 36.5l4 4m0-4-4 4M45 36.5l4 4m0-4-4 4M36 46h8" {...line} />
+            <path d="M39 46v2a1.6 1.6 0 0 0 3.2 0v-2" {...line} />
+          </motion.g>
+          <rect x="15" y="51" width="30" height="9" rx="4.5" className="fill-background" {...line} />
+          <circle cx="19.5" cy="55.5" r="2.2" {...line} />
+        </g>
         {sparkles.map((s) => (
           <motion.path
             key={s.x}
-            d={`M${s.x} ${s.y - 4}v8M${s.x - 4} ${s.y}h8`}
-            stroke="currentColor"
-            strokeOpacity="0.3"
-            strokeWidth="1.6"
-            strokeLinecap="round"
+            d={`M${s.x} ${s.y - 4}Q${s.x} ${s.y} ${s.x + 4} ${s.y}Q${s.x} ${s.y} ${s.x} ${s.y + 4}Q${s.x} ${s.y} ${s.x - 4} ${s.y}Q${s.x} ${s.y} ${s.x} ${s.y - 4}Z`}
+            {...line}
+            strokeWidth={1.2}
             initial={reduce ? false : { opacity: 0, scale: 0.3 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ ...spring, delay: reduce ? 0 : s.delay }}
