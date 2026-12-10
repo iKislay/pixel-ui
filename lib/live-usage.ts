@@ -22,6 +22,15 @@ const PRICING_BACKGROUND: Record<string, string> = {
   "rising glow": `<RisingGlow lines={[]} emphasis="" interactive={false} />`,
 };
 
+function liveBackground(r: Read): Live {
+  const bg = r("background");
+  const name = bg && bg !== "none" ? bg.replace(/(^| )(\w)/g, (_, __, c: string) => c.toUpperCase()) : undefined;
+  return {
+    props: { background: bg === undefined ? undefined : { jsx: name ? (PRICING_BACKGROUND[bg] ?? `<${name} />`) : "null" } },
+    imports: name ? [`import { ${name} } from "@/components/ui/${bg!.replace(/ /g, "-")}"`] : [],
+  };
+}
+
 const LIVE: Record<string, (read: Read) => Live> = {
   "/backgrounds/ascii-butterflies": ascii,
   "/backgrounds/ascii-jellyfish": ascii,
@@ -36,16 +45,8 @@ const LIVE: Record<string, (read: Read) => Live> = {
     props: { size: r("size"), smoothness: r("smoothness"), movement: r("movement") },
   }),
   "/components/pricing-section": (r) => {
-    const bg = r("background");
-    const name = bg && bg !== "none" ? bg.replace(/(^| )(\w)/g, (_, __, c: string) => c.toUpperCase()) : undefined;
-    return {
-      tag: "PricingCard",
-      props: {
-        halo: r("halo"),
-        background: bg === undefined ? undefined : { jsx: name ? (PRICING_BACKGROUND[bg] ?? `<${name} />`) : "null" },
-      },
-      imports: name ? [`import { ${name} } from "@/components/ui/${bg!.replace(/ /g, "-")}"`] : [],
-    };
+    const live = liveBackground(r);
+    return { ...live, tag: "PricingCard", props: { ...live.props, halo: r("halo") } };
   },
   "/components/distortion-wave": (r) => {
     const live = r("dw-live");

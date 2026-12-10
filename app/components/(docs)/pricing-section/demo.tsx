@@ -15,7 +15,7 @@ import type { HALO_PALETTES } from "@/components/ui/halo-text";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 import { PRICING_BACKGROUNDS } from "@/components/Description/SidebarControls";
 
-const BACKGROUNDS: Record<(typeof PRICING_BACKGROUNDS)[number], ReactNode> = {
+export const BACKGROUNDS: Record<(typeof PRICING_BACKGROUNDS)[number], ReactNode> = {
   "rising glow": <RisingGlow lines={[]} emphasis="" interactive={false} />,
   "dither tide": <DitherTide />,
   "braille hills": <BrailleHills />,
