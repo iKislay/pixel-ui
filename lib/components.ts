@@ -193,6 +193,82 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     ],
   },
   {
+    name: "Agent Lanes",
+    href: "/components/agent-lanes",
+    released: "2026-12-10",
+    category: "ai",
+    pro: true,
+    registry: "agent-lanes",
+    description: "A live timeline with one lane per AI agent, showing its tasks, hand-offs and the approvals waiting on you.",
+    interaction:
+      "Each agent gets a lane, and its tasks wipe in and grow toward now, a light sweeping across the ones still running. Hover a block to see what it did, how long it took and which tools it used; everything it did not hand work to or from fades back, and the line to the agent it handed off to lights up. Move across the lanes and a hairline reads off the time under the cursor. A block that needs you glows; click it or press Enter to Approve or Reject right there, and Escape closes it. Below 520px wide the names fold into avatars. Honors prefers-reduced-motion: blocks appear without wiping, and nothing sweeps or glows.",
+    usage: `import { AgentLanes, type LaneAgent, type LaneTask } from "@/components/ui/agent-lanes"
+
+const agents: LaneAgent[] = [
+  { id: "research", name: "Researcher", model: "nova" },
+  { id: "writer", name: "Writer", model: "nova-mini" },
+]
+
+export function Team({ tasks }: { tasks: LaneTask[] }) {
+  return (
+    <AgentLanes
+      agents={agents}
+      tasks={tasks}
+      onApprove={(task) => fetch(\`/api/tasks/\${task.id}/approve\`, { method: "POST" })}
+      onReject={(task) => fetch(\`/api/tasks/\${task.id}/reject\`, { method: "POST" })}
+      onOpen={(task) => window.open(\`/runs/\${task.id}\`)}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "agents",
+        type: "LaneAgent[]",
+        required: true,
+        description: "One lane per agent, each with an id and name, plus an optional model and avatar. The avatar is an image URL or any icon, such as a logo; without one, initials show.",
+      },
+      {
+        name: "tasks",
+        type: "LaneTask[]",
+        required: true,
+        description:
+          'Each has an id, agentId, title, status ("done", "running", "waiting" or "failed") and start time, plus an optional end, handoffTo agent id, ask, summary and tools. A task with no end grows to now.',
+      },
+      {
+        name: "span",
+        type: "number",
+        default: "1800000",
+        description: "How much time the lanes show, in milliseconds. Defaults to the last 30 minutes.",
+      },
+      {
+        name: "now",
+        type: "number",
+        description: "A clock you control, such as a faster one for demos. Without it, the lanes follow real time and update every second.",
+      },
+      {
+        name: "onApprove",
+        type: "(task: LaneTask) => void",
+        description: "Runs when Approve is pressed on a waiting task. Without it, the lanes mark the task done themselves.",
+      },
+      {
+        name: "onReject",
+        type: "(task: LaneTask) => void",
+        description: "Runs when Reject is pressed on a waiting task. Without it, the lanes mark the task failed themselves.",
+      },
+      {
+        name: "onOpen",
+        type: "(task: LaneTask) => void",
+        description: "Adds an Open link to the card of any block that is not waiting.",
+      },
+      {
+        name: "title",
+        type: "string",
+        default: '"Agents"',
+        description: "Heading in the top bar.",
+      },
+    ],
+  },
+  {
     name: "Ai Prompt Box",
     href: "/components/ai-prompt-box",
     released: "2026-12-10",
