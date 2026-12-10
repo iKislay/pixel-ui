@@ -1,7 +1,7 @@
 "use client";
 
 import { LedgerTerrain } from "@/components/ui/ledger-terrain";
-import DemoSearch from "@/components/preview/DemoSearch";
+import { StatTile } from "@/components/ui/stat-tile";
 import { useBackgroundControls } from "@/lib/background-controls";
 
 // ash is undefined so the component's own theme defaults show through
@@ -32,7 +32,15 @@ export default function Demo() {
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">
-        <DemoSearch />
+        <StatTile
+          label="Revenue"
+          value={48210}
+          change={12.4}
+          caption="vs last month"
+          trend={[31, 34, 33, 38, 41, 40, 46, 48]}
+          format={(n) => "$" + Math.round(n).toLocaleString()}
+          className="w-full max-w-xs"
+        />
       </div>
     </LedgerTerrain>
   );
