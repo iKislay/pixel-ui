@@ -6,10 +6,10 @@ import { AiPromptBox, type PromptModel } from "@/components/ui/ai-prompt-box";
 import { useVoiceAudio, type VoiceBarState } from "@/components/ui/voice-bar";
 
 const MODELS: PromptModel[] = [
-  { id: "nova", name: "Nova", provider: "Frontier", icon: <Sparkles className="size-4" />, description: "Best for hard, open-ended work", speed: 3, intelligence: 5 },
-  { id: "nova-mini", name: "Nova Mini", provider: "Frontier", icon: <Zap className="size-4" />, description: "Quick answers at a lower cost", speed: 5, intelligence: 3 },
-  { id: "sage", name: "Sage", provider: "Reasoning", icon: <Brain className="size-4" />, description: "Thinks step by step before replying", speed: 2, intelligence: 5 },
-  { id: "quill", name: "Quill", provider: "Writing", icon: <Feather className="size-4" />, description: "Tuned for drafting and editing prose", speed: 4, intelligence: 4 },
+  { id: "nova", name: "Nova", provider: "Frontier", icon: <Sparkles className="size-4" />, description: "Best for hard, open-ended work" },
+  { id: "nova-mini", name: "Nova Mini", provider: "Frontier", icon: <Zap className="size-4" />, description: "Quick answers at a lower cost" },
+  { id: "sage", name: "Sage", provider: "Reasoning", icon: <Brain className="size-4" />, description: "Thinks step by step before replying" },
+  { id: "quill", name: "Quill", provider: "Writing", icon: <Feather className="size-4" />, description: "Tuned for drafting and editing prose" },
 ];
 
 const QUESTION = "What should I pack for a weekend in Lisbon?";

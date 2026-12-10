@@ -21,8 +21,6 @@ export type PromptModel = {
   provider?: string;
   icon?: React.ReactNode;
   description?: string;
-  speed?: number;
-  intelligence?: number;
 };
 
 type Phase = "closed" | "open" | "closing";
@@ -32,7 +30,6 @@ const PANEL_WIDTH = 288;
 const PANEL_RADIUS = 16;
 const LIST_MAX_HEIGHT = 320;
 const EDGE = 8;
-const METER_STEPS = 5;
 const ROLL_STAGGER = 0.014;
 
 const OPEN: Transition = { type: "spring", duration: 0.42, bounce: 0.14 };
@@ -77,26 +74,6 @@ function RollingText({ text, roll }: { text: string; roll: boolean }) {
   );
 }
 
-function Meter({ label, value }: { label: string; value: number }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span>{label}</span>
-      <span className="flex items-center gap-[3px]" role="img" aria-label={`${value} of ${METER_STEPS}`}>
-        {Array.from({ length: METER_STEPS }, (_, i) => (
-          <span
-            key={i}
-            className={cn(
-              "h-2.5 w-[3px] rounded-full bg-current transition-opacity duration-300",
-              i < value ? "opacity-80" : "opacity-15",
-            )}
-            style={{ transitionDelay: `${i * 30}ms` }}
-          />
-        ))}
-      </span>
-    </span>
-  );
-}
-
 type ModelPickerProps = {
   models: PromptModel[];
   value?: string;
@@ -104,15 +81,36 @@ type ModelPickerProps = {
   onChange?: (id: string) => void;
   searchable?: boolean;
   disabled?: boolean;
+  efforts: string[];
+  effort?: string;
+  defaultEffort?: string;
+  onEffortChange?: (effort: string) => void;
 };
 
-function ModelPicker({ models, value, defaultValue, onChange, searchable = true, disabled }: ModelPickerProps) {
+function ModelPicker({
+  models,
+  value,
+  defaultValue,
+  onChange,
+  searchable = models.length > 6,
+  disabled,
+  efforts,
+  effort: effortProp,
+  defaultEffort,
+  onEffortChange,
+}: ModelPickerProps) {
   const reduced = !!useReducedMotion();
   const id = React.useId();
   const listId = `${id}-list`;
   const [inner, setInner] = React.useState(defaultValue ?? models[0]?.id);
   const selectedId = value ?? inner;
   const selected = models.find((model) => model.id === selectedId) ?? models[0];
+  const [innerEffort, setInnerEffort] = React.useState(defaultEffort ?? efforts[Math.floor((efforts.length - 1) / 2)]);
+  const effort = effortProp ?? innerEffort;
+  const pickEffort = (next: string) => {
+    if (effortProp === undefined) setInnerEffort(next);
+    if (next !== effort) onEffortChange?.(next);
+  };
 
   const [phase, setPhase] = React.useState<Phase>("closed");
   const [foldTo, setFoldTo] = React.useState<string | undefined>(undefined);
@@ -138,7 +136,6 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
     const q = query.trim().toLowerCase();
     return q ? models.filter((model) => `${model.name} ${model.provider ?? ""}`.toLowerCase().includes(q)) : models;
   }, [models, query]);
-  const detailed = models.some((model) => model.description || model.speed || model.intelligence);
   const current = filtered[active];
 
   const show = () => {
@@ -184,10 +181,11 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
       const icon = row?.querySelector('[data-slot="model-picker-icon"]');
       if (!row || !icon) return null;
       const box = content.getBoundingClientRect();
-      const rowRect = row.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+      // the icon sits on the name line, so a two-line row folds onto its name rather than its middle
       return {
-        x: (pillIcon.getBoundingClientRect().left - rootRect.left - (icon.getBoundingClientRect().left - box.left)) / scale,
-        y: pillHeight / 2 - (rowRect.top + rowRect.height / 2 - box.top) / scale,
+        x: (pillIcon.getBoundingClientRect().left - rootRect.left - (iconRect.left - box.left)) / scale,
+        y: pillHeight / 2 - (iconRect.top + iconRect.height / 2 - box.top) / scale,
       };
     };
     const pillWindow = (at: Point) => {
@@ -334,6 +332,10 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (count) setActive((n) => (n + (event.key === "ArrowDown" ? 1 : -1) + count) % count);
+    } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && efforts.length && !query) {
+      event.preventDefault();
+      const at = efforts.indexOf(effort ?? "");
+      pickEffort(efforts[Math.min(efforts.length - 1, Math.max(0, at + (event.key === "ArrowRight" ? 1 : -1)))]);
     } else if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       setActive(event.key === "Home" ? 0 : Math.max(0, count - 1));
@@ -371,7 +373,7 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={`Model: ${selected.name}`}
+        aria-label={effort ? `Model: ${selected.name}, ${effort} effort` : `Model: ${selected.name}`}
         onClick={() => (open ? close(selectedId, "pointer") : show())}
         onKeyDown={(event) => {
           if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -399,6 +401,7 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
           </AnimatePresence>
         </span>
         <RollingText text={selected.name} roll={roll} />
+        {effort && <span className="text-muted-foreground">{effort}</span>}
         <motion.span
           className="grid place-items-center"
           animate={{ opacity: phase === "closed" ? 0.45 : 0 }}
@@ -478,18 +481,30 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => choose(model, "pointer")}
                       className={cn(
-                        "relative flex h-9 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] font-medium transition-colors",
+                        "relative flex min-h-9 cursor-pointer items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] font-medium transition-colors",
                         i === active || model.id === foldTo ? "text-foreground/90" : "text-foreground/65",
                       )}
                     >
-                      <span data-slot="model-picker-icon" className="relative grid size-4 shrink-0 place-items-center">
+                      <span data-slot="model-picker-icon" className="relative grid h-5 w-4 shrink-0 place-items-center">
                         {model.icon}
                       </span>
-                      <span className="relative min-w-0 flex-1 truncate">{model.name}</span>
+                      <span className="relative flex min-w-0 flex-1 flex-col">
+                        <span className="truncate leading-5">{model.name}</span>
+                        {model.description && (
+                          <span
+                            className={cn(
+                              "truncate text-[12px] leading-4 font-normal text-muted-foreground transition-opacity duration-150",
+                              phase === "closing" && "opacity-0",
+                            )}
+                          >
+                            {model.description}
+                          </span>
+                        )}
+                      </span>
                       {model.id === selected.id && (
                         <Check
                           className={cn(
-                            "relative size-3.5 shrink-0 opacity-60 transition-opacity duration-150",
+                            "relative mt-[3px] size-3.5 shrink-0 opacity-60 transition-opacity duration-150",
                             phase === "closing" && "opacity-0",
                           )}
                         />
@@ -503,26 +518,40 @@ function ModelPicker({ models, value, defaultValue, onChange, searchable = true,
               )}
             </div>
 
-            {detailed && current && (
-              <div className="flex flex-col gap-1.5 border-t border-border px-3.5 py-3 text-[12px] text-muted-foreground">
-                <span className="relative grid">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span
-                      key={current.id}
-                      initial={{ opacity: 0, y: 4, filter: "blur(3px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, y: -4, filter: "blur(3px)" }}
-                      transition={reduced ? INSTANT : SLIDE}
-                      className="col-start-1 row-start-1 truncate text-foreground/70"
+            {efforts.length > 0 && (
+              <div
+                className={cn(
+                  "flex items-center justify-between gap-3 border-t border-border py-2 pr-2 pl-3.5 text-[12px] text-muted-foreground transition-opacity duration-150",
+                  phase === "closing" && "opacity-0",
+                )}
+              >
+                <span id={`${id}-effort`}>Effort</span>
+                <div role="radiogroup" aria-labelledby={`${id}-effort`} className="flex rounded-full bg-foreground/[0.05] p-0.5">
+                  {efforts.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      tabIndex={-1}
+                      aria-checked={option === effort}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => pickEffort(option)}
+                      className={cn(
+                        "relative h-6 cursor-pointer rounded-full px-2.5 font-medium transition-colors",
+                        option === effort ? "text-foreground" : "hover:text-foreground/80",
+                      )}
                     >
-                      {current.description ?? current.name}
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
-                <span className="flex items-center gap-5">
-                  {current.speed !== undefined && <Meter label="Speed" value={current.speed} />}
-                  {current.intelligence !== undefined && <Meter label="Intelligence" value={current.intelligence} />}
-                </span>
+                      {option === effort && (
+                        <motion.span
+                          layoutId={`${id}-effort-pill`}
+                          transition={reduced ? INSTANT : SLIDE}
+                          className="absolute inset-0 rounded-full bg-popover shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-foreground/[0.12]"
+                        />
+                      )}
+                      <span className="relative">{option}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -539,7 +568,13 @@ export type AiPromptBoxProps = Omit<VoiceBarProps, "leading" | "tickOnType"> & {
   defaultModel?: string;
   onModelChange?: (id: string) => void;
   searchable?: boolean;
+  efforts?: string[];
+  effort?: string;
+  defaultEffort?: string;
+  onEffortChange?: (effort: string) => void;
 };
+
+const EFFORTS = ["Low", "Medium", "High"];
 
 export function AiPromptBox({
   models,
@@ -548,6 +583,10 @@ export function AiPromptBox({
   defaultModel,
   onModelChange,
   searchable,
+  efforts = EFFORTS,
+  effort,
+  defaultEffort,
+  onEffortChange,
   onAttach,
   disabled,
   className,
@@ -592,6 +631,10 @@ export function AiPromptBox({
             onChange={onModelChange}
             searchable={searchable}
             disabled={disabled}
+            efforts={efforts}
+            effort={effort}
+            defaultEffort={defaultEffort}
+            onEffortChange={onEffortChange}
           />
         </>
       }

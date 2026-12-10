@@ -203,19 +203,20 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-prompt-box.tsx`,
     dependencies: [{ name: "lucide-react" }, { name: "motion" }, { name: "@radix-ui/react-slot" }],
     interaction:
-      "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a searchable list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill, and speed and intelligence meters describe the highlighted model. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
+      "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill. An effort switch at the bottom of the list sets how hard the model works, and Left and Right arrows change it too. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
     usage: `import { useState } from "react";
 import { Sparkles, Zap } from "lucide-react";
 import { AiPromptBox } from "@/components/ui/ai-prompt-box";
 import { useVoiceAudio } from "@/components/ui/voice-bar";
 
 const models = [
-  { id: "nova", name: "Nova", icon: <Sparkles className="size-4" />, speed: 3, intelligence: 5 },
-  { id: "nova-mini", name: "Nova Mini", icon: <Zap className="size-4" />, speed: 5, intelligence: 3 },
+  { id: "nova", name: "Nova", icon: <Sparkles className="size-4" />, description: "Best for hard work" },
+  { id: "nova-mini", name: "Nova Mini", icon: <Zap className="size-4" />, description: "Quick answers" },
 ];
 
 export default function Demo() {
   const [model, setModel] = useState("nova");
+  const [effort, setEffort] = useState("Medium");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const audio = useVoiceAudio(stream);
 
@@ -225,7 +226,9 @@ export default function Demo() {
       models={models}
       model={model}
       onModelChange={setModel}
-      onSubmit={(prompt) => fetch("/api/chat", { method: "POST", body: JSON.stringify({ model, prompt }) })}
+      effort={effort}
+      onEffortChange={setEffort}
+      onSubmit={(prompt) => fetch("/api/chat", { method: "POST", body: JSON.stringify({ model, effort, prompt }) })}
       onVoiceStart={async () => setStream(await navigator.mediaDevices.getUserMedia({ audio: true }))}
       onCancel={() => {
         stream?.getTracks().forEach((t) => t.stop());
@@ -240,7 +243,7 @@ export default function Demo() {
         type: "PromptModel[]",
         required: true,
         description:
-          "Each has an id and name, plus an optional provider, icon, description, and speed and intelligence from 0 to 5. Models sharing a provider are grouped under it.",
+          "Each has an id and name, plus an optional provider, icon and one-line description shown under the name. Models sharing a provider are grouped under it.",
       },
       {
         name: "model",
@@ -255,8 +258,18 @@ export default function Demo() {
       {
         name: "searchable",
         type: "boolean",
-        default: "true",
-        description: "Shows a search field at the top of the list.",
+        description: "Shows a search field at the top of the list. On by default only when there are more than 6 models.",
+      },
+      {
+        name: "efforts",
+        type: "string[]",
+        default: '["Low", "Medium", "High"]',
+        description: "The effort levels in the switch at the bottom of the model list. Pass an empty array to hide it.",
+      },
+      {
+        name: "effort",
+        type: "string",
+        description: "Controls the effort level yourself, with onEffortChange. Defaults to the middle level, shown beside the model name.",
       },
       {
         name: "actions",
