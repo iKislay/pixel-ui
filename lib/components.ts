@@ -104,7 +104,7 @@ export const components: ComponentItem[] = [
       "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
     interaction:
-      "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to their place in a grid and take on the picture's colors, starting from the middle. A wave then opens from the center, bending the dots like a lens with a rainbow rim and leaving the picture coming into focus behind it. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
+      "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to random places in a grid and take on the picture's colors. They then melt away one by one, the busiest details first, while the picture comes into focus underneath. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
     usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
