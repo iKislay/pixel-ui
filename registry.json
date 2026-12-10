@@ -1827,6 +1827,21 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "braille-hills",
+      "type": "registry:ui",
+      "title": "Braille Hills",
+      "description": "A slowly drifting landscape drawn in braille characters, each one a tiny grid of eight dots.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/braille-hills.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

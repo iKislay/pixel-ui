@@ -160,4 +160,32 @@ export function Demo() {
   return <DitherTide className="h-96 w-full rounded-2xl" />
 }`,
   },
+  {
+    name: "Braille Hills",
+    href: "/backgrounds/braille-hills",
+    released: "2026-12-10",
+    category: "display",
+    registry: "braille-hills",
+    description: "A slowly drifting landscape drawn in braille characters, each one a tiny grid of eight dots.",
+    source: `${SITE_REPO}/blob/main/components/ui/braille-hills.tsx`,
+    interaction:
+      "Hills rise and sink as they drift past, with more dots lit on the ridges and fewer in the valleys. Anything you put inside sits on top. Follows your light or dark theme. Honors prefers-reduced-motion: the hills hold still.",
+    props: [
+      { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme." },
+      { name: "color", type: "string", default: '"#c3cad4" dark, "#2f3642" light', description: "Colour of the dots." },
+      { name: "background", type: "string", default: '"#0a0b0d" dark, "#f3f4f6" light', description: "Fill behind the dots." },
+      { name: "cellSize", type: "number", default: "10", description: "Width of one braille character in px. Its height is 1.6 times this." },
+      { name: "scale", type: "number", default: "0.06", description: "How much land fits in the frame. Smaller is broader hills." },
+      { name: "contrast", type: "number", default: "1", description: "How sharply ridges stand out from valleys, from 0 to 1." },
+      { name: "floor", type: "boolean", default: "true", description: "Keeps one faint dot in empty cells so valleys read as ground." },
+      { name: "speed", type: "number", default: "1", description: "How fast the hills drift. 0 holds them still." },
+      { name: "opacity", type: "number", default: "1", description: "Opacity of the dots, from 0 to 1." },
+      { name: "paused", type: "boolean", default: "false", description: "Freezes the hills on their current frame." },
+    ],
+    usage: `import { BrailleHills } from "@/components/ui/braille-hills"
+
+export function Demo() {
+  return <BrailleHills className="h-96 w-full rounded-2xl" />
+}`,
+  },
 ];
