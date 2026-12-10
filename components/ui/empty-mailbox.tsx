@@ -34,9 +34,9 @@ export function EmptyMailbox({ className, ...props }: EmptyMailboxProps) {
           strokeOpacity="0.4"
           strokeWidth="2"
           strokeLinejoin="round"
-          style={{ originX: 0, originY: 1 }}
-          initial={reduce ? false : { rotate: 0 }}
-          animate={{ rotate: -100 }}
+          style={{ originY: 1 }}
+          initial={reduce ? false : { scaleY: 1 }}
+          animate={{ scaleY: -0.6 }}
           transition={{ type: "spring", stiffness: 260, damping: 14, delay: reduce ? 0 : 0.35 }}
         />
       </motion.svg>
