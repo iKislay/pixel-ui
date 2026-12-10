@@ -1872,6 +1872,40 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "pricing-card",
+      "type": "registry:ui",
+      "title": "Pricing Card",
+      "description": "A plan card with a price, a call to action and a feature list over a live background.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pricing-card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/card.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/caption.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/halo-text.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/rising-glow.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
