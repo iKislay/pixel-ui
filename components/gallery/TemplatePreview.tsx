@@ -10,11 +10,11 @@ const W = 1440;
 const H = 900;
 
 // a template's first page drawn live; pages with heavy scenes get their description instead, so a listing never spins up webgl
-export default function TemplatePreview({ id }: { id: string }) {
+export default function TemplatePreview({ id, page: name, accent }: { id: string; page?: string; accent?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
   const root = useMemo(() => TEMPLATES.find((t) => t.id === id)?.make(), [id]);
-  const page = root?.slots.pages?.[0];
+  const page = root?.slots.pages?.find((p) => p.props.name === name) ?? root?.slots.pages?.[0];
 
   useLayoutEffect(() => {
     const b = box.current;
@@ -28,7 +28,7 @@ export default function TemplatePreview({ id }: { id: string }) {
     return <p className="max-w-56 text-balance text-center text-sm font-medium text-muted-foreground">{TEMPLATES.find((t) => t.id === id)?.description}</p>;
   }
 
-  const look = theme(root);
+  const look = theme(accent ? { ...root, props: { ...root.props, accent } } : root);
   return (
     <div ref={box} inert className="relative aspect-16/10 w-full overflow-hidden rounded-[28px] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_32px_-12px_rgba(0,0,0,0.12)]">
       <div
