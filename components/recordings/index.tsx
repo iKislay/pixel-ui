@@ -35,6 +35,7 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "mail-sent": dynamic(() => import("./mail-sent"), { ssr: false }),
   "empty-mailbox": dynamic(() => import("./empty-mailbox"), { ssr: false }),
   "empty-calendar": dynamic(() => import("./empty-calendar"), { ssr: false }),
+  "dot-globe": dynamic(() => import("./dot-globe"), { ssr: false }),
   templates: dynamic(() => import("./templates"), { ssr: false }),
   studio: dynamic(() => import("./studio"), { ssr: false }),
   ...PRO_RECORDINGS,
