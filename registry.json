@@ -1874,9 +1874,9 @@
       ]
     },
     {
-      "name": "pricing-card",
+      "name": "pricing-section",
       "type": "registry:ui",
-      "title": "Pricing Card",
+      "title": "Pricing Section",
       "description": "A plan card with a price, a call to action and a feature list over a live background.",
       "dependencies": [
         "lucide-react"
@@ -1886,7 +1886,7 @@
       ],
       "files": [
         {
-          "path": "components/ui/pricing-card.tsx",
+          "path": "components/ui/pricing-section.tsx",
           "type": "registry:ui"
         },
         {

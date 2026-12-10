@@ -2,7 +2,7 @@ import { componentOgAlt, componentOgImage } from "@/lib/og";
 
 export { size, contentType } from "@/lib/og";
 
-const HREF = "/components/pricing-card";
+const HREF = "/components/pricing-section";
 
 export const alt = componentOgAlt(HREF);
 

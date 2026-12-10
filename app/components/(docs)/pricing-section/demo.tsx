@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ChartNoAxesColumnIncreasing, Grid2x2Plus, Lightbulb, Video, WandSparkles } from "lucide-react";
-import { PricingCard } from "@/components/ui/pricing-card";
+import { PricingSection } from "@/components/ui/pricing-section";
 import { Button } from "@/components/ui/button";
 import { RisingGlow } from "@/components/ui/rising-glow";
 import { DitherTide } from "@/components/ui/dither-tide";
@@ -43,7 +43,7 @@ export default function Demo() {
 
   return (
     <div className="flex min-h-[640px] w-full flex-wrap items-center justify-center gap-8 px-6 py-10">
-      <PricingCard
+      <PricingSection
         title="Plus"
         price="$15"
         period={PERIOD}
@@ -56,7 +56,7 @@ export default function Demo() {
         features={FEATURES.map((label, i) => ({ label, icon: ICONS[i] }))}
         footer="Need higher limits?"
       />
-      <PricingCard
+      <PricingSection
         title="Plus"
         halo={halo as keyof typeof HALO_PALETTES}
         price="$15"

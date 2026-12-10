@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export type PricingFeature = { label: ReactNode; icon?: ReactNode };
 
-export type PricingCardProps = Omit<CardProps, "title"> & {
+export type PricingSectionProps = Omit<CardProps, "title"> & {
   title: ReactNode;
   price: ReactNode;
   period?: ReactNode;
@@ -23,7 +23,7 @@ export type PricingCardProps = Omit<CardProps, "title"> & {
 
 const DEFAULT_BACKGROUND = <RisingGlow lines={[]} emphasis="" interactive={false} />;
 
-export function PricingCard({
+export function PricingSection({
   title,
   price,
   period,
@@ -35,10 +35,10 @@ export function PricingCard({
   className,
   children,
   ...props
-}: PricingCardProps) {
+}: PricingSectionProps) {
   return (
     <Card
-      data-slot="pricing-card"
+      data-slot="pricing-section"
       className={cn("w-full max-w-sm gap-0 rounded-[32px] border border-foreground/[0.06] p-0 shadow-xl shadow-foreground/[0.06]", className)}
       {...props}
     >

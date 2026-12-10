@@ -1320,13 +1320,13 @@ export function Demo() {
 }`,
   },
   {
-    name: "Pricing Card",
-    href: "/components/pricing-card",
+    name: "Pricing Section",
+    href: "/components/pricing-section",
     released: "2026-12-10",
-    category: "display",
-    registry: "pricing-card",
+    category: "sections",
+    registry: "pricing-section",
     description: "A plan card with a price, a call to action and a feature list over a live background.",
-    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/pricing-card.tsx`,
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/pricing-section.tsx`,
     interaction:
       "The background moves behind the plan name and price, then fades out above the feature list. Without a background, a hairline splits the card instead. Pick the background and the halo palette from the controls.",
     props: [
@@ -1342,12 +1342,12 @@ export function Demo() {
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
     usage: `import { Video } from "lucide-react"
-import { PricingCard } from "@/components/ui/pricing-card"
+import { PricingSection } from "@/components/ui/pricing-section"
 import { Button } from "@/components/ui/button"
 
 export function Demo() {
   return (
-    <PricingCard
+    <PricingSection
       title="Plus"
       price="$15"
       period="per editor / month"
