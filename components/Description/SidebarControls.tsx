@@ -5,6 +5,7 @@ import { activeComponent, type ComponentItem } from "@/lib/components";
 import { cn } from "@/lib/utils";
 import { usePreviewControl } from "../preview/PreviewControls";
 import { toast } from "../ui/toast";
+import { Slider } from "../ui/slider";
 import ColorSwatches from "../preview/ColorSwatches";
 import PreviewBehaviorControls from "../preview/PreviewBehaviorControls";
 import SectionHeader from "../preview/SectionHeader";
@@ -609,8 +610,21 @@ function BadgeControls() {
   );
 }
 
-function WavePicker({ name, title, options }: { name: string; title: string; options: readonly string[] }) {
-  const [value, setValue] = usePreviewControl(name, options[0]);
+function WavePicker({
+  name,
+  title,
+  options,
+  ...controlled
+}: {
+  name: string;
+  title: string;
+  options: readonly string[];
+  value?: string;
+  onChange?: (value: string) => void;
+}) {
+  const [stored, setStored] = usePreviewControl(name, options[0]);
+  const value = controlled.value ?? stored;
+  const setValue = controlled.onChange ?? setStored;
   return (
     <div className="flex flex-col gap-2">
       <SectionHeader title={title} />
@@ -809,33 +823,16 @@ function BackgroundControls({ href }: { href: string }) {
   return (
     <div className="flex flex-col gap-5">
       {set.pickers.map(({ key, title, options }) => (
-        <div key={key} className="flex flex-col gap-2">
-          <SectionHeader title={title} />
-          <div className="flex flex-wrap gap-1 rounded-xl bg-muted/60 p-1">
-            {options.map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={str(key) === v}
-                onClick={() => update(key, v)}
-                className={cn(
-                  "flex-1 rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize whitespace-nowrap transition-all",
-                  str(key) === v
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
-        </div>
+        <WavePicker key={key} name={key} title={title} options={options} value={str(key)} onChange={(v) => update(key, v)} />
       ))}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <SectionHeader title="Tuning" />
         {set.sliders.map(({ key, title, min, max, step }) => (
-          <WaveRange key={key} title={title} min={min} max={max} step={step} value={num(key)} changed={key in style} onChange={(v) => update(key, v)} />
+          <div key={key} className="flex flex-col gap-1.5">
+            <span className={cn("text-xs", key in style ? "font-semibold text-foreground" : "text-muted-foreground")}>{title}</span>
+            <Slider aria-label={title} min={min} max={max} step={step} value={num(key)} onValueChange={(v) => update(key, v)} />
+          </div>
         ))}
       </div>
 
