@@ -51,7 +51,7 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
   "/primitives/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
   "/components/ai-image-reveal":
-    "Watch glowing dots swirl, gather into the generated image and dissolve as it comes into focus.",
+    "Watch glowing dots swirl, gather into the generated image and bend away in a wave as it comes into focus.",
   "/components/swarm-reveal":
     "Cursors fly in, draw selection boxes, and build each element.",
   "/primitives/theme-toggle":

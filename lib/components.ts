@@ -103,9 +103,8 @@ export const components: ComponentItem[] = [
     description:
       "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
-    dependencies: [{ name: "lucide-react" }],
     interaction:
-      "While the image is generating, glowing dots swirl in a tilted galaxy and a pill shows the status. Once it is ready, the dots swoop to their place in a grid and take on the picture's colors, starting from the middle. A soft ring then spreads out from the center, dissolving the dots into the picture as it comes into focus. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
+      "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to their place in a grid and take on the picture's colors, starting from the middle. A wave then opens from the center, bending the dots like a lens with a rainbow rim and leaving the picture coming into focus behind it. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
     usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
@@ -150,7 +149,7 @@ export function Demo({ url }: { url?: string }) {
         name: "generatingLabel",
         type: "string",
         default: '"Generating…"',
-        description: "Text in the status pill while the dots swirl and gather.",
+        description: "Announced to screen readers while the image is generating.",
       },
       {
         name: "colors",
