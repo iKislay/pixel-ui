@@ -12,6 +12,7 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "otp-input": dynamic(() => import("./otp-input"), { ssr: false }),
   toast: dynamic(() => import("./toast"), { ssr: false }),
   "member-selector": dynamic(() => import("./member-selector"), { ssr: false }),
+  "pricing-section": dynamic(() => import("./pricing-section"), { ssr: false }),
   "ascii-jellyfish": dynamic(() => import("./ascii").then((m) => m.Jellyfish), { ssr: false }),
   "ascii-butterflies": dynamic(() => import("./ascii").then((m) => m.Butterflies), { ssr: false }),
   "tracked-butterfly-ascii": dynamic(() => import("./ascii").then((m) => m.TrackedButterfly), { ssr: false }),
