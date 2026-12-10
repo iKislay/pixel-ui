@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { RisingGlow, type RisingGlowProps } from "@/components/ui/rising-glow";
 import { useBackgroundControls } from "@/lib/background-controls";
 
@@ -28,6 +30,15 @@ export default function Demo() {
       smoothing={num("smoothing")}
       introMs={num("introMs")}
       className="h-full min-h-[500px]"
-    />
+    >
+      {/* clicks fall through to the glow so dragging still scrubs it */}
+      <div className="pointer-events-none flex h-full flex-col items-center justify-between p-8 pb-20">
+        <Badge tone="brand">Studio 2.0 is here</Badge>
+        <div className="pointer-events-auto flex gap-2">
+          <Button>Start building</Button>
+          <Button variant="secondary">See the work</Button>
+        </div>
+      </div>
+    </RisingGlow>
   );
 }
