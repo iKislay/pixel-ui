@@ -24,6 +24,7 @@ import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-con
 import { GLOBE_PICKERS, globeDirection, globeSliders, globeTakesFrom, useGlobeStyle } from "@/lib/dot-globe-controls";
 import type { DotGlobeAnimation } from "@/components/ui/dot-globe";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
+import { CLICK_SOUNDS } from "@/lib/modal-sounds";
 
 type SidebarControlsProps = {
   item?: ComponentItem;
@@ -710,6 +711,17 @@ function PricingSectionControls() {
   );
 }
 
+function ModalControls() {
+  const [sounds] = usePreviewControl("sounds", "on");
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker name="background" title="Background" options={PRICING_BACKGROUNDS} />
+      <WavePicker name="sounds" title="Sounds" options={["on", "off"]} />
+      {sounds === "on" && <WavePicker name="clickSound" title="Click sound" options={CLICK_SOUNDS} />}
+    </div>
+  );
+}
+
 function WaveRange({
   title,
   min,
@@ -967,6 +979,7 @@ export default function SidebarControls({
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
+      {pathname === "/components/referral-modal" && <ModalControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
       {pathname === "/components/streaming-text" && <StreamingTextControls />}
       {pathname === "/components/dot-globe" && <DotGlobeControls />}

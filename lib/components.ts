@@ -32,6 +32,7 @@ export type ComponentCategory =
   | "text"
   | "buttons"
   | "overlays"
+  | "modals"
   | "trends"
   | "comparison"
   | "composition"
@@ -48,6 +49,7 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   text: "Text",
   buttons: "Buttons",
   overlays: "Overlays",
+  modals: "Modals",
   trends: "Trends",
   comparison: "Comparison",
   composition: "Parts of a whole",
@@ -64,6 +66,7 @@ export const CATEGORY_ORDER: ComponentCategory[] = [
   "navigation",
   "inputs",
   "overlays",
+  "modals",
   "feedback",
   "trends",
   "comparison",
@@ -1738,6 +1741,46 @@ export function Demo() {
       </button>
       <Toaster />
     </>
+  )
+}`,
+  },
+  {
+    name: "Referral Modal",
+    href: "/components/referral-modal",
+    released: "2026-12-10",
+    category: "modals",
+    registry: "referral-modal",
+    description: "A share card for a freshly made invite, with the invite as a ticket on a live background and a link to copy.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/referral-modal.tsx`,
+    interaction:
+      "The ticket rises out of the background when the card opens, notched where its stub tears off. Copy puts the link on your clipboard and the button turns to Copied for a moment. The round button in the corner closes it. Pick the background, and turn click sounds on or off, from the controls. Honors prefers-reduced-motion.",
+    props: [
+      { name: "title", type: "ReactNode", required: true, description: "The headline under the background." },
+      { name: "description", type: "ReactNode", description: "A short caption under the headline." },
+      { name: "link", type: "string", required: true, description: "The link shown in the field and copied by Copy." },
+      { name: "preview", type: "ReactNode", description: "What you are sharing, shown as the main part of a ticket over the background." },
+      { name: "stub", type: "ReactNode", description: "The tear-off part under a dashed line, such as seats or a code. Without it, the ticket has no notches." },
+      { name: "background", type: "ReactNode", default: "<RisingGlow />", description: "Any background, drawn behind the preview. Pass null for a plain one." },
+      { name: "action", type: "ReactNode", description: "The call to action at the bottom, usually a button." },
+      { name: "onClose", type: "() => void", description: "Runs when the close button is pressed. Without it, there is no close button." },
+      { name: "onFeedback", type: '(event: "copy" | "close") => void', description: "Called when the link is copied or the card is closed, for wiring sound or haptics." },
+      { name: "className", type: "string", description: "Merged onto the root element." },
+    ],
+    usage: `import { Eye } from "lucide-react"
+import { ReferralModal } from "@/components/ui/referral-modal"
+import { Button } from "@/components/ui/button"
+
+export function Demo({ onClose }: { onClose: () => void }) {
+  return (
+    <ReferralModal
+      title="Your invite is ready"
+      description="Share it with your guests to collect their replies."
+      link="https://example.com/i/K9X2"
+      preview={<div className="p-4 text-sm font-medium">Supper Club</div>}
+      stub={<div className="p-3 font-mono text-xs">Admit 2</div>}
+      action={<Button block><Eye /> View invite</Button>}
+      onClose={onClose}
+    />
   )
 }`,
   },

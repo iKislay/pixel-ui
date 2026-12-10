@@ -28,6 +28,8 @@ export const SITE_KEYWORDS = [
 ];
 
 const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
+  "/components/referral-modal":
+    "Share a fresh invite from a card with a live background and a one-click copy link.",
   "/components/audio-chat-room":
     "Click to open, join with live voice badges, and toggle mic controls.",
   "/components/toast":

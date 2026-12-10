@@ -1922,6 +1922,29 @@
       ]
     },
     {
+      "name": "referral-modal",
+      "type": "registry:ui",
+      "title": "Referral Modal",
+      "description": "A share card for a freshly made invite, with the invite as a ticket on a live background and a link to copy.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/referral-modal.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/rising-glow.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "pricing-section",
       "type": "registry:ui",
       "title": "Pricing Section",

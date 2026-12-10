@@ -44,6 +44,7 @@ const LIVE: Record<string, (read: Read) => Live> = {
   "/components/poster-sphere": (r) => ({
     props: { size: r("size"), smoothness: r("smoothness"), movement: r("movement") },
   }),
+  "/components/referral-modal": liveBackground,
   "/components/pricing-section": (r) => {
     const live = liveBackground(r);
     return { ...live, tag: "PricingCard", props: { ...live.props, halo: r("halo") } };
