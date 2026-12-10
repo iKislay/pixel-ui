@@ -413,7 +413,7 @@ function tools(s: Screens) {
         heading("Today in your inbox"),
         words("Julley needs your sign off on the quality check.\nJoseph sent the branding summary with three files.\nYou meet the client at 3 PM.", { tone: "muted" }),
       ]),
-      el("voice-bar", { placeholder: "Ask about your mail" }, { sounds: { voice: "ping", submit: "send" }, links: [open(s.answer, "submit")] }),
+      draft("Ask about your mail"),
     ]),
   ]);
   s.answer.slots.blocks = app(s, "AI features", [

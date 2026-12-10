@@ -63,7 +63,6 @@ const AsciiJellyfish = lazy(() => import("@/components/ui/ascii-jellyfish").then
 const AsciiButterflies = lazy(() =>
   import("@/components/ui/ascii-butterflies").then((m) => ({ default: m.AsciiButterflies })),
 );
-const VoiceBar = lazy(() => import("@/components/ui/voice-bar").then((m) => ({ default: m.VoiceBar })));
 const MetalButton = lazy(() => import("@/components/ui/metal-button").then((m) => ({ default: m.MetalButton })));
 
 const s = (v: Value | undefined) => String(v ?? "");
@@ -248,14 +247,6 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
         fire(ok ? "success" : "error");
         return ok;
       }}
-    />
-  ),
-  "voice-bar": ({ props, fire }) => (
-    <VoiceBar
-      placeholder={s(props.placeholder)}
-      onVoiceStart={() => fire("voice")}
-      onSubmit={() => fire("submit")}
-      className="w-[min(560px,80vw)]"
     />
   ),
 

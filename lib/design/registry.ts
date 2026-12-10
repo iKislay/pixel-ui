@@ -392,11 +392,6 @@ export const DEFINITIONS: Definition[] = [
     ],
     events: ["success", "error"],
   }),
-  def({
-    ...component("voice-bar", "primitive", "Inputs", "input"),
-    props: [text("placeholder", "Placeholder", "Ask anything")],
-    events: ["voice", "submit"],
-  }),
 
   def({
     ...primitive("select", "choice", "Choices"),

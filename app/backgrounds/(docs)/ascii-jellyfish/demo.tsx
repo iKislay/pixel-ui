@@ -3,7 +3,7 @@
 import { AsciiJellyfish } from "@/components/ui/ascii-jellyfish";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
-import { VoiceBar } from "@/components/ui/voice-bar";
+import { SearchField } from "@/components/ui/search-field";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 
 const PROMPTS = ["What glows down here?", "Plan my next dive", "Name that jellyfish"];
@@ -23,7 +23,7 @@ export default function Page() {
         <Text variant="serif" as="h2" className="text-center text-4xl">
           Ask the reef guide
         </Text>
-        <VoiceBar className="w-full max-w-md" placeholder="Ask about anything you see..." />
+        <SearchField className="w-full max-w-md" placeholder="Ask about anything you see..." />
         <div className="flex flex-wrap justify-center gap-2">
           {PROMPTS.map((prompt) => (
             <Badge key={prompt} variant="outline">

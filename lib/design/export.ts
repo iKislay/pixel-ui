@@ -61,7 +61,6 @@ const IMPORTS: Record<string, string> = {
   textarea: "Textarea",
   "theme-toggle": "ThemeToggle",
   tooltip: "Tooltip",
-  "voice-bar": "VoiceBar",
 };
 
 const DOCS = [...components, ...primitives, ...backgrounds, ...charts];
@@ -453,13 +452,6 @@ export function exportCode(root: Node, pro = false): string | null {
           }${bad ? `if (!ok) { ${bad} } ` : ""}return ok; }}`,
         ]);
       }
-      case "voice-bar":
-        return el(need("voice-bar"), [
-          attr("placeholder", s(p.placeholder)),
-          callback(node, "onVoiceStart", "voice"),
-          callback(node, "onSubmit", "submit"),
-          'className="w-[min(560px,80vw)]"',
-        ]);
       case "select":
         return el(need("select"), [
           attr("options", lines(p.options).map((label, i) => ({ value: `${i}`, label }))),
