@@ -1,7 +1,7 @@
 "use client";
 
 import { AsciiButterflies } from "@/components/ui/ascii-butterflies";
-import DemoSearch from "@/components/preview/DemoSearch";
+import { MonthCalendar } from "@/components/ui/month-calendar";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 
 export default function Page() {
@@ -15,7 +15,7 @@ export default function Page() {
     <div className="relative h-full min-h-[500px] w-full overflow-hidden">
       <AsciiButterflies variant={variant} count={count} className="absolute inset-0" />
       <div className="relative flex h-full min-h-[500px] items-center justify-center pb-16">
-        <DemoSearch />
+        <MonthCalendar year={2026} month={12} events={[{ day: 13, title: "Review" }]} />
       </div>
     </div>
   );
