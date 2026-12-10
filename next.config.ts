@@ -41,11 +41,13 @@ const nextConfig: NextConfig = {
       // /blocks briefly replaced /components, which already ranked
       { source: "/blocks", destination: "/components", permanent: true },
       { source: "/blocks/:slug", destination: "/components/:slug", permanent: true },
-      ...["metal-button", "passkey-button", "theme-toggle", "otp-input", "voice-bar", "comic-glitch-text"].map((slug) => ({
+      ...["metal-button", "passkey-button", "theme-toggle", "otp-input", "comic-glitch-text"].map((slug) => ({
         source: `/components/${slug}`,
         destination: `/primitives/${slug}`,
         permanent: true,
       })),
+      // voice bar went back to /components to sit with the rest of the ai kit
+      { source: "/primitives/voice-bar", destination: "/components/voice-bar", permanent: true },
     ];
   },
   async headers() {

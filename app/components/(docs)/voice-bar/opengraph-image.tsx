@@ -2,7 +2,7 @@ import { componentOgAlt, componentOgImage } from "@/lib/og";
 
 export { size, contentType } from "@/lib/og";
 
-const HREF = "/primitives/voice-bar";
+const HREF = "/components/voice-bar";
 
 export const alt = componentOgAlt(HREF);
 

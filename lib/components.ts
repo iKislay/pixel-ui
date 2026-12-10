@@ -96,7 +96,7 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 export const components: ComponentItem[] = [
   {
     name: "Voice Bar",
-    href: "/primitives/voice-bar",
+    href: "/components/voice-bar",
     released: "2026-11-25",
     category: "ai",
     registry: "voice-bar",
