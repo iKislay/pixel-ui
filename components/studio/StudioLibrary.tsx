@@ -479,9 +479,8 @@ export default function StudioLibrary({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-3 pt-1">
+      <div className="pt-1">
         <SidebarHeader />
-        <span className="font-serif text-xl italic">Studio</span>
       </div>
 
       <div className="mt-4">
