@@ -666,6 +666,25 @@ function WavePicker({
 
 export const PRICING_BACKGROUNDS = ["rising glow", "dither tide", "braille hills", "film grain", "ledger terrain", "ascii jellyfish", "ascii butterflies", "none"] as const;
 
+function AIImageRevealControls() {
+  const [generate, setGenerate] = usePreviewControl("generate", "0");
+
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker name="image" title="Image" options={["lake", "desert", "forest"]} />
+      <WavePicker name="aspect" title="Aspect ratio" options={["4:3", "1:1", "16:9"]} />
+      <WavePicker name="density" title="Density" options={["1", "0.5", "1.5", "2"]} />
+      <button
+        type="button"
+        onClick={() => setGenerate(String(Number(generate) + 1))}
+        className="rounded-xl bg-muted/40 py-2.5 px-3 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
+      >
+        Generate again
+      </button>
+    </div>
+  );
+}
+
 function PricingSectionControls() {
   return (
     <div className="flex flex-col gap-5">
@@ -894,6 +913,7 @@ export default function SidebarControls({
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
+      {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}

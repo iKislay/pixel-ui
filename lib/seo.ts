@@ -50,6 +50,8 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Scroll to turn the headline into 3D letters and swing around them.",
   "/primitives/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
+  "/components/ai-image-reveal":
+    "Watch a particle cloud gather into the generated image and sharpen out of a noisy mosaic.",
   "/components/swarm-reveal":
     "Cursors fly in, draw selection boxes, and build each element.",
   "/primitives/theme-toggle":

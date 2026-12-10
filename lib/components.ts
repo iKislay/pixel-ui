@@ -95,6 +95,104 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 
 export const components: ComponentItem[] = [
   {
+    name: "AI Image Reveal",
+    href: "/components/ai-image-reveal",
+    released: "2026-12-10",
+    category: "ai",
+    registry: "ai-image-reveal",
+    description:
+      "An image frame for AI generation where a cloud of particles gathers into the finished picture.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
+    dependencies: [{ name: "lucide-react" }],
+    interaction:
+      "While the image is generating, colored pixels swirl in a cloud and a pill shows the status. Once it is ready, the pixels fly out to their place and take on the picture's colors, starting from the middle. The picture then sharpens from a flickering mosaic into the finished image. Honors prefers-reduced-motion: the cloud holds still and the image appears without the reveal.",
+    usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
+
+export function Demo({ url }: { url?: string }) {
+  // pass no src while the model is still working
+  return (
+    <AIImageReveal
+      src={url}
+      alt="Mountain lake at sunset"
+      prompt="A quiet lake beneath the mountains"
+      aspectRatio={4 / 3}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "src",
+        type: "string | null",
+        description: "URL of the finished image. Leave it out while generating; the reveal plays once it loads.",
+      },
+      {
+        name: "alt",
+        type: "string",
+        description: "Alternative text for the finished image.",
+      },
+      {
+        name: "generating",
+        type: "boolean",
+        description: "Holds the cloud even when src is set. Defaults to true only while src is empty.",
+      },
+      {
+        name: "aspectRatio",
+        type: "number",
+        default: "1",
+        description: "Width divided by height of the frame. The image is cropped to cover it.",
+      },
+      {
+        name: "prompt",
+        type: "string",
+        description: "Caption shown under the frame.",
+      },
+      {
+        name: "generatingLabel",
+        type: "string",
+        default: '"Generating…"',
+        description: "Text in the status pill while the cloud swirls and gathers.",
+      },
+      {
+        name: "colors",
+        type: "string[]",
+        description: "Hex colors for the cloud's pixels. Defaults to violet, indigo, blue, cyan, pink and amber.",
+      },
+      {
+        name: "density",
+        type: "number",
+        default: "1",
+        description: "How many pixels make up the cloud, from 0.4 to 2. Higher means finer pixels.",
+      },
+      {
+        name: "duration",
+        type: "number",
+        default: "3.2",
+        description: "Seconds the reveal takes, from gathering to sharp.",
+      },
+      {
+        name: "crossOrigin",
+        type: '"anonymous" | "use-credentials" | ""',
+        default: '"anonymous"',
+        description: "CORS mode for loading the image. Without CORS the pixels keep the cloud's colors instead of the picture's.",
+      },
+      {
+        name: "onReveal",
+        type: "() => void",
+        description: "Runs when the image is fully sharp.",
+      },
+      {
+        name: "onImageError",
+        type: "() => void",
+        description: "Runs when the image fails to load. The cloud keeps swirling.",
+      },
+      {
+        name: "ref",
+        type: "Ref<{ replay(): void }>",
+        description: "Call replay() to play the reveal again.",
+      },
+    ],
+  },
+  {
     name: "Voice Bar",
     href: "/components/voice-bar",
     released: "2026-11-25",

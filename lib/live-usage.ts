@@ -30,6 +30,7 @@ const LIVE: Record<string, (read: Read) => Live> = {
   }),
   "/primitives/comic-glitch-text": (r) => ({ props: { loop: onOff(r("loop")) } }),
   "/components/dimension-hero": (r) => ({ props: { headline: r("headline"), tagline: r("tagline") } }),
+  "/components/ai-image-reveal": (r) => ({ props: { density: num(r("density")) } }),
   "/components/member-selector": (r) => ({ props: { maxVisible: num(r("maxVisible")) } }),
   "/components/poster-sphere": (r) => ({
     props: { size: r("size"), smoothness: r("smoothness"), movement: r("movement") },
