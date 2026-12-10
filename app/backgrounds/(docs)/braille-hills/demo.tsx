@@ -13,11 +13,10 @@ const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
 };
 
 export default function Demo() {
-  const { theme, dark, str, num } = useBackgroundControls("/backgrounds/braille-hills");
+  const { dark, str, num } = useBackgroundControls("/backgrounds/braille-hills");
 
   return (
     <BrailleHills
-      theme={theme}
       color={PALETTES[str("palette")]?.[dark ? "dark" : "light"]}
       floor={str("floor") === "on"}
       paused={str("paused") === "on"}

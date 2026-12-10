@@ -271,13 +271,12 @@ export const DEFINITIONS: Definition[] = [
   def({
     ...component("ledger-terrain", "background", "Ambient"),
     ...about("/backgrounds/ledger-terrain"),
-    props: [choice("/backgrounds/ledger-terrain", "theme", "Theme"), range("speed", "Speed", 0, 4, 0.9, 0.1), range("scale", "Terrain scale", 0.03, 0.4, 0.13, 0.01)],
+    props: [range("speed", "Speed", 0, 4, 0.9, 0.1), range("scale", "Terrain scale", 0.03, 0.4, 0.13, 0.01)],
   }),
   def({
     ...component("dither-tide", "background", "Ambient"),
     ...about("/backgrounds/dither-tide"),
     props: [
-      choice("/backgrounds/dither-tide", "theme", "Theme"),
       choice("/backgrounds/dither-tide", "matrix", "Dither matrix"),
       range("density", "Density", 0, 1, 0.74, 0.01),
       range("speed", "Speed", 0, 6, 1, 0.1),
@@ -286,18 +285,17 @@ export const DEFINITIONS: Definition[] = [
   def({
     ...component("braille-hills", "background", "Ambient"),
     ...about("/backgrounds/braille-hills"),
-    props: [choice("/backgrounds/braille-hills", "theme", "Theme"), range("speed", "Speed", 0, 4, 1, 0.1), range("scale", "Terrain scale", 0.01, 0.2, 0.06, 0.005)],
+    props: [range("speed", "Speed", 0, 4, 1, 0.1), range("scale", "Terrain scale", 0.01, 0.2, 0.06, 0.005)],
   }),
   def({
     ...component("film-grain", "background", "Ambient"),
     ...about("/backgrounds/film-grain"),
-    props: [choice("/backgrounds/film-grain", "theme", "Theme"), choice("/backgrounds/film-grain", "tint", "Tint"), range("opacity", "Opacity", 0, 1, 0.2, 0.01)],
+    props: [choice("/backgrounds/film-grain", "tint", "Tint"), range("opacity", "Opacity", 0, 1, 0.2, 0.01)],
   }),
   def({
     ...component("rising-glow", "background", "Ambient"),
     ...about("/backgrounds/rising-glow"),
     props: [
-      choice("/backgrounds/rising-glow", "theme", "Theme"),
       choice("/backgrounds/rising-glow", "shape", "Shape"),
       list("lines", "Lines", ["We build the", "small details"]),
       text("emphasis", "Emphasis", "that matter"),

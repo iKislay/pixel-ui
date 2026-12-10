@@ -13,12 +13,11 @@ const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
 };
 
 export default function Demo() {
-  const { theme, dark, str, num } = useBackgroundControls("/backgrounds/ledger-terrain");
+  const { dark, str, num } = useBackgroundControls("/backgrounds/ledger-terrain");
   const palette = PALETTES[str("palette")];
 
   return (
     <LedgerTerrain
-      theme={theme}
       glyphs={str("glyphs")}
       color={palette?.[dark ? "dark" : "light"]}
       paused={str("paused") === "on"}

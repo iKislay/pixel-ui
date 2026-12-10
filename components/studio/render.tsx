@@ -361,18 +361,17 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   ),
 
   "ledger-terrain": ({ props }) => (
-    <LedgerTerrain theme={s(props.theme) as "auto"} speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
+    <LedgerTerrain speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
   ),
   "dither-tide": ({ props }) => (
-    <DitherTide theme={s(props.theme) as "auto"} matrix={n(props.matrix) as 8} density={n(props.density)} speed={n(props.speed)} className="absolute inset-0" />
+    <DitherTide matrix={n(props.matrix) as 8} density={n(props.density)} speed={n(props.speed)} className="absolute inset-0" />
   ),
   "braille-hills": ({ props }) => (
-    <BrailleHills theme={s(props.theme) as "auto"} speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
+    <BrailleHills speed={n(props.speed)} scale={n(props.scale)} className="absolute inset-0" />
   ),
-  "film-grain": ({ props }) => <FilmGrain theme={s(props.theme) as "auto"} tint={s(props.tint) as "mono"} opacity={n(props.opacity)} />,
+  "film-grain": ({ props }) => <FilmGrain tint={s(props.tint) as "mono"} opacity={n(props.opacity)} />,
   "rising-glow": ({ props }) => (
     <RisingGlow
-      theme={s(props.theme) as "auto"}
       shape={s(props.shape) as "twin"}
       lines={lines(props.lines)}
       emphasis={s(props.emphasis)}

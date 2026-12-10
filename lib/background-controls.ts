@@ -7,13 +7,10 @@ export type BackgroundPicker = { key: string; title: string; options: string[] }
 export type BackgroundSlider = { key: string; title: string; min: number; max: number; step: number; fallback: number };
 export type BackgroundControlSet = { pickers: BackgroundPicker[]; sliders: BackgroundSlider[] };
 
-const THEME = { key: "theme", title: "Theme", options: ["auto", "light", "dark"] };
-
 // fallbacks match the component defaults; the first picker option is the default
 export const BACKGROUND_CONTROLS: Record<string, BackgroundControlSet> = {
   "/backgrounds/ledger-terrain": {
     pickers: [
-      THEME,
       { key: "glyphs", title: "Glyphs", options: ["·/$£", "·/€¥", "·-+#", "·:*@"] },
       { key: "palette", title: "Palette", options: ["ash", "mint", "amber", "rose"] },
       { key: "paused", title: "Paused", options: ["off", "on"] },
@@ -30,7 +27,6 @@ export const BACKGROUND_CONTROLS: Record<string, BackgroundControlSet> = {
   },
   "/backgrounds/dither-tide": {
     pickers: [
-      THEME,
       { key: "palette", title: "Palette", options: ["cobalt", "ink", "forest", "ember"] },
       { key: "matrix", title: "Dither matrix", options: ["8", "4", "2"] },
       { key: "interactive", title: "Pointer warp", options: ["on", "off"] },
@@ -48,7 +44,6 @@ export const BACKGROUND_CONTROLS: Record<string, BackgroundControlSet> = {
   },
   "/backgrounds/braille-hills": {
     pickers: [
-      THEME,
       { key: "palette", title: "Palette", options: ["silver", "phosphor", "amber", "ice"] },
       { key: "floor", title: "Valley dots", options: ["on", "off"] },
       { key: "paused", title: "Paused", options: ["off", "on"] },
@@ -63,7 +58,6 @@ export const BACKGROUND_CONTROLS: Record<string, BackgroundControlSet> = {
   },
   "/backgrounds/film-grain": {
     pickers: [
-      THEME,
       { key: "blendMode", title: "Blend", options: ["auto", "soft-light", "overlay", "multiply", "screen", "normal"] },
       { key: "tint", title: "Tint", options: ["mono", "warm", "cool", "color"] },
       { key: "paused", title: "Paused", options: ["off", "on"] },
@@ -77,7 +71,6 @@ export const BACKGROUND_CONTROLS: Record<string, BackgroundControlSet> = {
   },
   "/backgrounds/rising-glow": {
     pickers: [
-      THEME,
       { key: "shape", title: "Shape", options: ["twin", "dome", "spire"] },
       { key: "palette", title: "Palette", options: ["sky", "mint", "peach", "lilac"] },
       { key: "interactive", title: "Wheel and drag", options: ["on", "off"] },
@@ -102,10 +95,8 @@ export function useBackgroundControls(href: string) {
   for (const s of set.sliders) defaults[s.key] = s.fallback;
   const values = { ...defaults, ...style };
   const { resolvedTheme } = useTheme();
-  const theme = String(values.theme) as "auto" | "light" | "dark";
   return {
-    theme,
-    dark: theme === "auto" ? resolvedTheme === "dark" : theme === "dark",
+    dark: resolvedTheme === "dark",
     set,
     style,
     num: (key: string) => Number(values[key]),

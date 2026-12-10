@@ -13,12 +13,11 @@ const PALETTES: Record<string, { dark: [string, string]; light: [string, string]
 };
 
 export default function Demo() {
-  const { theme, dark, str, num } = useBackgroundControls("/backgrounds/dither-tide");
+  const { dark, str, num } = useBackgroundControls("/backgrounds/dither-tide");
   const palette = PALETTES[str("palette")]?.[dark ? "dark" : "light"];
 
   return (
     <DitherTide
-      theme={theme}
       color={palette?.[0]}
       paperColor={palette?.[1]}
       matrix={Number(str("matrix")) as 2 | 4 | 8}

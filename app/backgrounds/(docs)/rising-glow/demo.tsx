@@ -12,12 +12,11 @@ const PALETTES: Record<string, { dark: [string, string]; light: [string, string]
 };
 
 export default function Demo() {
-  const { theme, dark, str, num } = useBackgroundControls("/backgrounds/rising-glow");
+  const { dark, str, num } = useBackgroundControls("/backgrounds/rising-glow");
   const palette = PALETTES[str("palette")]?.[dark ? "dark" : "light"];
 
   return (
     <RisingGlow
-      theme={theme}
       shape={str("shape") as RisingGlowProps["shape"]}
       color={palette?.[0]}
       glow={palette?.[1]}
