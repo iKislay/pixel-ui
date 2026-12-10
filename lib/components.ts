@@ -104,7 +104,7 @@ export const components: ComponentItem[] = [
       "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
     interaction:
-      "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to random places in a grid and take on the picture's colors. They then melt away one by one, the busiest details first, while the picture comes into focus underneath. Honors prefers-reduced-motion: the galaxy holds still and the image appears without the reveal.",
+      "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to random places in a grid and take on the picture's colors. They then melt away one by one, the busiest details first, while the picture comes into focus underneath. The frame and dots follow light and dark mode. Honors prefers-reduced-motion: the galaxy holds still and the image fades in over it without any dot moving.",
     usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
@@ -154,7 +154,7 @@ export function Demo({ url }: { url?: string }) {
       {
         name: "colors",
         type: "string[]",
-        description: "Hex colors for the glowing dots. Defaults to violet, indigo, blue, cyan, pink and amber.",
+        description: "Hex colors for the glowing dots. Defaults to violet, indigo, blue, cyan, pink and amber, in deeper shades on a light frame.",
       },
       {
         name: "density",
