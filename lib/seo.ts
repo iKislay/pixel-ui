@@ -64,8 +64,12 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Scroll to swing the page on a web line, click to throw webs, and drag items by a thread.",
   "/primitives/otp-input":
     "Type a code into animated slots and watch it verify in place.",
+  "/components/dot-globe":
+    "Switch a dot sphere between ten agent states and tune each animation live.",
   "/components/streaming-text":
     "Watch a reply stream in word by word, the newest words tinted before they settle.",
+  "/components/ai-prompt-box":
+    "Pick a model from a pill that unfolds into a list, then type or talk to a wave of soft pixels.",
   "/components/voice-bar":
     "Type or talk and watch each spoken word form out of a wave of soft pixels.",
   "/primitives/passkey-button":

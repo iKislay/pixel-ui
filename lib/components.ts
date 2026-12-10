@@ -95,6 +95,183 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 
 export const components: ComponentItem[] = [
   {
+    name: "Dot Globe",
+    href: "/components/dot-globe",
+    released: "2026-12-10",
+    category: "ai",
+    registry: "dot-globe",
+    description: "A dot sphere loader for AI agents, with one animation for each state an agent can be in.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dot-globe.tsx`,
+    interaction:
+      "The orb spins, scrambles, scans or ripples depending on what the agent is doing. Switching animation blends from one to the next, and changing any setting glides to its new value. Pausing coasts the orb to a stop. It sleeps while off screen. Honors prefers-reduced-motion: the orb holds still.",
+    usage: `import { DotGlobe } from "@/components/ui/dot-globe"
+
+export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
+  return <DotGlobe animation={state} label="Working" />
+}`,
+    props: [
+      {
+        name: "animation",
+        type: '"think" | "ponder" | "process" | "work" | "reason" | "read" | "transfer" | "search" | "compact" | "parallel"',
+        default: '"think"',
+        description: "Which animation runs. Changing it blends into the new one and keeps every other prop.",
+      },
+      {
+        name: "pattern",
+        type: '"rings" | "fibonacci" | "grid"',
+        default: '"rings"',
+        description: "How the dots are laid out on the sphere.",
+      },
+      { name: "dotSize", type: "number", default: "3", description: "Diameter of the front dots in px. Back dots shrink automatically." },
+      { name: "density", type: "number", default: "12", description: "Rows of dots. Higher means more dots." },
+      { name: "size", type: "number", default: "160", description: "Width and height of the orb in px." },
+      {
+        name: "duration",
+        type: "number",
+        default: "1",
+        description: "Seconds for one turn, sweep or push. Defaults to 0.5 for process, 1.8 for compact, 2 for read and parallel, 2.4 for search.",
+      },
+      {
+        name: "gap",
+        type: "number",
+        default: "0.4",
+        description: "Seconds to rest between loops. For reason, seconds it holds once scrambled and again once solved.",
+      },
+      {
+        name: "stagger",
+        type: "number",
+        default: "0.1",
+        description: "ponder and process: seconds between one row starting and the next. Defaults to 0.14 for process.",
+      },
+      {
+        name: "direction",
+        type: '"left" | "right" | "up" | "down"',
+        default: '"left"',
+        description: 'think, ponder and search turn left or right. transfer goes "up" to upload, the default, or "down" to download.',
+      },
+      { name: "from", type: '"top" | "bottom"', default: '"top"', description: "process and work: which pole the wave starts from." },
+      {
+        name: "lift",
+        type: "number",
+        default: "0.16",
+        description: "process, transfer and parallel: how far a ring pushes outward, as a fraction of the radius.",
+      },
+      {
+        name: "depth",
+        type: "number",
+        default: "0.2",
+        description: "work, transfer, compact and parallel: how far a wave pulls dots inward, as a fraction of the radius. Capped at 0.9.",
+      },
+      { name: "width", type: "number", default: "3.5", description: "work and transfer: how many rows the wave moves at once." },
+      { name: "waves", type: "number", default: "2", description: "parallel: waves running at once, 1 to 4." },
+      {
+        name: "moves",
+        type: "number",
+        default: "4",
+        description: "reason: turns in each scramble. The same turns then play back in reverse to solve it.",
+      },
+      { name: "tilt", type: "number", default: "18", description: "Lean toward the viewer in degrees, so the top shows." },
+      {
+        name: "color",
+        type: "string",
+        default: '"currentColor"',
+        options: ["currentColor", "#3b82f6", "#8b5cf6", "#10b981", "#f97316", "#f43f5e"],
+        control: "swatch",
+        optionColors: {
+          currentColor: "var(--foreground)",
+          "#3b82f6": "#3b82f6",
+          "#8b5cf6": "#8b5cf6",
+          "#10b981": "#10b981",
+          "#f97316": "#f97316",
+          "#f43f5e": "#f43f5e",
+        },
+        description: "Any CSS color, including currentColor and CSS variables. Follows the text color by default.",
+      },
+      { name: "backOpacity", type: "number", default: "0.2", description: "Opacity of the furthest dots. Front dots are always fully opaque." },
+      { name: "paused", type: "boolean", default: "false", description: "Coasts to a stop on the current frame. Turning it off eases back up to speed." },
+      { name: "label", type: "string", default: '"Thinking"', description: 'Accessible name. The wrapper has role="status".' },
+    ],
+  },
+  {
+    name: "Ai Prompt Box",
+    href: "/components/ai-prompt-box",
+    released: "2026-12-10",
+    category: "ai",
+    registry: "ai-prompt-box",
+    description:
+      "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-prompt-box.tsx`,
+    dependencies: [{ name: "lucide-react" }, { name: "motion" }],
+    interaction:
+      "Click the model name and the pill unfolds into a searchable list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill, and speed and intelligence meters describe the highlighted model. Type to send a prompt, or tap the waveform to talk: the wave listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
+    usage: `import { useState } from "react";
+import { Sparkles, Zap } from "lucide-react";
+import { AiPromptBox } from "@/components/ui/ai-prompt-box";
+import { useVoiceAudio } from "@/components/ui/voice-bar";
+
+const models = [
+  { id: "nova", name: "Nova", icon: <Sparkles className="size-4" />, speed: 3, intelligence: 5 },
+  { id: "nova-mini", name: "Nova Mini", icon: <Zap className="size-4" />, speed: 5, intelligence: 3 },
+];
+
+export default function Demo() {
+  const [model, setModel] = useState("nova");
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const audio = useVoiceAudio(stream);
+
+  return (
+    <AiPromptBox
+      {...audio}
+      models={models}
+      model={model}
+      onModelChange={setModel}
+      onSubmit={(prompt) => fetch("/api/chat", { method: "POST", body: JSON.stringify({ model, prompt }) })}
+      onVoiceStart={async () => setStream(await navigator.mediaDevices.getUserMedia({ audio: true }))}
+      onCancel={() => {
+        stream?.getTracks().forEach((t) => t.stop());
+        setStream(null);
+      }}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "models",
+        type: "PromptModel[]",
+        required: true,
+        description:
+          "Each has an id and name, plus an optional provider, icon, description, and speed and intelligence from 0 to 5. Models sharing a provider are grouped under it.",
+      },
+      {
+        name: "model",
+        type: "string",
+        description: "Controls the picked model id yourself, with onModelChange. Defaults to the first model.",
+      },
+      {
+        name: "onModelChange",
+        type: "(id: string) => void",
+        description: "Runs when a different model is picked.",
+      },
+      {
+        name: "searchable",
+        type: "boolean",
+        default: "true",
+        description: "Shows a search field at the top of the list.",
+      },
+      {
+        name: "onAttach",
+        type: "() => void",
+        description: "Runs when the + button is pressed. A ripple runs out of the button into the wave.",
+      },
+      {
+        name: "...VoiceBarProps",
+        type: "VoiceBarProps",
+        description:
+          "Every Voice Bar prop except leading: state, onSubmit, onVoiceStart, onCancel, transcript, getLevel, getSpectrum and the rest work the same way.",
+      },
+    ],
+  },
+  {
     name: "Streaming Text",
     href: "/components/streaming-text",
     released: "2026-12-10",
