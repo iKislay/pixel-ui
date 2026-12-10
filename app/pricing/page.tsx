@@ -7,6 +7,7 @@ import McpCode from "@/components/mcp/McpCode";
 import McpText from "@/components/mcp/McpText";
 import PageHero, { PageSection, ScrollCue } from "@/components/PageHero";
 import CodeBlock from "@/components/ui/code-block";
+import { PricingCard, PricingSection } from "@/components/ui/pricing-section";
 import { fetchStarCount } from "@/lib/github";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 import {
@@ -203,58 +204,42 @@ export default async function PricingPage({
               </p>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <PricingSection>
               {PLANS.map((plan) => (
-                <section
+                <PricingCard
                   key={plan.name}
-                  className="flex flex-col gap-6 rounded-3xl border border-black/[0.06] bg-[#F4F5F8] p-6 dark:border-white/[0.06] dark:bg-[#0F1011]"
-                >
-                  <header className="flex flex-col gap-2">
-                    <h3 className="text-base font-medium">{plan.name}</h3>
-                    <p className="flex items-baseline gap-2">
-                      <span className="text-4xl font-medium tracking-tight">
-                        {plan.price}
-                      </span>
-                      {"was" in plan && plan.was && (
-                        <s className="text-lg text-muted-foreground">{plan.was}</s>
-                      )}
-                      <span className="text-sm text-muted-foreground">
-                        {plan.note}
-                      </span>
-                    </p>
-                  </header>
-
-                  <ul className="flex flex-1 flex-col gap-2 text-[15px] text-muted-foreground">
-                    {plan.features.map((feature) => (
-                      <li key={feature} className="flex gap-2">
-                        <span aria-hidden className="text-brand">
-                          ✓
-                        </span>
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-
-                  {plan.name === "Pro" ? (
-                    <form action="/api/checkout" method="post">
-                      <button
-                        type="submit"
-                        className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
+                  title={plan.name}
+                  price={plan.price}
+                  period={
+                    <>
+                      {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
+                      {plan.note}
+                    </>
+                  }
+                  features={plan.features.map((label) => ({ label }))}
+                  className="flex-1 basis-72"
+                  action={
+                    plan.name === "Pro" ? (
+                      <form action="/api/checkout" method="post">
+                        <button
+                          type="submit"
+                          className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
+                        >
+                          Get Pro for ${proPrice()}
+                        </button>
+                      </form>
+                    ) : (
+                      <Link
+                        href="/components"
+                        className="flex h-12 items-center justify-center rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-white/90"
                       >
-                        Get Pro for ${proPrice()}
-                      </button>
-                    </form>
-                  ) : (
-                    <Link
-                      href="/components"
-                      className="flex h-12 items-center justify-center rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-white/90"
-                    >
-                      Browse components
-                    </Link>
-                  )}
-                </section>
+                        Browse components
+                      </Link>
+                    )
+                  }
+                />
               ))}
-            </div>
+            </PricingSection>
 
             <p className="text-[15px] text-muted-foreground">
               Already have Pro?{" "}
