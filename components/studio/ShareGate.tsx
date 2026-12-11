@@ -23,7 +23,7 @@ export default function ShareGate({ gate, onClose }: { gate: Gate; onClose: () =
         open={gate === "pro"}
         onOpenChange={close}
         title="Pro required"
-        description="Downloading the code and copying the AI prompt come with Pro. Your site stays right here while you check out."
+        description="Downloading the code and copying the AI prompt come with Pro. Your site stays right here while you check out. Bought with another email? Link your key from the account menu."
       >
         <form action="/api/checkout" method="post" className="flex flex-col">
           <Button type="submit">Get Pro for ${proPrice()}</Button>
