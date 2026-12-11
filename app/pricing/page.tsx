@@ -7,6 +7,7 @@ import McpCode from "@/components/mcp/McpCode";
 import McpText from "@/components/mcp/McpText";
 import PageHero, { PageSection, ScrollCue } from "@/components/PageHero";
 import CodeBlock from "@/components/ui/code-block";
+import { HaloText } from "@/components/ui/halo-text";
 import { PricingCard, PricingSection } from "@/components/ui/pricing-section";
 import { fetchStarCount } from "@/lib/github";
 import { SUPPORT_EMAIL } from "@/lib/legal";
@@ -220,8 +221,10 @@ export default async function PricingPage({
                   period={
                     <span className="flex flex-col items-start gap-1.5">
                       {"was" in plan && plan.was && (
-                        <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">
-                          Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
+                        <span className="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-xs font-semibold">
+                          <HaloText palette="ocean">
+                            Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
+                          </HaloText>
                         </span>
                       )}
                       <span>
