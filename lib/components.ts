@@ -98,6 +98,50 @@ export const REGISTRY_REPO = "ikislay/pixel-ui";
 
 export const components: ComponentItem[] = [
   {
+    name: "Chat Section",
+    href: "/components/chat-section",
+    released: "2026-12-11",
+    category: "sections",
+    registry: "chat-section",
+    description: "A messaging page with a list of people, a conversation and a composer.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/chat-section.tsx`,
+    dependencies: [{ name: "lucide-react" }, { name: "motion" }],
+    interaction:
+      "Pick someone and the highlight slides to their row while the conversation blurs across. Send a message and it springs up from the composer, the conversation glides to the top of the list and the tick turns read. When they answer, typing dots appear in the header, the list and the thread, then grow into their reply. Hover a bubble for a smiley button that opens an emoji picker; your pick arcs out of it and lands on the bubble. Tap a reaction to pop it off. Double-click a bubble to drop a heart. Search filters people as you type, and an unsent message shows as a draft in the list. On narrow screens the thread slides over the list with a back button. Honors prefers-reduced-motion.",
+    props: [
+      {
+        name: "conversations",
+        type: "ChatConversation[]",
+        required: true,
+        description:
+          "Everyone in the list. Each has an id, name, messages and an optional avatar, status and unread count.",
+      },
+      { name: "defaultActive", type: "string", description: "Id of the conversation open at first. The first one by default." },
+      {
+        name: "onSend",
+        type: "(conversationId: string, text: string) => Promise<string | void> | void",
+        description: "Called when you send. Return a promise to show them typing; a string it resolves to becomes their reply.",
+      },
+      { name: "onFeedback", type: '(event: "send" | "receive" | "open") => void', description: "Called at each semantic moment, for wiring sound or haptics." },
+      { name: "className", type: "string", description: "Merged onto the root element." },
+    ],
+    usage: `import { ChatSection, type ChatConversation } from "@/components/ui/chat-section"
+
+const conversations: ChatConversation[] = [
+  {
+    id: "luna",
+    name: "Luna Chen",
+    status: "online",
+    messages: [{ id: "1", from: "them", text: "Send something and I'll reply", time: "9:15" }],
+  },
+  { id: "matt", name: "Matt Cooper", unread: 2, messages: [{ id: "2", from: "them", text: "Pushed it to 4", time: "8:40" }] },
+]
+
+export function Demo() {
+  return <ChatSection conversations={conversations} onSend={async () => "On it"} />
+}`,
+  },
+  {
     name: "Dot Globe",
     href: "/components/dot-globe",
     released: "2026-12-10",

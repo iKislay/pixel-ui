@@ -122,6 +122,55 @@
       ]
     },
     {
+      "name": "chat-section",
+      "type": "registry:ui",
+      "title": "Chat Section",
+      "description": "A messaging page with a list of people, a conversation and a composer.",
+      "dependencies": [
+        "lucide-react",
+        "motion",
+        "@phosphor-icons/react",
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chat-section.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/chat-bubble.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/message-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/list-item.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/search-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/avatar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "member-selector",
       "type": "registry:ui",
       "title": "Member Selector",
@@ -1742,6 +1791,66 @@
         },
         {
           "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "A small grid of emojis for reacting to something.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chat-bubble",
+      "type": "registry:ui",
+      "title": "Chat Bubble",
+      "description": "A message bubble that tells your messages from theirs.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/chat-bubble.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-input",
+      "type": "registry:ui",
+      "title": "Message Input",
+      "description": "A composer for chat messages with a send button.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/message-input.tsx",
           "type": "registry:ui"
         }
       ]
