@@ -1293,7 +1293,7 @@ export function Demo() {
     released: "2026-12-12",
     description: "A card that shows where a link goes: its picture, title, summary and site.",
     interaction:
-      "The picture pulls into focus as it loads. Point at the card and the rest of the address unspools after the site name, so you see the real destination before you go, while the arrow slips out of its corner and a fresh one slides in. Press and the card dips; it opens in a new tab. Honors prefers-reduced-motion: nothing moves.",
+      "The picture pulls into focus as it loads. Point at the card and the rest of the address unspools after the site name, so you see the real destination before you go (a card with no title shows it from the start), while the arrow slips out of its corner and a fresh one slides in. Press and the card dips; it opens in a new tab. Honors prefers-reduced-motion: nothing moves.",
     props: [
       { name: "url", type: "string", description: "Where the link goes. Its site name, path and icon are read from it." },
       { name: "title", type: "string", description: "The page title, up to two lines." },

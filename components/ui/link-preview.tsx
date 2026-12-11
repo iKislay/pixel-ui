@@ -81,7 +81,7 @@ export function LinkPreview({ url, title, description, image, className, onClick
           )}
           <span className="flex min-w-0 flex-1 items-baseline">
             <span className="shrink-0 font-medium opacity-70">{host}</span>
-            <span className="grid min-w-0 flex-1 grid-cols-[0fr] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:grid-cols-[1fr] group-focus-visible/link:grid-cols-[1fr] motion-reduce:transition-none">
+            <span className={cn("grid min-w-0 flex-1 grid-cols-[0fr] transition-[grid-template-columns] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/link:grid-cols-[1fr] group-focus-visible/link:grid-cols-[1fr] motion-reduce:transition-none", !title && !description && "grid-cols-[1fr]")}>
               <span className="truncate opacity-40">{path}</span>
             </span>
           </span>
