@@ -128,6 +128,7 @@ export function ChatBubble({
   deleted = false,
   edited = false,
   className,
+  style,
   children,
   ...props
 }: ChatBubbleProps) {
@@ -263,7 +264,7 @@ export function ChatBubble({
             }
       }
       transition={reduce ? { duration: 0.15 } : SPRING}
-      style={{ originX: mine ? 1 : 0, originY: 1 }}
+      style={{ ...style, originX: mine ? 1 : 0, originY: 1 }}
       className={cn(
         "flex w-full flex-col",
         mine ? "items-end" : "items-start",
