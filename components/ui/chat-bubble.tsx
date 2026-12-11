@@ -15,7 +15,7 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { Check, CheckCheck, Ellipsis } from "lucide-react";
+import { Ban, Check, CheckCheck, Ellipsis } from "lucide-react";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
@@ -38,6 +38,7 @@ export type ChatBubbleProps = Omit<
   enterFrom?: DOMRect;
   menu?: DropdownMenuItem[];
   quote?: { name: string; text: string };
+  deleted?: boolean;
   children?: ReactNode;
 };
 
@@ -75,6 +76,7 @@ export function ChatBubble({
   enterFrom,
   menu,
   quote,
+  deleted = false,
   className,
   children,
   ...props
@@ -187,9 +189,11 @@ export function ChatBubble({
           layout={!reduce}
           transition={SPRING}
           className={cn(
-            "relative min-w-0 px-3.5 py-2 text-[14px] leading-[1.4] break-words whitespace-pre-wrap [corner-shape:squircle]",
+            "relative min-w-0 px-3.5 py-2 text-[14px] leading-[1.4] break-words whitespace-pre-wrap transition-[background-color,color,box-shadow] duration-300 [corner-shape:squircle] motion-reduce:transition-none",
             CORNERS[from][group],
-            mine
+            deleted
+              ? "text-foreground/45 ring-1 ring-inset ring-foreground/[0.12]"
+              : mine
               ? "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-8px_rgb(var(--brand-rgb)/0.7)]"
               : "bg-foreground/[0.06] text-foreground ring-1 ring-inset ring-foreground/[0.04]",
           )}
@@ -205,6 +209,18 @@ export function ChatBubble({
               >
                 <TypingIndicator className="flex h-5 px-0.5 text-base" />
               </motion.span>
+            ) : deleted ? (
+              <motion.span
+                key="deleted"
+                layout="position"
+                className="flex items-center gap-1.5 italic"
+                initial={{ opacity: 0, filter: "blur(4px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                transition={{ duration: 0.3, delay: 0.1 }}
+              >
+                <Ban className="size-3.5 shrink-0" />
+                {mine ? "You deleted this message" : "This message was deleted"}
+              </motion.span>
             ) : (
               <motion.span
                 key="text"
@@ -212,6 +228,7 @@ export function ChatBubble({
                 className="block"
                 initial={{ opacity: 0, filter: "blur(4px)" }}
                 animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, filter: "blur(6px)", transition: { duration: 0.18 } }}
                 transition={{ duration: 0.25, delay: 0.05 }}
               >
                 {quote && (
@@ -232,7 +249,7 @@ export function ChatBubble({
             )}
           </AnimatePresence>
           <AnimatePresence>
-            {reaction && (
+            {reaction && !deleted && (
               <motion.button
                 key={reaction}
                 type="button"
@@ -277,14 +294,14 @@ export function ChatBubble({
             )}
           </AnimatePresence>
         </motion.div>
-        {onReact && !typing && (
+        {onReact && !typing && !deleted && (
           <EmojiPicker
             selected={reaction}
             onSelect={pick}
             className="scale-75 opacity-0 group-hover/bubble:scale-100 group-hover/bubble:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 data-open:scale-100 data-open:opacity-100"
           />
         )}
-        {menu && !typing && (
+        {menu && !typing && !deleted && (
           <DropdownMenu
             align={mine ? "start" : "end"}
             items={menu}
