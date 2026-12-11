@@ -97,16 +97,16 @@ const SWIPE = 56;
 // the corner nearest the next bubble from the same sender tightens, so a run reads as one voice
 const CORNERS: Record<"me" | "them", Record<ChatBubbleGroup, string>> = {
   me: {
-    single: "rounded-[20px] rounded-br-[6px]",
-    first: "rounded-[20px] rounded-br-[6px]",
-    middle: "rounded-[20px] rounded-r-[6px]",
-    last: "rounded-[20px] rounded-tr-[6px]",
+    single: "rounded-[var(--chat-radius,20px)] rounded-br-[calc(var(--chat-radius,20px)*0.3)]",
+    first: "rounded-[var(--chat-radius,20px)] rounded-br-[calc(var(--chat-radius,20px)*0.3)]",
+    middle: "rounded-[var(--chat-radius,20px)] rounded-r-[calc(var(--chat-radius,20px)*0.3)]",
+    last: "rounded-[var(--chat-radius,20px)] rounded-tr-[calc(var(--chat-radius,20px)*0.3)]",
   },
   them: {
-    single: "rounded-[20px] rounded-bl-[6px]",
-    first: "rounded-[20px] rounded-bl-[6px]",
-    middle: "rounded-[20px] rounded-l-[6px]",
-    last: "rounded-[20px] rounded-tl-[6px]",
+    single: "rounded-[var(--chat-radius,20px)] rounded-bl-[calc(var(--chat-radius,20px)*0.3)]",
+    first: "rounded-[var(--chat-radius,20px)] rounded-bl-[calc(var(--chat-radius,20px)*0.3)]",
+    middle: "rounded-[var(--chat-radius,20px)] rounded-l-[calc(var(--chat-radius,20px)*0.3)]",
+    last: "rounded-[var(--chat-radius,20px)] rounded-tl-[calc(var(--chat-radius,20px)*0.3)]",
   },
 };
 
@@ -355,7 +355,7 @@ export function ChatBubble({
               ? "text-foreground/45 ring-1 ring-inset ring-foreground/[0.12]"
               : mine
               ? "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-8px_color-mix(in_srgb,var(--brand)_70%,transparent)]"
-              : "bg-foreground/[0.06] text-foreground ring-1 ring-inset ring-foreground/[0.04]",
+              : "bg-[color:var(--chat-bubble,color-mix(in_srgb,var(--foreground)_6%,transparent))] text-[color:var(--chat-bubble-foreground,var(--foreground))] ring-1 ring-inset ring-foreground/[0.04]",
           )}
         >
           {/* typing dots and the message share one bubble, so the reply grows out of the dots */}
