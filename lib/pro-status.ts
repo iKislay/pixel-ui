@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { hasProAccount } from "@/lib/pro-account";
+import { hasProAccount } from "@/lib/pro";
 
 export type ProStatus = "yes" | "no" | "out" | "unknown";
 

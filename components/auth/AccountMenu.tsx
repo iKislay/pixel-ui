@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgeCheck, KeyRound, Sparkles } from "lucide-react";
-import LinkLicense from "@/components/auth/LinkLicense";
+import { BadgeCheck, Sparkles } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
@@ -16,12 +15,10 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
   const router = useRouter();
   const pathname = usePathname();
   const [pro, setPro] = useState<ProStatus>();
-  const [linking, setLinking] = useState(false);
   const userId = data?.user.id;
 
-  // asked again when the link dialog closes, so a linked key shows as pro at once
   useEffect(() => {
-    if (!userId || linking) return;
+    if (!userId) return;
     let live = true;
     fetch("/api/pro")
       .then((res) => res.json() as Promise<{ status: ProStatus }>)
@@ -30,7 +27,7 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
     return () => {
       live = false;
     };
-  }, [userId, linking]);
+  }, [userId]);
 
   if (!data) {
     if (isPending || pathname.startsWith("/sign-in")) return null;
@@ -56,7 +53,6 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
         ? [
             { label: "Free plan", disabled: true },
             { label: "Get Pro", icon: <Sparkles className="size-3.5" />, onSelect: () => router.push("/pricing") },
-            { label: "Link license key", icon: <KeyRound className="size-3.5" />, onSelect: () => setLinking(true) },
           ]
         : [{ label: pro ? "Could not check your plan" : "Checking your plan", disabled: true }];
 
@@ -82,7 +78,6 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
           },
         ]}
       />
-      <LinkLicense open={linking} onOpenChange={setLinking} />
     </>
   );
 }

@@ -63,16 +63,6 @@ export const verification = pgTable(
   (t) => [index().on(t.identifier)],
 );
 
-// polar's ids for the key and its buyer, never the key itself; the unique key id is what stops one key serving two accounts
-export const licenseLink = pgTable("license_link", {
-  userId: text()
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  licenseKeyId: text().notNull().unique(),
-  polarCustomerId: text().notNull(),
-  createdAt: timestamp().notNull().defaultNow(),
-});
-
 export const site = pgTable(
   "site",
   {

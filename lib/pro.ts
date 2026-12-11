@@ -114,26 +114,63 @@ async function polar(path: string) {
   return res.json();
 }
 
-// pass only an email the sign in provider has verified: whoever holds the email gets the purchase
-export async function hasPro(email: string, now = Date.now()) {
-  const address = email.trim().toLowerCase();
-  const id = `email:${address}`;
-  const hit = await cached(id, now);
-  if (hit !== undefined) return hit;
+export type ProAccount = { id: string; email: string; emailVerified: boolean };
 
+type Grant = { benefit_id: string; properties: { license_key_id?: string } };
+
+// a customer's state lists only active grants, so a refund or revoke ends pro here too
+async function proGrant(customerPath: string) {
+  const res = await fetch(`${POLAR_API}${customerPath}/state`, {
+    headers: { authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return undefined;
+  if (!res.ok) throw new Error(`polar customer state failed: ${res.status}`);
+  const { granted_benefits } = (await res.json()) as { granted_benefits: Grant[] };
+  return granted_benefits.find((g) => g.benefit_id === process.env.POLAR_PRO_BENEFIT_ID);
+}
+
+// checkout ties the order to the account id; the email covers a purchase made on polar without signing in, and must be one google verified
+async function findProGrant(account: ProAccount) {
+  const own = await proGrant(`/v1/customers/external/${encodeURIComponent(account.id)}`);
+  if (own || !account.emailVerified) return own;
+
+  const address = account.email.trim().toLowerCase();
   const query = new URLSearchParams({ email: address });
   if (process.env.POLAR_ORGANIZATION_ID) query.set("organization_id", process.env.POLAR_ORGANIZATION_ID);
   const { items } = (await polar(`/v1/customers/?${query}`)) as { items: { id: string; email: string }[] };
-
-  let valid = false;
   for (const customer of items.filter((c) => c.email.toLowerCase() === address)) {
-    const state = (await polar(`/v1/customers/${encodeURIComponent(customer.id)}/state`)) as { granted_benefits: { benefit_id: string }[] };
-    valid = state.granted_benefits.some((g) => g.benefit_id === process.env.POLAR_PRO_BENEFIT_ID);
-    if (valid) break;
+    const grant = await proGrant(`/v1/customers/${encodeURIComponent(customer.id)}`);
+    if (grant) return grant;
   }
+}
 
+export async function hasProAccount(account: ProAccount, now = Date.now()) {
+  const id = `user:${account.id}`;
+  const hit = await cached(id, now);
+  if (hit !== undefined) return hit;
+  const valid = !!(await findProGrant(account));
   await remember(id, valid, now);
   return valid;
+}
+
+// called when checkout opens, so a "no" cached before paying does not hide the purchase afterwards
+export async function forgetPro(userId: string) {
+  const id = `user:${userId}`;
+  cache.delete(id);
+  if (!hasRedis()) return;
+  try {
+    await redis("DEL", `pro:${await digest(id)}`);
+  } catch {
+    // the cached answer runs out on its own within a minute
+  }
+}
+
+// the full key for the cli, asked fresh: only fetched when the owner asks to copy it
+export async function proKey(account: ProAccount) {
+  const keyId = (await findProGrant(account))?.properties.license_key_id;
+  if (!keyId) return null;
+  return ((await polar(`/v1/license-keys/${encodeURIComponent(keyId)}`)) as { key: string }).key;
 }
 
 const FAILURE_WINDOW = 10 * 60_000;
@@ -161,37 +198,4 @@ export function recordFailure(ip: string, now = Date.now()) {
 export function retryAfter(ip: string, now = Date.now()) {
   const entry = failures.get(ip);
   return entry ? Math.max(1, Math.ceil((entry.until - now) / 1000)) : 1;
-}
-
-// who owns a key, asked fresh each time: only called when someone links a key, which is rate limited
-export async function keyOwner(key: string) {
-  const res = await fetch(`${POLAR_API}/v1/license-keys/validate`, {
-    method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
-    body: JSON.stringify({ key, organization_id: process.env.POLAR_ORGANIZATION_ID, benefit_id: process.env.POLAR_PRO_BENEFIT_ID }),
-    cache: "no-store",
-  });
-  if (res.status === 404) return null;
-  if (res.status !== 200) throw new Error(`polar validate failed: ${res.status}`);
-  const body = (await res.json()) as { id: string; customer_id: string; status: string };
-  return body.status === "granted" ? { id: body.id, customerId: body.customer_id } : null;
-}
-
-// a linked key is checked by polar's id for it, so the key itself is never stored; revoking, disabling or refunding it ends pro
-export async function isKeyGranted(id: string, now = Date.now()) {
-  const cacheId = `key-id:${id}`;
-  const hit = await cached(cacheId, now);
-  if (hit !== undefined) return hit;
-
-  const res = await fetch(`${POLAR_API}/v1/license-keys/${encodeURIComponent(id)}`, {
-    headers: { authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
-    cache: "no-store",
-  });
-  if (res.status !== 200 && res.status !== 404) throw new Error(`polar license key failed: ${res.status}`);
-  const key = res.status === 200 ? ((await res.json()) as { status: string; benefit_id: string; expires_at: string | null }) : null;
-  const valid =
-    !!key && key.status === "granted" && key.benefit_id === process.env.POLAR_PRO_BENEFIT_ID && (!key.expires_at || Date.parse(key.expires_at) > now);
-
-  await remember(cacheId, valid, now);
-  return valid;
 }
