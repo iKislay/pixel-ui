@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +14,11 @@ import {
   animate,
   AnimatePresence,
   motion,
+  useDragControls,
+  useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
+  useTransform,
 } from "motion/react";
 import { Ban, Check, CheckCheck, CircleAlert, Ellipsis, Reply } from "lucide-react";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -41,6 +46,7 @@ export type ChatBubbleProps = Omit<
   quote?: { name: string; text: string };
   onQuote?: () => void;
   onRetry?: () => void;
+  onReply?: () => void;
   deleted?: boolean;
   edited?: boolean;
   children?: ReactNode;
@@ -69,6 +75,9 @@ const SPRING = {
   damping: 34,
   mass: 0.8,
 } as const;
+
+// how far the bubble must travel before letting go pins it for reply
+const SWIPE = 56;
 
 // the corner nearest the next bubble from the same sender tightens, so a run reads as one voice
 const CORNERS: Record<"me" | "them", Record<ChatBubbleGroup, string>> = {
@@ -99,6 +108,7 @@ export function ChatBubble({
   quote,
   onQuote,
   onRetry,
+  onReply,
   deleted = false,
   edited = false,
   className,
@@ -174,6 +184,37 @@ export function ChatBubble({
     });
   };
 
+  const swipe = onReply && !typing && !deleted;
+  const drag = useDragControls();
+  const x = useMotionValue(0);
+  const pull = useTransform(x, (v) => Math.min(1, Math.max(0, (mine ? -v : v) / SWIPE)));
+  const arrowScale = useTransform(pull, [0, 1], [0.4, 1]);
+  const [armed, setArmed] = useState(false);
+  useMotionValueEvent(pull, "change", (v) => {
+    const on = v === 1;
+    if (on === armed) return;
+    setArmed(on);
+    if (on) navigator.vibrate?.(8);
+  });
+
+  const down = useRef({ x: 0, y: 0 });
+  const tap = useRef({ t: 0, x: 0, y: 0 });
+  const press = (event: PointerEvent<HTMLDivElement>) => {
+    down.current = { x: event.clientX, y: event.clientY };
+    // mouse drags stay text selection; touch and pen swipe
+    if (swipe && event.pointerType !== "mouse" && !(event.target as Element).closest("input, [role=slider]")) drag.start(event);
+  };
+  const release = (event: PointerEvent<HTMLDivElement>) => {
+    const hit = event.target as Element;
+    // portaled popups bubble here through react too
+    if (!onReact || typing || deleted || !event.currentTarget.contains(hit) || hit.closest("a, button, input, textarea, [role=slider]")) return;
+    const moved = Math.hypot(event.clientX - down.current.x, event.clientY - down.current.y) > 10;
+    const last = tap.current;
+    const twice = !moved && event.timeStamp - last.t < 300 && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 24;
+    tap.current = moved || twice ? { t: 0, x: 0, y: 0 } : { t: event.timeStamp, x: event.clientX, y: event.clientY };
+    if (twice) pick("❤️", new DOMRect(event.clientX, event.clientY));
+  };
+
   return (
     <motion.div
       ref={root}
@@ -225,16 +266,46 @@ export function ChatBubble({
       </AnimatePresence>
       <div
         className={cn(
-          "group/bubble flex max-w-[78%] items-center gap-1.5",
+          "group/bubble relative flex max-w-[78%] items-center gap-1.5",
           mine && "flex-row-reverse",
         )}
       >
+        {swipe && (
+          <motion.span
+            aria-hidden
+            style={{ opacity: pull, scale: arrowScale }}
+            className={cn("pointer-events-none absolute inset-y-0 my-auto size-7", mine ? "right-1" : "left-1")}
+          >
+            <motion.span
+              animate={{ scale: armed && !reduce ? 1.15 : 1 }}
+              transition={{ type: "spring", stiffness: 700, damping: 14 }}
+              className={cn(
+                "grid size-full place-items-center rounded-full transition-colors duration-150 motion-reduce:transition-none [&_svg]:size-4",
+                armed ? "bg-brand text-brand-foreground" : "bg-foreground/[0.06] text-foreground/50",
+              )}
+            >
+              <Reply />
+            </motion.span>
+          </motion.span>
+        )}
         <motion.div
           ref={bubble}
           data-bubble
           layout={!reduce}
           transition={SPRING}
+          drag={swipe ? "x" : false}
+          dragControls={drag}
+          dragListener={false}
+          dragDirectionLock
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={mine ? { left: 0.5, right: 0 } : { left: 0, right: 0.5 }}
+          dragTransition={{ bounceStiffness: 600, bounceDamping: reduce ? 60 : 18 }}
+          onDragEnd={() => pull.get() === 1 && onReply?.()}
+          onPointerDown={press}
+          onPointerUp={release}
+          style={{ x }}
           className={cn(
+            swipe && "touch-pan-y",
             "relative min-w-0 px-3.5 py-2 text-[14px] leading-[1.4] break-words whitespace-pre-wrap transition-[background-color,color,box-shadow] duration-300 [corner-shape:squircle] motion-reduce:transition-none",
             CORNERS[from][group],
             big
