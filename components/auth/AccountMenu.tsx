@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { BadgeCheck, KeyRound, Sparkles } from "lucide-react";
 import LinkLicense from "@/components/auth/LinkLicense";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,10 +11,10 @@ import { authClient } from "@/lib/auth-client";
 import type { ProStatus } from "@/lib/pro-status";
 import { cn } from "@/lib/utils";
 
-// signing in is optional, so nothing shows until someone has
 export default function AccountMenu({ size, className }: { size: "xs" | "md"; className?: string }) {
-  const { data } = authClient.useSession();
+  const { data, isPending } = authClient.useSession();
   const router = useRouter();
+  const pathname = usePathname();
   const [pro, setPro] = useState<ProStatus>();
   const [linking, setLinking] = useState(false);
   const userId = data?.user.id;
@@ -31,7 +32,21 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
     };
   }, [userId, linking]);
 
-  if (!data) return null;
+  if (!data) {
+    if (isPending || pathname.startsWith("/sign-in")) return null;
+    return (
+      <Link
+        href={`/sign-in?next=${encodeURIComponent(pathname)}`}
+        className={cn(
+          className,
+          "flex w-auto items-center justify-center font-medium text-foreground",
+          size === "xs" ? "h-7 rounded-[10px] bg-popover px-2.5 text-xs" : "h-12 px-5 text-sm",
+        )}
+      >
+        Sign in
+      </Link>
+    );
+  }
   const { name, email, image } = data.user;
 
   const plan: DropdownMenuItem[] =
