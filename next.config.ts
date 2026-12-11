@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
       })),
       // voice bar went back to /components to sit with the rest of the ai kit
       { source: "/primitives/voice-bar", destination: "/components/voice-bar", permanent: true },
+      { source: "/components/agent-lanes", destination: "/components/agent-timeline", permanent: true },
     ];
   },
   async headers() {

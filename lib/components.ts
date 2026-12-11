@@ -196,25 +196,25 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     ],
   },
   {
-    name: "Agent Lanes",
-    href: "/components/agent-lanes",
+    name: "Agent Timeline",
+    href: "/components/agent-timeline",
     released: "2026-12-10",
     category: "ai",
     pro: true,
-    registry: "agent-lanes",
+    registry: "agent-timeline",
     description: "A live timeline with one lane per AI agent, showing its tasks, hand-offs and the approvals waiting on you.",
     interaction:
       "Each agent gets a lane. When the timeline first appears its tasks sweep in from left to right; after that each new task wipes in and grows toward now, a light sweeping across the ones still running. Hover a block to see what it did, how long it took and which tools it used; everything it did not hand work to or from fades back, and the line to the agent it handed off to lights up. Move across the lanes and a hairline reads off the time under the cursor. A block that needs you glows; click it or press Enter to Approve or Reject right there, and Escape closes it. The top bar counts what is waiting on you, and clicking that count opens the first one. A block too narrow for its title still shows an X if it failed or a hand if it needs you. Below 520px wide the names fold into avatars and the hand-off lines hide. Honors prefers-reduced-motion: blocks appear without wiping, and nothing sweeps or glows.",
-    usage: `import { AgentLanes, type LaneAgent, type LaneTask } from "@/components/ui/agent-lanes"
+    usage: `import { AgentTimeline, type TimelineAgent, type TimelineTask } from "@/components/ui/agent-timeline"
 
-const agents: LaneAgent[] = [
+const agents: TimelineAgent[] = [
   { id: "research", name: "Researcher", model: "nova" },
   { id: "writer", name: "Writer", model: "nova-mini" },
 ]
 
-export function Team({ tasks }: { tasks: LaneTask[] }) {
+export function Team({ tasks }: { tasks: TimelineTask[] }) {
   return (
-    <AgentLanes
+    <AgentTimeline
       agents={agents}
       tasks={tasks}
       onApprove={(task) => fetch(\`/api/tasks/\${task.id}/approve\`, { method: "POST" })}
@@ -226,13 +226,13 @@ export function Team({ tasks }: { tasks: LaneTask[] }) {
     props: [
       {
         name: "agents",
-        type: "LaneAgent[]",
+        type: "TimelineAgent[]",
         required: true,
         description: "One lane per agent, each with an id and name, plus an optional model and avatar. The avatar is an image URL or any icon, such as a logo; without one, initials show.",
       },
       {
         name: "tasks",
-        type: "LaneTask[]",
+        type: "TimelineTask[]",
         required: true,
         description:
           'Each has an id, agentId, title, status ("done", "running", "waiting" or "failed") and start time, plus an optional end, handoffTo agent id, ask, summary and tools. A task with no end grows to now.',
@@ -250,17 +250,17 @@ export function Team({ tasks }: { tasks: LaneTask[] }) {
       },
       {
         name: "onApprove",
-        type: "(task: LaneTask) => void",
+        type: "(task: TimelineTask) => void",
         description: "Runs when Approve is pressed on a waiting task. Without it, the lanes mark the task done themselves.",
       },
       {
         name: "onReject",
-        type: "(task: LaneTask) => void",
+        type: "(task: TimelineTask) => void",
         description: "Runs when Reject is pressed on a waiting task. Without it, the lanes mark the task failed themselves.",
       },
       {
         name: "onOpen",
-        type: "(task: LaneTask) => void",
+        type: "(task: TimelineTask) => void",
         description: "Adds an Open link to the card of any block that is not waiting.",
       },
       {
