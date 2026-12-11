@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { play } from "@/components/studio/sound";
+import { components } from "@/lib/components";
 import type { ProStatus } from "@/lib/pro-status";
 
 let asked: Promise<boolean> | undefined;
@@ -25,6 +27,13 @@ export function useSoundPreview(enabled = true) {
   const pro = usePro(enabled);
   const [value, setValue] = usePreviewControl("sound", pro ? "on" : "off");
   return { on: value === "on", pro, setOn: (on: boolean) => setValue(on ? "on" : "off") };
+}
+
+// the onFeedback a demo passes: plays the component's library sound for each event while sound is on
+export function useFeedbackSound(href: string) {
+  const { on } = useSoundPreview();
+  const sounds = components.find((c) => c.href === href)?.sound;
+  return on && sounds ? (event: string) => play(sounds[event]) : undefined;
 }
 
 export const soundWiring = (tag: string, sounds: Record<string, string>) =>
