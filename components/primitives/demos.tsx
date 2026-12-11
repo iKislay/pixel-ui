@@ -55,6 +55,7 @@ import { MessageInput } from "@/components/ui/message-input";
 import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { VoicePlayer } from "@/components/ui/voice-player";
 import { ShimmerText } from "@/components/ui/shimmer-text";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { NavItem } from "@/components/ui/nav-item";
@@ -858,6 +859,19 @@ function EmojiPickerDemo() {
   );
 }
 
+function VoicePlayerDemo() {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="rounded-[20px] rounded-bl-[6px] bg-foreground/[0.06] px-3 py-2 text-foreground [corner-shape:squircle]">
+        <VoicePlayer duration={14} unplayed />
+      </div>
+      <div className="self-end rounded-[20px] rounded-br-[6px] bg-brand px-3 py-2 text-brand-foreground [corner-shape:squircle]">
+        <VoicePlayer duration={9} bars={28} className="w-48" />
+      </div>
+    </div>
+  );
+}
+
 function ReactionPickerDemo() {
   const [picked, setPicked] = useState("❤️");
 
@@ -992,6 +1006,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "message-input": MessageInputDemo,
   "reaction-picker": ReactionPickerDemo,
   "emoji-picker": EmojiPickerDemo,
+  "voice-player": VoicePlayerDemo,
   "typing-indicator": TypingIndicatorDemo,
   "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,

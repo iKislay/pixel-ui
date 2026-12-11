@@ -1862,6 +1862,25 @@
       ]
     },
     {
+      "name": "voice-player",
+      "type": "registry:ui",
+      "title": "Voice Player",
+      "description": "A voice message player with a waveform you can scrub.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/voice-player.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "typing-indicator",
       "type": "registry:ui",
       "title": "Typing Indicator",
