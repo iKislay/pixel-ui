@@ -210,6 +210,7 @@ export default async function PricingPage({
                   key={plan.name}
                   title={plan.name}
                   price={plan.price}
+                  halo={plan.name === "Pro" ? "dusk" : undefined}
                   period={
                     <>
                       {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
@@ -217,6 +218,7 @@ export default async function PricingPage({
                     </>
                   }
                   features={plan.features.map((label) => ({ label }))}
+                  background={plan.name === "Pro" ? undefined : null}
                   className="flex-1 basis-72"
                   action={
                     plan.name === "Pro" ? (
