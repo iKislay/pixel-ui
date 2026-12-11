@@ -85,6 +85,7 @@ export type ComponentItem = {
   source?: string;
   featured?: boolean;
   pro?: boolean;
+  sound?: Record<string, string>;
   dependencies?: Dependency[];
   interaction?: string;
   usage?: string;
@@ -103,6 +104,7 @@ export const components: ComponentItem[] = [
     released: "2026-12-11",
     category: "sections",
     registry: "chat-section",
+    sound: { send: "send", receive: "notify", open: "tap", react: "like", copy: "copy", delete: "trash", fail: "error" },
     description: "A messaging page with a list of people, a conversation and a composer.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/chat-section.tsx`,
     dependencies: [{ name: "lucide-react" }, { name: "motion" }],

@@ -25,6 +25,7 @@ import { GLOBE_PICKERS, globeDirection, globeSliders, globeTakesFrom, useGlobeSt
 import type { DotGlobeAnimation } from "@/components/ui/dot-globe";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
 import { CLICK_SOUNDS } from "@/lib/modal-sounds";
+import { useSoundPreview } from "@/lib/sound-preview";
 
 type SidebarControlsProps = {
   item?: ComponentItem;
@@ -969,6 +970,7 @@ export default function SidebarControls({
   const pathname = usePathname();
   const activeItem = item ?? activeComponent(pathname);
   const { choice: effect } = useChartEffect();
+  const sound = useSoundPreview(!!activeItem?.sound);
 
   const scrollToDocs = () => {
     document.getElementById("component-docs")?.scrollIntoView({ behavior: "smooth" });
@@ -1008,12 +1010,14 @@ export default function SidebarControls({
       {pathname === "/primitives/avatar" && <AvatarControls />}
       {takesEffect(pathname) && <ChartEffectControls />}
 
+      {activeItem?.sound && <WavePicker name="sound" title="Sound" options={["off", "on"]} value={sound.on ? "on" : "off"} onChange={(v) => sound.setOn(v === "on")} />}
+
       <ColorSwatches showLabel />
 
       <PreviewBehaviorControls />
 
       <div className="flex flex-col gap-2 pt-4">
-        {onOpenCode && !activeItem?.pro && !effect && (
+        {onOpenCode && !activeItem?.pro && !effect && !(activeItem?.sound && sound.on && !sound.pro) && (
           <button
             type="button"
             onClick={onOpenCode}
