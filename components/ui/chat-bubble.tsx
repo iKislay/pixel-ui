@@ -14,7 +14,7 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { Check, CheckCheck, SmilePlus } from "lucide-react";
+import { Check, CheckCheck } from "lucide-react";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { cn } from "@/lib/utils";
 
@@ -34,8 +34,6 @@ export type ChatBubbleProps = Omit<
   onReact?: (emoji: string) => void;
   children?: ReactNode;
 };
-
-const PICKER = { width: 314, height: 124, gap: 8 };
 
 const SPRING = {
   type: "spring",
@@ -102,14 +100,7 @@ export function ChatBubble({
   const mine = from === "me";
   const tail = group === "single" || group === "last";
   const bubble = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLSpanElement>(null);
-  const [picker, setPicker] = useState<{
-    left: number;
-    top: number;
-    below: boolean;
-  } | null>(null);
   const [flight, setFlight] = useState<{
     emoji: string;
     from: [number, number];
@@ -143,53 +134,7 @@ export function ChatBubble({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flight]);
 
-  const close = (refocus = false) => {
-    setPicker(null);
-    if (refocus) trigger.current?.focus();
-  };
-
-  useEffect(() => {
-    if (!picker) return;
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (
-        !panel.current?.contains(target) &&
-        !trigger.current?.contains(target)
-      )
-        setPicker(null);
-    };
-    // the picker is pinned to the screen, so any scroll would leave it floating away from its bubble
-    const onScroll = (event: Event) => {
-      if (!panel.current?.contains(event.target as Node)) setPicker(null);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onScroll);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [picker]);
-
-  const toggle = () => {
-    if (picker) return close();
-    const box = trigger.current!.getBoundingClientRect();
-    const below = box.top < PICKER.height + PICKER.gap * 2;
-    setPicker({
-      left: Math.min(
-        Math.max(box.left + box.width / 2 - PICKER.width / 2, 8),
-        window.innerWidth - PICKER.width - 8,
-      ),
-      top: below
-        ? box.bottom + PICKER.gap
-        : box.top - PICKER.height - PICKER.gap,
-      below,
-    });
-  };
-
   const pick = (emoji: string, rect: DOMRect) => {
-    setPicker(null);
     const box = bubble.current?.getBoundingClientRect();
     if (reduce || !box || emoji === reaction) return onReact?.(emoji);
     // lands where the reaction badge sits: hanging off the bubble's bottom outer corner
@@ -280,7 +225,11 @@ export function ChatBubble({
                 type="button"
                 disabled={!onReact}
                 onClick={() => onReact?.(reaction)}
-                aria-label={onReact ? `Remove reaction ${reaction}` : `Reaction ${reaction}`}
+                aria-label={
+                  onReact
+                    ? `Remove reaction ${reaction}`
+                    : `Reaction ${reaction}`
+                }
                 initial={
                   reduce
                     ? { opacity: 0 }
@@ -295,7 +244,11 @@ export function ChatBubble({
                         scale: [1, 1.5, 0],
                         opacity: [1, 1, 0],
                         rotate: [0, mine ? -12 : 12, 0],
-                        transition: { duration: 0.32, times: [0, 0.4, 1], ease: "easeOut" },
+                        transition: {
+                          duration: 0.32,
+                          times: [0, 0.4, 1],
+                          ease: "easeOut",
+                        },
                       }
                 }
                 whileHover={onReact && !reduce ? { scale: 1.15 } : undefined}
@@ -312,57 +265,27 @@ export function ChatBubble({
           </AnimatePresence>
         </motion.div>
         {onReact && !typing && (
-          <button
-            ref={trigger}
-            type="button"
-            aria-label="Add reaction"
-            aria-haspopup="dialog"
-            aria-expanded={!!picker}
-            onClick={toggle}
-            className={cn(
-              "grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/40 outline-hidden transition-[opacity,scale,color,background-color] duration-200 ease-[cubic-bezier(0.22,1.3,0.36,1)] hover:bg-foreground/[0.06] hover:text-foreground/70 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand/60 motion-reduce:transition-none",
-              picker
-                ? "scale-100 bg-foreground/[0.06] text-foreground/70 opacity-100"
-                : "scale-75 opacity-0 group-hover/bubble:scale-100 group-hover/bubble:opacity-100",
-            )}
-          >
-            <SmilePlus className="size-4" />
-          </button>
+          <EmojiPicker
+            selected={reaction}
+            onSelect={pick}
+            className="scale-75 opacity-0 group-hover/bubble:scale-100 group-hover/bubble:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 data-open:scale-100 data-open:opacity-100"
+          />
         )}
       </div>
-      {typeof document !== "undefined" &&
+      {flight &&
         createPortal(
-          <>
-            <AnimatePresence>
-              {picker && (
-                <EmojiPicker
-                  ref={panel}
-                  selected={reaction}
-                  style={{ left: picker.left, top: picker.top }}
-                  className={cn(
-                    "fixed z-[100]",
-                    picker.below ? "origin-top" : "origin-bottom",
-                  )}
-                  onSelect={pick}
-                  onClose={() => close(true)}
-                />
-              )}
-            </AnimatePresence>
-            {flight && (
-              <span
-                ref={flyer}
-                aria-hidden
-                className="pointer-events-none fixed top-0 left-0 z-[101] text-[22px] leading-none"
-                style={{
-                  marginLeft: "-0.5em",
-                  marginTop: "-0.5em",
-                  transform: `translate(${flight.from[0]}px, ${flight.from[1]}px)`,
-                }}
-              >
-                {flight.emoji}
-              </span>
-            )}
-          </>,
+          <span
+            ref={flyer}
+            aria-hidden
+            className="pointer-events-none fixed top-0 left-0 z-[101] text-[22px] leading-none"
+            style={{
+              marginLeft: "-0.5em",
+              marginTop: "-0.5em",
+              transform: `translate(${flight.from[0]}px, ${flight.from[1]}px)`,
+            }}
+          >
+            {flight.emoji}
+          </span>,
           document.body,
         )}
       {tail && !typing && (time || status) && (
