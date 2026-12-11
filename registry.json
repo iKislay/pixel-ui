@@ -149,6 +149,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/typing-indicator.tsx",
           "type": "registry:ui"
         },
@@ -1865,7 +1869,8 @@
       "description": "A message bubble that tells your messages from theirs.",
       "dependencies": [
         "lucide-react",
-        "motion"
+        "motion",
+        "@radix-ui/react-slot"
       ],
       "registryDependencies": [
         "utils"
@@ -1877,6 +1882,10 @@
         },
         {
           "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/dropdown-menu.tsx",
           "type": "registry:ui"
         },
         {

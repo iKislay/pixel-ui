@@ -15,7 +15,8 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { Check, CheckCheck } from "lucide-react";
+import { Check, CheckCheck, Ellipsis } from "lucide-react";
+import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,8 @@ export type ChatBubbleProps = Omit<
   reaction?: string;
   onReact?: (emoji: string) => void;
   enterFrom?: DOMRect;
+  menu?: DropdownMenuItem[];
+  quote?: { name: string; text: string };
   children?: ReactNode;
 };
 
@@ -70,6 +73,8 @@ export function ChatBubble({
   reaction,
   onReact,
   enterFrom,
+  menu,
+  quote,
   className,
   children,
   ...props
@@ -209,6 +214,19 @@ export function ChatBubble({
                 animate={{ opacity: 1, filter: "blur(0px)" }}
                 transition={{ duration: 0.25, delay: 0.05 }}
               >
+                {quote && (
+                  <span
+                    className={cn(
+                      "mb-1.5 block rounded-[10px] border-l-2 py-1 pr-2 pl-2 text-[12px] leading-4 [corner-shape:squircle]",
+                      mine
+                        ? "border-brand-foreground/70 bg-brand-foreground/15 text-brand-foreground/85"
+                        : "border-brand bg-foreground/[0.05] text-foreground/60",
+                    )}
+                  >
+                    <span className="block font-semibold">{quote.name}</span>
+                    <span className="line-clamp-2">{quote.text}</span>
+                  </span>
+                )}
                 {children}
               </motion.span>
             )}
@@ -264,6 +282,22 @@ export function ChatBubble({
             selected={reaction}
             onSelect={pick}
             className="scale-75 opacity-0 group-hover/bubble:scale-100 group-hover/bubble:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 data-open:scale-100 data-open:opacity-100"
+          />
+        )}
+        {menu && !typing && (
+          <DropdownMenu
+            align={mine ? "start" : "end"}
+            items={menu}
+            className="min-w-44"
+            trigger={
+              <button
+                type="button"
+                aria-label="Message options"
+                className="grid size-7 shrink-0 scale-75 cursor-pointer place-items-center rounded-full text-foreground/40 opacity-0 outline-hidden transition-[opacity,scale,color,background-color] duration-200 ease-[cubic-bezier(0.22,1.3,0.36,1)] group-hover/bubble:scale-100 group-hover/bubble:opacity-100 hover:bg-foreground/[0.06] hover:text-foreground/70 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand/60 aria-expanded:scale-100 aria-expanded:bg-foreground/[0.06] aria-expanded:text-foreground/70 aria-expanded:opacity-100 motion-reduce:transition-none [&_svg]:size-4"
+              >
+                <Ellipsis />
+              </button>
+            }
           />
         )}
       </div>

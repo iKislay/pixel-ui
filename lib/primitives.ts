@@ -1194,7 +1194,7 @@ export function Demo() {
     released: "2026-12-11",
     description: "A message bubble that tells your messages from theirs.",
     interaction:
-      "New bubbles spring up from their bottom corner out of a blur. Typing dots bounce inside the bubble, and when the message lands the bubble grows around it. Bubbles in a run share tightened corners. Hover a bubble and a smiley button appears beside it; pick an emoji and it arcs out of the picker and lands on the corner. Tap the reaction and it puffs up and pops away. A tick turns into a double tick once read. Honors prefers-reduced-motion: everything fades instead of moving.",
+      "New bubbles spring up from their bottom corner out of a blur. Typing dots bounce inside the bubble, and when the message lands the bubble grows around it. Bubbles in a run share tightened corners. Hover a bubble and a smiley button and a three-dot menu appear beside it; pick an emoji and it arcs out of the picker and lands on the corner. Tap the reaction and it puffs up and pops away. A tick turns into a double tick once read. Honors prefers-reduced-motion: everything fades instead of moving.",
     props: [
       { name: "from", type: '"me" | "them"', default: '"them"', options: ["me", "them"], description: "Who sent it. Yours sit on the right in brand blue." },
       { name: "group", type: '"single" | "first" | "middle" | "last"', default: '"single"', options: ["single", "first", "middle", "last"], description: "Its place in a run from one sender. The time shows under single and last." },
@@ -1202,6 +1202,8 @@ export function Demo() {
       { name: "time", type: "string", description: "Shown under the bubble." },
       { name: "status", type: '"sending" | "sent" | "read"', options: ["sending", "sent", "read"], description: "Delivery state, shown on your own messages." },
       { name: "reaction", type: "string", description: "An emoji pinned to the corner." },
+      { name: "menu", type: "DropdownMenuItem[]", description: "Actions for a three-dot button that appears beside the bubble on hover, such as reply or copy." },
+      { name: "quote", type: "{ name: string; text: string }", description: "A message this one answers, shown as a small quote at the top of the bubble." },
       { name: "enterFrom", type: "DOMRect", description: "Where the bubble flies in from when it first appears, such as the text in a composer. Read once on mount." },
       { name: "onReact", type: "(emoji: string) => void", description: "Shows the reaction button on hover and is called once the picked emoji lands. Picking the current reaction again removes it." },
       classNameProp,
