@@ -28,6 +28,7 @@ export type DropdownMenuProps = {
 
 export function DropdownMenu({ trigger, items, align = "start", className, onFeedback }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(false);
   const [focused, setFocused] = useState(-1);
   const root = useRef<HTMLSpanElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -37,6 +38,15 @@ export function DropdownMenu({ trigger, items, align = "start", className, onFee
   const enabled = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])];
 
   const set = (next: boolean, refocus = false) => {
+    if (next && root.current) {
+      // opens upward when the nearest clipping box, or the screen, has no room below but does above
+      const box = root.current.getBoundingClientRect();
+      let clip: Element | null = root.current.parentElement;
+      while (clip && !/(auto|scroll|hidden|clip)/.test(getComputedStyle(clip).overflowY)) clip = clip.parentElement;
+      const bounds = clip?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+      const tall = items.reduce((h, item) => h + (item === "separator" ? 9 : 36), 12) + 8;
+      setUp(bounds.bottom - box.bottom < tall && box.top - bounds.top > bounds.bottom - box.bottom);
+    }
     setOpen(next);
     onFeedback?.(next ? "open" : "close");
     if (refocus) root.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
@@ -100,8 +110,10 @@ export function DropdownMenu({ trigger, items, align = "start", className, onFee
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.85, filter: "blur(4px)" }}
             transition={{ type: "spring", stiffness: 520, damping: 32 }}
             className={cn(
-              "absolute top-full z-50 mt-2 flex min-w-52 flex-col rounded-[22px] bg-popover p-1.5 text-popover-foreground shadow-[0_12px_40px_-8px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.05)] [corner-shape:squircle] dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.08)]",
-              align === "start" ? "left-0 origin-top-left" : "right-0 origin-top-right",
+              "absolute z-50 flex min-w-52 flex-col rounded-[22px] bg-popover p-1.5 text-popover-foreground shadow-[0_12px_40px_-8px_rgba(0,0,0,0.25),0_0_0_1px_rgba(0,0,0,0.05)] [corner-shape:squircle] dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.08)]",
+              up ? "bottom-full mb-2" : "top-full mt-2",
+              align === "start" ? "left-0" : "right-0",
+              up ? (align === "start" ? "origin-bottom-left" : "origin-bottom-right") : align === "start" ? "origin-top-left" : "origin-top-right",
               className,
             )}
           >

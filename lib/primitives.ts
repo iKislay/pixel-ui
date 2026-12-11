@@ -683,7 +683,7 @@ export function Demo() {
     category: "overlays",
     description: "A menu of actions that blooms from its trigger.",
     interaction:
-      "Click the trigger, or press the down arrow on it, and the menu blooms out of the trigger's corner, sharpening from a blur while its actions cascade in. A soft highlight glides to whatever you point at or reach with the arrow keys, Home and End; Enter picks. Escape closes it and returns focus to the trigger. Honors prefers-reduced-motion: the menu only fades and the highlight jumps.",
+      "Click the trigger, or press the down arrow on it, and the menu blooms out of the trigger's corner, sharpening from a blur while its actions cascade in. It opens upward when there is no room below. A soft highlight glides to whatever you point at or reach with the arrow keys, Home and End; Enter picks. Escape closes it and returns focus to the trigger. Honors prefers-reduced-motion: the menu only fades and the highlight jumps.",
     props: [
       {
         name: "trigger",
