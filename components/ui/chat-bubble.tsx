@@ -18,6 +18,7 @@ import {
 import { Ban, Check, CheckCheck, Ellipsis } from "lucide-react";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
+import { Emoji } from "@/components/ui/emoji";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { cn } from "@/lib/utils";
 
@@ -305,7 +306,7 @@ export function ChatBubble({
                   mine ? "-left-2" : "-right-2",
                 )}
               >
-                {reaction}
+                <Emoji emoji={reaction} className="size-4" />
               </motion.button>
             )}
           </AnimatePresence>
@@ -341,12 +342,12 @@ export function ChatBubble({
             aria-hidden
             className="pointer-events-none fixed top-0 left-0 z-[101] text-[22px] leading-none"
             style={{
-              marginLeft: "-0.5em",
-              marginTop: "-0.5em",
+              marginLeft: "-0.6em",
+              marginTop: "-0.6em",
               transform: `translate(${flight.from[0]}px, ${flight.from[1]}px)`,
             }}
           >
-            {flight.emoji}
+            <Emoji emoji={flight.emoji} className="block" />
           </span>,
           document.body,
         )}

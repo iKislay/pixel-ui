@@ -52,6 +52,7 @@ import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { ChatBubble } from "@/components/ui/chat-bubble";
 import { MessageInput } from "@/components/ui/message-input";
+import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { ShimmerText } from "@/components/ui/shimmer-text";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
@@ -848,7 +849,7 @@ function ReactionPickerDemo() {
 
   return (
     <div className="flex items-center gap-2 rounded-full bg-foreground/[0.05] py-1 pr-1 pl-4 text-sm">
-      <span className="text-foreground/60">Reacted with {picked}</span>
+      <span className="text-foreground/60">Reacted with <Emoji emoji={picked} /></span>
       <ReactionPicker selected={picked} onSelect={setPicked} className="size-8" />
     </div>
   );

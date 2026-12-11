@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { SmilePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Emoji } from "@/components/ui/emoji";
 
 export type ReactionPickerFeedback = "open" | "select";
 
@@ -68,8 +69,8 @@ function Item({ emoji, index, cols, selected, focusable, reduce, pointer, onPick
       onClick={(event) => onPick(emoji, event.currentTarget.getBoundingClientRect())}
       className="relative grid size-9 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60"
     >
-      <motion.span style={{ scale, y }} className="block origin-bottom text-[22px] leading-none will-change-transform">
-        {emoji}
+      <motion.span style={{ scale, y }} className="block origin-bottom will-change-transform">
+        <Emoji emoji={emoji} className="block size-6" />
       </motion.span>
       {selected && (
         <span className="absolute bottom-0 size-1 rounded-full bg-foreground/50" />

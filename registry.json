@@ -179,6 +179,10 @@
         {
           "path": "components/ui/tooltip.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1823,6 +1827,10 @@
         {
           "path": "components/ui/reaction-picker.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1890,6 +1898,10 @@
         },
         {
           "path": "components/ui/typing-indicator.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji.tsx",
           "type": "registry:ui"
         }
       ]
