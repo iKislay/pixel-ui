@@ -39,6 +39,7 @@ export type ChatBubbleProps = Omit<
   menu?: DropdownMenuItem[];
   quote?: { name: string; text: string };
   deleted?: boolean;
+  edited?: boolean;
   children?: ReactNode;
 };
 
@@ -77,6 +78,7 @@ export function ChatBubble({
   menu,
   quote,
   deleted = false,
+  edited = false,
   className,
   children,
   ...props
@@ -178,6 +180,20 @@ export function ChatBubble({
       )}
       {...props}
     >
+      <AnimatePresence initial={false}>
+        {edited && !deleted && (
+          <motion.span
+            key="edited"
+            initial={{ opacity: 0, height: 0, y: 4 }}
+            animate={{ opacity: 1, height: "auto", y: 0 }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ type: "spring", stiffness: 500, damping: 36 }}
+            className="block overflow-hidden px-1 pb-0.5 text-[11px] text-foreground/40"
+          >
+            Edited
+          </motion.span>
+        )}
+      </AnimatePresence>
       <div
         className={cn(
           "group/bubble flex max-w-[78%] items-center gap-1.5",
