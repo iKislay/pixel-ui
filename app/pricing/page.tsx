@@ -223,8 +223,8 @@ export default async function PricingPage({
                   period={
                     <span className="flex flex-col items-start gap-1.5">
                       {"was" in plan && plan.was && (
-                        <span className="rounded-full bg-cyan-500/10 px-2.5 py-0.5 text-xs font-semibold">
-                          <HaloText palette="ocean">
+                        <span className="rounded-full bg-orange-500/10 px-2.5 py-0.5 text-xs font-semibold">
+                          <HaloText palette="ember">
                             Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
                           </HaloText>
                         </span>
@@ -237,7 +237,7 @@ export default async function PricingPage({
                   }
                   features={plan.features.map((label) => ({ label }))}
                   footer={"footer" in plan ? plan.footer : undefined}
-                  background={plan.name === "Pro" ? <FilmGrain /> : null}
+                  background={plan.name === "Pro" ? undefined : <FilmGrain />}
                   className="flex-1 basis-72"
                   action={
                     plan.name === "Pro" ? (
