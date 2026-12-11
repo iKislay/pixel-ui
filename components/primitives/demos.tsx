@@ -50,6 +50,9 @@ import { HaloText, HALO_PALETTES } from "@/components/ui/halo-text";
 import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
+import { ChatBubble } from "@/components/ui/chat-bubble";
+import { MessageInput } from "@/components/ui/message-input";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { NavItem } from "@/components/ui/nav-item";
 import { MonthCalendar } from "@/components/ui/month-calendar";
 import { Button, type ButtonStatus } from "@/components/ui/button";
@@ -820,6 +823,48 @@ function ListItemDemo() {
   );
 }
 
+function ChatBubbleDemo() {
+  const [typing, setTyping] = useState(true);
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-0.5">
+      <ChatBubble from="them" group="first">Did you see the new deck?</ChatBubble>
+      <ChatBubble from="them" group="last" time="9:41">The motion is unreal</ChatBubble>
+      <ChatBubble from="me" time="9:42" status="read" reaction={liked ? "❤️" : undefined} onDoubleClick={() => setLiked((l) => !l)}>
+        Shipping it tonight
+      </ChatBubble>
+      <ChatBubble from="them" typing={typing} time={typing ? undefined : "9:43"} onClick={() => setTyping((t) => !t)}>
+        Can&apos;t wait 🎉
+      </ChatBubble>
+    </div>
+  );
+}
+
+function EmojiPickerDemo() {
+  const [picked, setPicked] = useState("❤️");
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <EmojiPicker selected={picked} onSelect={setPicked} />
+      <span className="text-sm text-foreground/50">Picked {picked}</span>
+    </div>
+  );
+}
+
+function MessageInputDemo() {
+  const [sent, setSent] = useState<string[]>([]);
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-0.5">
+      {sent.slice(-3).map((text, i) => (
+        <ChatBubble key={`${text}-${sent.length - 3 + i}`} from="me">{text}</ChatBubble>
+      ))}
+      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} />
+    </div>
+  );
+}
+
 function FileCardDemo() {
   return (
     <div className="flex flex-wrap justify-center gap-3">
@@ -904,6 +949,9 @@ export const DEMOS: Record<string, ComponentType> = {
   "search-field": SearchFieldDemo,
   "file-card": FileCardDemo,
   "list-item": ListItemDemo,
+  "chat-bubble": ChatBubbleDemo,
+  "message-input": MessageInputDemo,
+  "emoji-picker": EmojiPickerDemo,
   "nav-item": NavItemDemo,
   "month-calendar": MonthCalendarDemo,
 };

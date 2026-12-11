@@ -1188,4 +1188,74 @@ export function Demo() {
   return <HaloText as="h2" className="text-4xl font-semibold">Plus</HaloText>
 }`,
   }),
+  primitive("chat-bubble", {
+    name: "Chat Bubble",
+    category: "display",
+    released: "2026-12-11",
+    description: "A message bubble that tells your messages from theirs.",
+    interaction:
+      "New bubbles spring up from their bottom corner out of a blur. Typing dots bounce inside the bubble, and when the message lands the bubble grows around it. Bubbles in a run share tightened corners. Hover a bubble and a smiley button appears beside it; pick an emoji and it arcs out of the picker and lands on the corner. Tap the reaction and it puffs up and pops away. A tick turns into a double tick once read. Honors prefers-reduced-motion: everything fades instead of moving.",
+    props: [
+      { name: "from", type: '"me" | "them"', default: '"them"', options: ["me", "them"], description: "Who sent it. Yours sit on the right in brand blue." },
+      { name: "group", type: '"single" | "first" | "middle" | "last"', default: '"single"', options: ["single", "first", "middle", "last"], description: "Its place in a run from one sender. The time shows under single and last." },
+      { name: "typing", type: "boolean", default: "false", description: "Shows typing dots in place of the text." },
+      { name: "time", type: "string", description: "Shown under the bubble." },
+      { name: "status", type: '"sending" | "sent" | "read"', options: ["sending", "sent", "read"], description: "Delivery state, shown on your own messages." },
+      { name: "reaction", type: "string", description: "An emoji pinned to the corner." },
+      { name: "onReact", type: "(emoji: string) => void", description: "Shows the reaction button on hover and is called once the picked emoji lands. Picking the current reaction again removes it." },
+      classNameProp,
+    ],
+    usage: `import { ChatBubble } from "@/components/ui/chat-bubble"
+
+export function Demo() {
+  return (
+    <div className="flex w-80 flex-col">
+      <ChatBubble from="them" time="9:41">Coffee later?</ChatBubble>
+      <ChatBubble from="me" time="9:42" status="read">Always.</ChatBubble>
+    </div>
+  )
+}`,
+  }),
+  primitive("emoji-picker", {
+    name: "Emoji Picker",
+    category: "inputs",
+    released: "2026-12-11",
+    description: "A small grid of emojis for reacting to something.",
+    interaction:
+      "The panel blooms open and the emojis pop in from the top left corner outwards. Hover one and it lifts and grows. Arrow keys move between emojis, Enter picks and Escape closes. Honors prefers-reduced-motion: the panel fades in without movement.",
+    props: [
+      { name: "onSelect", type: "(emoji: string, from: DOMRect) => void", description: "Called with the picked emoji and where it sits on screen, so you can animate it out." },
+      { name: "emojis", type: "string[]", description: "The emojis to offer. 24 common reactions by default." },
+      { name: "selected", type: "string", description: "Highlights the current pick and starts keyboard focus on it." },
+      { name: "columns", type: "number", default: "8", description: "How many emojis per row." },
+      { name: "onClose", type: "() => void", description: "Called when Escape is pressed." },
+      feedbackProp('"select"'), classNameProp,
+    ],
+    usage: `import { EmojiPicker } from "@/components/ui/emoji-picker"
+
+export function Demo() {
+  return <EmojiPicker onSelect={(emoji) => console.log(emoji)} />
+}`,
+  }),
+  primitive("message-input", {
+    name: "Message Input",
+    category: "inputs",
+    released: "2026-12-11",
+    description: "A composer for chat messages with a send button.",
+    interaction:
+      "Type and the field grows a line at a time; the arrow turns upright as the button fills with blue. Press Enter or the button to send, and Shift+Enter for a new line. On send your words lift out of the field as it clears and the arrow shoots up. Honors prefers-reduced-motion: the button fades instead of growing.",
+    props: [
+      { name: "onSend", type: "(text: string) => void", description: "Called with the trimmed text when a message is sent." },
+      { name: "value", type: "string", description: "The text, when you control it. Leave it out and the field keeps its own." },
+      { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
+      { name: "placeholder", type: "string", default: '"Message"', description: "Hint text, also used as the field label." },
+      { name: "disabled", type: "boolean", default: "false", description: "Turns the field and button off." },
+      feedbackProp('"send"'), classNameProp,
+    ],
+    usage: `import { MessageInput } from "@/components/ui/message-input"
+
+export function Demo() {
+  return <MessageInput placeholder="Message Luna" onSend={(text) => console.log(text)} />
+}`,
+  }),
 ];
