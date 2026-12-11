@@ -145,7 +145,7 @@
           "type": "registry:ui"
         },
         {
-          "path": "components/ui/emoji-picker.tsx",
+          "path": "components/ui/reaction-picker.tsx",
           "type": "registry:ui"
         },
         {
@@ -1808,10 +1808,10 @@
       ]
     },
     {
-      "name": "emoji-picker",
+      "name": "reaction-picker",
       "type": "registry:ui",
-      "title": "Emoji Picker",
-      "description": "A smiley button that opens a row of emojis for reacting.",
+      "title": "Reaction Picker",
+      "description": "A smiley button that opens a short row of reactions to pick from.",
       "dependencies": [
         "lucide-react",
         "motion"
@@ -1821,7 +1821,7 @@
       ],
       "files": [
         {
-          "path": "components/ui/emoji-picker.tsx",
+          "path": "components/ui/reaction-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1881,7 +1881,7 @@
           "type": "registry:ui"
         },
         {
-          "path": "components/ui/emoji-picker.tsx",
+          "path": "components/ui/reaction-picker.tsx",
           "type": "registry:ui"
         },
         {

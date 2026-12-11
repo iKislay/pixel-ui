@@ -17,7 +17,7 @@ import {
 } from "motion/react";
 import { Ban, Check, CheckCheck, Ellipsis } from "lucide-react";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { cn } from "@/lib/utils";
 
@@ -311,7 +311,7 @@ export function ChatBubble({
           </AnimatePresence>
         </motion.div>
         {onReact && !typing && !deleted && (
-          <EmojiPicker
+          <ReactionPicker
             selected={reaction}
             onSelect={pick}
             className="scale-75 opacity-0 group-hover/bubble:scale-100 group-hover/bubble:opacity-100 focus-visible:scale-100 focus-visible:opacity-100 data-open:scale-100 data-open:opacity-100"

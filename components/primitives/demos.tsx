@@ -52,7 +52,7 @@ import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { ChatBubble } from "@/components/ui/chat-bubble";
 import { MessageInput } from "@/components/ui/message-input";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { ShimmerText } from "@/components/ui/shimmer-text";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { NavItem } from "@/components/ui/nav-item";
@@ -843,13 +843,13 @@ function ChatBubbleDemo() {
   );
 }
 
-function EmojiPickerDemo() {
+function ReactionPickerDemo() {
   const [picked, setPicked] = useState("❤️");
 
   return (
     <div className="flex items-center gap-2 rounded-full bg-foreground/[0.05] py-1 pr-1 pl-4 text-sm">
       <span className="text-foreground/60">Reacted with {picked}</span>
-      <EmojiPicker selected={picked} onSelect={setPicked} className="size-8" />
+      <ReactionPicker selected={picked} onSelect={setPicked} className="size-8" />
     </div>
   );
 }
@@ -975,7 +975,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "list-item": ListItemDemo,
   "chat-bubble": ChatBubbleDemo,
   "message-input": MessageInputDemo,
-  "emoji-picker": EmojiPickerDemo,
+  "reaction-picker": ReactionPickerDemo,
   "typing-indicator": TypingIndicatorDemo,
   "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,

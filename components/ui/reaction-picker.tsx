@@ -14,18 +14,18 @@ import {
 import { SmilePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type EmojiPickerFeedback = "open" | "select";
+export type ReactionPickerFeedback = "open" | "select";
 
-export type EmojiPickerProps = Omit<ComponentProps<"button">, "onSelect" | "children"> & {
-  emojis?: string[];
+export type ReactionPickerProps = Omit<ComponentProps<"button">, "onSelect" | "children"> & {
+  reactions?: string[];
   selected?: string;
   columns?: number;
   onSelect?: (emoji: string, from: DOMRect) => void;
-  onFeedback?: (event: EmojiPickerFeedback) => void;
+  onFeedback?: (event: ReactionPickerFeedback) => void;
   children?: ReactNode;
 };
 
-export const EMOJIS = ["❤️", "😂", "😮", "😢", "🔥", "👍"];
+export const REACTIONS = ["❤️", "😂", "😮", "😢", "🔥", "👍"];
 
 const CELL = 36;
 const GAP = 2;
@@ -78,8 +78,8 @@ function Item({ emoji, index, cols, selected, focusable, reduce, pointer, onPick
   );
 }
 
-export function EmojiPicker({
-  emojis = EMOJIS,
+export function ReactionPicker({
+  reactions: emojis = REACTIONS,
   selected,
   columns = 6,
   onSelect,
@@ -88,7 +88,7 @@ export function EmojiPicker({
   children,
   "aria-label": label = "Add reaction",
   ...props
-}: EmojiPickerProps) {
+}: ReactionPickerProps) {
   const reduce = useReducedMotion() ?? false;
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -163,7 +163,7 @@ export function EmojiPicker({
     <>
       <button
         ref={trigger}
-        data-slot="emoji-picker"
+        data-slot="reaction-picker"
         data-open={spot ? "" : undefined}
         type="button"
         aria-label={label}

@@ -1221,26 +1221,26 @@ export function Demo() {
   )
 }`,
   }),
-  primitive("emoji-picker", {
-    name: "Emoji Picker",
+  primitive("reaction-picker", {
+    name: "Reaction Picker",
     category: "inputs",
     released: "2026-12-11",
-    description: "A smiley button that opens a row of emojis for reacting.",
+    description: "A smiley button that opens a short row of reactions to pick from.",
     interaction:
       "Press the smiley and a pill of emojis blooms open above it, or below when there is no room, each one popping in from left to right. Hover one and it lifts and grows. Arrow keys move between emojis, Enter picks, and Escape, a click outside or a scroll closes it. Honors prefers-reduced-motion: the pill fades in without movement.",
     props: [
       { name: "onSelect", type: "(emoji: string, from: DOMRect) => void", description: "Called with the picked emoji and where it sits on screen, so you can animate it out." },
-      { name: "emojis", type: "string[]", description: "The emojis to offer. Six common reactions by default." },
+      { name: "reactions", type: "string[]", description: "The emojis to offer. Six common reactions by default." },
       { name: "selected", type: "string", description: "Highlights the current pick and starts keyboard focus on it." },
       { name: "columns", type: "number", default: "6", description: "How many emojis per row." },
       { name: "children", type: "ReactNode", description: "The button's icon. A smiley by default." },
       feedbackProp('"open" | "select"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
     ],
-    usage: `import { EmojiPicker } from "@/components/ui/emoji-picker"
+    usage: `import { ReactionPicker } from "@/components/ui/reaction-picker"
 
 export function Demo() {
-  return <EmojiPicker onSelect={(emoji) => console.log(emoji)} />
+  return <ReactionPicker onSelect={(emoji) => console.log(emoji)} />
 }`,
   }),
   primitive("message-input", {
