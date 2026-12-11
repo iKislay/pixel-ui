@@ -16,6 +16,7 @@ import {
 } from "motion/react";
 import { Check, CheckCheck } from "lucide-react";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { cn } from "@/lib/utils";
 
 export type ChatBubbleStatus = "sending" | "sent" | "read";
@@ -57,32 +58,6 @@ const CORNERS: Record<"me" | "them", Record<ChatBubbleGroup, string>> = {
     last: "rounded-[20px] rounded-tl-[6px]",
   },
 };
-
-function Dots({ reduce }: { reduce: boolean }) {
-  return (
-    <span
-      role="status"
-      aria-label="Typing"
-      className="flex h-5 items-center gap-1 px-0.5"
-    >
-      {[0, 1, 2].map((i) => (
-        <motion.span
-          key={i}
-          className="size-1.5 rounded-full bg-current opacity-50"
-          animate={
-            reduce ? undefined : { y: [0, -4, 0], opacity: [0.35, 0.9, 0.35] }
-          }
-          transition={{
-            duration: 0.9,
-            delay: i * 0.14,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      ))}
-    </span>
-  );
-}
 
 export function ChatBubble({
   from = "them",
@@ -203,7 +178,7 @@ export function ChatBubble({
                 exit={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
                 transition={{ duration: 0.15 }}
               >
-                <Dots reduce={reduce} />
+                <TypingIndicator className="flex h-5 px-0.5 text-base" />
               </motion.span>
             ) : (
               <motion.span

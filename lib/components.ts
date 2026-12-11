@@ -107,7 +107,7 @@ export const components: ComponentItem[] = [
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/chat-section.tsx`,
     dependencies: [{ name: "lucide-react" }, { name: "motion" }],
     interaction:
-      "Pick someone and the highlight slides to their row while the conversation blurs across. Send a message and it springs up from the composer, the conversation glides to the top of the list and the tick turns read. When they answer, typing dots appear in the header, the list and the thread, then grow into their reply. Hover a bubble for a smiley button that opens an emoji picker; your pick arcs out of it and lands on the bubble. Tap a reaction to pop it off. Double-click a bubble to drop a heart. Search filters people as you type, and an unsent message shows as a draft in the list. On narrow screens the thread slides over the list with a back button. Honors prefers-reduced-motion.",
+      "Until you pick someone, the conversation side invites you to start one. Pick someone and the highlight slides to their row while the conversation blurs across. Send a message and it springs up from the composer, the conversation glides to the top of the list and the tick turns read. When they answer, typing dots bounce in the header, the list and the thread, then grow into their reply. Hover a bubble for a smiley button that opens an emoji picker; your pick arcs out of it and lands on the bubble. Tap a reaction to pop it off. Double-click a bubble to drop a heart. Search filters people as you type, and an unsent message shows as a draft in the list. On narrow screens the thread slides over the list with a back button. Honors prefers-reduced-motion.",
     props: [
       {
         name: "conversations",
@@ -116,7 +116,7 @@ export const components: ComponentItem[] = [
         description:
           "Everyone in the list. Each has an id, name, messages and an optional avatar, status and unread count.",
       },
-      { name: "defaultActive", type: "string", description: "Id of the conversation open at first. The first one by default." },
+      { name: "defaultActive", type: "string", description: "Id of the conversation open at first. Leave it out to start on a prompt to pick someone." },
       {
         name: "onSend",
         type: "(conversationId: string, text: string) => Promise<string | void> | void",
