@@ -114,7 +114,7 @@ export const components: ComponentItem[] = [
         type: "ChatConversation[]",
         required: true,
         description:
-          "Everyone in the list. Each has an id, name, messages and an optional avatar, status and unread count. A message can carry images: { src, width?, height?, alt? }[]. The first link in a message shows as a preview; give it a link: { title?, description?, image? } to fill the card.",
+          "Everyone in the list. Each has an id, name, messages and an optional avatar, status and unread count. A message can carry images: { src, width?, height?, alt? }[]. The first link in a message shows as a preview; give it a link: { title?, description?, image? } to fill the card yourself.",
       },
       { name: "defaultActive", type: "string", description: "Id of the conversation open at first. Leave it out to start on a prompt to pick someone." },
       {
@@ -123,6 +123,7 @@ export const components: ComponentItem[] = [
         description: "Called when you send, with any attached photos. Return a promise to show them typing; a string it resolves to becomes their reply.",
       },
       { name: "onVoice", type: "(conversationId: string, note: { blob: Blob; src: string; duration: number; waveform: number[] }) => Promise<string | void> | void", description: "Called when you send a voice note, with the recording. Return a promise of their reply to show them typing back, like onSend." },
+      { name: "onLink", type: "(url: string) => Promise<{ title?: string; description?: string; image?: string } | void>", description: "Called once per link that has no link data, to fetch its title, summary and picture for the card. Page tags can't be read from the browser, so point it at your own server route." },
       { name: "accent", type: "boolean", default: "true", description: "Tints each conversation with a colour picked from the person's avatar. Turn it off to keep your brand colour. Avatars must allow cross-origin reads." },
       { name: "onFeedback", type: '(event: "send" | "receive" | "open") => void', description: "Called at each semantic moment, for wiring sound or haptics." },
       { name: "className", type: "string", description: "Merged onto the root element." },
