@@ -44,6 +44,13 @@ export type ChatBubbleProps = Omit<
   children?: ReactNode;
 };
 
+// a message of one to three emojis and nothing else is shown big, without a bubble
+const bigEmoji = (text: string) => {
+  const parts = [...new Intl.Segmenter().segment(text)].map((s) => s.segment).filter((s) => s.trim());
+  const emoji = (s: string) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(s) && !/[\p{L}\p{N}]/u.test(s);
+  return parts.length > 0 && parts.length <= 3 && parts.every(emoji) ? parts : null;
+};
+
 const SPRING = {
   type: "spring",
   stiffness: 520,
@@ -90,6 +97,7 @@ export function ChatBubble({
   const root = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
   const [entry] = useState(reduce ? undefined : enterFrom);
+  const big = typeof children === "string" && !typing && !deleted && !quote ? bigEmoji(children) : null;
 
   useLayoutEffect(() => {
     if (!entry || !root.current || !bubble.current) return;
@@ -208,7 +216,9 @@ export function ChatBubble({
           className={cn(
             "relative min-w-0 px-3.5 py-2 text-[14px] leading-[1.4] break-words whitespace-pre-wrap transition-[background-color,color,box-shadow] duration-300 [corner-shape:squircle] motion-reduce:transition-none",
             CORNERS[from][group],
-            deleted
+            big
+              ? "px-0.5 py-0.5"
+              : deleted
               ? "text-foreground/45 ring-1 ring-inset ring-foreground/[0.12]"
               : mine
               ? "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-8px_rgb(var(--brand-rgb)/0.7)]"
@@ -261,7 +271,24 @@ export function ChatBubble({
                     <span className="line-clamp-2">{quote.text}</span>
                   </span>
                 )}
-                {children}
+                {big ? (
+                  <span className="flex gap-1" role="img" aria-label={children as string}>
+                    {big.map((emoji, i) => (
+                      <motion.span
+                        key={`${emoji}-${i}`}
+                        aria-hidden
+                        initial={reduce ? false : { scale: 0.3, y: 14, rotate: i % 2 ? 12 : -12 }}
+                        animate={{ scale: 1, y: 0, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 13, delay: 0.08 + i * 0.09 }}
+                        className="block origin-bottom"
+                      >
+                        <Emoji emoji={emoji} className={cn("block", big.length === 1 ? "size-14" : "size-11")} />
+                      </motion.span>
+                    ))}
+                  </span>
+                ) : (
+                  children
+                )}
               </motion.span>
             )}
           </AnimatePresence>
