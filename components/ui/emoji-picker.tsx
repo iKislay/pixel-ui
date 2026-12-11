@@ -267,7 +267,7 @@ export function EmojiPicker({ onSelect, onFeedback, className, children, "aria-l
         aria-expanded={!!spot}
         onClick={toggle}
         className={cn(
-          "grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/40 outline-hidden transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground/70 focus-visible:ring-2 focus-visible:ring-brand/60 data-open:bg-foreground/[0.06] data-open:text-foreground/70 motion-reduce:transition-none [&_svg]:size-4",
+          "grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/40 outline-hidden transition-[color,background-color,scale] duration-200 hover:bg-foreground/[0.06] hover:text-foreground/70 focus-visible:ring-2 focus-visible:ring-brand/60 active:scale-90 data-open:bg-foreground/[0.06] data-open:text-foreground/70 motion-reduce:transition-none [&_svg]:size-4 [&_svg]:transition-transform [&_svg]:duration-300 [&_svg]:ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:[&_svg]:-rotate-12 hover:[&_svg]:scale-110 data-open:[&_svg]:scale-110 motion-reduce:[&_svg]:transition-none",
           className,
         )}
         {...props}
