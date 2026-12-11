@@ -289,7 +289,7 @@ export function ChatBubble({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           className={cn(
-            "mt-1 flex items-center gap-1 px-1 text-[11px] text-foreground/40 tabular-nums",
+            "relative mt-1 flex items-center gap-1 px-1 text-[11px] text-foreground/40 tabular-nums",
             reaction && "mt-3.5",
           )}
         >
