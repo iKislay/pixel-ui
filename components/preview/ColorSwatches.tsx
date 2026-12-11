@@ -65,7 +65,7 @@ export default function ColorSwatches({
                 ? "ring-2 ring-neutral-700 ring-offset-1 ring-offset-background"
                 : ""
             }`}
-            style={{ backgroundColor: prop.optionColors![option] }}
+            style={{ background: prop.optionColors![option] }}
           />
         );
       })}
