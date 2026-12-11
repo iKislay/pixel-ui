@@ -7,6 +7,7 @@ import McpCode from "@/components/mcp/McpCode";
 import McpText from "@/components/mcp/McpText";
 import PageHero, { PageSection, ScrollCue } from "@/components/PageHero";
 import CodeBlock from "@/components/ui/code-block";
+import { FilmGrain } from "@/components/ui/film-grain";
 import { HaloText } from "@/components/ui/halo-text";
 import { PricingCard, PricingSection } from "@/components/ui/pricing-section";
 import { fetchStarCount } from "@/lib/github";
@@ -236,7 +237,7 @@ export default async function PricingPage({
                   }
                   features={plan.features.map((label) => ({ label }))}
                   footer={"footer" in plan ? plan.footer : undefined}
-                  background={plan.name === "Pro" ? undefined : null}
+                  background={plan.name === "Pro" ? <FilmGrain /> : null}
                   className="flex-1 basis-72"
                   action={
                     plan.name === "Pro" ? (
