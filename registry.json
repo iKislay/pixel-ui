@@ -185,6 +185,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/voice-player.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/emoji-picker.tsx",
           "type": "registry:ui"
         }
