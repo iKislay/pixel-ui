@@ -16,8 +16,6 @@ import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
 import { emptyDoc, parseDoc, STORE, VERSION } from "@/lib/design/doc";
-import { exportCode } from "@/lib/design/export";
-import { aiPrompt } from "@/lib/design/prompt";
 import { group, ungroup } from "@/lib/design/group";
 import { override, reset, type Size } from "@/lib/design/responsive";
 import { shareLink, sharedSite } from "@/lib/design/share";
@@ -364,16 +362,26 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     return bought === "yes";
   };
 
-  const downloadZip = () => {
-    if (!unlocked()) return;
-    const code = exportCode(root, true) ?? "";
-    const files = { "site.tsx": code, "PROMPT.md": aiPrompt(root, code), "site.json": JSON.stringify({ version: VERSION, root }) };
+  const exported = async () => {
+    if (!unlocked()) return null;
+    const res = await fetch("/api/studio/export", { method: "POST", body: JSON.stringify({ root }) }).catch(() => null);
+    if (res?.ok) return (await res.json()) as { code: string; prompt: string };
+    if (res?.status === 401) setGate("sign-in");
+    else if (res?.status === 403) setGate("pro");
+    else setNotice("Could not export. Try again in a moment.");
+    return null;
+  };
+
+  const downloadZip = async () => {
+    const out = await exported();
+    if (!out) return;
+    const files = { "site.tsx": out.code, "PROMPT.md": out.prompt, "site.json": JSON.stringify({ version: VERSION, root }) };
     save(zip(files), `${siteName(root).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.zip`);
   };
 
   const copyPrompt = async () => {
-    if (!unlocked()) return;
-    const prompt = aiPrompt(root, exportCode(root, true) ?? "");
+    const prompt = (await exported())?.prompt;
+    if (!prompt) return;
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied("prompt");
