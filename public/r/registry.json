@@ -1799,8 +1799,9 @@
       "name": "emoji-picker",
       "type": "registry:ui",
       "title": "Emoji Picker",
-      "description": "A small grid of emojis for reacting to something.",
+      "description": "A smiley button that opens a row of emojis for reacting.",
       "dependencies": [
+        "lucide-react",
         "motion"
       ],
       "registryDependencies": [

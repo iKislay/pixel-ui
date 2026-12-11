@@ -1220,16 +1220,17 @@ export function Demo() {
     name: "Emoji Picker",
     category: "inputs",
     released: "2026-12-11",
-    description: "A small grid of emojis for reacting to something.",
+    description: "A smiley button that opens a row of emojis for reacting.",
     interaction:
-      "The panel blooms open and the emojis pop in from the top left corner outwards. Hover one and it lifts and grows. Arrow keys move between emojis, Enter picks and Escape closes. Honors prefers-reduced-motion: the panel fades in without movement.",
+      "Press the smiley and a pill of emojis blooms open above it, or below when there is no room, each one popping in from left to right. Hover one and it lifts and grows. Arrow keys move between emojis, Enter picks, and Escape, a click outside or a scroll closes it. Honors prefers-reduced-motion: the pill fades in without movement.",
     props: [
       { name: "onSelect", type: "(emoji: string, from: DOMRect) => void", description: "Called with the picked emoji and where it sits on screen, so you can animate it out." },
-      { name: "emojis", type: "string[]", description: "The emojis to offer. 24 common reactions by default." },
+      { name: "emojis", type: "string[]", description: "The emojis to offer. Six common reactions by default." },
       { name: "selected", type: "string", description: "Highlights the current pick and starts keyboard focus on it." },
-      { name: "columns", type: "number", default: "8", description: "How many emojis per row." },
-      { name: "onClose", type: "() => void", description: "Called when Escape is pressed." },
-      feedbackProp('"select"'), classNameProp,
+      { name: "columns", type: "number", default: "6", description: "How many emojis per row." },
+      { name: "children", type: "ReactNode", description: "The button's icon. A smiley by default." },
+      feedbackProp('"open" | "select"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
     ],
     usage: `import { EmojiPicker } from "@/components/ui/emoji-picker"
 

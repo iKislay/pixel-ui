@@ -845,9 +845,9 @@ function EmojiPickerDemo() {
   const [picked, setPicked] = useState("❤️");
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <EmojiPicker selected={picked} onSelect={setPicked} />
-      <span className="text-sm text-foreground/50">Picked {picked}</span>
+    <div className="flex items-center gap-2 rounded-full bg-foreground/[0.05] py-1 pr-1 pl-4 text-sm">
+      <span className="text-foreground/60">Reacted with {picked}</span>
+      <EmojiPicker selected={picked} onSelect={setPicked} className="size-8" />
     </div>
   );
 }
