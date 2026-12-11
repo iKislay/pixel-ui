@@ -223,7 +223,7 @@ export default async function PricingPage({
                   period={
                     <span className="flex flex-col items-start gap-1.5">
                       {"was" in plan && plan.was && (
-                        <span className="rounded-full bg-neutral-950 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-white/10">
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold ring-1 ring-foreground/[0.08] dark:bg-neutral-900">
                           <HaloText palette="ember">
                             Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
                           </HaloText>
