@@ -26,7 +26,7 @@ export type VoicePlayerProps = Omit<ComponentProps<"div">, "children"> & {
   onFeedback?: (event: VoicePlayerFeedback) => void;
 };
 
-const SPEEDS = [1, 1.5, 2];
+const SPEEDS = [1, 1.2, 1.5, 2];
 const STEP = 2;
 const PLAY_EVENT = "voice-player:play";
 const SPRING = { type: "spring", stiffness: 520, damping: 28 } as const;
@@ -285,29 +285,36 @@ export function VoicePlayer({
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={cycle}
-        disabled={speeds.length < 2}
-        aria-label={`${clock(started ? elapsed : total)}, playback speed ${speed}×, press to change`}
-        className="flex shrink-0 cursor-pointer items-baseline gap-1 rounded-full text-[11px] font-medium tabular-nums opacity-60 outline-hidden transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current/40 disabled:cursor-default"
-      >
-        {clock(started ? elapsed : total)}
-        <AnimatePresence mode="popLayout" initial={false}>
-          {speed !== 1 && (
-            <motion.span
-              key={speed}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={SPRING}
-              className="font-semibold"
-            >
-              {speed}×
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </button>
+      <span className="shrink-0 text-[11px] font-medium tabular-nums opacity-60">{clock(started ? elapsed : total)}</span>
+      <AnimatePresence initial={false}>
+        {started && speeds.length > 1 && (
+          <motion.button
+            key="speed"
+            type="button"
+            onClick={cycle}
+            aria-label={`Playback speed ${speed}×, press to change`}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5, width: 0 }}
+            animate={{ opacity: 1, scale: 1, width: "auto" }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.5, width: 0 }}
+            whileTap={reduce ? undefined : { scale: 0.88 }}
+            transition={SPRING}
+            className="-mr-1 grid h-5 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full bg-current/12 px-1.5 text-[10px] font-semibold tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-current/40"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={speed}
+                initial={reduce ? { opacity: 0 } : { y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={reduce ? { opacity: 0 } : { y: -10, opacity: 0 }}
+                transition={SPRING}
+               
+              >
+                {speed}×
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {src && (
         <audio

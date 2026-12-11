@@ -1292,13 +1292,13 @@ export function Demo() {
     released: "2026-12-12",
     description: "A voice message player with a waveform you can scrub.",
     interaction:
-      "Press play and the glyph blurs into pause. A note nobody has played is a quiet dotted line; as it plays, each dot springs up into its bar and stays, so a heard note keeps its waveform. Drag or tap the waveform to jump, and arrow keys skip two seconds. Tap the time to roll through 1×, 1.5× and 2×. Starting one note pauses any other on the page. Honors prefers-reduced-motion: bars and icons change without springing.",
+      "Press play and the glyph blurs into pause. A note nobody has played is a quiet dotted line; as it plays, each dot springs up into its bar and stays, so a heard note keeps its waveform. Drag or tap the waveform to jump, and arrow keys skip two seconds. Once it plays, a small speed chip appears; tap it to roll through 1×, 1.2×, 1.5× and 2×. Starting one note pauses any other on the page. Honors prefers-reduced-motion: bars and icons change without springing.",
     props: [
       { name: "src", type: "string", description: "The audio file. Leave it out and the note plays silently for its duration, which suits demos." },
       { name: "duration", type: "number", default: "0", description: "Length in seconds. Used until the file reports its own, and always for recordings that report none." },
       { name: "waveform", type: "number[]", description: "Loudness peaks from 0 to 1, any length. Without it the peaks are read from the file, or made up when there is no file." },
       { name: "bars", type: "number", default: "32", description: "How many bars the waveform is drawn with." },
-      { name: "speeds", type: "number[]", default: "[1, 1.5, 2]", description: "Playback speeds the chip cycles through. Pass one speed to hide the chip." },
+      { name: "speeds", type: "number[]", default: "[1, 1.2, 1.5, 2]", description: "Playback speeds the chip cycles through. Pass one speed to hide the chip." },
       { name: "unplayed", type: "boolean", default: "false", description: "Starts the waveform as a dotted line that blooms as the note plays. Off, the full waveform shows from the start." },
       feedbackProp('"play" | "pause" | "speed"'),
       { name: "className", type: "string", description: "Merged onto the root. The player draws in the current text color." },
