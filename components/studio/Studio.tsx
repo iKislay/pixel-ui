@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "motion/react";
-import { Check, FileArchive, FileText, FolderOpen, KeyRound, Link2, Monitor, Play, Plus, Redo2, Share2, Sparkles, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
+import { Check, FileArchive, FileText, FolderOpen, Link2, Monitor, Play, Plus, Redo2, Share2, Sparkles, Smartphone, Tablet, Trash2, Undo2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import TemplatePreview from "@/components/gallery/TemplatePreview";
 import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Place, type Selection } from "@/components/studio/StudioCanvas";
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
-import LinkLicense from "@/components/studio/LinkLicense";
 import ShareGate, { type Gate } from "@/components/studio/ShareGate";
 import type { ProStatus } from "@/lib/pro-status";
 import StudioLibrary from "@/components/studio/StudioLibrary";
@@ -383,7 +382,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
     }
   };
 
-  const [linking, setLinking] = useState(false);
 
   const select = (id: string | null, link?: string) => setSelection(id ? { id, link } : null);
   const edit = (id: string, fn: (n: Node) => Node) => setRoot(update(root, id, fn));
@@ -735,7 +733,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     </Button>
                   </div>
                 </Dialog>
-                <LinkLicense open={linking} onOpenChange={setLinking} />
                 <input
                   ref={fileInput}
                   type="file"
@@ -758,9 +755,6 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
                     { label: "Download zip", icon: <FileArchive className="size-3.5" />, onSelect: downloadZip },
                     { label: "Copy AI prompt", icon: <Sparkles className="size-3.5" />, onSelect: copyPrompt },
                     { label: "Copy link", icon: <Link2 className="size-3.5" />, onSelect: share },
-                    ...(bought === "no"
-                      ? [{ label: "Link your license key", icon: <KeyRound className="size-3.5" />, onSelect: () => setLinking(true) }]
-                      : []),
                   ]}
                 />
                 <ShareGate gate={gate} onClose={() => setGate(null)} />
