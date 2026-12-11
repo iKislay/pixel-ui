@@ -240,7 +240,7 @@ export function ChatBubble({
               : deleted
               ? "text-foreground/45 ring-1 ring-inset ring-foreground/[0.12]"
               : mine
-              ? "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-8px_rgb(var(--brand-rgb)/0.7)]"
+              ? "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_-8px_color-mix(in_srgb,var(--brand)_70%,transparent)]"
               : "bg-foreground/[0.06] text-foreground ring-1 ring-inset ring-foreground/[0.04]",
           )}
         >
