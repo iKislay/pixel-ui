@@ -4,6 +4,7 @@ import { useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
 
 export type MessageInputFeedback = "send" | "voice";
 
@@ -13,6 +14,7 @@ export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onCha
   onValueChange?: (value: string) => void;
   onSend?: (text: string, from: DOMRect) => void;
   onVoice?: () => void;
+  emoji?: boolean;
   lift?: boolean;
   placeholder?: string;
   disabled?: boolean;
@@ -27,6 +29,7 @@ export function MessageInput({
   onValueChange,
   onSend,
   onVoice,
+  emoji = true,
   placeholder = "Message",
   disabled = false,
   onFeedback,
@@ -56,6 +59,17 @@ export function MessageInput({
     field.current?.focus({ preventScroll: true });
   };
 
+  const insert = (picked: string) => {
+    const el = field.current!;
+    const start = el.selectionStart ?? text.length;
+    change(text.slice(0, start) + picked + text.slice(el.selectionEnd ?? start));
+    // after the picker hands focus back to its button
+    setTimeout(() => {
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(start + picked.length, start + picked.length);
+    });
+  };
+
   return (
     <form
       data-slot="message-input"
@@ -63,13 +77,18 @@ export function MessageInput({
         event.preventDefault();
         send();
       }}
-      onClick={() => field.current?.focus({ preventScroll: true })}
+      onClick={(event) => {
+        // clicks inside the portaled emoji panel still bubble here through react
+        if (event.currentTarget.contains(event.target as Node)) field.current?.focus({ preventScroll: true });
+      }}
       className={cn(
-        "relative flex w-full cursor-text items-end gap-2 rounded-[24px] bg-foreground/[0.05] p-1.5 pl-4 ring-1 ring-inset ring-foreground/[0.06] transition-[background-color,box-shadow] duration-200 [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/50 has-disabled:opacity-50 motion-reduce:transition-none",
+        "relative flex w-full cursor-text items-end gap-2 rounded-[24px] bg-foreground/[0.05] p-1.5 ring-1 ring-inset ring-foreground/[0.06] transition-[background-color,box-shadow] duration-200 [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/50 has-disabled:opacity-50 motion-reduce:transition-none",
+        emoji ? "pl-1.5" : "pl-4",
         className,
       )}
       {...props}
     >
+      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className="size-9 [&_svg]:size-5" />}
       <div className="relative min-w-0 flex-1 self-center">
         <textarea
           ref={field}

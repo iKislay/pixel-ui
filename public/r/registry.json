@@ -183,6 +183,10 @@
         {
           "path": "components/ui/emoji.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1944,6 +1948,14 @@
       "files": [
         {
           "path": "components/ui/message-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji.tsx",
           "type": "registry:ui"
         }
       ]

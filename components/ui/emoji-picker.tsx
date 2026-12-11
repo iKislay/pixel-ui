@@ -186,6 +186,8 @@ export function EmojiPicker({ onSelect, onFeedback, className, children, "aria-l
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
+      // react bubbles portal events to the trigger's parents, which may use escape too
+      event.stopPropagation();
       return close(true);
     }
     if (!event.key.startsWith("Arrow")) return;
