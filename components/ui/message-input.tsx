@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type MouseEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUp, Mic, MicOff, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type MouseEvent } from "react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowUp, Mic, MicOff, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 
@@ -27,7 +27,35 @@ export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onCha
 };
 
 const SPRING = { type: "spring", stiffness: 500, damping: 30 } as const;
-const LIVE = 40;
+const LIVE = 56;
+const VB_W = 200;
+const VB_H = 28;
+const MID = VB_H / 2;
+
+const thickness = (levels: number[], i: number) => Math.max(0.7, levels[i] * 12) * Math.min(1, (i + 1) / 8);
+
+// your voice as one ribbon, oldest on the left tapering to a point, newest at the pen tip on the right
+const ribbon = (levels: number[]) => {
+  if (levels.length < 2) return "";
+  const step = VB_W / (LIVE - 1);
+  const x = (i: number) => VB_W - (levels.length - 1 - i) * step;
+  const edge = (sign: number, order: number[]) => {
+    const pts = order.map((i) => [x(i), MID + sign * thickness(levels, i)] as const);
+    let d = "";
+    for (let k = 1; k < pts.length - 1; k++) {
+      const [mx, my] = [(pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2];
+      d += `Q${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const [lx, ly] = pts[pts.length - 1];
+    return { start: pts[0], d: d + `L${lx.toFixed(1)} ${ly.toFixed(1)}` };
+  };
+  const forward = levels.map((_, i) => i);
+  const top = edge(-1, forward);
+  const bottom = edge(1, forward.toReversed());
+  return `M${top.start[0].toFixed(1)} ${MID}L${top.start[0].toFixed(1)} ${top.start[1].toFixed(1)}${top.d}L${bottom.start[0].toFixed(1)} ${bottom.start[1].toFixed(1)}${bottom.d}Z`;
+};
+
+type Dot = { x: number; y: number; h: number; peak: number; delay: number };
 
 type Session = {
   stream: MediaStream;
@@ -66,6 +94,16 @@ export function MessageInput({
   const [dragging, setDragging] = useState(false);
   const ready = (text.trim().length > 0 || images.length > 0) && !disabled;
   const [live, setLive] = useState<{ levels: number[]; secs: number } | "denied" | null>(null);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const form = useRef<HTMLFormElement>(null);
+  const strip = useRef<SVGSVGElement>(null);
+  const warp = useRef<SVGFEDisplacementMapElement>(null);
+  const bin = useRef<HTMLButtonElement>(null);
+  const sendButton = useRef<HTMLButtonElement>(null);
+  const leaving = useRef<"send" | "discard" | null>(null);
+  const [debris, setDebris] = useState<{ id: number; dots: Dot[]; to: [number, number] } | null>(null);
+  const [ring, setRing] = useState(0);
+  const level = live && live !== "denied" ? (live.levels.at(-1) ?? 0) : 0;
   const session = useRef<Session>(null);
   const recording = !!live && live !== "denied";
   const voice = !ready && !recording && !!onVoice && !disabled;
@@ -110,7 +148,7 @@ export function MessageInput({
         // speech rarely tops a quarter of full scale, so it is stretched to fill the bars
         levels.push(Math.min(1, Math.sqrt(sum / sample.length) * 4));
         setLive({ levels: levels.slice(-LIVE), secs: (performance.now() - t0) / 1000 });
-      }, 80);
+      }, 60);
       session.current = { stream, ctx, recorder, chunks, levels, timer, t0 };
       setLive({ levels: [], secs: 0 });
     } catch {
@@ -124,6 +162,7 @@ export function MessageInput({
     if (!s) return;
     session.current = null;
     clearInterval(s.timer);
+    // eslint-disable-next-line react-hooks/purity -- stop only runs from handlers; the exit variants reading leaving fool the compiler
     const duration = (performance.now() - s.t0) / 1000;
     s.recorder.onstop = () => {
       s.stream.getTracks().forEach((t) => t.stop());
@@ -133,8 +172,47 @@ export function MessageInput({
       onVoice?.({ blob, src: URL.createObjectURL(blob), duration, waveform: s.levels.length ? s.levels : [0] });
     };
     s.recorder.stop();
+    leaving.current = keep ? "send" : "discard";
+    if (!reduce && keep) whoosh();
+    else if (!reduce) scatter(s.levels.slice(-LIVE));
     setLive(null);
     setTimeout(() => field.current?.focus({ preventScroll: true }));
+  };
+
+  // the ribbon wobbles through a displacement wave while it is pulled taut into the send button
+  const whoosh = () => {
+    animate(0, 1, {
+      duration: 0.5,
+      ease: "easeOut",
+      onUpdate: (t) => warp.current?.setAttribute("scale", String(Math.sin(t * Math.PI) * 18)),
+    });
+    if (sendButton.current) animate(sendButton.current, { scale: [1, 0.8, 1.12, 1] }, { duration: 0.5, delay: 0.25, ease: "easeOut" });
+    setRing((n) => n + 1);
+  };
+
+  // the ribbon breaks into its slices, which round into dots and tumble into the bin
+  const scatter = (levels: number[]) => {
+    const box = strip.current?.getBoundingClientRect();
+    const can = bin.current?.getBoundingClientRect();
+    const root = form.current?.getBoundingClientRect();
+    if (!box || !can || !root || levels.length < 2) return;
+    strip.current!.style.opacity = "0";
+    const sx = box.width / VB_W;
+    const sy = box.height / VB_H;
+    const step = VB_W / (LIVE - 1);
+    const to: [number, number] = [can.left + can.width / 2 - root.left, can.top + can.height / 2 - root.top - 2];
+    const n = Math.min(26, levels.length);
+    const dots = Array.from({ length: n }, (_, k) => {
+      const i = Math.round((k / Math.max(1, n - 1)) * (levels.length - 1));
+      const x = box.left - root.left + (VB_W - (levels.length - 1 - i) * step) * sx;
+      const y = box.top - root.top + MID * sy;
+      return { x, y, h: Math.max(3, thickness(levels, i) * 2 * sy), peak: Math.min(y, to[1]) - 12 - (k % 4) * 5, delay: 0 };
+    });
+    const far = Math.max(...dots.map((d) => d.x - to[0]), 1);
+    dots.forEach((d) => (d.delay = ((d.x - to[0]) / far) * 0.24));
+    const id = Date.now();
+    setDebris({ id, dots, to });
+    setTimeout(() => setDebris((d) => (d?.id === id ? null : d)), 1200);
   };
 
   const change = (next: string) => {
@@ -198,6 +276,7 @@ export function MessageInput({
 
   return (
     <form
+      ref={form}
       data-slot="message-input"
       onSubmit={(event) => {
         event.preventDefault();
@@ -286,7 +365,17 @@ export function MessageInput({
             key="recording"
             initial={reduce ? { opacity: 0 } : { opacity: 0, x: 16, filter: "blur(4px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16, filter: "blur(4px)" }}
+            exit="leave"
+            variants={{
+              leave: () =>
+                reduce
+                  ? { opacity: 0 }
+                  : leaving.current === "discard"
+                    ? { opacity: 0, transition: { delay: 0.75, duration: 0.18 } }
+                    : leaving.current === "send"
+                      ? { opacity: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.75, 1] } }
+                      : { opacity: 0, x: -16, filter: "blur(4px)" },
+            }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-y-1.5 right-12 left-1.5 z-10 flex items-center gap-2"
           >
@@ -296,33 +385,157 @@ export function MessageInput({
               </p>
             ) : (
               <>
-                <button
+                <motion.button
+                  ref={bin}
                   type="button"
                   aria-label="Discard recording"
                   onClick={(event) => {
                     event.stopPropagation();
                     stop(false);
                   }}
-                  className="group/bin grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-[color,background-color,scale] hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-90 motion-reduce:transition-none"
+                  initial="rest"
+                  whileHover="peek"
+                  variants={{
+                    leave: () =>
+                      leaving.current === "discard" && !reduce
+                        ? { rotate: [0, 0, -12, 9, -5, 0], color: "rgb(239 68 68)", transition: { duration: 0.8, times: [0, 0.55, 0.68, 0.8, 0.9, 1] } }
+                        : {},
+                  }}
+                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-[color,background-color] hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50 motion-reduce:transition-none"
                 >
-                  <Trash2 className="size-[18px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/bin:-rotate-12 motion-reduce:transition-none" />
-                </button>
-                <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-foreground/70 tabular-nums" role="timer" aria-label="Recording">
-                  <span className="size-2 rounded-full bg-red-500 motion-safe:animate-pulse" />
-                  {Math.floor(live.secs / 60)}:{String(Math.floor(live.secs % 60)).padStart(2, "0")}
-                </span>
-                <span aria-hidden className="flex h-7 min-w-0 flex-1 items-center justify-end gap-[2px] overflow-hidden">
-                  {live.levels.map((level, i) => (
-                    <span
-                      key={i}
-                      style={{ height: `max(3px, ${Math.round(level * 100)}%)` }}
-                      className="w-[2px] shrink-0 rounded-full bg-foreground/50 transition-[height] duration-100"
-                    />
-                  ))}
-                </span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-[18px] overflow-visible">
+                    {/* the lid flips open to catch the falling dots, then shuts */}
+                    <motion.g
+                      style={{ originX: 1, originY: 1 }}
+                      variants={{
+                        rest: { rotate: 0, y: 0 },
+                        peek: { rotate: 18, y: -1, transition: { type: "spring", stiffness: 500, damping: 18 } },
+                        leave: () =>
+                          leaving.current === "discard" && !reduce
+                            ? { rotate: [0, 42, 42, 0], y: [0, -2, -2, 0], transition: { duration: 0.75, times: [0, 0.12, 0.6, 0.72] } }
+                            : {},
+                      }}
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                    </motion.g>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                  </svg>
+                </motion.button>
+                <motion.span
+                  role="timer"
+                  aria-label="Recording"
+                  variants={{ leave: { opacity: 0, filter: "blur(4px)", transition: { duration: 0.15 } } }}
+                  className="relative flex h-5 shrink-0 overflow-hidden text-[13px] font-medium text-foreground/70 tabular-nums"
+                >
+                  {Math.floor(live.secs / 60)}:
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={Math.floor(live.secs)}
+                      initial={reduce ? { opacity: 0 } : { y: 10, opacity: 0, filter: "blur(2px)" }}
+                      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                      exit={reduce ? { opacity: 0 } : { y: -10, opacity: 0, filter: "blur(2px)" }}
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                    >
+                      {String(Math.floor(live.secs % 60)).padStart(2, "0")}
+                    </motion.span>
+                  </AnimatePresence>
+                </motion.span>
+                <motion.svg
+                  ref={strip}
+                  aria-hidden
+                  viewBox={`0 0 ${VB_W} ${VB_H}`}
+                  preserveAspectRatio="none"
+                  style={{ originX: 1 }}
+                  variants={{
+                    leave: () =>
+                      leaving.current === "send" && !reduce
+                        ? { scaleY: [1, 0.08, 0.08], scaleX: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.4, 1], ease: [0.6, 0, 0.4, 1] } }
+                        : {},
+                  }}
+                  className="h-7 min-w-0 flex-1 overflow-visible text-foreground"
+                >
+                  <defs>
+                    <linearGradient id={`${uid}-ink`} gradientUnits="userSpaceOnUse" x1="0" x2={VB_W}>
+                      <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+                      <stop offset="0.3" stopColor="currentColor" stopOpacity="0.28" />
+                      <stop offset="0.8" stopColor="currentColor" stopOpacity="0.6" />
+                      <stop offset="1" stopColor="rgb(239 68 68)" />
+                    </linearGradient>
+                    <filter id={`${uid}-warp`} x="-10%" y="-200%" width="120%" height="500%">
+                      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.4" numOctaves={2} seed={3} />
+                      <feDisplacementMap ref={warp} in="SourceGraphic" scale={0} xChannelSelector="R" yChannelSelector="G" />
+                    </filter>
+                  </defs>
+                  <path d={ribbon(live.levels)} fill={`url(#${uid}-ink)`} filter={`url(#${uid}-warp)`} />
+                </motion.svg>
+                {/* the pen tip the ribbon flows out of, breathing with your voice */}
+                <motion.span
+                  aria-hidden
+                  variants={{ leave: { scale: 0, opacity: 0, transition: { duration: 0.2 } } }}
+                  className="relative -ml-1.5 grid size-2.5 shrink-0 place-items-center"
+                >
+                  <span className="absolute inset-0 rounded-full bg-red-500/40 motion-safe:animate-ping" />
+                  <span
+                    style={{ scale: 1 + level * 0.6 }}
+                    className="size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_2px_rgb(239_68_68/0.5)] transition-[scale] duration-100"
+                  />
+                </motion.span>
               </>
             )}
           </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {debris && (
+          <span key={debris.id} aria-hidden className="pointer-events-none absolute inset-0 z-20">
+            {debris.dots.map((d, k) => (
+              <motion.span
+                key={k}
+                className="absolute top-0 left-0 -mt-[1.5px] -ml-[1.5px] size-[3px] rounded-full bg-foreground/60"
+                initial={{ x: d.x, y: d.y, scaleY: d.h / 3 }}
+                animate={{
+                  x: [d.x, d.x, (d.x + debris.to[0]) / 2, debris.to[0]],
+                  y: [d.y, d.y, d.peak, debris.to[1]],
+                  scaleY: [d.h / 3, 1, 1, 1],
+                  scale: [1, 1.3, 1.1, 0.4],
+                  opacity: [1, 1, 1, 0],
+                }}
+                transition={{ duration: 0.62, delay: d.delay, times: [0, 0.2, 0.6, 1], ease: [0.5, 0, 0.75, 0.3] }}
+              />
+            ))}
+          </span>
+        )}
+      </AnimatePresence>
+      {/* a glow behind the send button that swells with your voice, and a ring that ripples out on send */}
+      <AnimatePresence>
+        {recording && !reduce && (
+          <motion.span
+            key="halo"
+            aria-hidden
+            className="pointer-events-none absolute right-1.5 bottom-1.5 size-9 rounded-full bg-brand/30"
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1.1 + level * 0.6, opacity: 1 }}
+            exit={{ scale: 0.6, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 16 }}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {!!ring && (
+          <span key={ring} aria-hidden className="pointer-events-none absolute right-1.5 bottom-1.5 size-9">
+            {[0, 0.1].map((delay) => (
+              <motion.span
+                key={delay}
+                className="absolute inset-0 rounded-full border-2 border-brand"
+                initial={{ scale: 1, opacity: 0 }}
+                animate={{ scale: [1, 2.6], opacity: [0, 0.55, 0] }}
+                transition={{ duration: 0.7, delay: 0.3 + delay, ease: "easeOut" }}
+                onAnimationComplete={() => delay && setRing((n) => (n === ring ? 0 : n))}
+              />
+            ))}
+          </span>
         )}
       </AnimatePresence>
       {attach && (
@@ -404,6 +617,7 @@ export function MessageInput({
         </AnimatePresence>
       </div>
       <motion.button
+        ref={sendButton}
         type={voice || recording ? "button" : "submit"}
         aria-label={voice ? "Record voice message" : recording ? "Send voice message" : "Send"}
         disabled={!armed && !voice}
