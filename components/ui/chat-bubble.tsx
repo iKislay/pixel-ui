@@ -15,14 +15,14 @@ import {
   motion,
   useReducedMotion,
 } from "motion/react";
-import { Ban, Check, CheckCheck, Ellipsis } from "lucide-react";
+import { Ban, Check, CheckCheck, CircleAlert, Ellipsis, Reply } from "lucide-react";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { Emoji } from "@/components/ui/emoji";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { cn } from "@/lib/utils";
 
-export type ChatBubbleStatus = "sending" | "sent" | "read";
+export type ChatBubbleStatus = "sending" | "sent" | "read" | "failed";
 export type ChatBubbleGroup = "single" | "first" | "middle" | "last";
 
 export type ChatBubbleProps = Omit<
@@ -40,6 +40,7 @@ export type ChatBubbleProps = Omit<
   menu?: DropdownMenuItem[];
   quote?: { name: string; text: string };
   onQuote?: () => void;
+  onRetry?: () => void;
   deleted?: boolean;
   edited?: boolean;
   children?: ReactNode;
@@ -97,6 +98,7 @@ export function ChatBubble({
   menu,
   quote,
   onQuote,
+  onRetry,
   deleted = false,
   edited = false,
   className,
@@ -435,12 +437,15 @@ export function ChatBubble({
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={status}
+                role={status === "failed" ? "alert" : undefined}
                 aria-label={
                   status === "sending"
                     ? "Sending"
                     : status === "sent"
                       ? "Sent"
-                      : "Read"
+                      : status === "read"
+                        ? "Read"
+                        : undefined
                 }
                 initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -448,7 +453,17 @@ export function ChatBubble({
                 transition={{ type: "spring", stiffness: 600, damping: 26 }}
                 className={cn("inline-flex", status === "read" && "text-brand")}
               >
-                {status === "sending" ? (
+                {status === "failed" ? (
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    disabled={!onRetry}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full font-medium text-red-500 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-red-500/40 disabled:cursor-default disabled:no-underline"
+                  >
+                    <CircleAlert className="size-3.5" />
+                    {onRetry ? "Not delivered. Tap to retry" : "Not delivered"}
+                  </button>
+                ) : status === "sending" ? (
                   <span className="size-3 rounded-full border-[1.5px] border-current border-t-transparent motion-safe:animate-spin" />
                 ) : status === "sent" ? (
                   <Check className="size-3.5" />
