@@ -51,6 +51,16 @@ const bigEmoji = (text: string) => {
   return parts.length > 0 && parts.length <= 3 && parts.every(emoji) ? parts : null;
 };
 
+// where each burst copy drifts to, relative to the badge: [x, y, delay]
+const BURST = [
+  [-18, -34, 0],
+  [12, -44, 0.05],
+  [-4, -58, 0.1],
+  [22, -28, 0.12],
+  [-24, -50, 0.16],
+  [6, -70, 0.2],
+] as const;
+
 const SPRING = {
   type: "spring",
   stiffness: 520,
@@ -98,6 +108,12 @@ export function ChatBubble({
   const bubble = useRef<HTMLDivElement>(null);
   const [entry] = useState(reduce ? undefined : enterFrom);
   const big = typeof children === "string" && !typing && !deleted && !quote ? bigEmoji(children) : null;
+  const [seen, setSeen] = useState(reaction);
+  const [burst, setBurst] = useState<{ id: number; emoji: string } | null>(null);
+  if (reaction !== seen) {
+    setSeen(reaction);
+    if (reaction && !reduce) setBurst({ id: (burst?.id ?? 0) + 1, emoji: reaction });
+  }
 
   useLayoutEffect(() => {
     if (!entry || !root.current || !bubble.current) return;
@@ -337,6 +353,25 @@ export function ChatBubble({
               </motion.button>
             )}
           </AnimatePresence>
+          {burst && (
+            <span
+              key={burst.id}
+              aria-hidden
+              className={cn("pointer-events-none absolute -bottom-3 grid size-6 place-items-center", mine ? "-left-2" : "-right-2")}
+            >
+              {BURST.map(([x, y, delay], i) => (
+                <motion.span
+                  key={i}
+                  className="absolute"
+                  initial={{ x: 0, y: 0, scale: 0.3, opacity: 0 }}
+                  animate={{ x: mine ? -x : x, y, scale: [0.3, 1, 0.7], opacity: [0, 1, 0] }}
+                  transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.9, delay, times: [0, 0.2, 1] } }}
+                >
+                  <Emoji emoji={burst.emoji} className="block size-3.5" />
+                </motion.span>
+              ))}
+            </span>
+          )}
         </motion.div>
         {onReact && !typing && !deleted && (
           <ReactionPicker
