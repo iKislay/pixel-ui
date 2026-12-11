@@ -56,6 +56,7 @@ import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { VoicePlayer } from "@/components/ui/voice-player";
+import { LinkPreview } from "@/components/ui/link-preview";
 import { ShimmerText } from "@/components/ui/shimmer-text";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { NavItem } from "@/components/ui/nav-item";
@@ -872,6 +873,20 @@ function VoicePlayerDemo() {
   );
 }
 
+function LinkPreviewDemo() {
+  return (
+    <div className="flex flex-wrap items-start justify-center gap-3">
+      <LinkPreview
+        url="https://www.nasa.gov/image-of-the-day/"
+        title="Image of the Day"
+        description="A new picture from the edge of the known universe, every single day."
+        image="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=640&q=80&auto=format"
+      />
+      <LinkPreview url="https://developer.mozilla.org/en-US/docs/Web/CSS/corner-shape" title="corner-shape" className="w-56" />
+    </div>
+  );
+}
+
 function ReactionPickerDemo() {
   const [picked, setPicked] = useState("❤️");
 
@@ -1023,6 +1038,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "reaction-picker": ReactionPickerDemo,
   "emoji-picker": EmojiPickerDemo,
   "voice-player": VoicePlayerDemo,
+  "link-preview": LinkPreviewDemo,
   "typing-indicator": TypingIndicatorDemo,
   "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,

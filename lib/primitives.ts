@@ -1287,6 +1287,33 @@ export function Demo() {
   return <MessageInput placeholder="Message Luna" attach onSend={(text, _, images) => console.log(text, images)} />
 }`,
   }),
+  primitive("link-preview", {
+    name: "Link Preview",
+    category: "display",
+    released: "2026-12-12",
+    description: "A card that shows where a link goes: its picture, title, summary and site.",
+    interaction:
+      "The picture pulls into focus as it loads. Point at the card and the rest of the address unspools after the site name, so you see the real destination before you go, while the arrow slips out of its corner and a fresh one slides in. Press and the card dips; it opens in a new tab. Honors prefers-reduced-motion: nothing moves.",
+    props: [
+      { name: "url", type: "string", description: "Where the link goes. Its site name, path and icon are read from it." },
+      { name: "title", type: "string", description: "The page title, up to two lines." },
+      { name: "description", type: "string", description: "A short summary, up to two lines." },
+      { name: "image", type: "string", description: "A wide preview picture. Hidden if it fails to load." },
+      feedbackProp('"open"'),
+      { name: "className", type: "string", description: "Merged onto the root. Text takes the current color, so it sits in tinted surfaces." },
+    ],
+    usage: `import { LinkPreview } from "@/components/ui/link-preview"
+
+export function Demo() {
+  return (
+    <LinkPreview
+      url="https://www.nasa.gov/image-of-the-day/"
+      title="Image of the Day"
+      image="/apod.jpg"
+    />
+  )
+}`,
+  }),
   primitive("voice-player", {
     name: "Voice Player",
     category: "display",

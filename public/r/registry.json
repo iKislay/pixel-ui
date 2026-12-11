@@ -1866,6 +1866,24 @@
       ]
     },
     {
+      "name": "link-preview",
+      "type": "registry:ui",
+      "title": "Link Preview",
+      "description": "A card that shows where a link goes: its picture, title, summary and site.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/link-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "voice-player",
       "type": "registry:ui",
       "title": "Voice Player",
