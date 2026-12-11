@@ -21,6 +21,7 @@ import {
   PRO_REGISTRY,
 } from "@/lib/pro";
 import { SITE_NAME } from "@/lib/site";
+import { components } from "@/lib/components";
 
 // the sale flips off within the hour after it ends, without a deploy
 export const revalidate = 3600;
@@ -47,13 +48,16 @@ const PORTAL_URL = `https://polar.sh/${process.env.POLAR_ORGANIZATION_SLUG}/port
 
 const INSTALL = `npx shadcn@latest add ${PRO_REGISTRY}/<name>`;
 
+const PRO_COUNT = components.filter((item) => item.pro).length;
+const FREE_COUNT = components.length - PRO_COUNT;
+
 const PLANS = [
   {
     name: "Free",
     price: "$0",
     note: "forever",
     features: [
-      "Every component in the public registry",
+      `All ${FREE_COUNT} free components`,
       "Install with the shadcn CLI or MCP",
       "Personal and commercial projects",
     ],
@@ -64,14 +68,15 @@ const PLANS = [
     was: onSale() ? `$${PRO_PRICE}` : undefined,
     note: "one time",
     features: [
-      "Voice Glow and Distortion Wave",
+      `${PRO_COUNT} Pro components today, plus every one we add`,
+      "AI product UI: Agent Timeline, AI Prompt Box, Streaming Text, Voice Glow",
       "UI sounds, phone haptics and the chart dither effect",
-      "Code export and AI prompt from the Studio",
-      "Every Pro component released later",
-      "Lifetime access and updates, no subscription",
-      "Install with the shadcn CLI or MCP",
-      "Personal and commercial projects",
+      "Code export and AI prompts from the Studio",
+      "Pay once, lifetime updates, no subscription",
+      "Priority support",
+      "Everything in Free",
     ],
+    footer: `About $${Math.round(proPrice() / PRO_COUNT)} a component today, less with every release.`,
   },
 ];
 
@@ -226,6 +231,7 @@ export default async function PricingPage({
                     </span>
                   }
                   features={plan.features.map((label) => ({ label }))}
+                  footer={"footer" in plan ? plan.footer : undefined}
                   background={plan.name === "Pro" ? undefined : null}
                   className="flex-1 basis-72"
                   action={
@@ -235,7 +241,7 @@ export default async function PricingPage({
                           type="submit"
                           className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
                         >
-                          Get Pro for ${proPrice()}
+                          Get lifetime Pro for ${proPrice()}
                         </button>
                       </form>
                     ) : (
