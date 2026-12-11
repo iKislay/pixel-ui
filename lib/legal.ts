@@ -18,7 +18,7 @@ export const JURISDICTION = `the courts of ${BUSINESS_COUNTRY}`;
 
 export const DISPUTE_WINDOW = "30 days";
 
-export const LEGAL_UPDATED = "December 10, 2026";
+export const LEGAL_UPDATED = "December 11, 2026";
 
 export const MERCHANT_NAME = "Dodo Payments";
 
@@ -54,7 +54,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     list: [
       "Anonymous usage analytics: page views, referrer, country, browser and device type, collected through Databuddy. The data is aggregated and is not used to identify you.",
       "Sponsorship billing details: name, company, billing address, email address and tax identifiers, collected and stored by our payment processor, not by us. We receive only your name or company name, email address, tier and subscription status.",
-      "Pro purchase details: name, email address, billing address and tax identifiers, collected and stored by Polar, not by us. We receive only your name, email address, purchase status and license key.",
+      "Pro purchase details: name, email address, billing address and tax identifiers, collected and stored by Polar, not by us. We receive only your name, email address, purchase status and license key. When you check out, we send Polar your account id and the email Google gave us, so the purchase is tied to your account.",
       "Pro license checks: when you install a Pro component, the shadcn CLI sends your license key to the Pro registry. We pass the key to Polar to confirm it is valid and count installs per component. We keep your IP address in server memory for up to 10 minutes to block repeated invalid keys, and never store it.",
       "Sponsor brand assets: the logo, company name and destination link you send us so we can publish your placement.",
       "Messages you send: anything you include when you email us or message us on X.",
@@ -86,7 +86,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       `${PRO_MERCHANT_NAME}: payment processing, invoicing and license keys for ${SITE_NAME} Pro.`,
       "Databuddy: privacy-focused, aggregated website analytics.",
       "Google: signs you in when you choose Continue with Google, and shares your name, email address and profile photo with us.",
-      "Neon: hosts our database, which holds accounts, sign in sessions, linked license keys and saved and shared studio sites.",
+      "Neon: hosts our database, which holds accounts, sign in sessions and saved and shared studio sites.",
       "Upstash: holds short-lived counters that limit repeated requests, and a cache of Pro checks, stored under one-way hashes rather than as emails or keys.",
       "GitHub: hosts the open-source repository and the private Pro repository, serves the registry files, and provides the public star count shown on the site.",
       "Our hosting provider: serves the site and keeps short-lived server logs, including IP addresses, for security and reliability.",
@@ -107,7 +107,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "How long we keep it",
     body: [
-      "Invoice, sponsorship and Pro purchase records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Your account, your saved studio sites and any linked license key are kept until you ask us to delete them. A sign in session ends when you sign out, or after 7 days without a visit. Shared studio links expire a year after they are made. Aggregated analytics holds no personal data and is retained indefinitely.",
+      "Invoice, sponsorship and Pro purchase records are kept for as long as tax and accounting law requires, currently up to eight years. Email correspondence is kept while it is useful for support, then deleted. Your account and your saved studio sites are kept until you ask us to delete them. A sign in session ends when you sign out, or after 7 days without a visit. Shared studio links expire a year after they are made. Aggregated analytics holds no personal data and is retained indefinitely.",
     ],
   },
   {
@@ -120,7 +120,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Security",
     body: [
-      "The site is served over HTTPS. License keys are checked over HTTPS and never written to our logs or our database: a linked key is stored only as Polar's id for it. The sign in tokens Google gives us are encrypted before they are stored. Payment data is handled entirely by our payment processors on PCI compliant infrastructure. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.",
+      "The site is served over HTTPS. License keys are checked over HTTPS and never written to our logs or our database. When you open your key from the account menu, we fetch it from Polar for that moment only. The sign in tokens Google gives us are encrypted before they are stored. Payment data is handled entirely by our payment processors on PCI compliant infrastructure. No method of transmission over the internet is completely secure, so we cannot guarantee absolute security.",
     ],
   },
   {
@@ -133,7 +133,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "Signing in",
     body: [
       "If you sign in with Google, Google shares your name, email address and profile photo with us, and we keep them in our database as your account. We use them to show who is signed in, to recognise a Pro purchase made with that email, and to keep your studio sites in your account. We never see your Google password.",
-      "If you link a license key to your account, we keep Polar's id for that key, not the key itself, so a key can serve one account. Each sign in creates a session, stored in our database with the IP address and browser it came from, so it can be ended early. Signing out ends it.",
+      "Your Pro purchase is found by asking Polar about your account id, or about your email if Google has verified it; we do not store it ourselves. Each sign in creates a session, stored in our database with the IP address and browser it came from, so it can be ended early. Signing out ends it.",
       "We will update this policy, and the date on it, before we start collecting anything new, and we will describe what is collected and why. We will not quietly apply this version of the policy to data it never covered.",
     ],
   },
@@ -184,7 +184,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: `${SITE_NAME} Pro`,
     body: [
-      `${SITE_NAME} Pro is a one-time purchase that gives you a license key for the Pro registry. The key installs every Pro component with the shadcn CLI or MCP, including components we publish after you buy, for as long as the Pro registry runs. There is no subscription and no renewal.`,
+      `${SITE_NAME} Pro is a one-time purchase tied to the Google account you buy it with. It gives you a license key for the Pro registry, shown in your account menu. The key installs every Pro component with the shadcn CLI or MCP, including components we publish after you buy, for as long as the Pro registry runs. There is no subscription and no renewal.`,
       `${SITE_NAME} Pro is sold by ${PRO_MERCHANT_NAME}, the merchant of record. Applicable sales tax, VAT or GST is calculated and added by ${PRO_MERCHANT_NAME} at checkout, and ${PRO_MERCHANT_NAME} emails your invoice. Your key is on your ${PRO_MERCHANT_NAME} purchases page.`,
       "If we ever shut the Pro registry down, components you already installed stay yours under this license, and we will give at least 90 days' notice by email so you can install anything you still need.",
     ],
