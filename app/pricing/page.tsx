@@ -215,50 +215,49 @@ export default async function PricingPage({
 
             <PricingSection>
               {PLANS.map((plan) => (
-                <PricingCard
-                  key={plan.name}
-                  title={plan.name}
-                  price={plan.price}
-                  halo={plan.name === "Pro" ? "dusk" : undefined}
-                  period={
-                    <span className="flex flex-col items-start gap-1.5">
-                      {"was" in plan && plan.was && (
-                        <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold ring-1 ring-foreground/[0.08] dark:bg-neutral-900">
-                          <HaloText palette="ember">
-                            Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
-                          </HaloText>
-                        </span>
-                      )}
-                      <span>
+                <div key={plan.name} className="relative max-w-sm flex-1 basis-72">
+                  {"was" in plan && plan.was && (
+                    <span className="absolute top-0 right-7 z-10 -translate-y-1/2 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold shadow-sm ring-1 ring-foreground/[0.08] dark:bg-neutral-900">
+                      <HaloText palette="ocean">
+                        Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
+                      </HaloText>
+                    </span>
+                  )}
+                  <PricingCard
+                    title={plan.name}
+                    price={plan.price}
+                    halo={plan.name === "Pro" ? "dusk" : undefined}
+                    period={
+                      <>
                         {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
                         {plan.note}
-                      </span>
-                    </span>
-                  }
-                  features={plan.features.map((label) => ({ label }))}
-                  footer={"footer" in plan ? plan.footer : undefined}
-                  background={plan.name === "Pro" ? undefined : <FilmGrain />}
-                  className="flex-1 basis-72"
-                  action={
-                    plan.name === "Pro" ? (
-                      <form action="/api/checkout" method="post">
-                        <button
-                          type="submit"
-                          className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
+                      </>
+                    }
+                    features={plan.features.map((label) => ({ label }))}
+                    footer={"footer" in plan ? plan.footer : undefined}
+                    background={plan.name === "Pro" ? undefined : <FilmGrain />}
+                    className="h-full"
+                    action={
+                      plan.name === "Pro" ? (
+                        <form action="/api/checkout" method="post">
+                          <button
+                            type="submit"
+                            className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
+                          >
+                            Get lifetime Pro for ${proPrice()}
+                          </button>
+                        </form>
+                      ) : (
+                        <Link
+                          href="/components"
+                          className="flex h-12 items-center justify-center rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-white/90"
                         >
-                          Get lifetime Pro for ${proPrice()}
-                        </button>
-                      </form>
-                    ) : (
-                      <Link
-                        href="/components"
-                        className="flex h-12 items-center justify-center rounded-2xl bg-neutral-900 text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-white/90"
-                      >
-                        Browse components
-                      </Link>
-                    )
-                  }
-                />
+                          Browse components
+                        </Link>
+                      )
+                    }
+                  />
+                </div>
               ))}
             </PricingSection>
 
