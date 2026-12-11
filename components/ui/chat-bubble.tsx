@@ -42,6 +42,7 @@ export type ChatBubbleProps = Omit<
   reaction?: string;
   onReact?: (emoji: string) => void;
   enterFrom?: DOMRect;
+  celebrate?: boolean;
   menu?: DropdownMenuItem[];
   quote?: { name: string; text: string };
   onQuote?: () => void;
@@ -67,6 +68,20 @@ const BURST = [
   [22, -28, 0.12],
   [-24, -50, 0.16],
   [6, -70, 0.2],
+] as const;
+
+// where each confetti bit flies from the bubble's centre: [x, y, spin, colour]
+const CONFETTI = [
+  [-70, -34, 200, "bg-brand"],
+  [64, -40, -160, "bg-amber-400"],
+  [-34, -52, 120, "bg-pink-500"],
+  [38, -56, -220, "bg-sky-400"],
+  [-86, 6, 260, "bg-emerald-400"],
+  [82, 10, -180, "bg-brand"],
+  [-48, 30, 140, "bg-amber-400"],
+  [52, 34, -120, "bg-pink-500"],
+  [0, -64, 180, "bg-emerald-400"],
+  [10, 40, -240, "bg-sky-400"],
 ] as const;
 
 const SPRING = {
@@ -104,6 +119,7 @@ export function ChatBubble({
   reaction,
   onReact,
   enterFrom,
+  celebrate = false,
   menu,
   quote,
   onQuote,
@@ -127,6 +143,13 @@ export function ChatBubble({
   if (reaction !== seen) {
     setSeen(reaction);
     if (reaction && !reduce) setBurst({ id: (burst?.id ?? 0) + 1, emoji: reaction });
+  }
+
+  const [partied, setPartied] = useState(false);
+  const [party, setParty] = useState(0);
+  if (celebrate !== partied) {
+    setPartied(celebrate);
+    if (celebrate && !reduce) setParty(party + 1);
   }
 
   useLayoutEffect(() => {
@@ -270,6 +293,23 @@ export function ChatBubble({
           mine && "flex-row-reverse",
         )}
       >
+        {party > 0 && (
+          <span
+            key={party}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 grid place-items-center"
+          >
+            {CONFETTI.map(([x, y, spin, colour], i) => (
+              <motion.span
+                key={i}
+                className={cn("absolute h-1.5 w-1 rounded-[1px]", colour)}
+                initial={{ x: 0, y: 0, rotate: 0, scale: 0.4, opacity: 0 }}
+                animate={{ x, y: [0, y, y + 26], rotate: spin, scale: 1, opacity: [0, 1, 1, 0] }}
+                transition={{ duration: 1.1, delay: i * 0.015, ease: [0.22, 1, 0.36, 1], opacity: { duration: 1.1, times: [0, 0.1, 0.6, 1] } }}
+              />
+            ))}
+          </span>
+        )}
         {swipe && (
           <motion.span
             aria-hidden
