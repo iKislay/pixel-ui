@@ -219,7 +219,8 @@ export default async function PricingPage({
                   {"was" in plan && plan.was && (
                     <span className="absolute top-0 right-7 z-10 -translate-y-1/2 rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold shadow-sm ring-1 ring-foreground/[0.08] dark:bg-neutral-900">
                       <HaloText palette="ocean">
-                        Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
+                        Christmas sale: {Math.round((1 - proPrice() / PRO_PRICE) * 100)}% off,{" "}
+                        {saleDaysLeft() === 1 ? "ends today" : `ends in ${saleDaysLeft()} days`}
                       </HaloText>
                     </span>
                   )}
@@ -231,6 +232,11 @@ export default async function PricingPage({
                       <>
                         {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
                         {plan.note}
+                        {"was" in plan && plan.was && (
+                          <span className="block font-medium text-foreground">
+                            Christmas price, back to {plan.was} on Jan 1
+                          </span>
+                        )}
                       </>
                     }
                     features={plan.features.map((label) => ({ label }))}
@@ -244,7 +250,8 @@ export default async function PricingPage({
                             type="submit"
                             className="h-12 w-full rounded-2xl bg-brand text-sm font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
                           >
-                            Get lifetime Pro for ${proPrice()}
+                            Get lifetime Pro for{" "}
+                            {onSale() && <s className="mr-1 opacity-60">${PRO_PRICE}</s>}${proPrice()}
                           </button>
                         </form>
                       ) : (
