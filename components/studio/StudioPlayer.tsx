@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion, type Transition as Timing } from "motion/react";
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { play } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
@@ -157,9 +157,12 @@ export default function StudioPlayer({
   const timers = useRef<number[]>([]);
   const lastWheel = useRef(0);
   const pull = useRef(0);
+  const touchY = useRef<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const current = pages.find((p) => p.id === stack.at(-1)?.id) ?? first;
+  // reached by a two way link, so the visitor can always get back the way they came
+  const returns = !overlay && !!stack.at(-1)?.returns;
   const index = pages.indexOf(current);
 
   const show = (m: Move) => setMove(reduced && m.transition !== "instant" ? { ...STEP, duration: 200, back: m.back } : m);
@@ -224,6 +227,11 @@ export default function StudioPlayer({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName));
+      if (returns && !typing && (e.key === "Backspace" || (e.altKey && e.key === "ArrowLeft"))) {
+        e.preventDefault();
+        return go({ to: BACK, ...INSTANT });
+      }
       if (e.key !== "Escape") return;
       // escape inside the hero's 3d view leaves that view, then an overlay, then the preview
       if (panelRef.current?.querySelector("[data-top] [data-lifted]")) return;
@@ -232,7 +240,8 @@ export default function StudioPlayer({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [overlay, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- go reads the latest stack on each render
+  }, [overlay, onClose, returns, stack]);
 
   const step = (by: number) => {
     const next = pages[index + by];
@@ -274,6 +283,13 @@ export default function StudioPlayer({
                       go({ to: BACK, ...INSTANT });
                     }
                   }}
+                  // on touch, pulling down from the top of the page goes back, like the wheel does
+                  onTouchStart={(e) => (touchY.current = e.currentTarget.scrollTop <= 0 ? e.touches[0].clientY : null)}
+                  onTouchEnd={(e) => {
+                    const from = touchY.current;
+                    touchY.current = null;
+                    if (from !== null && entry.returns && top && e.changedTouches[0].clientY - from > 90) go({ to: BACK, ...INSTANT });
+                  }}
                   className="no-scrollbar absolute inset-0 overflow-y-auto"
                 >
                   <NodeView node={pages.find((p) => p.id === entry.id) ?? first} />
@@ -312,6 +328,18 @@ export default function StudioPlayer({
       </Play.Provider>
 
       <div className={cn(PILL, "absolute bottom-4 left-1/2 z-30 -translate-x-1/2")}>
+        {returns && (
+          <button
+            type="button"
+            aria-label="Back (Backspace)"
+            title="Back (Backspace)"
+            onClick={() => go({ to: BACK, ...INSTANT })}
+            className={cn(PILL_BUTTON, "flex w-auto items-center gap-1 px-2.5 text-xs font-semibold text-foreground")}
+          >
+            <ArrowLeft className="size-3.5" />
+            Back
+          </button>
+        )}
         <button
           type="button"
           aria-label="Restart"

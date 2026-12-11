@@ -576,8 +576,8 @@ function noodle(from: Point, frame: { x: number; y: number; w: number }, z: numb
   return {
     path: `M ${from.x} ${from.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`,
     arrow: `M ${end.x} ${end.y} L ${end.x - a * into} ${end.y - a * 0.6} L ${end.x - a * into} ${end.y + a * 0.6} Z`,
-    // clear of the source's plus button
-    back: `M ${from.x + 14 / z} ${from.y} L ${from.x + 14 / z + a} ${from.y - a * 0.6} L ${from.x + 14 / z + a} ${from.y + a * 0.6} Z`,
+    // past the source's plus button, which is drawn on top of the start of the line
+    back: `M ${from.x + 24 / z} ${from.y} L ${from.x + 24 / z + a} ${from.y - a * 0.6} L ${from.x + 24 / z + a} ${from.y + a * 0.6} Z`,
     mid: { x: (from.x + 3 * c1.x + 3 * c2.x + end.x) / 8, y: (from.y + 3 * c1.y + 3 * c2.y + end.y) / 8 },
   };
 }

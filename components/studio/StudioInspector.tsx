@@ -360,7 +360,11 @@ function LinkCard({
             value={link.oneWay ? "one" : "both"}
             onChange={(v) => onChange({ oneWay: v === "one" ? true : undefined })}
           />
-          {!link.oneWay && <p className="text-xs leading-relaxed text-muted-foreground">Scrolling up at the top of the page goes back.</p>}
+          {!link.oneWay && (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              The page it opens shows a Back button, and Backspace or scrolling up at its top goes back too.
+            </p>
+          )}
         </Field>
       )}
 
