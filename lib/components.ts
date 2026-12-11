@@ -146,7 +146,7 @@ export const components: ComponentItem[] = [
       { name: "attachments", type: "boolean", default: "true", description: "Lets people attach photos with the plus button, paste or drop." },
       { name: "confetti", type: "boolean", default: "true", description: "Throws confetti behind congrats, happy birthday, 🎉 or 🥳." },
       { name: "swipeReply", type: "boolean", default: "true", description: "On touch screens, swipe a bubble toward the middle to reply." },
-      { name: "onFeedback", type: '(event: "send" | "receive" | "open") => void', description: "Called at each semantic moment, for wiring sound or haptics." },
+      { name: "onFeedback", type: '(event: "send" | "receive" | "open" | "react" | "copy" | "delete" | "fail") => void', description: "Called at each semantic moment, for wiring sound or haptics. fail fires when a message is not delivered." },
       { name: "contacts", type: "{ id: string; name: string; avatar?: string; status?: string }[]", description: "People you can start a chat with. Passing any shows a new chat button beside the Messages heading; someone already in conversations just opens." },
       { name: "className", type: "string", description: "Merged onto the root element. Set --chat-bubble and --chat-bubble-foreground there to colour their bubbles, --chat-radius for bubble corners (default 20px) and --chat-gap for the space between messages (default 2px)." },
     ],
