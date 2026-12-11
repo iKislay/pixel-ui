@@ -51,7 +51,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { ChatBubble } from "@/components/ui/chat-bubble";
-import { MessageInput, type MessageInputVoice } from "@/components/ui/message-input";
+import { MessageInput, type MessageInputImage, type MessageInputVoice } from "@/components/ui/message-input";
 import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
@@ -884,16 +884,30 @@ function ReactionPickerDemo() {
 }
 
 function MessageInputDemo() {
-  const [sent, setSent] = useState<(string | MessageInputVoice)[]>([]);
+  const [sent, setSent] = useState<({ text: string; images: MessageInputImage[] } | MessageInputVoice)[]>([]);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-0.5">
       {sent.slice(-3).map((item, i) => (
         <ChatBubble key={sent.length - 3 + i} from="me">
-          {typeof item === "string" ? item : <VoicePlayer src={item.src} duration={item.duration} waveform={item.waveform} className="w-48" />}
+          {"blob" in item ? (
+            <VoicePlayer src={item.src} duration={item.duration} waveform={item.waveform} className="w-48" />
+          ) : (
+            <>
+              {item.images.length > 0 && (
+                <span className="-mx-2.5 -mt-1 mb-1 flex gap-0.5 overflow-hidden rounded-[16px]">
+                  {item.images.map((image) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={image.src} src={image.src} alt={image.file.name} className="h-24 min-w-0 flex-1 object-cover" />
+                  ))}
+                </span>
+              )}
+              {item.text}
+            </>
+          )}
         </ChatBubble>
       ))}
-      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} onVoice={(note) => setSent((all) => [...all, note])} />
+      <MessageInput className="mt-2" placeholder="Message Luna" attach onSend={(text, _, images) => setSent((all) => [...all, { text, images }])} onVoice={(note) => setSent((all) => [...all, note])} />
     </div>
   );
 }

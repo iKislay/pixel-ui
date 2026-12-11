@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type MouseEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUp, Mic, MicOff, Trash2 } from "lucide-react";
+import { ArrowUp, Mic, MicOff, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 
@@ -10,12 +10,15 @@ export type MessageInputFeedback = "send" | "voice";
 
 export type MessageInputVoice = { blob: Blob; src: string; duration: number; waveform: number[] };
 
+export type MessageInputImage = { file: File; src: string; width: number; height: number };
+
 export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onChange"> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  onSend?: (text: string, from: DOMRect) => void;
+  onSend?: (text: string, from: DOMRect, images: MessageInputImage[]) => void;
   onVoice?: (note: MessageInputVoice) => void;
+  attach?: boolean;
   emoji?: boolean;
   lift?: boolean;
   placeholder?: string;
@@ -42,6 +45,7 @@ export function MessageInput({
   onValueChange,
   onSend,
   onVoice,
+  attach = false,
   emoji = true,
   placeholder = "Message",
   disabled = false,
@@ -56,12 +60,21 @@ export function MessageInput({
   const [own, setOwn] = useState(defaultValue);
   const [ghost, setGhost] = useState<{ id: number; text: string } | null>(null);
   const text = value ?? own;
-  const ready = text.trim().length > 0 && !disabled;
+  const picker = useRef<HTMLInputElement>(null);
+  const [images, setImages] = useState<MessageInputImage[]>([]);
+  const kept = useRef(images);
+  const [dragging, setDragging] = useState(false);
+  const ready = (text.trim().length > 0 || images.length > 0) && !disabled;
   const [live, setLive] = useState<{ levels: number[]; secs: number } | "denied" | null>(null);
   const session = useRef<Session>(null);
   const recording = !!live && live !== "denied";
   const voice = !ready && !recording && !!onVoice && !disabled;
   const armed = ready || recording;
+
+  useEffect(() => {
+    kept.current = images;
+  }, [images]);
+  useEffect(() => () => kept.current.forEach((image) => URL.revokeObjectURL(image.src)), []);
 
   useEffect(
     () => () => {
@@ -129,11 +142,45 @@ export function MessageInput({
     onValueChange?.(next);
   };
 
+  const add = async (files: Iterable<File>) => {
+    const picked = await Promise.all(
+      [...files]
+        .filter((file) => file.type.startsWith("image/"))
+        .map(async (file) => {
+          const src = URL.createObjectURL(file);
+          const img = new Image();
+          img.src = src;
+          try {
+            await img.decode();
+          } catch {
+            URL.revokeObjectURL(src);
+            return null;
+          }
+          return { file, src, width: img.naturalWidth, height: img.naturalHeight };
+        }),
+    );
+    const good = picked.filter((image) => image !== null);
+    if (good.length) setImages((all) => [...all, ...good]);
+  };
+
+  const drop = (src: string) => {
+    URL.revokeObjectURL(src);
+    setImages((all) => all.filter((image) => image.src !== src));
+    field.current?.focus({ preventScroll: true });
+  };
+
+  const unpick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    drop(event.currentTarget.value);
+  };
+
   const send = () => {
     if (!ready) return;
     onFeedback?.("send");
-    onSend?.(text.trim(), field.current!.getBoundingClientRect());
-    if (!reduce) setGhost({ id: Date.now(), text });
+    // the urls go with the message now, so they are not revoked here
+    onSend?.(text.trim(), field.current!.getBoundingClientRect(), images);
+    setImages([]);
+    if (!reduce && text.trim()) setGhost({ id: Date.now(), text });
     change("");
     field.current?.focus({ preventScroll: true });
   };
@@ -160,6 +207,20 @@ export function MessageInput({
         // clicks inside the portaled emoji panel still bubble here through react
         if (event.currentTarget.contains(event.target as Node)) field.current?.focus({ preventScroll: true });
       }}
+      onDragOver={(event) => {
+        if (!attach || disabled || recording || !event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
+      }}
+      onDrop={(event) => {
+        if (!dragging) return;
+        event.preventDefault();
+        setDragging(false);
+        void add(event.dataTransfer.files);
+      }}
       onKeyDown={(event) => {
         if (recording && event.key === "Escape") {
           event.preventDefault();
@@ -168,12 +229,57 @@ export function MessageInput({
         onKeyDown?.(event);
       }}
       className={cn(
-        "relative flex w-full cursor-text items-end gap-2 rounded-[24px] bg-foreground/[0.05] p-1.5 ring-1 ring-inset ring-foreground/[0.06] transition-[background-color,box-shadow] duration-200 [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/50 has-disabled:opacity-50 motion-reduce:transition-none",
-        emoji ? "pl-1.5" : "pl-4",
+        "relative flex w-full cursor-text flex-wrap items-end gap-x-2 rounded-[24px] bg-foreground/[0.05] p-1.5 ring-1 ring-inset ring-foreground/[0.06] transition-[background-color,box-shadow] duration-200 [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/50 has-disabled:opacity-50 motion-reduce:transition-none",
+        emoji || attach ? "pl-1.5" : "pl-4",
+        dragging && "bg-brand/[0.06] ring-2 ring-brand/50",
         className,
       )}
       {...props}
     >
+      <AnimatePresence initial={false}>
+        {images.length > 0 && (
+          <motion.div
+            key="tray"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 500, damping: 40 }}
+            className="basis-full overflow-hidden"
+          >
+            <ul aria-label="Images to send" className="flex gap-2 overflow-x-auto px-1 pt-1.5 pb-2 [scrollbar-width:none]">
+              <AnimatePresence initial={false} mode="popLayout">
+                {images.map((image, i) => (
+                  <motion.li
+                    key={image.src}
+                    layout={!reduce}
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: i % 2 ? 8 : -8, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, filter: "blur(6px)", transition: { duration: 0.16 } }}
+                    transition={{ type: "spring", stiffness: 520, damping: 26, delay: reduce ? 0 : Math.min(i, 5) * 0.03 }}
+                    className="group/image relative size-16 shrink-0"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={image.src}
+                      alt={image.file.name}
+                      className="size-full rounded-[14px] object-cover ring-1 ring-foreground/[0.08] ring-inset [corner-shape:squircle]"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove ${image.file.name}`}
+                      value={image.src}
+                      onClick={unpick}
+                      className="absolute -top-1.5 -right-1.5 grid size-5 cursor-pointer place-items-center rounded-full bg-foreground text-background shadow-sm ring-2 ring-background outline-hidden transition-[scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:ring-brand motion-reduce:transition-none pointer-fine:scale-50 pointer-fine:opacity-0 pointer-fine:group-hover/image:scale-100 pointer-fine:group-hover/image:opacity-100 pointer-fine:focus-visible:scale-100 pointer-fine:focus-visible:opacity-100"
+                    >
+                      <X className="size-3" strokeWidth={3} />
+                    </button>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {live && (
           <motion.div
@@ -197,9 +303,9 @@ export function MessageInput({
                     event.stopPropagation();
                     stop(false);
                   }}
-                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-colors hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50"
+                  className="group/bin grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-[color,background-color,scale] hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50 active:scale-90 motion-reduce:transition-none"
                 >
-                  <Trash2 className="size-[18px]" />
+                  <Trash2 className="size-[18px] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/bin:-rotate-12 motion-reduce:transition-none" />
                 </button>
                 <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-foreground/70 tabular-nums" role="timer" aria-label="Recording">
                   <span className="size-2 rounded-full bg-red-500 motion-safe:animate-pulse" />
@@ -219,6 +325,39 @@ export function MessageInput({
           </motion.div>
         )}
       </AnimatePresence>
+      {attach && (
+        <>
+          <motion.button
+            type="button"
+            aria-label="Add images"
+            disabled={disabled}
+            onClick={(event) => {
+              event.stopPropagation();
+              picker.current?.click();
+            }}
+            whileTap={reduce ? undefined : { scale: 0.86 }}
+            transition={SPRING}
+            className={cn(
+              "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
+              live && "invisible",
+            )}
+          >
+            <Plus className="size-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/plus:rotate-90 motion-reduce:transition-none" />
+          </motion.button>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            onChange={(event) => {
+              void add(event.target.files ?? []);
+              event.target.value = "";
+              field.current?.focus({ preventScroll: true });
+            }}
+          />
+        </>
+      )}
       {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live && "invisible")} />}
       <div className={cn("relative min-w-0 flex-1 self-center", live && "invisible")}>
         <textarea
@@ -229,7 +368,17 @@ export function MessageInput({
           placeholder={placeholder}
           aria-label={placeholder}
           onChange={(event) => change(event.target.value)}
+          onPaste={(event) => {
+            const files = [...event.clipboardData.files].filter((file) => file.type.startsWith("image/"));
+            if (!attach || !files.length) return;
+            event.preventDefault();
+            void add(files);
+          }}
           onKeyDown={(event) => {
+            if (event.key === "Backspace" && !text && images.length) {
+              event.preventDefault();
+              drop(images.at(-1)!.src);
+            }
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               send();
