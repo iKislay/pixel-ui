@@ -1051,6 +1051,7 @@ export function Demo() {
     props: [
       { name: "name", type: "string", description: "Whose row it is. Drives the avatar, and is the title unless one is given." },
       { name: "src", type: "string", description: "A photo for the avatar." },
+      { name: "shape", type: '"circle" | "squircle" | "square"', default: '"squircle"', description: "The avatar's shape." },
       { name: "title", type: "ReactNode", description: "The first line." },
       { name: "subtitle", type: "ReactNode", description: "The second line, such as a subject." },
       { name: "preview", type: "ReactNode", description: "The third line, quieter." },

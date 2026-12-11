@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { BadgeCheck, Pin } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { Avatar, type AvatarProps } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 export type ListItemFeedback = "press";
@@ -10,6 +10,7 @@ export type ListItemFeedback = "press";
 export type ListItemProps = Omit<ComponentProps<"button">, "title"> & {
   name: string;
   src?: string;
+  shape?: AvatarProps["shape"];
   title?: ReactNode;
   subtitle?: ReactNode;
   preview?: ReactNode;
@@ -31,6 +32,7 @@ const CHIP_TONES: [RegExp, string][] = [
 export function ListItem({
   name,
   src,
+  shape,
   title,
   subtitle,
   preview,
@@ -62,7 +64,7 @@ export function ListItem({
       )}
       {...props}
     >
-      <Avatar name={name} src={src} size="sm" />
+      <Avatar name={name} src={src} shape={shape} size="sm" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-[13px] leading-5">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-semibold">{title ?? name}</span>
