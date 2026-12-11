@@ -2,7 +2,15 @@
 
 import { useEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { SmilePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +31,52 @@ const CELL = 36;
 const GAP = 2;
 const PAD = 6;
 const OFFSET = 8;
+const REACH = 70;
+
+type ItemProps = {
+  emoji: string;
+  index: number;
+  cols: number;
+  selected: boolean;
+  focusable: boolean;
+  reduce: boolean;
+  pointer: { x: MotionValue<number>; y: MotionValue<number> };
+  onPick: (emoji: string, from: DOMRect) => void;
+};
+
+function Item({ emoji, index, cols, selected, focusable, reduce, pointer, onPick }: ItemProps) {
+  const cx = PAD + (index % cols) * (CELL + GAP) + CELL / 2;
+  const cy = PAD + Math.floor(index / cols) * (CELL + GAP) + CELL / 2;
+  const near = useTransform(() => Math.max(0, 1 - Math.hypot(pointer.x.get() - cx, pointer.y.get() - cy) / REACH));
+  const scale = useSpring(useTransform(near, [0, 1], [1, reduce ? 1 : 1.5]), { stiffness: 500, damping: 28 });
+  const y = useSpring(useTransform(near, [0, 1], [0, reduce ? 0 : -9]), { stiffness: 500, damping: 28 });
+
+  return (
+    <motion.button
+      type="button"
+      aria-label={emoji}
+      aria-pressed={selected}
+      tabIndex={focusable ? 0 : -1}
+      initial={reduce ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 520, damping: 26, delay: reduce ? 0 : (Math.floor(index / cols) + (index % cols)) * 0.025 }}
+      whileTap={reduce ? undefined : { scale: 0.85 }}
+      onFocus={() => {
+        pointer.x.set(cx);
+        pointer.y.set(cy);
+      }}
+      onClick={(event) => onPick(emoji, event.currentTarget.getBoundingClientRect())}
+      className="relative grid size-9 cursor-pointer place-items-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-brand/60"
+    >
+      <motion.span style={{ scale, y }} className="block origin-bottom text-[22px] leading-none will-change-transform">
+        {emoji}
+      </motion.span>
+      {selected && (
+        <span className="absolute bottom-0 size-1 rounded-full bg-foreground/50" />
+      )}
+    </motion.button>
+  );
+}
 
 export function EmojiPicker({
   emojis = EMOJIS,
@@ -38,7 +92,8 @@ export function EmojiPicker({
   const reduce = useReducedMotion() ?? false;
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const [spot, setSpot] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const [spot, setSpot] = useState<{ left: number; top: number; below: boolean; origin: number } | null>(null);
+  const pointer = { x: useMotionValue(-REACH), y: useMotionValue(-REACH) };
 
   const cols = Math.min(columns, emojis.length);
   const width = cols * CELL + (cols - 1) * GAP + PAD * 2;
@@ -75,11 +130,15 @@ export function EmojiPicker({
     if (spot) return close();
     const box = trigger.current!.getBoundingClientRect();
     const below = box.top < height + OFFSET * 2;
+    const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, 8), window.innerWidth - width - 8);
     onFeedback?.("open");
+    pointer.x.set(-REACH);
+    pointer.y.set(-REACH);
     setSpot({
-      left: Math.min(Math.max(box.left + box.width / 2 - width / 2, 8), window.innerWidth - width - 8),
+      left,
       top: below ? box.bottom + OFFSET : box.top - height - OFFSET,
       below,
+      origin: box.left + box.width / 2 - left,
     });
   };
 
@@ -128,42 +187,48 @@ export function EmojiPicker({
                 role="dialog"
                 aria-label={label}
                 onKeyDown={keys}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: spot.below ? -6 : 6 }}
+                onPointerMove={(event) => {
+                  const box = event.currentTarget.getBoundingClientRect();
+                  pointer.x.set(event.clientX - box.left);
+                  pointer.y.set(event.clientY - box.top);
+                }}
+                onPointerLeave={() => {
+                  pointer.x.set(-REACH);
+                  pointer.y.set(-REACH);
+                }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: spot.below ? -10 : 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.7, transition: { duration: 0.12 } }}
-                transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 560, damping: 32 }}
-                style={{ left: spot.left, top: spot.top, padding: PAD, gap: GAP, gridTemplateColumns: `repeat(${cols}, ${CELL}px)` }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: spot.below ? -6 : 6, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
+                transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 520, damping: 34 }}
+                style={{
+                  left: spot.left,
+                  top: spot.top,
+                  padding: PAD,
+                  gap: GAP,
+                  gridTemplateColumns: `repeat(${cols}, ${CELL}px)`,
+                  transformOrigin: `${spot.origin}px ${spot.below ? "0%" : "100%"}`,
+                }}
                 className={cn(
-                  "fixed z-[100] grid rounded-full bg-popover text-popover-foreground shadow-[0_14px_32px_-12px_rgba(0,0,0,0.35),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.08)]",
+                  "fixed z-[100] grid rounded-full bg-popover text-popover-foreground shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_12px_28px_-10px_rgba(0,0,0,0.3),0_2px_6px_-2px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_rgba(255,255,255,0.07)_inset,0_12px_28px_-10px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.08)]",
                   rows > 1 && "rounded-[22px] [corner-shape:squircle]",
-                  spot.below ? "origin-top" : "origin-bottom",
                 )}
               >
                 {emojis.map((emoji, i) => (
-                  <motion.button
+                  <Item
                     key={emoji}
-                    type="button"
-                    aria-label={emoji}
-                    aria-pressed={emoji === selected}
-                    tabIndex={i === start ? 0 : -1}
-                    initial={reduce ? false : { opacity: 0, scale: 0.3, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    transition={{ type: "spring", stiffness: 600, damping: 22, delay: reduce ? 0 : (Math.floor(i / cols) + (i % cols)) * 0.03 }}
-                    whileHover={reduce ? undefined : { scale: 1.3, y: -3 }}
-                    whileTap={reduce ? undefined : { scale: 0.8 }}
-                    onClick={(event) => {
-                      const from = event.currentTarget.getBoundingClientRect();
+                    emoji={emoji}
+                    index={i}
+                    cols={cols}
+                    selected={emoji === selected}
+                    focusable={i === start}
+                    reduce={reduce}
+                    pointer={pointer}
+                    onPick={(picked, from) => {
                       onFeedback?.("select");
                       close(true);
-                      onSelect?.(emoji, from);
+                      onSelect?.(picked, from);
                     }}
-                    className={cn(
-                      "grid size-9 cursor-pointer place-items-center rounded-full text-[22px] leading-none outline-hidden transition-colors hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.08] focus-visible:ring-2 focus-visible:ring-brand/60",
-                      emoji === selected && "bg-brand/15",
-                    )}
-                  >
-                    {emoji}
-                  </motion.button>
+                  />
                 ))}
               </motion.div>
             )}
