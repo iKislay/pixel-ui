@@ -702,6 +702,21 @@ function StreamingTextControls() {
   );
 }
 
+function ChatSectionControls() {
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker name="accentText" title="Accent text" options={["white", "black"]} />
+      <WavePicker name="corners" title="Corners" options={["round", "soft", "sharp"]} />
+      <WavePicker name="spacing" title="Spacing" options={["normal", "tight", "airy"]} />
+      <WavePicker name="reactions" title="Reactions" options={["on", "off"]} />
+      <WavePicker name="voice" title="Voice notes" options={["on", "off"]} />
+      <WavePicker name="attachments" title="Attachments" options={["on", "off"]} />
+      <WavePicker name="confetti" title="Confetti" options={["on", "off"]} />
+      <WavePicker name="swipeReply" title="Swipe to reply" options={["on", "off"]} />
+    </div>
+  );
+}
+
 function PricingSectionControls() {
   return (
     <div className="flex flex-col gap-5">
@@ -978,6 +993,7 @@ export default function SidebarControls({
       {pathname === "/components/toast" && <ToastControls />}
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
+      {pathname === "/components/chat-section" && <ChatSectionControls />}
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
       {(pathname === "/components/referral-modal" || pathname === "/components/referral-reward-modal") && <ModalControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}

@@ -140,9 +140,15 @@ export const components: ComponentItem[] = [
         },
         description: "true tints each conversation with a colour picked from the person's avatar; avatars must allow cross-origin reads. false keeps your brand colour. Any CSS color uses that colour everywhere.",
       },
+      { name: "accentForeground", type: "string", description: "Text colour on your bubbles and accent buttons. Set it to a dark colour when the accent is light. Defaults to white." },
+      { name: "reactions", type: "boolean", default: "true", description: "Lets people react to bubbles with the picker and the double-tap heart. Turn it off to hide both; reactions already on messages still show." },
+      { name: "voice", type: "boolean", default: "true", description: "Shows the mic in an empty composer for recording voice notes." },
+      { name: "attachments", type: "boolean", default: "true", description: "Lets people attach photos with the plus button, paste or drop." },
+      { name: "confetti", type: "boolean", default: "true", description: "Throws confetti behind congrats, happy birthday, 🎉 or 🥳." },
+      { name: "swipeReply", type: "boolean", default: "true", description: "On touch screens, swipe a bubble toward the middle to reply." },
       { name: "onFeedback", type: '(event: "send" | "receive" | "open") => void', description: "Called at each semantic moment, for wiring sound or haptics." },
       { name: "onNewChat", type: "() => Promise<ChatConversation | void> | ChatConversation | void", description: "Shows a new chat button beside the Messages heading. Return a conversation, or a promise of one, to add it to the top of the list and open it; an id already in the list just opens." },
-      { name: "className", type: "string", description: "Merged onto the root element." },
+      { name: "className", type: "string", description: "Merged onto the root element. Set --chat-bubble and --chat-bubble-foreground there to colour their bubbles, --chat-radius for bubble corners (default 20px) and --chat-gap for the space between messages (default 2px)." },
     ],
     usage: `import { ChatSection, type ChatConversation } from "@/components/ui/chat-section"
 
