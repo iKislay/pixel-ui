@@ -48,7 +48,7 @@ export function MessageInput({
     onSend?.(text.trim());
     if (!reduce) setGhost({ id: Date.now(), text });
     change("");
-    field.current?.focus();
+    field.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -58,7 +58,7 @@ export function MessageInput({
         event.preventDefault();
         send();
       }}
-      onClick={() => field.current?.focus()}
+      onClick={() => field.current?.focus({ preventScroll: true })}
       className={cn(
         "relative flex w-full cursor-text items-end gap-2 rounded-[24px] bg-foreground/[0.05] p-1.5 pl-4 ring-1 ring-inset ring-foreground/[0.06] transition-[background-color,box-shadow] duration-200 [corner-shape:squircle] has-focus-visible:bg-background has-focus-visible:ring-2 has-focus-visible:ring-brand/50 has-disabled:opacity-50 motion-reduce:transition-none",
         className,
