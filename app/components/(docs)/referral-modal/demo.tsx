@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 import { PRICING_BACKGROUNDS } from "@/components/Description/SidebarControls";
 import { BACKGROUNDS } from "../pricing-section/demo";
-import { useModalSounds } from "@/lib/modal-sounds";
+import { useFeedbackSound } from "@/lib/sound-preview";
 
 const PREVIEW = (
   <div className="flex items-center gap-3 px-3.5 pb-3 pt-3.5">
@@ -39,7 +39,7 @@ const STUB = (
 export default function Demo() {
   const [background] = usePreviewControl("background", PRICING_BACKGROUNDS[0]);
   const [open, setOpen] = useState(true);
-  const fire = useModalSounds();
+  const fire = useFeedbackSound("/components/referral-modal");
 
   return (
     <div className="flex h-full min-h-[620px] items-center justify-center px-6 py-14">

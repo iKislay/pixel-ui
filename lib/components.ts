@@ -1821,10 +1821,11 @@ export function Demo() {
     released: "2026-12-10",
     category: "modals",
     registry: "referral-modal",
+    sound: { copy: "copy", close: "close" },
     description: "A share card for a freshly made invite, with the invite as a ticket on a live background and a link to copy.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/referral-modal.tsx`,
     interaction:
-      "The ticket rises out of the background when the card opens, notched where its stub tears off. Copy puts the link on your clipboard and the button turns to Copied for a moment. The round button in the corner closes it. Pick the background, and turn click sounds on or off, from the controls. Honors prefers-reduced-motion.",
+      "The ticket rises out of the background when the card opens, notched where its stub tears off. Copy puts the link on your clipboard and the button turns to Copied for a moment. The round button in the corner closes it. Pick the background, and turn sound on or off, from the controls. Honors prefers-reduced-motion.",
     props: [
       { name: "title", type: "ReactNode", required: true, description: "The headline under the background." },
       { name: "description", type: "ReactNode", description: "A short caption under the headline." },
@@ -1862,10 +1863,11 @@ export function Demo({ onClose }: { onClose: () => void }) {
     category: "modals",
     pro: true,
     registry: "referral-reward-modal",
+    sound: { copy: "copy", add: "click", remove: "delete", send: "click", sent: "success", join: "pop", claim: "click", claimed: "success", error: "error" },
     description: "A referral pass that fills a notch for every friend who joins, then turns into a button to claim the reward.",
     dependencies: [{ name: "lucide-react" }, { name: "motion" }],
     interaction:
-      "Copy your link, or type emails and press Enter, comma or space to turn each into a chip; pasting a list works too. Bad or already invited emails show struck through with the reason below. Send invites goes to Sending, then Sent, and the friends slide into the list. When a friend joins, their face flies from the list up into the next notch and their row turns to Joined. Once every notch is full, the track turns into the Claim button. Pick the background behind the pass, and turn click sounds on or off, from the controls. Honors prefers-reduced-motion.",
+      "Copy your link, or type emails and press Enter, comma or space to turn each into a chip; pasting a list works too. Bad or already invited emails show struck through with the reason below. Send invites goes to Sending, then Sent, and the friends slide into the list. When a friend joins, their face flies from the list up into the next notch and their row turns to Joined. Once every notch is full, the track turns into the Claim button. Pick the background behind the pass, and turn sound on or off, from the controls. Honors prefers-reduced-motion.",
     props: [
       { name: "link", type: "string", required: true, description: "Your personal invite link, shown on the pass with a Copy button." },
       {
