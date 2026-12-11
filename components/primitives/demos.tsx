@@ -53,6 +53,8 @@ import { ListItem } from "@/components/ui/list-item";
 import { ChatBubble } from "@/components/ui/chat-bubble";
 import { MessageInput } from "@/components/ui/message-input";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { ShimmerText } from "@/components/ui/shimmer-text";
+import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { NavItem } from "@/components/ui/nav-item";
 import { MonthCalendar } from "@/components/ui/month-calendar";
 import { Button, type ButtonStatus } from "@/components/ui/button";
@@ -916,6 +918,28 @@ function HaloTextDemo() {
   );
 }
 
+function TypingIndicatorDemo() {
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <TypingIndicator className="text-3xl text-foreground/70" />
+      <p className="text-sm text-foreground/50">
+        Luna is typing <TypingIndicator />
+      </p>
+    </div>
+  );
+}
+
+function ShimmerTextDemo() {
+  const [color] = usePreviewControl("color", "currentColor");
+
+  return (
+    <div className="flex flex-col items-center gap-3 text-foreground">
+      <ShimmerText color={color} className="text-2xl font-medium">Thinking…</ShimmerText>
+      <ShimmerText color={color} className="text-sm">Searching the web</ShimmerText>
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -952,6 +976,8 @@ export const DEMOS: Record<string, ComponentType> = {
   "chat-bubble": ChatBubbleDemo,
   "message-input": MessageInputDemo,
   "emoji-picker": EmojiPickerDemo,
+  "typing-indicator": TypingIndicatorDemo,
+  "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,
   "month-calendar": MonthCalendarDemo,
 };

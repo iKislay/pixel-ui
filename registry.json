@@ -149,6 +149,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/typing-indicator.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/message-input.tsx",
           "type": "registry:ui"
         },
@@ -1815,6 +1819,42 @@
       ]
     },
     {
+      "name": "typing-indicator",
+      "type": "registry:ui",
+      "title": "Typing Indicator",
+      "description": "Three bouncing dots that show someone is typing.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/typing-indicator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-text",
+      "type": "registry:ui",
+      "title": "Shimmer Text",
+      "description": "Text with a band of light sweeping across it, for thinking and loading labels.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/shimmer-text.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "chat-bubble",
       "type": "registry:ui",
       "title": "Chat Bubble",
@@ -1833,6 +1873,10 @@
         },
         {
           "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/typing-indicator.tsx",
           "type": "registry:ui"
         }
       ]

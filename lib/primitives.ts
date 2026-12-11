@@ -1259,4 +1259,55 @@ export function Demo() {
   return <MessageInput placeholder="Message Luna" onSend={(text) => console.log(text)} />
 }`,
   }),
+  primitive("typing-indicator", {
+    name: "Typing Indicator",
+    category: "display",
+    released: "2026-12-11",
+    description: "Three bouncing dots that show someone is typing.",
+    interaction:
+      "The dots rise and fall in a soft wave, brightening as they lift. They take the surrounding text color and size, with no background. Honors prefers-reduced-motion: the dots hold still.",
+    props: [
+      { name: "label", type: "string", default: '"Typing"', description: "Announced to screen readers." },
+      classNameProp,
+    ],
+    usage: `import { TypingIndicator } from "@/components/ui/typing-indicator"
+
+export function Demo() {
+  return <TypingIndicator className="text-foreground/60" />
+}`,
+  }),
+  primitive("shimmer-text", {
+    name: "Shimmer Text",
+    category: "text",
+    released: "2026-12-11",
+    description: "Text with a band of light sweeping across it, for thinking and loading labels.",
+    interaction:
+      "A soft band of light sweeps across the letters from left to right, pauses, and sweeps again. The rest of the text is a dimmed version of the surrounding color, so it sits quietly with no background. Honors prefers-reduced-motion: the text holds still, dimmed.",
+    props: [
+      { name: "children", type: "ReactNode", description: "The text to shimmer." },
+      {
+        name: "color",
+        type: "string",
+        default: '"currentColor"',
+        options: ["currentColor", "#3b82f6", "#8b5cf6", "#10b981", "#f97316", "#f43f5e"],
+        control: "swatch",
+        optionColors: {
+          currentColor: "var(--foreground)",
+          "#3b82f6": "#3b82f6",
+          "#8b5cf6": "#8b5cf6",
+          "#10b981": "#10b981",
+          "#f97316": "#f97316",
+          "#f43f5e": "#f43f5e",
+        },
+        description: "Any CSS color for the band of light.",
+      },
+      { name: "duration", type: "number", default: "1.4", description: "Seconds for one sweep." },
+      classNameProp,
+    ],
+    usage: `import { ShimmerText } from "@/components/ui/shimmer-text"
+
+export function Demo() {
+  return <ShimmerText color="#3b82f6">Thinking…</ShimmerText>
+}`,
+  }),
 ];
