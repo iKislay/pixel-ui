@@ -77,7 +77,8 @@ const PLANS = [
       "Priority support",
       "Everything in Free",
     ],
-    footer: `About $${Math.round(proPrice() / PRO_COUNT)} a component today, less with every release.`,
+    // a high per-component price scares buyers off, so this stays hidden until the catalog makes it cheap
+    footer: proPrice() / PRO_COUNT <= 3 ? `Under $${Math.ceil(proPrice() / PRO_COUNT)} a component, less with every release.` : undefined,
   },
 ];
 
