@@ -51,7 +51,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { FileCard } from "@/components/ui/file-card";
 import { ListItem } from "@/components/ui/list-item";
 import { ChatBubble } from "@/components/ui/chat-bubble";
-import { MessageInput } from "@/components/ui/message-input";
+import { MessageInput, type MessageInputVoice } from "@/components/ui/message-input";
 import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
@@ -884,14 +884,16 @@ function ReactionPickerDemo() {
 }
 
 function MessageInputDemo() {
-  const [sent, setSent] = useState<string[]>([]);
+  const [sent, setSent] = useState<(string | MessageInputVoice)[]>([]);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-0.5">
-      {sent.slice(-3).map((text, i) => (
-        <ChatBubble key={`${text}-${sent.length - 3 + i}`} from="me">{text}</ChatBubble>
+      {sent.slice(-3).map((item, i) => (
+        <ChatBubble key={sent.length - 3 + i} from="me">
+          {typeof item === "string" ? item : <VoicePlayer src={item.src} duration={item.duration} waveform={item.waveform} className="w-48" />}
+        </ChatBubble>
       ))}
-      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} onVoice={() => setSent((all) => [...all, "🎙️ Voice message"])} />
+      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} onVoice={(note) => setSent((all) => [...all, note])} />
     </div>
   );
 }
