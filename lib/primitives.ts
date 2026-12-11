@@ -1243,6 +1243,25 @@ export function Demo() {
   return <ReactionPicker onSelect={(emoji) => console.log(emoji)} />
 }`,
   }),
+  primitive("emoji-picker", {
+    name: "Emoji Picker",
+    category: "inputs",
+    released: "2026-12-12",
+    description: "A smiley button that opens every emoji, in Apple's style, with search and categories.",
+    interaction:
+      "Press the smiley and a panel opens above it, or below when there is no room. Type to search by name, or tap a category to glide to it; the highlighted category follows as you scroll. Hover an emoji to see it larger with its name below. Arrow keys move through the grid, Enter picks, and Escape, a click outside or a page scroll closes it. Honors prefers-reduced-motion: the panel fades in and categories jump instead of gliding.",
+    props: [
+      { name: "onSelect", type: "(emoji: string) => void", description: "Called with the picked emoji. The panel closes after a pick." },
+      { name: "children", type: "ReactNode", description: "The button's icon. A smiley by default." },
+      feedbackProp('"open" | "select"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
+    ],
+    usage: `import { EmojiPicker } from "@/components/ui/emoji-picker"
+
+export function Demo() {
+  return <EmojiPicker onSelect={(emoji) => console.log(emoji)} />
+}`,
+  }),
   primitive("message-input", {
     name: "Message Input",
     category: "inputs",

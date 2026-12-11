@@ -1835,6 +1835,29 @@
       ]
     },
     {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "Emoji Picker",
+      "description": "A smiley button that opens every emoji, in Apple's style, with search and categories.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/emoji.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "typing-indicator",
       "type": "registry:ui",
       "title": "Typing Indicator",

@@ -54,6 +54,7 @@ import { ChatBubble } from "@/components/ui/chat-bubble";
 import { MessageInput } from "@/components/ui/message-input";
 import { Emoji } from "@/components/ui/emoji";
 import { ReactionPicker } from "@/components/ui/reaction-picker";
+import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { ShimmerText } from "@/components/ui/shimmer-text";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
 import { NavItem } from "@/components/ui/nav-item";
@@ -844,6 +845,19 @@ function ChatBubbleDemo() {
   );
 }
 
+function EmojiPickerDemo() {
+  const [picked, setPicked] = useState<string[]>([]);
+
+  return (
+    <div className="flex items-center gap-2 rounded-full bg-foreground/[0.05] py-1 pr-1 pl-4 text-sm">
+      <span className="flex min-w-24 items-center gap-0.5 text-foreground/60">
+        {picked.length ? picked.slice(-6).map((emoji, i) => <Emoji key={`${emoji}-${i}`} emoji={emoji} />) : "Pick a few"}
+      </span>
+      <EmojiPicker onSelect={(emoji) => setPicked((all) => [...all, emoji])} className="size-8" />
+    </div>
+  );
+}
+
 function ReactionPickerDemo() {
   const [picked, setPicked] = useState("❤️");
 
@@ -977,6 +991,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "chat-bubble": ChatBubbleDemo,
   "message-input": MessageInputDemo,
   "reaction-picker": ReactionPickerDemo,
+  "emoji-picker": EmojiPickerDemo,
   "typing-indicator": TypingIndicatorDemo,
   "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,
