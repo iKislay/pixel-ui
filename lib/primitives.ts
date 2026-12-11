@@ -1204,6 +1204,7 @@ export function Demo() {
       { name: "reaction", type: "string", description: "An emoji pinned to the corner." },
       { name: "menu", type: "DropdownMenuItem[]", description: "Actions for a three-dot button that appears beside the bubble on hover, such as reply or copy." },
       { name: "quote", type: "{ name: string; text: string }", description: "A message this one answers, shown as a small quote at the top of the bubble." },
+      { name: "onQuote", type: "() => void", description: "Called when the quote is pressed, so you can take the reader to the original message. Without it the quote is not pressable." },
       { name: "deleted", type: "boolean", default: "false", description: "Swaps the message for a this message was deleted placeholder and hides reactions and actions." },
       { name: "edited", type: "boolean", default: "false", description: "Shows a small Edited label above the bubble." },
       { name: "enterFrom", type: "DOMRect", description: "Where the bubble flies in from when it first appears, such as the text in a composer. Read once on mount." },

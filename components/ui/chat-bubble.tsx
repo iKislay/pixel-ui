@@ -39,6 +39,7 @@ export type ChatBubbleProps = Omit<
   enterFrom?: DOMRect;
   menu?: DropdownMenuItem[];
   quote?: { name: string; text: string };
+  onQuote?: () => void;
   deleted?: boolean;
   edited?: boolean;
   children?: ReactNode;
@@ -95,6 +96,7 @@ export function ChatBubble({
   enterFrom,
   menu,
   quote,
+  onQuote,
   deleted = false,
   edited = false,
   className,
@@ -227,6 +229,7 @@ export function ChatBubble({
       >
         <motion.div
           ref={bubble}
+          data-bubble
           layout={!reduce}
           transition={SPRING}
           className={cn(
@@ -275,17 +278,21 @@ export function ChatBubble({
                 transition={{ duration: 0.25, delay: 0.05 }}
               >
                 {quote && (
-                  <span
+                  <button
+                    type="button"
+                    disabled={!onQuote}
+                    onClick={onQuote}
+                    aria-label={`Go to ${quote.name}'s message: ${quote.text}`}
                     className={cn(
-                      "mb-1.5 block rounded-[10px] border-l-2 py-1 pr-2 pl-2 text-[12px] leading-4 [corner-shape:squircle]",
+                      "mb-1.5 block w-full cursor-pointer rounded-[10px] border-l-2 py-1 pr-2 pl-2 text-left text-[12px] leading-4 outline-hidden transition-[background-color,scale] duration-200 [corner-shape:squircle] focus-visible:ring-2 focus-visible:ring-current/40 active:scale-[0.97] disabled:cursor-default disabled:active:scale-100 motion-reduce:transition-none",
                       mine
-                        ? "border-brand-foreground/70 bg-brand-foreground/15 text-brand-foreground/85"
-                        : "border-brand bg-foreground/[0.05] text-foreground/60",
+                        ? "border-brand-foreground/70 bg-brand-foreground/15 text-brand-foreground/85 enabled:hover:bg-brand-foreground/25"
+                        : "border-brand bg-foreground/[0.05] text-foreground/60 enabled:hover:bg-foreground/[0.09]",
                     )}
                   >
                     <span className="block font-semibold">{quote.name}</span>
                     <span className="line-clamp-2">{quote.text}</span>
-                  </span>
+                  </button>
                 )}
                 {big ? (
                   <span className="flex gap-1" role="img" aria-label={children as string}>
