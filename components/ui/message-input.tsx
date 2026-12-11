@@ -55,7 +55,11 @@ const ribbon = (levels: number[]) => {
   return `M${top.start[0].toFixed(1)} ${MID}L${top.start[0].toFixed(1)} ${top.start[1].toFixed(1)}${top.d}L${bottom.start[0].toFixed(1)} ${bottom.start[1].toFixed(1)}${bottom.d}Z`;
 };
 
-type Pixel = { x: number; y: number; dx: number; dy: number; spin: number; peak: number; land: number; delay: number; tone: string };
+type Grain = { sx: number; sy: number; cx: number; cy: number; ex: number; ey: number; delay: number; fly: number; rgb: string; alpha: number };
+
+const CELL = 3;
+const PAD = 72;
+const bez = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 
 type Session = {
   stream: MediaStream;
@@ -99,9 +103,11 @@ export function MessageInput({
   const strip = useRef<SVGSVGElement>(null);
   const warp = useRef<SVGFEDisplacementMapElement>(null);
   const bin = useRef<HTMLButtonElement>(null);
+  const lid = useRef<SVGGElement>(null);
   const sendButton = useRef<HTMLButtonElement>(null);
   const leaving = useRef<"send" | "discard" | null>(null);
-  const [debris, setDebris] = useState<{ id: number; pixels: Pixel[]; mouth: number; floor: number; body: [number, number, number, number] } | null>(null);
+  const dust = useRef<HTMLCanvasElement>(null);
+  const [shattering, setShattering] = useState(0);
   const [ring, setRing] = useState(0);
   const level = live && live !== "denied" ? (live.levels.at(-1) ?? 0) : 0;
   const session = useRef<Session>(null);
@@ -181,6 +187,8 @@ export function MessageInput({
 
   // the ribbon wobbles through a displacement wave while it is pulled taut into the send button
   const whoosh = () => {
+    if (strip.current)
+      animate(strip.current, { scaleY: [1, 0.08, 0.08], scaleX: [1, 1, 0] }, { duration: 0.5, times: [0, 0.4, 1], ease: [0.6, 0, 0.4, 1] });
     animate(0, 1, {
       duration: 0.5,
       ease: "easeOut",
@@ -190,50 +198,97 @@ export function MessageInput({
     setRing((n) => n + 1);
   };
 
-  // the ribbon shatters into pixels that burst apart, arc over and drop through the open lid into the bin
+  // the ribbon shatters into pixels on a 3px grid; each flies one curve into the open bin, drawn on a canvas so it stays smooth
   const scatter = (levels: number[]) => {
     const box = strip.current?.getBoundingClientRect();
     const can = bin.current?.getBoundingClientRect();
     const root = form.current?.getBoundingClientRect();
-    if (!box || !can || !root || levels.length < 2) return;
+    const canvas = dust.current;
+    const ctx = canvas?.getContext("2d");
+    if (!box || !can || !root || !canvas || !ctx || levels.length < 2) return;
     strip.current!.style.opacity = "0";
+    const dpr = window.devicePixelRatio || 1;
+    const w = root.width + PAD * 2;
+    const h = root.height + PAD * 2;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    const ink = getComputedStyle(form.current!).color;
     const sx = box.width / VB_W;
     const sy = box.height / VB_H;
     const step = VB_W / (LIVE - 1);
-    const cx = can.left + can.width / 2 - root.left;
-    const cy = can.top + can.height / 2 - root.top;
-    // the bin icon is 18px in a 24 unit box, so its rim sits 4.5px above the centre
-    const mouth = cy - 4.5;
-    const left = box.left - root.left;
-    const mid = box.top - root.top + MID * sy;
-    let pixels: Pixel[] = [];
+    const cx = can.left + can.width / 2 - root.left + PAD;
+    const cy = can.top + can.height / 2 - root.top + PAD;
+    // the bin icon is 18px in a 24 unit box, so its rim sits 4.5px above the centre and its body is 12px wide
+    const rim = cy - 4.5;
+    const left = box.left - root.left + PAD;
+    const mid = box.top - root.top + PAD + MID * sy;
+    let grains: Grain[] = [];
     levels.forEach((_, i) => {
       const x = left + (VB_W - (levels.length - 1 - i) * step) * sx;
       const half = thickness(levels, i) * sy;
       const along = (x - left) / box.width;
-      for (let off = -half; off <= half; off += 3) {
-        pixels.push({
-          x: x + (Math.random() - 0.5) * 2,
-          y: mid + off,
-          dx: (Math.random() - 0.3) * 14,
-          dy: (off >= 0 ? 1 : -1) * (4 + Math.random() * 10),
-          spin: (Math.random() - 0.5) * 360,
-          peak: 0,
-          land: cx + (Math.random() - 0.5) * 7,
+      for (let off = -half; off <= half; off += CELL) {
+        const y = mid + off;
+        const ex = cx + (Math.random() - 0.5) * 8;
+        grains.push({
+          sx: x,
+          sy: y,
+          cx: x + (Math.random() - 0.35) * 56,
+          cy: Math.min(y, rim) - 40 - Math.random() * 50,
+          ex,
+          ey: rim + 7,
           delay: 0,
-          tone: along > 0.86 ? "rgb(239 68 68)" : `color-mix(in oklab, currentColor ${Math.round(25 + along * 50)}%, transparent)`,
+          fly: 0.55 + Math.random() * 0.2,
+          rgb: along > 0.86 ? "rgb(239 68 68)" : ink,
+          alpha: along > 0.86 ? 1 : 0.3 + along * 0.55,
         });
       }
     });
-    if (pixels.length > 150) pixels = pixels.filter((_, k) => k % Math.ceil(pixels.length / 150) === 0);
-    const far = Math.max(...pixels.map((px) => px.x - cx), 1);
-    for (const px of pixels) {
-      px.delay = ((px.x - cx) / far) * 0.34 + Math.random() * 0.06;
-      px.peak = Math.min(px.y, mouth) - 14 - Math.random() * 16;
-    }
+    if (grains.length > 160) grains = grains.filter((_, k) => k % Math.ceil(grains.length / 160) === 0);
+    const far = Math.max(...grains.map((g) => g.sx - cx), 1);
+    for (const g of grains) g.delay = ((g.sx - cx) / far) * 0.32 + Math.random() * 0.05;
+    const snap = (v: number) => Math.round(v / CELL) * CELL;
+    const hidden = (x: number, y: number) => y > rim + 1 && Math.abs(x - cx) < 6.5;
+    const plot = (x: number, y: number, rgb: string, a: number) => {
+      const px = snap(x);
+      const py = snap(y);
+      if (hidden(px, py) || a <= 0) return;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = rgb;
+      ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
+    };
+    form.current!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => animate(el, { opacity: 0, filter: "blur(4px)" }, { duration: 0.15 }));
+    if (lid.current) animate(lid.current, { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0] }, { duration: 1.5, times: [0, 0.08, 0.84, 0.93, 1] });
+    animate(bin.current!, { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)" }, { duration: 1.7, times: [0, 0.08, 0.84, 0.9, 0.95, 1] });
     const id = Date.now();
-    setDebris({ id, pixels, mouth, floor: cy + 10, body: [cx - 6, mouth + 1, 12, cy + 9 - mouth] });
-    setTimeout(() => setDebris((d) => (d?.id === id ? null : d)), 1900);
+    setShattering(id);
+    const t0 = performance.now();
+    const frame = (now: number) => {
+      const t = (now - t0) / 1000;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      let alive = false;
+      for (const g of grains) {
+        const tl = t - g.delay;
+        if (tl < 0) {
+          alive = true;
+          plot(g.sx, g.sy, g.rgb, g.alpha);
+          continue;
+        }
+        if (tl >= g.fly) continue;
+        alive = true;
+        const k = 1 - Math.pow(1 - tl / g.fly, 3);
+        const k2 = Math.max(0, k - 0.12);
+        plot(bez(g.sx, g.cx, g.ex, k2), bez(g.sy, g.cy, g.ey, k2), g.rgb, g.alpha * 0.4);
+        plot(bez(g.sx, g.cx, g.ex, k), bez(g.sy, g.cy, g.ey, k), g.rgb, Math.min(1, g.alpha + 0.25));
+      }
+      ctx.globalAlpha = 1;
+      if (alive) requestAnimationFrame(frame);
+      else setTimeout(() => setShattering((n) => (n === id ? 0 : n)), 350);
+    };
+    requestAnimationFrame(frame);
   };
 
   const change = (next: string) => {
@@ -416,25 +471,16 @@ export function MessageInput({
                   }}
                   initial="rest"
                   whileHover="peek"
-                  variants={{
-                    leave: () =>
-                      leaving.current === "discard" && !reduce
-                        ? { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)", transition: { duration: 1.7, times: [0, 0.08, 0.84, 0.9, 0.95, 1] } }
-                        : {},
-                  }}
                   className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-[color,background-color] hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50 motion-reduce:transition-none"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-[18px] overflow-visible">
                     {/* the lid flips open before the first pixel lands and shuts after the last */}
                     <motion.g
+                      ref={lid}
                       style={{ originX: 1, originY: 1 }}
                       variants={{
                         rest: { rotate: 0, y: 0 },
                         peek: { rotate: 18, y: -1, transition: { type: "spring", stiffness: 500, damping: 18 } },
-                        leave: () =>
-                          leaving.current === "discard" && !reduce
-                            ? { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0], transition: { duration: 1.5, times: [0, 0.08, 0.84, 0.93, 1] } }
-                            : {},
                       }}
                     >
                       <path d="M3 6h18" />
@@ -445,9 +491,9 @@ export function MessageInput({
                   </svg>
                 </motion.button>
                 <motion.span
+                  data-fade
                   role="timer"
                   aria-label="Recording"
-                  variants={{ leave: { opacity: 0, filter: "blur(4px)", transition: { duration: 0.15 } } }}
                   className="relative flex h-5 shrink-0 overflow-hidden text-[13px] font-medium text-foreground/70 tabular-nums"
                 >
                   {Math.floor(live.secs / 60)}:
@@ -469,12 +515,6 @@ export function MessageInput({
                   viewBox={`0 0 ${VB_W} ${VB_H}`}
                   preserveAspectRatio="none"
                   style={{ originX: 1 }}
-                  variants={{
-                    leave: () =>
-                      leaving.current === "send" && !reduce
-                        ? { scaleY: [1, 0.08, 0.08], scaleX: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.4, 1], ease: [0.6, 0, 0.4, 1] } }
-                        : {},
-                  }}
                   className="h-7 min-w-0 flex-1 overflow-visible text-foreground"
                 >
                   <defs>
@@ -493,8 +533,8 @@ export function MessageInput({
                 </motion.svg>
                 {/* the pen tip the ribbon flows out of, breathing with your voice */}
                 <motion.span
+                  data-fade
                   aria-hidden
-                  variants={{ leave: { scale: 0, opacity: 0, transition: { duration: 0.2 } } }}
                   className="relative -ml-1.5 grid size-2.5 shrink-0 place-items-center"
                 >
                   <span className="absolute inset-0 rounded-full bg-red-500/40 motion-safe:animate-ping" />
@@ -508,39 +548,7 @@ export function MessageInput({
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>
-        {debris && (
-          <span
-            key={debris.id}
-            aria-hidden
-            // the bin's body is cut out of this layer, so a pixel vanishes as it drops past the rim; it overhangs 40px so arcs are not clipped
-            style={{
-              maskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
-              maskSize: `100% 100%, ${debris.body[2]}px ${debris.body[3]}px`,
-              maskPosition: `0 0, ${debris.body[0] + 40}px ${debris.body[1] + 40}px`,
-              maskRepeat: "no-repeat",
-              maskComposite: "exclude",
-            }}
-            className="pointer-events-none absolute -inset-10 z-20 text-foreground"
-          >
-            {debris.pixels.map((px, k) => (
-              <motion.span
-                key={k}
-                className="absolute top-10 left-10 -mt-[1.25px] -ml-[1.25px] size-[2.5px]"
-                style={{ background: px.tone }}
-                initial={{ x: px.x, y: px.y }}
-                animate={{
-                  x: [px.x, px.x + px.dx, (px.x + px.dx + px.land) / 2, px.land, px.land],
-                  y: [px.y, px.y + px.dy, px.peak, debris.mouth - 2, debris.floor],
-                  rotate: [0, px.spin, px.spin * 1.6, px.spin * 2, px.spin * 2],
-                  scale: [1, 1.35, 1.1, 0.9, 0.8],
-                }}
-                transition={{ duration: 0.85, delay: px.delay, times: [0, 0.18, 0.55, 0.86, 1], ease: [0.45, 0, 0.6, 1] }}
-              />
-            ))}
-          </span>
-        )}
-      </AnimatePresence>
+      <canvas ref={dust} aria-hidden className="pointer-events-none absolute -top-[72px] -left-[72px] z-20" />
       {/* a glow behind the send button that swells with your voice, and a ring that ripples out on send */}
       <AnimatePresence>
         {recording && !reduce && (
@@ -584,8 +592,8 @@ export function MessageInput({
             whileTap={reduce ? undefined : { scale: 0.86 }}
             transition={SPRING}
             className={cn(
-              "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-[color,background-color,opacity] duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
-              live ? "invisible" : debris && "opacity-0",
+              "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
+              live ? "invisible" : shattering ? "opacity-0" : "transition-[color,background-color,opacity]",
             )}
           >
             <Plus className="size-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/plus:rotate-90 motion-reduce:transition-none" />
@@ -604,9 +612,9 @@ export function MessageInput({
           />
         </>
       )}
-      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 transition-opacity duration-300 [&_svg]:size-5", live ? "invisible" : debris && "opacity-0")} />}
+      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live ? "invisible" : shattering ? "opacity-0" : "transition-opacity duration-300")} />}
       {/* stays focusable but faded while the pixels fall, then fades back once the bin shuts */}
-      <div className={cn("relative min-w-0 flex-1 self-center transition-opacity duration-300", live ? "invisible" : debris && "opacity-0")}>
+      <div className={cn("relative min-w-0 flex-1 self-center", live ? "invisible" : shattering ? "opacity-0" : "transition-opacity duration-300")}>
         <textarea
           ref={field}
           rows={1}
