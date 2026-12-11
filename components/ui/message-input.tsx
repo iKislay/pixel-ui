@@ -55,7 +55,7 @@ const ribbon = (levels: number[]) => {
   return `M${top.start[0].toFixed(1)} ${MID}L${top.start[0].toFixed(1)} ${top.start[1].toFixed(1)}${top.d}L${bottom.start[0].toFixed(1)} ${bottom.start[1].toFixed(1)}${bottom.d}Z`;
 };
 
-type Dot = { x: number; y: number; h: number; peak: number; delay: number };
+type Pixel = { x: number; y: number; dx: number; dy: number; spin: number; peak: number; land: number; delay: number; tone: string };
 
 type Session = {
   stream: MediaStream;
@@ -101,7 +101,7 @@ export function MessageInput({
   const bin = useRef<HTMLButtonElement>(null);
   const sendButton = useRef<HTMLButtonElement>(null);
   const leaving = useRef<"send" | "discard" | null>(null);
-  const [debris, setDebris] = useState<{ id: number; dots: Dot[]; to: [number, number] } | null>(null);
+  const [debris, setDebris] = useState<{ id: number; pixels: Pixel[]; mouth: number; floor: number; body: [number, number, number, number] } | null>(null);
   const [ring, setRing] = useState(0);
   const level = live && live !== "denied" ? (live.levels.at(-1) ?? 0) : 0;
   const session = useRef<Session>(null);
@@ -190,7 +190,7 @@ export function MessageInput({
     setRing((n) => n + 1);
   };
 
-  // the ribbon breaks into its slices, which round into dots and tumble into the bin
+  // the ribbon shatters into pixels that burst apart, arc over and drop through the open lid into the bin
   const scatter = (levels: number[]) => {
     const box = strip.current?.getBoundingClientRect();
     const can = bin.current?.getBoundingClientRect();
@@ -200,19 +200,40 @@ export function MessageInput({
     const sx = box.width / VB_W;
     const sy = box.height / VB_H;
     const step = VB_W / (LIVE - 1);
-    const to: [number, number] = [can.left + can.width / 2 - root.left, can.top + can.height / 2 - root.top - 2];
-    const n = Math.min(26, levels.length);
-    const dots = Array.from({ length: n }, (_, k) => {
-      const i = Math.round((k / Math.max(1, n - 1)) * (levels.length - 1));
-      const x = box.left - root.left + (VB_W - (levels.length - 1 - i) * step) * sx;
-      const y = box.top - root.top + MID * sy;
-      return { x, y, h: Math.max(3, thickness(levels, i) * 2 * sy), peak: Math.min(y, to[1]) - 12 - (k % 4) * 5, delay: 0 };
+    const cx = can.left + can.width / 2 - root.left;
+    const cy = can.top + can.height / 2 - root.top;
+    // the bin icon is 18px in a 24 unit box, so its rim sits 4.5px above the centre
+    const mouth = cy - 4.5;
+    const left = box.left - root.left;
+    const mid = box.top - root.top + MID * sy;
+    let pixels: Pixel[] = [];
+    levels.forEach((_, i) => {
+      const x = left + (VB_W - (levels.length - 1 - i) * step) * sx;
+      const half = thickness(levels, i) * sy;
+      const along = (x - left) / box.width;
+      for (let off = -half; off <= half; off += 3) {
+        pixels.push({
+          x: x + (Math.random() - 0.5) * 2,
+          y: mid + off,
+          dx: (Math.random() - 0.3) * 14,
+          dy: (off >= 0 ? 1 : -1) * (4 + Math.random() * 10),
+          spin: (Math.random() - 0.5) * 360,
+          peak: 0,
+          land: cx + (Math.random() - 0.5) * 7,
+          delay: 0,
+          tone: along > 0.86 ? "rgb(239 68 68)" : `color-mix(in oklab, currentColor ${Math.round(25 + along * 50)}%, transparent)`,
+        });
+      }
     });
-    const far = Math.max(...dots.map((d) => d.x - to[0]), 1);
-    dots.forEach((d) => (d.delay = ((d.x - to[0]) / far) * 0.24));
+    if (pixels.length > 150) pixels = pixels.filter((_, k) => k % Math.ceil(pixels.length / 150) === 0);
+    const far = Math.max(...pixels.map((px) => px.x - cx), 1);
+    for (const px of pixels) {
+      px.delay = ((px.x - cx) / far) * 0.34 + Math.random() * 0.06;
+      px.peak = Math.min(px.y, mouth) - 14 - Math.random() * 16;
+    }
     const id = Date.now();
-    setDebris({ id, dots, to });
-    setTimeout(() => setDebris((d) => (d?.id === id ? null : d)), 1200);
+    setDebris({ id, pixels, mouth, floor: cy + 10, body: [cx - 6, mouth + 1, 12, cy + 9 - mouth] });
+    setTimeout(() => setDebris((d) => (d?.id === id ? null : d)), 1900);
   };
 
   const change = (next: string) => {
@@ -371,7 +392,7 @@ export function MessageInput({
                 reduce
                   ? { opacity: 0 }
                   : leaving.current === "discard"
-                    ? { opacity: 0, transition: { delay: 0.75, duration: 0.18 } }
+                    ? { opacity: 0, transition: { delay: 1.65, duration: 0.18 } }
                     : leaving.current === "send"
                       ? { opacity: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.75, 1] } }
                       : { opacity: 0, x: -16, filter: "blur(4px)" },
@@ -398,13 +419,13 @@ export function MessageInput({
                   variants={{
                     leave: () =>
                       leaving.current === "discard" && !reduce
-                        ? { rotate: [0, 0, -12, 9, -5, 0], color: "rgb(239 68 68)", transition: { duration: 0.8, times: [0, 0.55, 0.68, 0.8, 0.9, 1] } }
+                        ? { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)", transition: { duration: 1.7, times: [0, 0.08, 0.84, 0.9, 0.95, 1] } }
                         : {},
                   }}
                   className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/45 outline-hidden transition-[color,background-color] hover:bg-foreground/[0.06] hover:text-red-500 focus-visible:ring-2 focus-visible:ring-brand/50 motion-reduce:transition-none"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-[18px] overflow-visible">
-                    {/* the lid flips open to catch the falling dots, then shuts */}
+                    {/* the lid flips open before the first pixel lands and shuts after the last */}
                     <motion.g
                       style={{ originX: 1, originY: 1 }}
                       variants={{
@@ -412,7 +433,7 @@ export function MessageInput({
                         peek: { rotate: 18, y: -1, transition: { type: "spring", stiffness: 500, damping: 18 } },
                         leave: () =>
                           leaving.current === "discard" && !reduce
-                            ? { rotate: [0, 42, 42, 0], y: [0, -2, -2, 0], transition: { duration: 0.75, times: [0, 0.12, 0.6, 0.72] } }
+                            ? { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0], transition: { duration: 1.5, times: [0, 0.08, 0.84, 0.93, 1] } }
                             : {},
                       }}
                     >
@@ -489,20 +510,32 @@ export function MessageInput({
       </AnimatePresence>
       <AnimatePresence>
         {debris && (
-          <span key={debris.id} aria-hidden className="pointer-events-none absolute inset-0 z-20">
-            {debris.dots.map((d, k) => (
+          <span
+            key={debris.id}
+            aria-hidden
+            // the bin's body is cut out of this layer, so a pixel vanishes as it drops past the rim; it overhangs 40px so arcs are not clipped
+            style={{
+              maskImage: "linear-gradient(#000 0 0), linear-gradient(#000 0 0)",
+              maskSize: `100% 100%, ${debris.body[2]}px ${debris.body[3]}px`,
+              maskPosition: `0 0, ${debris.body[0] + 40}px ${debris.body[1] + 40}px`,
+              maskRepeat: "no-repeat",
+              maskComposite: "exclude",
+            }}
+            className="pointer-events-none absolute -inset-10 z-20 text-foreground"
+          >
+            {debris.pixels.map((px, k) => (
               <motion.span
                 key={k}
-                className="absolute top-0 left-0 -mt-[1.5px] -ml-[1.5px] size-[3px] rounded-full bg-foreground/60"
-                initial={{ x: d.x, y: d.y, scaleY: d.h / 3 }}
+                className="absolute top-10 left-10 -mt-[1.25px] -ml-[1.25px] size-[2.5px]"
+                style={{ background: px.tone }}
+                initial={{ x: px.x, y: px.y }}
                 animate={{
-                  x: [d.x, d.x, (d.x + debris.to[0]) / 2, debris.to[0]],
-                  y: [d.y, d.y, d.peak, debris.to[1]],
-                  scaleY: [d.h / 3, 1, 1, 1],
-                  scale: [1, 1.3, 1.1, 0.4],
-                  opacity: [1, 1, 1, 0],
+                  x: [px.x, px.x + px.dx, (px.x + px.dx + px.land) / 2, px.land, px.land],
+                  y: [px.y, px.y + px.dy, px.peak, debris.mouth - 2, debris.floor],
+                  rotate: [0, px.spin, px.spin * 1.6, px.spin * 2, px.spin * 2],
+                  scale: [1, 1.35, 1.1, 0.9, 0.8],
                 }}
-                transition={{ duration: 0.62, delay: d.delay, times: [0, 0.2, 0.6, 1], ease: [0.5, 0, 0.75, 0.3] }}
+                transition={{ duration: 0.85, delay: px.delay, times: [0, 0.18, 0.55, 0.86, 1], ease: [0.45, 0, 0.6, 1] }}
               />
             ))}
           </span>
@@ -551,8 +584,8 @@ export function MessageInput({
             whileTap={reduce ? undefined : { scale: 0.86 }}
             transition={SPRING}
             className={cn(
-              "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
-              live && "invisible",
+              "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-[color,background-color,opacity] duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
+              live ? "invisible" : debris && "opacity-0",
             )}
           >
             <Plus className="size-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/plus:rotate-90 motion-reduce:transition-none" />
@@ -571,8 +604,9 @@ export function MessageInput({
           />
         </>
       )}
-      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live && "invisible")} />}
-      <div className={cn("relative min-w-0 flex-1 self-center", live && "invisible")}>
+      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 transition-opacity duration-300 [&_svg]:size-5", live ? "invisible" : debris && "opacity-0")} />}
+      {/* stays focusable but faded while the pixels fall, then fades back once the bin shuts */}
+      <div className={cn("relative min-w-0 flex-1 self-center transition-opacity duration-300", live ? "invisible" : debris && "opacity-0")}>
         <textarea
           ref={field}
           rows={1}
