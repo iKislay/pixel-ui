@@ -2,16 +2,17 @@
 
 import { useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type MessageInputFeedback = "send";
+export type MessageInputFeedback = "send" | "voice";
 
 export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onChange"> & {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   onSend?: (text: string, from: DOMRect) => void;
+  onVoice?: () => void;
   lift?: boolean;
   placeholder?: string;
   disabled?: boolean;
@@ -25,6 +26,7 @@ export function MessageInput({
   defaultValue = "",
   onValueChange,
   onSend,
+  onVoice,
   placeholder = "Message",
   disabled = false,
   onFeedback,
@@ -38,6 +40,7 @@ export function MessageInput({
   const [ghost, setGhost] = useState<{ id: number; text: string } | null>(null);
   const text = value ?? own;
   const ready = text.trim().length > 0 && !disabled;
+  const voice = !ready && !!onVoice && !disabled;
 
   const change = (next: string) => {
     if (value === undefined) setOwn(next);
@@ -102,12 +105,18 @@ export function MessageInput({
         </AnimatePresence>
       </div>
       <motion.button
-        type="submit"
-        aria-label="Send"
-        disabled={!ready}
-        whileTap={ready && !reduce ? { scale: 0.86 } : undefined}
+        type={voice ? "button" : "submit"}
+        aria-label={voice ? "Record voice message" : "Send"}
+        disabled={!ready && !voice}
+        onClick={(event) => {
+          if (!voice) return;
+          event.stopPropagation();
+          onFeedback?.("voice");
+          onVoice?.();
+        }}
+        whileTap={(ready || voice) && !reduce ? { scale: 0.86 } : undefined}
         transition={SPRING}
-        className="relative grid size-9 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full text-foreground/35 outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-default"
+        className="relative grid size-9 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full text-foreground/35 outline-hidden transition-colors duration-200 enabled:hover:text-foreground/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-default"
       >
         {/* the brand fill grows from a dot as soon as there is something to send */}
         <motion.span
@@ -119,14 +128,14 @@ export function MessageInput({
         />
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
-            key={ghost?.id ?? "idle"}
-            className={cn("relative transition-colors duration-200", ready && "text-brand-foreground")}
+            key={voice ? "voice" : (ghost?.id ?? "idle")}
+            className={cn("relative transition-colors duration-200", ready && "text-brand-foreground", voice && "text-foreground/60")}
             initial={reduce ? { opacity: 0 } : { y: 18, opacity: 0 }}
-            animate={{ y: 0, opacity: 1, rotate: ready ? 0 : 90 }}
+            animate={{ y: 0, opacity: 1, rotate: ready || voice ? 0 : 90 }}
             exit={reduce ? { opacity: 0 } : { y: -22, opacity: 0 }}
             transition={SPRING}
           >
-            <ArrowUp className="size-[18px]" strokeWidth={2.5} />
+            {voice ? <Mic className="size-[18px]" strokeWidth={2.25} /> : <ArrowUp className="size-[18px]" strokeWidth={2.5} />}
           </motion.span>
         </AnimatePresence>
       </motion.button>

@@ -122,6 +122,7 @@ export const components: ComponentItem[] = [
         type: "(conversationId: string, text: string) => Promise<string | void> | void",
         description: "Called when you send. Return a promise to show them typing; a string it resolves to becomes their reply.",
       },
+      { name: "onVoice", type: "(conversationId: string) => void", description: "Called when the mic is pressed. Set it and an empty composer shows a mic in place of the send arrow." },
       { name: "onFeedback", type: '(event: "send" | "receive" | "open") => void', description: "Called at each semantic moment, for wiring sound or haptics." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],

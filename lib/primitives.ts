@@ -1249,15 +1249,16 @@ export function Demo() {
     released: "2026-12-11",
     description: "A composer for chat messages with a send button.",
     interaction:
-      "Type and the field grows a line at a time; the arrow turns upright as the button fills with blue. Press Enter or the button to send, and Shift+Enter for a new line. On send your words lift out of the field as it clears and the arrow shoots up. Honors prefers-reduced-motion: the button fades instead of growing.",
+      "Type and the field grows a line at a time; the arrow turns upright as the button fills with blue. Press Enter or the button to send, and Shift+Enter for a new line. With onVoice set, an empty field shows a mic that turns into the arrow as you type. On send your words lift out of the field as it clears and the arrow shoots up. Honors prefers-reduced-motion: the button fades instead of growing.",
     props: [
       { name: "onSend", type: "(text: string, from: DOMRect) => void", description: "Called with the trimmed text when a message is sent, and where the text sat on screen so you can animate it somewhere." },
+      { name: "onVoice", type: "() => void", description: "Called when the mic is pressed. Set it and an empty field shows a mic in place of the send arrow." },
       { name: "lift", type: "boolean", default: "true", description: "Lifts the sent words out of the field. Turn it off when you fly them somewhere yourself." },
       { name: "value", type: "string", description: "The text, when you control it. Leave it out and the field keeps its own." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
       { name: "placeholder", type: "string", default: '"Message"', description: "Hint text, also used as the field label." },
       { name: "disabled", type: "boolean", default: "false", description: "Turns the field and button off." },
-      feedbackProp('"send"'), classNameProp,
+      feedbackProp('"send" | "voice"'), classNameProp,
     ],
     usage: `import { MessageInput } from "@/components/ui/message-input"
 

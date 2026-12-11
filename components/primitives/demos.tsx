@@ -862,7 +862,7 @@ function MessageInputDemo() {
       {sent.slice(-3).map((text, i) => (
         <ChatBubble key={`${text}-${sent.length - 3 + i}`} from="me">{text}</ChatBubble>
       ))}
-      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} />
+      <MessageInput className="mt-2" placeholder="Message Luna" onSend={(text) => setSent((all) => [...all, text])} onVoice={() => setSent((all) => [...all, "🎙️ Voice message"])} />
     </div>
   );
 }
