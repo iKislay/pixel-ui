@@ -11,7 +11,8 @@ export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onCha
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  onSend?: (text: string) => void;
+  onSend?: (text: string, from: DOMRect) => void;
+  lift?: boolean;
   placeholder?: string;
   disabled?: boolean;
   onFeedback?: (event: MessageInputFeedback) => void;
@@ -27,6 +28,7 @@ export function MessageInput({
   placeholder = "Message",
   disabled = false,
   onFeedback,
+  lift = true,
   className,
   ...props
 }: MessageInputProps) {
@@ -45,7 +47,7 @@ export function MessageInput({
   const send = () => {
     if (!ready) return;
     onFeedback?.("send");
-    onSend?.(text.trim());
+    onSend?.(text.trim(), field.current!.getBoundingClientRect());
     if (!reduce) setGhost({ id: Date.now(), text });
     change("");
     field.current?.focus({ preventScroll: true });
@@ -84,7 +86,7 @@ export function MessageInput({
         />
         {/* the sent words lift out of the field while it clears, so sending feels like letting go */}
         <AnimatePresence>
-          {ghost && (
+          {ghost && lift && (
             <motion.span
               key={ghost.id}
               aria-hidden

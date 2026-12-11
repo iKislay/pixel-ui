@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -33,6 +34,7 @@ export type ChatBubbleProps = Omit<
   status?: ChatBubbleStatus;
   reaction?: string;
   onReact?: (emoji: string) => void;
+  enterFrom?: DOMRect;
   children?: ReactNode;
 };
 
@@ -67,6 +69,7 @@ export function ChatBubble({
   status,
   reaction,
   onReact,
+  enterFrom,
   className,
   children,
   ...props
@@ -74,7 +77,20 @@ export function ChatBubble({
   const reduce = useReducedMotion() ?? false;
   const mine = from === "me";
   const tail = group === "single" || group === "last";
+  const root = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
+  const [entry] = useState(reduce ? undefined : enterFrom);
+
+  useLayoutEffect(() => {
+    if (!entry || !root.current || !bubble.current) return;
+    const box = bubble.current.getBoundingClientRect();
+    // line the bubble's text up with the words where they sat in the composer, then let it fly home
+    animate(
+      root.current,
+      { x: [entry.left - 14 - box.left, 0], y: [entry.top - 2 - box.top, 0] },
+      { type: "spring", stiffness: 300, damping: 30, mass: 0.9 },
+    );
+  }, [entry]);
   const flyer = useRef<HTMLSpanElement>(null);
   const [flight, setFlight] = useState<{
     emoji: string;
@@ -122,14 +138,18 @@ export function ChatBubble({
 
   return (
     <motion.div
+      ref={root}
       data-slot="chat-bubble"
       layout={reduce ? false : "position"}
       initial={
-        reduce
+        entry
+          ? false
+          : reduce
           ? { opacity: 0 }
           : { opacity: 0, y: 24, scale: 0.6, filter: "blur(6px)" }
       }
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      // the flight owns y, so the enter animation must not pin it back to 0
+      animate={entry ? undefined : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       exit={
         reduce
           ? { opacity: 0 }

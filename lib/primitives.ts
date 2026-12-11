@@ -1202,6 +1202,7 @@ export function Demo() {
       { name: "time", type: "string", description: "Shown under the bubble." },
       { name: "status", type: '"sending" | "sent" | "read"', options: ["sending", "sent", "read"], description: "Delivery state, shown on your own messages." },
       { name: "reaction", type: "string", description: "An emoji pinned to the corner." },
+      { name: "enterFrom", type: "DOMRect", description: "Where the bubble flies in from when it first appears, such as the text in a composer. Read once on mount." },
       { name: "onReact", type: "(emoji: string) => void", description: "Shows the reaction button on hover and is called once the picked emoji lands. Picking the current reaction again removes it." },
       classNameProp,
     ],
@@ -1246,7 +1247,8 @@ export function Demo() {
     interaction:
       "Type and the field grows a line at a time; the arrow turns upright as the button fills with blue. Press Enter or the button to send, and Shift+Enter for a new line. On send your words lift out of the field as it clears and the arrow shoots up. Honors prefers-reduced-motion: the button fades instead of growing.",
     props: [
-      { name: "onSend", type: "(text: string) => void", description: "Called with the trimmed text when a message is sent." },
+      { name: "onSend", type: "(text: string, from: DOMRect) => void", description: "Called with the trimmed text when a message is sent, and where the text sat on screen so you can animate it somewhere." },
+      { name: "lift", type: "boolean", default: "true", description: "Lifts the sent words out of the field. Turn it off when you fly them somewhere yourself." },
       { name: "value", type: "string", description: "The text, when you control it. Leave it out and the field keeps its own." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
       { name: "placeholder", type: "string", default: '"Message"', description: "Hint text, also used as the field label." },
