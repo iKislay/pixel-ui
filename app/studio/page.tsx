@@ -1,8 +1,6 @@
 import { headers } from "next/headers";
 import StudioLoader from "@/components/studio/StudioLoader";
-import type { ProCheck } from "@/components/studio/Studio";
-import { auth } from "@/lib/auth";
-import { hasProAccount } from "@/lib/pro-account";
+import { proStatus } from "@/lib/pro-status";
 import { sectionMetadata } from "@/lib/seo";
 
 export const metadata = sectionMetadata({
@@ -12,19 +10,7 @@ export const metadata = sectionMetadata({
   path: "/studio",
 });
 
-async function signedInPro(request: Headers): Promise<ProCheck> {
-  // a rejected promise would take the whole studio down, so every failure becomes an answer
-  try {
-    const session = await auth.api.getSession({ headers: request });
-    if (!session) return "out";
-    return (await hasProAccount(session.user)) ? "yes" : "no";
-  } catch (error) {
-    console.error("pro check failed", error);
-    return "unknown";
-  }
-}
-
 // headers are read here so the page stays per request; the check itself is not awaited, so the studio opens at once
 export default async function StudioPage() {
-  return <StudioLoader pro={signedInPro(await headers())} />;
+  return <StudioLoader pro={proStatus(await headers())} />;
 }

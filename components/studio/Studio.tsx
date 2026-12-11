@@ -12,6 +12,7 @@ import StudioCanvas, { picked, type BoardActions, type Drag, type Mode, type Pla
 import StudioInspector, { Segmented, type InspectorActions } from "@/components/studio/StudioInspector";
 import LinkLicense from "@/components/studio/LinkLicense";
 import ShareGate, { type Gate } from "@/components/studio/ShareGate";
+import type { ProStatus } from "@/lib/pro-status";
 import StudioLibrary from "@/components/studio/StudioLibrary";
 import StudioPreview from "@/components/studio/StudioPreview";
 import { copyOf, detach, makeComponent, nestsIn, removeComponent, syncComponents } from "@/lib/design/component";
@@ -866,5 +867,5 @@ export default function Studio({ pro: check }: { pro: Promise<ProCheck> }) {
   );
 }
 
-export type ProCheck = "yes" | "no" | "out" | "unknown";
+export type ProCheck = ProStatus;
 
