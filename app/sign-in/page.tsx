@@ -36,7 +36,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
             Sign <span className="italic">in</span>
           </>
         }
-        sub="Optional. Sign in with Google so we can recognise your Pro purchase."
+        sub="Pro lives on your Google account. Sign in to buy it, or to use it on this device."
       >
         <div className="flex flex-col items-center gap-4">
           {error && (

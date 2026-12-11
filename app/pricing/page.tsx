@@ -46,8 +46,6 @@ export const metadata: Metadata = {
   },
 };
 
-const PORTAL_URL = `https://polar.sh/${process.env.POLAR_ORGANIZATION_SLUG}/portal`;
-
 const INSTALL = `npx shadcn@latest add ${PRO_REGISTRY}/<name>`;
 
 const PRO_COUNT = components.filter((item) => item.pro).length;
@@ -91,11 +89,7 @@ const STEPS: { heading: string; content: ReactNode }[] = [
     heading: "Copy your license key",
     content: (
       <p className="text-[15px] leading-relaxed text-muted-foreground">
-        Polar emails your receipt after checkout. Your key is on your{" "}
-        <a href={PORTAL_URL} className={LINK}>
-          purchases page
-        </a>
-        , where you can also rotate it.
+        Pro lives on the Google account you bought with. Open the account menu at the top right and pick License key. The key is what lets the shadcn CLI install Pro components.
       </p>
     ),
   },
@@ -151,7 +145,7 @@ const FAQ: FaqItem[] = [
   },
   {
     question: "The CLI says my key is invalid. What now?",
-    answer: `Check that ${PRO_KEY_ENV} is in .env.local at your project root and matches the key on your purchases page. If you rotated it, use the new one.`,
+    answer: `Check that ${PRO_KEY_ENV} is in .env.local at your project root and matches the key in your account menu.`,
   },
   {
     question: "Can I use my key in CI?",
@@ -166,7 +160,7 @@ const FAQ: FaqItem[] = [
 
 const CHECKOUT_NOTICE: Record<string, string> = {
   success:
-    "You're in. Your license key is on your Polar purchases page; the setup is below.",
+    "You're in. Pro is on your account: copy your license key from the account menu, then follow the setup below.",
   failed: `Checkout didn't open. Try again, or email ${SUPPORT_EMAIL}.`,
 };
 
@@ -269,11 +263,11 @@ export default async function PricingPage({
             </PricingSection>
 
             <p className="text-[15px] text-muted-foreground">
-              Already have Pro?{" "}
+              Pro is tied to your Google account. You sign in before paying, and{" "}
               <Link href="/sign-in?next=/pricing" className={LINK}>
-                Sign in with Google
+                signing in
               </Link>{" "}
-              so we can recognise it.
+              on any device brings it back.
             </p>
           </div>
         </PageSection>
