@@ -9,6 +9,7 @@ export const PRO_SALE_PRICE = 69;
 export const PRO_SALE_DISCOUNT_ID = "9f95dea9-380f-418e-ae18-fd857fdd71b0";
 export const onSale = () => Date.now() < SALE_ENDS;
 export const proPrice = () => (onSale() ? PRO_SALE_PRICE : PRO_PRICE);
+export const saleDaysLeft = (now = Date.now()) => Math.max(1, Math.ceil((SALE_ENDS - now) / 86_400_000));
 
 // affiliate links set this cookie; checkout copies it onto the polar order as metadata.ref
 export const REF_COOKIE = "pixelui_ref";

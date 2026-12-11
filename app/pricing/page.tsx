@@ -17,6 +17,7 @@ import {
   PRO_PRICE,
   onSale,
   proPrice,
+  saleDaysLeft,
   PRO_REGISTRY,
 } from "@/lib/pro";
 import { SITE_NAME } from "@/lib/site";
@@ -61,7 +62,7 @@ const PLANS = [
     name: "Pro",
     price: `$${proPrice()}`,
     was: onSale() ? `$${PRO_PRICE}` : undefined,
-    note: onSale() ? "one time, Christmas sale until Dec 31" : "one time",
+    note: "one time",
     features: [
       "Voice Glow and Distortion Wave",
       "UI sounds, phone haptics and the chart dither effect",
@@ -212,10 +213,17 @@ export default async function PricingPage({
                   price={plan.price}
                   halo={plan.name === "Pro" ? "dusk" : undefined}
                   period={
-                    <>
-                      {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
-                      {plan.note}
-                    </>
+                    <span className="flex flex-col items-start gap-1.5">
+                      {"was" in plan && plan.was && (
+                        <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">
+                          Christmas sale, {saleDaysLeft()} {saleDaysLeft() === 1 ? "day" : "days"} left
+                        </span>
+                      )}
+                      <span>
+                        {"was" in plan && plan.was && <s className="mr-1.5">{plan.was}</s>}
+                        {plan.note}
+                      </span>
+                    </span>
                   }
                   features={plan.features.map((label) => ({ label }))}
                   background={plan.name === "Pro" ? undefined : null}
