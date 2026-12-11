@@ -153,6 +153,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/shimmer-text.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/message-input.tsx",
           "type": "registry:ui"
         },
