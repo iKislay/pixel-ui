@@ -11,6 +11,8 @@ import PropsTable from "./PropsTable";
 import { ChartEffectNotice } from "../charts/ChartEffectControls";
 import { useChartEffect } from "@/lib/chart-effects";
 import { useLiveUsage } from "@/lib/live-usage";
+import { soundWiring, useSoundPreview } from "@/lib/sound-preview";
+import Tag from "../Tag";
 
 type DescriptionContentProps = {
   item?: ComponentItem;
@@ -39,6 +41,7 @@ export default function DescriptionContent({
 }: DescriptionContentProps) {
   const { choice: effect } = useChartEffect();
   const usage = useLiveUsage(item);
+  const sound = useSoundPreview(!!item?.sound);
   return (
     <div className={cn("flex flex-col gap-12 text-left", className)}>
       <div className="flex flex-col gap-4">
@@ -92,6 +95,40 @@ export default function DescriptionContent({
               >
                 Get Pro
               </Link>
+            </div>
+          ) : item.sound && sound.on && sound.pro ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm leading-relaxed text-foreground/70">
+                Add the sounds, then pass them to the component.
+              </p>
+              <InstallCommand item={{ registry: "sound", pro: true }} />
+              <PanelCode code={soundWiring(item.name.replace(/ /g, ""), item.sound)} />
+              <SourceCodePreview item={item} onOpenCode={onOpenCode} />
+            </div>
+          ) : item.sound && sound.on ? (
+            <div className="flex flex-col items-start gap-3 rounded-lg bg-muted p-4">
+              <p className="flex items-center gap-2 text-sm leading-relaxed text-foreground/70">
+                <Tag tone="pro" />
+                The code with sound comes with Pro.
+              </p>
+              <p className="-mt-1 text-sm leading-relaxed text-foreground/50">
+                Turn sound off to copy it without.
+              </p>
+              <div className="flex gap-2">
+                <Link
+                  href="/pricing"
+                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-hover"
+                >
+                  Get Pro
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => sound.setOn(false)}
+                  className="rounded-lg bg-background px-3 py-1.5 text-xs font-semibold text-foreground/80 transition-colors duration-150 ease-out hover:text-foreground"
+                >
+                  Turn sound off
+                </button>
+              </div>
             </div>
           ) : (
             effect ? (
