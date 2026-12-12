@@ -44,7 +44,7 @@ export function GET() {
     "npx shadcn@latest add ikislay/pixel-ui/<component-name>",
     "```",
     "",
-    "Needs React 19, Tailwind CSS v4 and a project set up with shadcn init. Files land in components/ui/pixel and lib/pixel. The theme colors --brand and --brand-foreground are added when missing.",
+    "Needs React 19, Tailwind CSS v4 and a project set up with shadcn init. Files land in components/ui/pixel and lib/pixel. The theme colors --brand and --brand-foreground are added when missing. When updating without a terminal, commit first and pass --overwrite, or the CLI waits on a question about changed files.",
     "",
     "MCP (Claude Code, Cursor, Codex, VS Code):",
     "",

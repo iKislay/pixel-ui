@@ -45,7 +45,7 @@ npx shadcn@latest add ikislay/pixel-ui/toast
 
 You need React 19, Tailwind CSS v4 and a project set up with `npx shadcn@latest init`, which adds the `cn` helper every component uses. If your theme has no `--brand` and `--brand-foreground` colours, the install adds them to your CSS for you to change.
 
-Files land in `components/ui/pixel` and `lib/pixel`, so they never replace a file of your own. Run the command again to update. The CLI asks before it replaces a file you changed; in a script or CI it skips those files unless you pass `--overwrite`.
+Files land in `components/ui/pixel` and `lib/pixel`, so they never replace a file of your own. Run the command again to update. The CLI asks before it replaces a file you changed. A script, CI job or agent can't answer that question, so there the install stops or waits halfway: commit first, then pass `--overwrite`.
 
 Browse every component, with live previews and props, at [pixelui.dev/components](https://pixelui.dev/components).
 
