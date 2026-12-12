@@ -41,7 +41,7 @@ export default function Demo() {
             <CardTitle>Check your email</CardTitle>
             <Caption>We sent a six digit code to ada@example.com</Caption>
           </div>
-          <OtpInput />
+          <OtpInput onVerify={async (code) => code === "123456"} />
           <ResendTimer seconds={30} />
         </Card>
       </div>

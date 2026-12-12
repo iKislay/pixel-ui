@@ -14,7 +14,7 @@ export type OtpInputProps = Omit<
 > & {
   length?: number;
   label?: string;
-  onVerify?: (code: string) => boolean | Promise<boolean>;
+  onVerify: (code: string) => boolean | Promise<boolean>;
 };
 
 const MORPH = { type: "spring", stiffness: 420, damping: 34 } as const;
@@ -50,7 +50,7 @@ export function OtpInput({
     setPhase("verifying");
     let ok = false;
     try {
-      ok = onVerify ? await onVerify(value) : true;
+      ok = await onVerify(value);
     } catch {}
     if (ok) return setPhase("success");
     setPhase("error");
