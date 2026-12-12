@@ -84,49 +84,69 @@ const PLANS = [
 const LINK =
   "text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors duration-150 ease-out hover:decoration-foreground";
 
+const AGENT_PROMPT = `Set up ${SITE_NAME} Pro in this project.
+
+1. Add this line to .env.local (create it if missing, keep it out of git):
+${PRO_ENV}
+
+2. Merge this into components.json, keeping {name} exactly as written:
+${PRO_COMPONENTS_JSON}
+
+3. Install Pro components with:
+${INSTALL}`;
+
 const STEPS: { heading: string; content: ReactNode }[] = [
   {
     heading: "Copy your license key",
     content: (
       <p className="text-[15px] leading-relaxed text-muted-foreground">
-        Pro lives on the Google account you bought with. Open the account menu at the top right and pick License key. The key is what lets the shadcn CLI install Pro components.
+        Pro lives on the Google account you bought with. Open the account menu at the top right and pick License key.
       </p>
     ),
   },
   {
-    heading: "Add the key and the registry",
+    heading: "Paste this into your agent",
     content: (
       <>
-        <McpText>
-          {
-            "Put the key in `.env.local`, which stays out of git. Then add the registry to `components.json` and keep `{name}` as written."
-          }
-        </McpText>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">
+          Claude Code, Cursor or any coding agent can do the rest. Swap in your key before you send it.
+        </p>
         <CodeBlock
-          code={PRO_ENV}
-          language="bash"
+          code={AGENT_PROMPT}
+          language="markdown"
           showHeader={false}
           showLineNumbers={false}
         />
-        <CodeBlock
-          code={PRO_COMPONENTS_JSON}
-          language="json"
-          showHeader={false}
-          showLineNumbers={false}
-        />
-      </>
-    ),
-  },
-  {
-    heading: "Install a Pro component",
-    content: (
-      <>
-        <McpText>
-          {
-            "The file lands in `components/ui`, like every free component. MCP clients read the same registry, so you can also just ask for it."
-          }
-        </McpText>
-        <McpCode value={INSTALL} />
+        <details className="text-[15px] text-muted-foreground">
+          <summary className="cursor-pointer select-none text-foreground">
+            Or do it by hand
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <McpText>
+              {
+                "Put the key in `.env.local`, which stays out of git. Then add the registry to `components.json` and keep `{name}` as written."
+              }
+            </McpText>
+            <CodeBlock
+              code={PRO_ENV}
+              language="bash"
+              showHeader={false}
+              showLineNumbers={false}
+            />
+            <CodeBlock
+              code={PRO_COMPONENTS_JSON}
+              language="json"
+              showHeader={false}
+              showLineNumbers={false}
+            />
+            <McpText>
+              {
+                "Then install any Pro component. It lands in `components/ui`, like every free one."
+              }
+            </McpText>
+            <McpCode value={INSTALL} />
+          </div>
+        </details>
       </>
     ),
   },
