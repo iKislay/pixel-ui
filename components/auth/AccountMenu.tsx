@@ -95,10 +95,10 @@ export default function AccountMenu({ size, className }: { size: "xs" | "md"; cl
         open={key.open}
         onOpenChange={(open) => setKey({ open })}
         title="Your license key"
-        description="The shadcn CLI sends this key to install Pro components. Put this line in .env.local and keep it out of git."
+        description={`The shadcn CLI sends this key to install Pro components. Set it as ${PRO_KEY_ENV} in .env.local and keep it out of git.`}
       >
         {key.value ? (
-          <CodeBlock code={`${PRO_KEY_ENV}=${key.value}`} language="bash" showHeader={false} showLineNumbers={false} />
+          <CodeBlock code={key.value} language="bash" showHeader={false} showLineNumbers={false} />
         ) : (
           <p role={key.error ? "alert" : "status"} className="text-sm text-muted-foreground">
             {key.error ?? "Loading your key"}
