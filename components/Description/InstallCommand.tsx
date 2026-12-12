@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { LOGOS } from "../logos";
 import CopyButton from "../CopyButton";
 import Tooltip from "../Tooltip";
+import InstallContents from "./InstallContents";
 
 const ACTIVE_COLOR: Record<PackageManager, string> = {
   npm: "#CB3837", 
@@ -59,6 +60,7 @@ export default function InstallCommand({ item }: { item: Pick<ComponentItem, "re
           <CopyButton value={command} title="" />
         </Tooltip>
       </div>
+      {item.registry && <InstallContents name={item.registry} />}
     </div>
   );
 }

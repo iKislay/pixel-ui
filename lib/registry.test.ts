@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { installContents } from "@/lib/install-contents";
 
 type Item = {
   name: string;
@@ -18,15 +19,7 @@ const load = (dir: string): Item[] => {
 const free = load("");
 const all = [...free.map((item) => ({ item, dir: "" })), ...load("pro").map((item) => ({ item, dir: "pro" }))].filter(({ item }) => item.name !== "utils");
 
-// every file an install writes, following registry dependencies
-const targets = (item: Item): string[] => [
-  ...item.files.map((f) => f.target ?? f.path),
-  ...(item.registryDependencies ?? []).flatMap((dep) => {
-    const found = free.find((other) => dep.endsWith(`/${other.name}.json`));
-    if (!found) throw new Error(`${item.name} depends on ${dep}, which is not ours`);
-    return targets(found);
-  }),
-];
+const targets = (item: Item) => installContents(item.name, [item, ...free])!.files;
 // what shadcn init already puts in a project
 const GIVEN = ["react", "react-dom", "next"];
 
@@ -35,11 +28,11 @@ describe.each(all)("$item.name installs on its own", ({ item, dir }) => {
   const imports = [...code.matchAll(/(?:from|import)\s*\(?\s*["']([^"'\s]+)["']/g)].map((m) => m[1]);
 
   it("writes only into pixel folders, so it never replaces a project's own file", () => {
-    for (const target of targets(item)) expect(target).toMatch(/^@(ui|lib)\/pixel\//);
+    for (const target of targets(item)) expect(target).toMatch(/^(components\/ui|lib)\/pixel\//);
   });
 
   it("ships every file it imports", () => {
-    const shipped = targets(item).map((t) => t.replace(/^@ui\//, "@/components/ui/").replace(/^@lib\//, "@/lib/").replace(/\.tsx?$/, ""));
+    const shipped = targets(item).map((t) => `@/${t.replace(/\.tsx?$/, "")}`);
     const own = imports.filter((i) => i.startsWith("@/") && i !== "@/lib/utils");
     expect(own.filter((i) => !shipped.includes(i))).toEqual([]);
   });
