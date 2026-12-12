@@ -55,11 +55,7 @@ const ribbon = (levels: number[]) => {
   return `M${top.start[0].toFixed(1)} ${MID}L${top.start[0].toFixed(1)} ${top.start[1].toFixed(1)}${top.d}L${bottom.start[0].toFixed(1)} ${bottom.start[1].toFixed(1)}${bottom.d}Z`;
 };
 
-type Grain = { sx: number; sy: number; cx: number; cy: number; ex: number; ey: number; delay: number; fly: number; rgb: string; alpha: number };
 
-const CELL = 3;
-const PAD = 72;
-const bez = (a: number, c: number, b: number, t: number) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
 
 type Session = {
   stream: MediaStream;
@@ -99,15 +95,13 @@ export function MessageInput({
   const ready = (text.trim().length > 0 || images.length > 0) && !disabled;
   const [live, setLive] = useState<{ levels: number[]; secs: number } | "denied" | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const form = useRef<HTMLFormElement>(null);
   const strip = useRef<SVGSVGElement>(null);
   const warp = useRef<SVGFEDisplacementMapElement>(null);
   const bin = useRef<HTMLButtonElement>(null);
   const lid = useRef<SVGGElement>(null);
   const sendButton = useRef<HTMLButtonElement>(null);
   const leaving = useRef<"send" | "discard" | null>(null);
-  const dust = useRef<HTMLCanvasElement>(null);
-  const [shattering, setShattering] = useState(0);
+  const [clearing, setClearing] = useState(false);
   const [ring, setRing] = useState(0);
   const level = live && live !== "denied" ? (live.levels.at(-1) ?? 0) : 0;
   const session = useRef<Session>(null);
@@ -180,7 +174,7 @@ export function MessageInput({
     s.recorder.stop();
     leaving.current = keep ? "send" : "discard";
     if (!reduce && keep) whoosh();
-    else if (!reduce) scatter(s.levels.slice(-LIVE));
+    else if (!reduce) sweep();
     setLive(null);
     setTimeout(() => field.current?.focus({ preventScroll: true }));
   };
@@ -198,97 +192,18 @@ export function MessageInput({
     setRing((n) => n + 1);
   };
 
-  // the ribbon shatters into pixels on a 3px grid; each flies one curve into the open bin, drawn on a canvas so it stays smooth
-  const scatter = (levels: number[]) => {
+  // the ribbon is reeled into the bin with transforms only: a canvas or blur here stalls a frame on slower gpus
+  const sweep = () => {
     const box = strip.current?.getBoundingClientRect();
     const can = bin.current?.getBoundingClientRect();
-    const root = form.current?.getBoundingClientRect();
-    const canvas = dust.current;
-    const ctx = canvas?.getContext("2d");
-    if (!box || !can || !root || !canvas || !ctx || levels.length < 2) return;
-    strip.current!.style.opacity = "0";
-    const dpr = window.devicePixelRatio || 1;
-    const w = root.width + PAD * 2;
-    const h = root.height + PAD * 2;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
-    const ink = getComputedStyle(form.current!).color;
-    const sx = box.width / VB_W;
-    const sy = box.height / VB_H;
-    const step = VB_W / (LIVE - 1);
-    const cx = can.left + can.width / 2 - root.left + PAD;
-    const cy = can.top + can.height / 2 - root.top + PAD;
-    // the bin icon is 18px in a 24 unit box, so its rim sits 4.5px above the centre and its body is 12px wide
-    const rim = cy - 4.5;
-    const left = box.left - root.left + PAD;
-    const mid = box.top - root.top + PAD + MID * sy;
-    let grains: Grain[] = [];
-    levels.forEach((_, i) => {
-      const x = left + (VB_W - (levels.length - 1 - i) * step) * sx;
-      const half = thickness(levels, i) * sy;
-      const along = (x - left) / box.width;
-      for (let off = -half; off <= half; off += CELL) {
-        const y = mid + off;
-        const ex = cx + (Math.random() - 0.5) * 8;
-        grains.push({
-          sx: x,
-          sy: y,
-          cx: x + (Math.random() - 0.35) * 56,
-          cy: Math.min(y, rim) - 40 - Math.random() * 50,
-          ex,
-          ey: rim + 7,
-          delay: 0,
-          fly: 0.4 + Math.random() * 0.15,
-          rgb: along > 0.86 ? "rgb(239 68 68)" : ink,
-          alpha: along > 0.86 ? 1 : 0.3 + along * 0.55,
-        });
-      }
-    });
-    if (grains.length > 160) grains = grains.filter((_, k) => k % Math.ceil(grains.length / 160) === 0);
-    const far = Math.max(...grains.map((g) => g.sx - cx), 1);
-    for (const g of grains) g.delay = ((g.sx - cx) / far) * 0.2 + Math.random() * 0.05;
-    const snap = (v: number) => Math.round(v / CELL) * CELL;
-    const hidden = (x: number, y: number) => y > rim + 1 && Math.abs(x - cx) < 6.5;
-    const plot = (x: number, y: number, rgb: string, a: number) => {
-      const px = snap(x);
-      const py = snap(y);
-      if (hidden(px, py) || a <= 0) return;
-      ctx.globalAlpha = a;
-      ctx.fillStyle = rgb;
-      ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
-    };
-    form.current!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => animate(el, { opacity: 0, filter: "blur(4px)" }, { duration: 0.15 }));
-    if (lid.current) animate(lid.current, { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0] }, { duration: 0.95, times: [0, 0.08, 0.84, 0.93, 1] });
-    animate(bin.current!, { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)" }, { duration: 1.05, times: [0, 0.08, 0.84, 0.9, 0.95, 1] });
-    const id = Date.now();
-    setShattering(id);
-    const t0 = performance.now();
-    const frame = (now: number) => {
-      const t = (now - t0) / 1000;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      let alive = false;
-      for (const g of grains) {
-        const tl = t - g.delay;
-        if (tl < 0) {
-          alive = true;
-          plot(g.sx, g.sy, g.rgb, g.alpha);
-          continue;
-        }
-        if (tl >= g.fly) continue;
-        alive = true;
-        const k = 1 - Math.pow(1 - tl / g.fly, 3);
-        const k2 = Math.max(0, k - 0.12);
-        plot(bez(g.sx, g.cx, g.ex, k2), bez(g.sy, g.cy, g.ey, k2), g.rgb, g.alpha * 0.4);
-        plot(bez(g.sx, g.cx, g.ex, k), bez(g.sy, g.cy, g.ey, k), g.rgb, Math.min(1, g.alpha + 0.25));
-      }
-      ctx.globalAlpha = 1;
-      if (alive) requestAnimationFrame(frame);
-      else setTimeout(() => setShattering((n) => (n === id ? 0 : n)), 150);
-    };
-    requestAnimationFrame(frame);
+    if (!box || !can) return;
+    setClearing(true);
+    bin.current!.parentElement!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => animate(el, { opacity: 0 }, { duration: 0.12 }));
+    strip.current!.style.transformOrigin = "left center";
+    animate(strip.current!, { x: can.left + can.width / 2 - box.left, scaleX: 0, scaleY: 0.3 }, { duration: 0.32, ease: [0.55, 0, 0.8, 0.3] });
+    const times = [0, 0.15, 0.6, 0.8, 1];
+    if (lid.current) animate(lid.current, { rotate: [0, 40, 40, -6, 0], y: [0, -2, -2, 0, 0] }, { duration: 0.55, times });
+    animate(bin.current!, { scale: [1, 1.1, 1.1, 0.9, 1], rotate: [0, 0, 0, -8, 0], color: "rgb(239 68 68)" }, { duration: 0.55, times });
   };
 
   const change = (next: string) => {
@@ -352,7 +267,6 @@ export function MessageInput({
 
   return (
     <form
-      ref={form}
       data-slot="message-input"
       onSubmit={(event) => {
         event.preventDefault();
@@ -435,7 +349,7 @@ export function MessageInput({
           </motion.div>
         )}
       </AnimatePresence>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setClearing(false)}>
         {live && (
           <motion.div
             key="recording"
@@ -447,7 +361,7 @@ export function MessageInput({
                 reduce
                   ? { opacity: 0 }
                   : leaving.current === "discard"
-                    ? { opacity: 0, pointerEvents: "none", transition: { delay: 1, duration: 0.18, pointerEvents: { delay: 0, duration: 0 } } }
+                    ? { opacity: 0, pointerEvents: "none", transition: { delay: 0.5, duration: 0.15, pointerEvents: { delay: 0, duration: 0 } } }
                     : leaving.current === "send"
                       ? { opacity: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.75, 1] } }
                       : { opacity: 0, x: -16, filter: "blur(4px)" },
@@ -548,7 +462,6 @@ export function MessageInput({
           </motion.div>
         )}
       </AnimatePresence>
-      <canvas ref={dust} aria-hidden className="pointer-events-none absolute -top-[72px] -left-[72px] z-20" />
       {/* a glow behind the send button that swells with your voice, and a ring that ripples out on send */}
       <AnimatePresence>
         {recording && !reduce && (
@@ -593,7 +506,7 @@ export function MessageInput({
             transition={SPRING}
             className={cn(
               "group/plus grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/50 outline-hidden transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground/80 focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed",
-              live ? "invisible" : shattering ? "opacity-0" : "transition-[color,background-color,opacity]",
+              live ? "invisible" : clearing ? "opacity-0" : "transition-[color,background-color,opacity]",
             )}
           >
             <Plus className="size-5 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/plus:rotate-90 motion-reduce:transition-none" />
@@ -612,7 +525,7 @@ export function MessageInput({
           />
         </>
       )}
-      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live ? "invisible" : shattering ? "opacity-0" : "transition-opacity duration-300")} />}
+      {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live ? "invisible" : clearing ? "opacity-0" : "transition-opacity duration-300")} />}
       <div className={cn("relative min-w-0 flex-1 self-center", live ? "invisible" : "transition-opacity duration-300")}>
         <textarea
           ref={field}
