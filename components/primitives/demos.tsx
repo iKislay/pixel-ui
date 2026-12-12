@@ -900,6 +900,7 @@ function ReactionPickerDemo() {
 
 function MessageInputDemo() {
   const [sent, setSent] = useState<({ text: string; images: MessageInputImage[] } | MessageInputVoice)[]>([]);
+  const [wave] = usePreviewControl("wave", "ribbon");
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-0.5">
@@ -922,7 +923,7 @@ function MessageInputDemo() {
           )}
         </ChatBubble>
       ))}
-      <MessageInput className="mt-2" placeholder="Message Luna" attach onSend={(text, _, images) => setSent((all) => [...all, { text, images }])} onVoice={(note) => setSent((all) => [...all, note])} />
+      <MessageInput className="mt-2" placeholder="Message Luna" attach wave={wave as "ribbon" | "glow"} onSend={(text, _, images) => setSent((all) => [...all, { text, images }])} onVoice={(note) => setSent((all) => [...all, note])} />
     </div>
   );
 }

@@ -780,6 +780,7 @@ export default function SidebarControls({
       {pathname === "/primitives/metal-button" && <MetalControls />}
       {pathname === "/primitives/badge" && <BadgeControls />}
       {pathname === "/primitives/avatar" && <AvatarControls />}
+      {pathname === "/primitives/message-input" && <WavePicker name="wave" title="Wave" options={["ribbon", "glow"]} />}
       {takesEffect(pathname) && <ChartEffectControls />}
 
       {activeItem?.sound && <WavePicker name="sound" title="Sound" options={["off", "on"]} value={sound.on ? "on" : "off"} onChange={(v) => sound.setOn(v === "on")} />}
