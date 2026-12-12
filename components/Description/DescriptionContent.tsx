@@ -11,7 +11,7 @@ import PropsTable from "./PropsTable";
 import { ChartEffectNotice } from "../charts/ChartEffectControls";
 import { useChartEffect } from "@/lib/chart-effects";
 import { useLiveUsage } from "@/lib/live-usage";
-import { soundWiring, useSoundPreview } from "@/lib/sound-preview";
+import { soundWiring, usePro, useSoundPreview } from "@/lib/sound-preview";
 import Tag from "../Tag";
 
 type DescriptionContentProps = {
@@ -42,6 +42,7 @@ export default function DescriptionContent({
   const { choice: effect } = useChartEffect();
   const usage = useLiveUsage(item);
   const sound = useSoundPreview(!!item?.sound);
+  const pro = usePro(!!item?.pro);
   return (
     <div className={cn("flex flex-col gap-12 text-left", className)}>
       <div className="flex flex-col gap-4">
@@ -83,7 +84,7 @@ export default function DescriptionContent({
       {item?.registry && (
         <div className="flex flex-col gap-3">
           <SectionLabel as="h2">Source Code</SectionLabel>
-          {item.pro ? (
+          {item.pro && !pro ? (
             <div className="flex flex-col items-start gap-3 rounded-lg bg-muted p-4">
               <p className="text-sm leading-relaxed text-foreground/70">
                 The source comes with Pro. Install it with your license key and

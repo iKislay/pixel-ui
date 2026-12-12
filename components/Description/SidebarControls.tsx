@@ -26,7 +26,7 @@ import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-con
 import { GLOBE_PICKERS, globeDirection, globeSliders, globeTakesFrom, useGlobeStyle } from "@/lib/dot-globe-controls";
 import type { DotGlobeAnimation } from "@/components/ui/dot-globe";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
-import { useSoundPreview } from "@/lib/sound-preview";
+import { usePro, useSoundPreview } from "@/lib/sound-preview";
 
 type SidebarControlsProps = {
   item?: ComponentItem;
@@ -741,6 +741,7 @@ export default function SidebarControls({
   const activeItem = item ?? activeComponent(pathname);
   const { choice: effect } = useChartEffect();
   const sound = useSoundPreview(!!activeItem?.sound);
+  const pro = usePro(!!activeItem?.pro);
 
   const scrollToDocs = () => {
     document.getElementById("component-docs")?.scrollIntoView({ behavior: "smooth" });
@@ -788,7 +789,7 @@ export default function SidebarControls({
       <PreviewBehaviorControls />
 
       <div className="flex flex-col gap-2 pt-4">
-        {onOpenCode && !activeItem?.pro && !effect && !(activeItem?.sound && sound.on && !sound.pro) && (
+        {onOpenCode && (!activeItem?.pro || pro) && !effect && !(activeItem?.sound && sound.on && !sound.pro) && (
           <button
             type="button"
             onClick={onOpenCode}

@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { installerId, trackInstall } from "@/lib/installs";
 import {
+  fetchProItem,
   isBlocked,
   isLicensed,
   PRO_KEY_ENV,
@@ -60,16 +61,7 @@ export async function GET(
     });
   }
 
-  const res = await fetch(
-    `https://api.github.com/repos/${process.env.PRO_REGISTRY_REPO}/contents/public/r/${name}.json`,
-    {
-      headers: {
-        accept: "application/vnd.github.raw+json",
-        authorization: `Bearer ${process.env.PRO_GITHUB_TOKEN}`,
-      },
-      cache: "no-store",
-    },
-  );
+  const res = await fetchProItem(name);
   if (res.status === 404) return fail(404, `No Pro component named "${name}".`);
   if (!res.ok) {
     console.error("pro registry fetch failed", res.status);
