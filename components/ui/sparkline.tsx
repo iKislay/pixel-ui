@@ -1,8 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import { smoothPath, type Point } from "@/lib/chart";
-import { CartesianChart, type CartesianChartProps, type Format } from "@/components/ui/chart";
+import { smoothPath, type Point } from "@/lib/pixel/chart";
+import { CartesianChart, type CartesianChartProps, type Format } from "@/components/ui/pixel/chart";
 
 export type SparklineProps = Omit<CartesianChartProps, "children" | "slot" | "data" | "index" | "series" | "stacked" | "bars" | "bare" | "zero" | "floating" | "legend"> & {
   data: number[];

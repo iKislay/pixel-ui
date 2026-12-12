@@ -471,7 +471,7 @@ export function AudioChatRoom({
               e.stopPropagation();
               leave();
             }}
-            className={cn(BUTTON, "flex-1 gap-2 bg-destructive text-destructive-foreground shadow-lg shadow-destructive/25 hover:opacity-90")}
+            className={cn(BUTTON, "flex-1 gap-2 bg-destructive text-white shadow-lg shadow-destructive/25 hover:opacity-90")}
           >
             <Icon d={PHONE_DOWN} className="h-[18px] w-[18px]" />
             Leave

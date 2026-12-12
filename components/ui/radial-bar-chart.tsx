@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { formatCompact } from "@/lib/chart";
-import { ChartTable, chartFocus, useChartNav, useDrawIn, type ChartDatum, type Format } from "@/components/ui/chart";
+import { formatCompact } from "@/lib/pixel/chart";
+import { ChartTable, chartFocus, useChartNav, useDrawIn, type ChartDatum, type Format } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type RadialBarChartProps = Omit<ComponentProps<"figure">, "children"> & {

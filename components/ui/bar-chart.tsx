@@ -1,7 +1,7 @@
 "use client";
 
-import { barPath } from "@/lib/chart";
-import { CartesianChart, type CartesianChartProps } from "@/components/ui/chart";
+import { barPath } from "@/lib/pixel/chart";
+import { CartesianChart, type CartesianChartProps } from "@/components/ui/pixel/chart";
 
 export type BarChartProps = Omit<CartesianChartProps, "children" | "slot" | "stacked" | "bars" | "bare" | "zero" | "floating" | "legend"> & {
   radius?: number;

@@ -1,7 +1,7 @@
 "use client";
 
-import { linePath, smoothPath, type Point } from "@/lib/chart";
-import { CartesianChart, type CartesianChartProps } from "@/components/ui/chart";
+import { linePath, smoothPath, type Point } from "@/lib/pixel/chart";
+import { CartesianChart, type CartesianChartProps } from "@/components/ui/pixel/chart";
 
 export type LineChartProps = Omit<CartesianChartProps, "children" | "slot" | "stacked" | "bars" | "bare" | "zero" | "floating" | "legend"> & {
   curve?: "smooth" | "linear";

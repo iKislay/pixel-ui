@@ -13,7 +13,7 @@ import {
 } from "motion/react";
 import { SmilePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Emoji } from "@/components/ui/emoji";
+import { Emoji } from "@/components/ui/pixel/emoji";
 
 export type ReactionPickerFeedback = "open" | "select";
 

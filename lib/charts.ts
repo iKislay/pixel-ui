@@ -81,7 +81,7 @@ export const charts: ComponentItem[] = [
       },
       classNameProp,
     ],
-    usage: `import { LineChart } from "@/components/ui/line-chart"
+    usage: `import { LineChart } from "@/components/ui/pixel/line-chart"
 
 const data = [
   { month: "Jan", visits: 1200 },
@@ -116,7 +116,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { AreaChart } from "@/components/ui/area-chart"
+    usage: `import { AreaChart } from "@/components/ui/pixel/area-chart"
 
 const data = [
   { day: "Mon", revenue: 4200 },
@@ -151,7 +151,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { BarChart } from "@/components/ui/bar-chart"
+    usage: `import { BarChart } from "@/components/ui/pixel/bar-chart"
 
 const data = [
   { quarter: "Q1", web: 320, mobile: 210 },
@@ -190,7 +190,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { StackedBarChart } from "@/components/ui/stacked-bar-chart"
+    usage: `import { StackedBarChart } from "@/components/ui/pixel/stacked-bar-chart"
 
 const data = [
   { month: "Jan", free: 120, pro: 40, team: 12 },
@@ -247,7 +247,7 @@ export function Demo() {
       formatProp,
       classNameProp,
     ],
-    usage: `import { Sparkline } from "@/components/ui/sparkline"
+    usage: `import { Sparkline } from "@/components/ui/pixel/sparkline"
 
 export function Demo() {
   return (
@@ -286,7 +286,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { DonutChart } from "@/components/ui/donut-chart"
+    usage: `import { DonutChart } from "@/components/ui/pixel/donut-chart"
 
 const data = [
   { label: "Direct", value: 4200 },
@@ -347,7 +347,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { RadialProgress } from "@/components/ui/radial-progress"
+    usage: `import { RadialProgress } from "@/components/ui/pixel/radial-progress"
 
 export function Demo() {
   return <RadialProgress label="Storage used" value={72} caption="of 50 GB" />
@@ -394,7 +394,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { ScatterChart } from "@/components/ui/scatter-chart"
+    usage: `import { ScatterChart } from "@/components/ui/pixel/scatter-chart"
 
 const series = [
   {
@@ -452,7 +452,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { Heatmap } from "@/components/ui/heatmap"
+    usage: `import { Heatmap } from "@/components/ui/pixel/heatmap"
 
 export function Demo() {
   return (
@@ -523,7 +523,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { StatTile } from "@/components/ui/stat-tile"
+    usage: `import { StatTile } from "@/components/ui/pixel/stat-tile"
 
 export function Demo() {
   return (
@@ -552,7 +552,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { PillBarChart } from "@/components/ui/pill-bar-chart"
+    usage: `import { PillBarChart } from "@/components/ui/pixel/pill-bar-chart"
 
 const data = [
   { day: "Mon", hours: 5.2 },
@@ -600,7 +600,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { HorizontalBarChart } from "@/components/ui/horizontal-bar-chart"
+    usage: `import { HorizontalBarChart } from "@/components/ui/pixel/horizontal-bar-chart"
 
 const data = [
   { label: "United States", value: 4120 },
@@ -618,7 +618,7 @@ export function Demo() {
     description: "Thin stems topped with dots, a lighter take on the bar chart.",
     interaction: `Each dot rises on its stem from the baseline, one after another. ${cartesianInteraction("each stem")} The stem you are reading stays bright and its dot grows.`,
     props: [...cartesianProps, classNameProp],
-    usage: `import { LollipopChart } from "@/components/ui/lollipop-chart"
+    usage: `import { LollipopChart } from "@/components/ui/pixel/lollipop-chart"
 
 const data = [
   { team: "Design", score: 82 },
@@ -652,7 +652,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { DotMatrixChart } from "@/components/ui/dot-matrix-chart"
+    usage: `import { DotMatrixChart } from "@/components/ui/pixel/dot-matrix-chart"
 
 const data = [
   { hour: "09", reads: 18, writes: 6 },
@@ -685,7 +685,7 @@ export function Demo() {
       ),
       classNameProp,
     ],
-    usage: `import { CombChart } from "@/components/ui/comb-chart"
+    usage: `import { CombChart } from "@/components/ui/pixel/comb-chart"
 
 const data = Array.from({ length: 30 }, (_, i) => ({
   day: String(i + 1),
@@ -754,7 +754,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { Gauge } from "@/components/ui/gauge"
+    usage: `import { Gauge } from "@/components/ui/pixel/gauge"
 
 export function Demo() {
   return <Gauge label="Server load" value={68} caption="CPU load" format={(n) => Math.round(n) + "%"} />
@@ -788,7 +788,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { ActivityRings } from "@/components/ui/activity-rings"
+    usage: `import { ActivityRings } from "@/components/ui/pixel/activity-rings"
 
 const data = [
   { label: "Move", value: 420, max: 600 },
@@ -818,7 +818,7 @@ export function Demo() {
       { name: "legend", type: "boolean", default: "true", description: "Lists each part's name, value and share under the bar." },
       classNameProp,
     ],
-    usage: `import { SegmentedBar } from "@/components/ui/segmented-bar"
+    usage: `import { SegmentedBar } from "@/components/ui/pixel/segmented-bar"
 
 const data = [
   { label: "Photos", value: 48 },
@@ -864,7 +864,7 @@ export function Demo() {
       formatProp,
       classNameProp,
     ],
-    usage: `import { WaffleChart } from "@/components/ui/waffle-chart"
+    usage: `import { WaffleChart } from "@/components/ui/pixel/waffle-chart"
 
 const data = [
   { label: "Renewed", value: 62 },
@@ -918,7 +918,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { RadarChart } from "@/components/ui/radar-chart"
+    usage: `import { RadarChart } from "@/components/ui/pixel/radar-chart"
 
 const data = [
   { skill: "Speed", pro: 82, free: 60 },
@@ -965,7 +965,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { FunnelChart } from "@/components/ui/funnel-chart"
+    usage: `import { FunnelChart } from "@/components/ui/pixel/funnel-chart"
 
 const data = [
   { label: "Visited", value: 12400 },
@@ -1000,7 +1000,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { CalendarHeatmap } from "@/components/ui/calendar-heatmap"
+    usage: `import { CalendarHeatmap } from "@/components/ui/pixel/calendar-heatmap"
 
 const data = [
   { date: "2026-03-02", value: 4 },
@@ -1047,7 +1047,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { SankeyChart } from "@/components/ui/sankey-chart"
+    usage: `import { SankeyChart } from "@/components/ui/pixel/sankey-chart"
 
 const nodes = [
   { id: "salary", label: "Salary" },
@@ -1103,7 +1103,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { FlowHub } from "@/components/ui/flow-hub"
+    usage: `import { FlowHub } from "@/components/ui/pixel/flow-hub"
 
 export function Demo() {
   return (
@@ -1150,7 +1150,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { GanttChart } from "@/components/ui/gantt-chart"
+    usage: `import { GanttChart } from "@/components/ui/pixel/gantt-chart"
 
 const tasks = [
   { label: "Research", start: 8, end: 10.5, progress: 1 },
@@ -1181,7 +1181,7 @@ export function Demo() {
       formatProp,
       classNameProp,
     ],
-    usage: `import { RoseChart } from "@/components/ui/rose-chart"
+    usage: `import { RoseChart } from "@/components/ui/pixel/rose-chart"
 
 const data = [
   { label: "Happy", value: 12 },
@@ -1235,7 +1235,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { RadialBarChart } from "@/components/ui/radial-bar-chart"
+    usage: `import { RadialBarChart } from "@/components/ui/pixel/radial-bar-chart"
 
 const data = Array.from({ length: 24 }, (_, hour) => ({
   hour: hour + ":00",
@@ -1304,7 +1304,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { RangeChart } from "@/components/ui/range-chart"
+    usage: `import { RangeChart } from "@/components/ui/pixel/range-chart"
 
 const data = [
   { day: "Mon", min: 120, max: 210 },
@@ -1392,7 +1392,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { ThresholdChart } from "@/components/ui/threshold-chart"
+    usage: `import { ThresholdChart } from "@/components/ui/pixel/threshold-chart"
 
 const data = [
   { day: "Mon", p95: 180 },
@@ -1433,7 +1433,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { SpendingRing } from "@/components/ui/spending-ring"
+    usage: `import { SpendingRing } from "@/components/ui/pixel/spending-ring"
 
 const data = [
   {
@@ -1485,7 +1485,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { LensBars } from "@/components/ui/lens-bars"
+    usage: `import { LensBars } from "@/components/ui/pixel/lens-bars"
 
 const data = Array.from({ length: 365 }, (_, i) => ({
   date: new Date(Date.UTC(2026, 0, 1) + i * 86_400_000).toISOString().slice(0, 10),
@@ -1536,7 +1536,7 @@ export function Demo() {
       classNameProp,
     ],
     usage: `import { useEffect, useRef } from "react"
-import { TickTape, type TickTapeHandle } from "@/components/ui/tick-tape"
+import { TickTape, type TickTapeHandle } from "@/components/ui/pixel/tick-tape"
 
 export function Demo() {
   const tape = useRef<TickTapeHandle>(null)
@@ -1566,7 +1566,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { CapsuleStackChart } from "@/components/ui/capsule-stack-chart"
+    usage: `import { CapsuleStackChart } from "@/components/ui/pixel/capsule-stack-chart"
 
 const data = [
   { day: "27 Jun", focus: 32, meetings: 40 },

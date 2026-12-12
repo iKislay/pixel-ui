@@ -14,7 +14,7 @@ export const illustrations: ComponentItem[] = [
     interaction:
       "The envelope rises into place, its flap draws itself shut, then a green tick pops onto its corner. Screen readers hear that an email was sent. Honors prefers-reduced-motion: it is simply there.",
     props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
-    usage: `import { MailSent } from "@/components/ui/mail-sent"
+    usage: `import { MailSent } from "@/components/ui/pixel/mail-sent"
 
 export function Demo() {
   return <MailSent />
@@ -31,7 +31,7 @@ export function Demo() {
     interaction:
       "The mailbox rises into place, then its door swings open to show it is empty. Screen readers hear that there is no mail. Honors prefers-reduced-motion: it is simply there, door open.",
     props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
-    usage: `import { EmptyMailbox } from "@/components/ui/empty-mailbox"
+    usage: `import { EmptyMailbox } from "@/components/ui/pixel/empty-mailbox"
 
 export function Demo() {
   return <EmptyMailbox />
@@ -48,7 +48,7 @@ export function Demo() {
     interaction:
       "The calendar rises into place, then its dazed face pops in. Screen readers hear that there are no meetings. Honors prefers-reduced-motion: it is simply there.",
     props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with size-*, for example size-24." }],
-    usage: `import { EmptyCalendar } from "@/components/ui/empty-calendar"
+    usage: `import { EmptyCalendar } from "@/components/ui/pixel/empty-calendar"
 
 export function Demo() {
   return <EmptyCalendar />

@@ -21,10 +21,10 @@ import {
   useTransform,
 } from "motion/react";
 import { Ban, Check, CheckCheck, CircleAlert, Ellipsis, Reply } from "lucide-react";
-import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { ReactionPicker } from "@/components/ui/reaction-picker";
-import { Emoji } from "@/components/ui/emoji";
-import { TypingIndicator } from "@/components/ui/typing-indicator";
+import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/pixel/dropdown-menu";
+import { ReactionPicker } from "@/components/ui/pixel/reaction-picker";
+import { Emoji } from "@/components/ui/pixel/emoji";
+import { TypingIndicator } from "@/components/ui/pixel/typing-indicator";
 import { cn } from "@/lib/utils";
 
 export type ChatBubbleStatus = "sending" | "sent" | "read" | "failed";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import { CartesianChart, type CartesianChartProps, type CartesianContext } from "@/components/ui/chart";
-import { formatCompact } from "@/lib/chart";
+import { CartesianChart, type CartesianChartProps, type CartesianContext } from "@/components/ui/pixel/chart";
+import { formatCompact } from "@/lib/pixel/chart";
 
 export type PillBarChartProps = Omit<CartesianChartProps, "children" | "slot" | "stacked" | "bars" | "bare" | "zero" | "floating" | "legend" | "grid"> & {
   highlight?: number;

@@ -3,15 +3,19 @@
   "name": "caption",
   "title": "Caption",
   "description": "Quiet small print that can hold links and a bold word.",
-  "registryDependencies": [
-    "utils"
-  ],
   "files": [
     {
       "path": "components/ui/caption.tsx",
       "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type CaptionFeedback = \"link\";\n\nexport type CaptionProps = ComponentProps<\"p\"> & {\n  size?: \"sm\" | \"xs\";\n  onFeedback?: (event: CaptionFeedback) => void;\n};\n\nexport function Caption({ size = \"sm\", className, onClick, onFeedback, ...props }: CaptionProps) {\n  return (\n    <p\n      data-slot=\"caption\"\n      onClick={(event) => {\n        if ((event.target as Element).closest?.(\"[data-slot=caption-link]\")) onFeedback?.(\"link\");\n        onClick?.(event);\n      }}\n      className={cn(\n        \"text-pretty leading-relaxed text-foreground/55 [&_strong]:font-semibold [&_strong]:text-foreground\",\n        size === \"xs\" ? \"text-xs\" : \"text-sm\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport function CaptionLink({ className, ...props }: ComponentProps<\"a\">) {\n  return (\n    <a\n      data-slot=\"caption-link\"\n      className={cn(\n        \"cursor-pointer rounded-sm text-foreground/75 underline decoration-foreground/25 underline-offset-[3px] outline-hidden transition-[color,text-decoration-color] duration-200 hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/caption.tsx"
     }
   ],
+  "cssVars": {
+    "light": {
+      "brand": "#4785FF",
+      "brand-foreground": "#ffffff"
+    }
+  },
   "type": "registry:ui"
 }

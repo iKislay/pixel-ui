@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type PointerEvent } from "react";
-import { barPath, formatCompact, niceTicks } from "@/lib/chart";
-import { CartesianChart, type CartesianChartProps, type CartesianContext } from "@/components/ui/chart";
+import { barPath, formatCompact, niceTicks } from "@/lib/pixel/chart";
+import { CartesianChart, type CartesianChartProps, type CartesianContext } from "@/components/ui/pixel/chart";
 
 export type ThresholdChartProps = Omit<
   CartesianChartProps,

@@ -37,7 +37,7 @@ export function useFeedbackSound(href: string) {
 }
 
 export const soundWiring = (tag: string, sounds: Record<string, string>) =>
-  `import { playSound, SOUNDS } from "@/lib/sound"
+  `import { playSound, SOUNDS } from "@/lib/pixel/sound"
 
 const SOUND = {
 ${Object.entries(sounds).map(([event, name]) => `  ${event}: "${name}",`).join("\n")}

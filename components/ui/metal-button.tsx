@@ -7,7 +7,7 @@ import {
   type ComponentProps,
   type RefObject,
 } from "react";
-import { bindFullscreenQuad, createProgram, hexToRgb } from "@/lib/webgl";
+import { bindFullscreenQuad, createProgram, hexToRgb } from "@/lib/pixel/webgl";
 import { cn } from "@/lib/utils";
 
 type RGB = [number, number, number];

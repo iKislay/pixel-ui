@@ -17,9 +17,9 @@ describe("withProps", () => {
   });
 
   it("targets the exact tag, replaces expressions and adds imports once", () => {
-    const code = `import { Avatar } from "@/components/ui/avatar"\n\n<AvatarGroup><Avatar tone={a ? "x" : "y"}>`;
+    const code = `import { Avatar } from "@/components/ui/pixel/avatar"\n\n<AvatarGroup><Avatar tone={a ? "x" : "y"}>`;
     expect(withProps(code, "Avatar", { tone: { jsx: "null" }, ring: false }, ['import { X } from "x"'])).toBe(
-      `import { Avatar } from "@/components/ui/avatar"\nimport { X } from "x"\n\n<AvatarGroup><Avatar tone={null} ring={false}>`,
+      `import { Avatar } from "@/components/ui/pixel/avatar"\nimport { X } from "x"\n\n<AvatarGroup><Avatar tone={null} ring={false}>`,
     );
   });
 

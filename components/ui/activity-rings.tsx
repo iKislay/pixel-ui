@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { seriesColor } from "@/lib/chart";
-import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { seriesColor } from "@/lib/pixel/chart";
+import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type ActivityRing = { label: string; value: number; max?: number; color?: string };

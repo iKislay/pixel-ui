@@ -31,7 +31,7 @@ export const backgrounds: ComponentItem[] = [
           "How many jellyfish swim at once.",
       },
     ],
-    usage: `import { AsciiJellyfish } from "@/components/ui/ascii-jellyfish"
+    usage: `import { AsciiJellyfish } from "@/components/ui/pixel/ascii-jellyfish"
 
 export function Demo() {
   return <AsciiJellyfish variant="color" className="h-96 w-full rounded-2xl" />
@@ -66,7 +66,7 @@ export function Demo() {
           "How many butterflies fly at once. Keep it small so the scene stays calm.",
       },
     ],
-    usage: `import { AsciiButterflies } from "@/components/ui/ascii-butterflies"
+    usage: `import { AsciiButterflies } from "@/components/ui/pixel/ascii-butterflies"
 
 export function Demo() {
   return <AsciiButterflies variant="color" className="h-96 w-full rounded-2xl" />
@@ -98,7 +98,7 @@ export function Demo() {
       { name: "opacity", type: "number", default: "1", description: "Opacity of the glyph layer, from 0 to 1." },
       { name: "paused", type: "boolean", default: "false", description: "Freezes the terrain on its current frame." },
     ],
-    usage: `import { LedgerTerrain } from "@/components/ui/ledger-terrain"
+    usage: `import { LedgerTerrain } from "@/components/ui/pixel/ledger-terrain"
 
 export function Demo() {
   return <LedgerTerrain className="h-96 w-full rounded-2xl" />
@@ -129,7 +129,7 @@ export function Demo() {
       { name: "warpRadius", type: "number", default: "0.3", description: "How far the bend reaches, as a share of the frame height." },
       { name: "paused", type: "boolean", default: "false", description: "Freezes the bands on their current frame." },
     ],
-    usage: `import { DitherTide } from "@/components/ui/dither-tide"
+    usage: `import { DitherTide } from "@/components/ui/pixel/dither-tide"
 
 export function Demo() {
   return <DitherTide className="h-96 w-full rounded-2xl" />
@@ -157,7 +157,7 @@ export function Demo() {
       { name: "opacity", type: "number", default: "1", description: "Opacity of the dots, from 0 to 1." },
       { name: "paused", type: "boolean", default: "false", description: "Freezes the hills on their current frame." },
     ],
-    usage: `import { BrailleHills } from "@/components/ui/braille-hills"
+    usage: `import { BrailleHills } from "@/components/ui/pixel/braille-hills"
 
 export function Demo() {
   return <BrailleHills className="h-96 w-full rounded-2xl" />
@@ -184,7 +184,7 @@ export function Demo() {
       { name: "fixed", type: "boolean", default: "false", description: "Pins the grain over the whole viewport. Off, it fills the nearest positioned parent." },
       { name: "paused", type: "boolean", default: "false", description: "Freezes the grain on its current frame." },
     ],
-    usage: `import { FilmGrain } from "@/components/ui/film-grain"
+    usage: `import { FilmGrain } from "@/components/ui/pixel/film-grain"
 
 export function Demo() {
   return (
@@ -222,7 +222,7 @@ export function Demo() {
       { name: "scrollHeights", type: "number", default: "11", description: "How many frame heights of scrolling run the whole effect." },
       { name: "interactive", type: "boolean", default: "true", description: "Lets wheel and drag move the glow. Off, it only plays the first rise." },
     ],
-    usage: `import { RisingGlow } from "@/components/ui/rising-glow"
+    usage: `import { RisingGlow } from "@/components/ui/pixel/rising-glow"
 
 export function Demo() {
   return <RisingGlow className="h-96 w-full rounded-2xl" />

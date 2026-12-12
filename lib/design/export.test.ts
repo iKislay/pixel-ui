@@ -18,7 +18,7 @@ function typeErrors(code: string) {
   const { options } = ts.parseJsonConfigFileContent(config, ts.sys, ROOT);
   // the pro sound lib installs to lib/sound in a buyer's project
   const sound = [path.join(ROOT, "pro/lib/sound.ts"), path.join(ROOT, "lib/pro-fallback/sound.ts")];
-  const opts = { ...options, noEmit: true, incremental: false, paths: { "@/lib/sound": sound, ...options.paths } };
+  const opts = { ...options, noEmit: true, incremental: false, paths: { "@/lib/pixel/sound": sound, ...options.paths } };
   const host = ts.createCompilerHost(opts);
   const read = host.getSourceFile;
   host.getSourceFile = (name, lang, ...rest) =>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { formatCompact, seriesColor } from "@/lib/chart";
-import { useDrawIn, type Format, EffectDefs, type ChartEffect } from "@/components/ui/chart";
+import { formatCompact, seriesColor } from "@/lib/pixel/chart";
+import { useDrawIn, type Format, EffectDefs, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type SegmentedBarDatum = { label: string; value: number; color?: string };

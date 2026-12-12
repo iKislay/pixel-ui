@@ -152,7 +152,7 @@ export const components: ComponentItem[] = [
       { name: "contacts", type: "{ id: string; name: string; avatar?: string; status?: string }[]", description: "People you can start a chat with. Passing any shows a new chat button beside the Messages heading; someone already in conversations just opens." },
       { name: "className", type: "string", description: "Merged onto the root element. Set --chat-bubble and --chat-bubble-foreground there to colour their bubbles, --chat-radius for bubble corners (default 20px) and --chat-gap for the space between messages (default 2px)." },
     ],
-    usage: `import { ChatSection, type ChatConversation } from "@/components/ui/chat-section"
+    usage: `import { ChatSection, type ChatConversation } from "@/components/ui/pixel/chat-section"
 
 const conversations: ChatConversation[] = [
   {
@@ -178,7 +178,7 @@ export function Demo() {
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/dot-globe.tsx`,
     interaction:
       "The orb spins, scrambles, scans or ripples depending on what the agent is doing. Switching animation blends from one to the next, and changing any setting glides to its new value. Pausing coasts the orb to a stop. It sleeps while off screen. Honors prefers-reduced-motion: the orb holds still.",
-    usage: `import { DotGlobe } from "@/components/ui/dot-globe"
+    usage: `import { DotGlobe } from "@/components/ui/pixel/dot-globe"
 
 export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
   return <DotGlobe animation={state} label="Working" />
@@ -276,7 +276,7 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     description: "A live timeline with one lane per AI agent, showing its tasks, hand-offs and the approvals waiting on you.",
     interaction:
       "Each agent gets a lane. When the timeline first appears its tasks sweep in from left to right; after that each new task wipes in and grows toward now, a light sweeping across the ones still running. Hover a block to see what it did, how long it took and which tools it used; everything it did not hand work to or from fades back, and the line to the agent it handed off to lights up. Move across the lanes and a hairline reads off the time under the cursor. A block that needs you glows; click it or press Enter to Approve or Reject right there, and Escape closes it. The top bar counts what is waiting on you, and clicking that count opens the first one. A block too narrow for its title still shows an X if it failed or a hand if it needs you. Below 520px wide the names fold into avatars and the hand-off lines hide. Honors prefers-reduced-motion: blocks appear without wiping, and nothing sweeps or glows.",
-    usage: `import { AgentTimeline, type TimelineAgent, type TimelineTask } from "@/components/ui/agent-timeline"
+    usage: `import { AgentTimeline, type TimelineAgent, type TimelineTask } from "@/components/ui/pixel/agent-timeline"
 
 const agents: TimelineAgent[] = [
   { id: "research", name: "Researcher", model: "nova" },
@@ -356,8 +356,8 @@ export function Team({ tasks }: { tasks: TimelineTask[] }) {
       "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill. An effort switch at the bottom of the list sets how hard the model works, and Left and Right arrows change it too. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
     usage: `import { useState } from "react";
 import { Sparkles, Zap } from "lucide-react";
-import { AiPromptBox } from "@/components/ui/ai-prompt-box";
-import { useVoiceAudio } from "@/components/ui/voice-bar";
+import { AiPromptBox } from "@/components/ui/pixel/ai-prompt-box";
+import { useVoiceAudio } from "@/components/ui/pixel/voice-bar";
 
 const models = [
   { id: "nova", name: "Nova", icon: <Sparkles className="size-4" />, description: "Best for hard work" },
@@ -450,7 +450,7 @@ export default function Demo() {
     description: "A paragraph for AI replies that shows text as it streams in, word by word.",
     interaction:
       "New words fade in at the end of the text, the newest two tinted, then settle into the body color. A caret pulses after the last word while the reply is streaming and disappears once it is done. Honors prefers-reduced-motion: words appear without fading and the caret holds still.",
-    usage: `import { StreamingText } from "@/components/ui/streaming-text"
+    usage: `import { StreamingText } from "@/components/ui/pixel/streaming-text"
 
 export function Reply({ text, done }: { text: string; done: boolean }) {
   // text is everything received so far
@@ -498,7 +498,7 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
     interaction:
       "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to random places in a grid and take on the picture's colors. They then melt away one by one, the busiest details first, while the picture comes into focus underneath. The frame and dots follow light and dark mode. Honors prefers-reduced-motion: the galaxy holds still and the image fades in over it without any dot moving.",
-    usage: `import { AIImageReveal } from "@/components/ui/ai-image-reveal"
+    usage: `import { AIImageReveal } from "@/components/ui/pixel/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
   // pass no src while the model is still working
@@ -597,7 +597,7 @@ export function Demo({ url }: { url?: string }) {
     interaction:
       "Type and the prompt grows line by line up to six lines, with a tick in the wave under each key; Enter sends and Shift+Enter adds a line. Tap the waveform and it splits into a mic and a close button while sparks fly out to light a wave along the bottom edge. The wave moves with your voice, and each new word you say forms out of it before the text appears. Muting flattens it into a dotted line. While the reply is worked out, the wave cools into a beam that sweeps side to side, then swells in the middle as the reply is spoken. Press the X or Escape to pull everything back into the button. Honors prefers-reduced-motion: the wave holds still and controls swap without sparks.",
     usage: `import { useState } from "react";
-import { VoiceBar, useVoiceAudio } from "@/components/ui/voice-bar";
+import { VoiceBar, useVoiceAudio } from "@/components/ui/pixel/voice-bar";
 
 export default function Demo() {
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -724,7 +724,7 @@ export default function Demo() {
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/passkey-button.tsx`,
     interaction:
       "Hover and a dithered glow follows your cursor while the fingerprint wakes. Press and the sensor gives under your finger. While it verifies, the print is captured ridge by ridge from the core outward, a scan line sweeps it and the label shimmers. On success the ridges fold into a green check, a ring pulses out and a wave sweeps the pill. On failure the ridges jitter out of line, the button shakes and the reason appears below. Labels change letter by letter while the button eases to its new width. Honors prefers-reduced-motion: the print shows fully captured and states swap without glow, sweeps or shake.",
-    usage: `import { PasskeyButton } from "@/components/ui/passkey-button";
+    usage: `import { PasskeyButton } from "@/components/ui/pixel/passkey-button";
 import { startAuthentication } from "@simplewebauthn/browser";
 
 export default function Demo() {
@@ -901,7 +901,7 @@ export default function Demo() {
     ],
     usage: `import { useRef } from "react"
 import { ArrowUp } from "lucide-react"
-import { MetalBadge, MetalButton, MetalText, useMetalBend } from "@/components/ui/metal-button"
+import { MetalBadge, MetalButton, MetalText, useMetalBend } from "@/components/ui/pixel/metal-button"
 
 export function Demo() {
   const ref = useRef<HTMLDivElement>(null)
@@ -935,7 +935,7 @@ export function Demo() {
     interaction:
       "Talk and soft lobes of color climb up from the bottom edge, taller in the middle, then sink back when you stop. While the reply is being worked out, the lobes gather into one beam that sweeps side to side. The glow follows the rounded corners of whatever it wraps. Honors prefers-reduced-motion: the lobes stop drifting and the beam holds still in the middle.",
     usage: `import { useRef } from "react";
-import { VoiceGlow, useMicrophone } from "@/components/ui/voice-glow";
+import { VoiceGlow, useMicrophone } from "@/components/ui/pixel/voice-glow";
 
 export default function Demo({ thinking }: { thinking: boolean }) {
   const mic = useMicrophone();
@@ -1145,7 +1145,7 @@ export function Driven() {
         description: "Classes applied to the root. Give it a height; the wall fills it.",
       },
     ],
-    usage: `import { PosterSphere } from "@/components/ui/poster-sphere"
+    usage: `import { PosterSphere } from "@/components/ui/pixel/poster-sphere"
 
 export function Demo() {
   return <PosterSphere movement="hover" className="h-[640px] w-full" />
@@ -1164,7 +1164,7 @@ export function Demo() {
     interaction:
       "Press the control that changes the view and a wave opens from it, bending the old view as it passes and leaving the new one behind. Pressing it again collapses the wave back into the control. The controls in the overlay stay sharp and clickable the whole time. Honors prefers-reduced-motion: the views crossfade instead.",
     usage: `import { useState } from "react";
-import { DistortionWave } from "@/components/ui/distortion-wave";
+import { DistortionWave } from "@/components/ui/pixel/distortion-wave";
 
 export default function Demo() {
   const [sent, setSent] = useState(false);
@@ -1270,7 +1270,7 @@ export default function Demo() {
     ],
     interaction:
       "Click the button to switch themes. The sun and moon icons rotate into place and the new theme radiates outward across the screen. The pill rocks gently and turns lime and black in dark mode. Honors prefers-reduced-motion: the theme switches instantly without the expanding circle, and the pill stays still.",
-    usage: `import { ThemeToggle } from "@/components/ui/theme-toggle";
+    usage: `import { ThemeToggle } from "@/components/ui/pixel/theme-toggle";
 
 export default function Demo() {
   return <ThemeToggle />;
@@ -1313,7 +1313,7 @@ export default function Demo() {
     ],
     interaction:
       "Click Enter code and the pill stretches into a row of slots. Type or paste your code: each digit rises into place and the outline follows the next empty slot. The full code collapses into a Verifying pill. A wrong code turns the slots red, shakes, and drops the digits so you can retry. A right one turns the pill green with a quick shine. Honors prefers-reduced-motion: states swap instantly without blur, shake or shine.",
-    usage: `import { OtpInput } from "@/components/ui/otp-input";
+    usage: `import { OtpInput } from "@/components/ui/pixel/otp-input";
 
 export default function Demo() {
   return (
@@ -1447,7 +1447,7 @@ export default function Demo() {
         description: "Runs when the room opens or closes.",
       },
     ],
-    usage: `import { AudioChatRoom } from "@/components/ui/audio-chat-room"
+    usage: `import { AudioChatRoom } from "@/components/ui/pixel/audio-chat-room"
 
 const people = [
   { id: "1", name: "Ana", avatar: "/ana.jpg", speaking: true },
@@ -1495,7 +1495,7 @@ export function Demo() {
         description: "Scrambles the text out and plays the reveal again. Off, the text stays after the first reveal.",
       },
     ],
-    usage: `import { ComicGlitchText } from "@/components/ui/comic-glitch-text"
+    usage: `import { ComicGlitchText } from "@/components/ui/pixel/comic-glitch-text"
 
 export function Demo() {
   return (
@@ -1551,7 +1551,7 @@ export function Demo() {
         description: "Classes applied to the root. Give it a height; the headline scales to its width.",
       },
     ],
-    usage: `import { DimensionHero } from "@/components/ui/dimension-hero"
+    usage: `import { DimensionHero } from "@/components/ui/pixel/dimension-hero"
 
 export function Demo() {
   return <DimensionHero className="h-[640px] w-full" />
@@ -1576,7 +1576,7 @@ export function Demo() {
         description: "Classes applied to the root. Give it a height; the butterfly scales to fit.",
       },
     ],
-    usage: `import { TrackedButterflyAscii } from "@/components/ui/tracked-butterfly-ascii"
+    usage: `import { TrackedButterflyAscii } from "@/components/ui/pixel/tracked-butterfly-ascii"
 
 export function Demo() {
   return <TrackedButterflyAscii className="h-96 w-full rounded-2xl" />
@@ -1615,7 +1615,7 @@ export function Demo() {
         description: "Classes applied to the root. Give it a height; the corridor fills it.",
       },
     ],
-    usage: `import { GalleryCorridor } from "@/components/ui/gallery-corridor"
+    usage: `import { GalleryCorridor } from "@/components/ui/pixel/gallery-corridor"
 
 export function Demo() {
   return <GalleryCorridor className="h-[640px] w-full" />
@@ -1638,7 +1638,7 @@ export function Demo() {
     ],
     interaction:
       "Move the mouse inside and the pointer becomes the mask. Scroll and it shoots a web onto a spot further down the page, stretches, and pulls the page until that spot reaches it; scroll faster for a longer web, and keep scrolling to chain the next one. Click and the mask squishes while a web spins out from the spot, cycling between a net, a splat, and a loose spray. Click a button or link and one wide web lands over all of it. Hover text and the mask turns into a thin red line; press there to select text in a light red highlight, and no web is thrown. Hover a button or link and it shrinks to a small red dot. Press a draggable item and the mask grabs it with a web: the item trails behind, tilts as it swings, and reels in until it hangs just below the mask. Let go and it flies into the spot it lands in, or back home. Webs fade after 1.6 seconds, button covers after 2.6. Honors prefers-reduced-motion: scrolling stays native, webs appear fully drawn, and dragged items follow without lag.",
-    usage: `import { SpiderCursor } from "@/components/ui/spider-cursor";
+    usage: `import { SpiderCursor } from "@/components/ui/pixel/spider-cursor";
 
 export default function Demo() {
   return (
@@ -1684,7 +1684,7 @@ export default function Demo() {
     ],
     interaction:
       "Drag the content down from the top, or scroll up while it is already at the top. A masked pixel hero's hands appear on the edge, then he leaps up and grabs the ceiling, hangs for a moment, and drops onto the page. Let go, or pause your scroll, and the page rises: he pushes back against the ceiling while it refreshes, then gets squashed flat as the gap closes. Let go before he jumps and the page just springs back. Honors prefers-reduced-motion: poses swap instantly without the shake or dust.",
-    usage: `import { PullToRefresh } from "@/components/ui/pull-to-refresh";
+    usage: `import { PullToRefresh } from "@/components/ui/pixel/pull-to-refresh";
 
 export default function Demo() {
   return (
@@ -1791,7 +1791,7 @@ export default function Demo() {
     ],
     usage: `"use client"
 
-import { Toaster, toast } from "@/components/ui/toast"
+import { Toaster, toast } from "@/components/ui/pixel/toast"
 
 const save = () => fetch("/api/save", { method: "POST" })
 
@@ -1839,8 +1839,8 @@ export function Demo() {
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
     usage: `import { Eye } from "lucide-react"
-import { ReferralModal } from "@/components/ui/referral-modal"
-import { Button } from "@/components/ui/button"
+import { ReferralModal } from "@/components/ui/pixel/referral-modal"
+import { Button } from "@/components/ui/pixel/button"
 
 export function Demo({ onClose }: { onClose: () => void }) {
   return (
@@ -1894,7 +1894,7 @@ export function Demo({ onClose }: { onClose: () => void }) {
       { name: "onClaim", type: "() => Promise<unknown> | void", description: "Gives the reward. Throw an Error and its message shows under the button." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
-    usage: `import { ReferralRewardModal, type ReferralRewardFriend } from "@/components/ui/referral-reward-modal"
+    usage: `import { ReferralRewardModal, type ReferralRewardFriend } from "@/components/ui/pixel/referral-reward-modal"
 
 export function Invite({ friends }: { friends: ReferralRewardFriend[] }) {
   return (
@@ -1936,8 +1936,8 @@ export function Invite({ friends }: { friends: ReferralRewardFriend[] }) {
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
     usage: `import { Video } from "lucide-react"
-import { PricingCard, PricingSection } from "@/components/ui/pricing-section"
-import { Button } from "@/components/ui/button"
+import { PricingCard, PricingSection } from "@/components/ui/pixel/pricing-section"
+import { Button } from "@/components/ui/pixel/button"
 
 export function Demo() {
   return (
@@ -2007,7 +2007,7 @@ export function Demo() {
     usage: `"use client"
 
 import { useState } from "react"
-import { MemberSelector, type Member } from "@/components/ui/member-selector"
+import { MemberSelector, type Member } from "@/components/ui/pixel/member-selector"
 
 const members: Member[] = [
   {
@@ -2084,7 +2084,7 @@ export function Demo() {
           "Put it on any child to have a cursor build it. Leave it empty to pop the element in; images, videos and svgs paint in by default.",
       },
     ],
-    usage: `import { SwarmReveal } from "@/components/ui/swarm-reveal"
+    usage: `import { SwarmReveal } from "@/components/ui/pixel/swarm-reveal"
 
 export function Demo() {
   return (

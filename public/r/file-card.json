@@ -6,15 +6,19 @@
   "dependencies": [
     "lucide-react"
   ],
-  "registryDependencies": [
-    "utils"
-  ],
   "files": [
     {
       "path": "components/ui/file-card.tsx",
       "content": "\"use client\";\n\nimport { useState, type ComponentProps } from \"react\";\nimport { Check, Download, File, FileImage, FileText } from \"lucide-react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type FileCardFeedback = \"download\";\n\nexport type FileCardProps = ComponentProps<\"div\"> & {\n  name: string;\n  size?: string;\n  href?: string;\n  onFeedback?: (event: FileCardFeedback) => void;\n};\n\nfunction Icon({ name }: { name: string }) {\n  if (/\\.pdf$/i.test(name)) return <FileText className=\"size-4 shrink-0 text-red-500\" />;\n  if (/\\.(jpe?g|png|gif|webp)$/i.test(name)) return <FileImage className=\"size-4 shrink-0 text-emerald-500\" />;\n  return <File className=\"size-4 shrink-0 text-brand\" />;\n}\n\nexport function FileCard({ name, size, href, className, onFeedback, ...props }: FileCardProps) {\n  const [done, setDone] = useState(false);\n  const download = () => {\n    setDone(true);\n    onFeedback?.(\"download\");\n  };\n  const control = cn(\n    \"grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-foreground/50 outline-hidden transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand\",\n    done && \"text-emerald-500\",\n  );\n  const mark = done ? <Check className=\"size-4\" strokeWidth={3} /> : <Download className=\"size-4\" />;\n\n  return (\n    <div\n      data-slot=\"file-card\"\n      className={cn(\"flex w-44 items-start gap-2 rounded-[14px] bg-background p-3 text-left ring-1 ring-inset ring-foreground/10 [corner-shape:squircle]\", className)}\n      {...props}\n    >\n      <Icon name={name} />\n      <span className=\"flex min-w-0 flex-1 flex-col\">\n        <span className=\"truncate text-[13px] leading-4 font-medium\">{name}</span>\n        {size && <span className=\"mt-1 text-xs text-foreground/45 tabular-nums\">{size}</span>}\n      </span>\n      {href ? (\n        <a href={href} download={name} aria-label={`Download ${name}`} onClick={download} className={control}>\n          {mark}\n        </a>\n      ) : (\n        <button type=\"button\" aria-label={`Download ${name}`} onClick={download} className={control}>\n          {mark}\n        </button>\n      )}\n    </div>\n  );\n}\n",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/file-card.tsx"
     }
   ],
+  "cssVars": {
+    "light": {
+      "brand": "#4785FF",
+      "brand-foreground": "#ffffff"
+    }
+  },
   "type": "registry:ui"
 }

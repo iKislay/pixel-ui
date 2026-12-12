@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { useReducedMotion } from "motion/react";
-import { formatCompact, lensEdges } from "@/lib/chart";
-import { ChartTable, chartFocus, useChartWidth, type Format } from "@/components/ui/chart";
+import { formatCompact, lensEdges } from "@/lib/pixel/chart";
+import { ChartTable, chartFocus, useChartWidth, type Format } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type LensBarsProps = Omit<ComponentProps<"figure">, "children"> & {

@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { BadgeCheck, Pin } from "lucide-react";
-import { Avatar, type AvatarProps } from "@/components/ui/avatar";
+import { Avatar, type AvatarProps } from "@/components/ui/pixel/avatar";
 import { cn } from "@/lib/utils";
 
 export type ListItemFeedback = "press";

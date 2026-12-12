@@ -27,7 +27,7 @@ function liveBackground(r: Read): Live {
   const name = bg && bg !== "none" ? bg.replace(/(^| )(\w)/g, (_, __, c: string) => c.toUpperCase()) : undefined;
   return {
     props: { background: bg === undefined ? undefined : { jsx: name ? (PRICING_BACKGROUND[bg] ?? `<${name} />`) : "null" } },
-    imports: name ? [`import { ${name} } from "@/components/ui/${bg!.replace(/ /g, "-")}"`] : [],
+    imports: name ? [`import { ${name} } from "@/components/ui/pixel/${bg!.replace(/ /g, "-")}"`] : [],
   };
 }
 

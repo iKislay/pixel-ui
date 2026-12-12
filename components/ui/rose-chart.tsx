@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, type ComponentProps } from "react";
-import { arcPath, formatCompact, seriesColor } from "@/lib/chart";
-import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { arcPath, formatCompact, seriesColor } from "@/lib/pixel/chart";
+import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type RoseDatum = { label: string; value: number; color?: string };

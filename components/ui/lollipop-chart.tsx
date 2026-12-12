@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianChart, type CartesianChartProps } from "@/components/ui/chart";
+import { CartesianChart, type CartesianChartProps } from "@/components/ui/pixel/chart";
 
 export type LollipopChartProps = Omit<CartesianChartProps, "children" | "slot" | "stacked" | "bars" | "bare" | "zero" | "floating" | "legend">;
 

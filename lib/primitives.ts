@@ -65,7 +65,7 @@ export const primitives: ComponentItem[] = [
       classNameProp,
     ],
     usage: `import { useState } from "react"
-import { Button, type ButtonStatus } from "@/components/ui/button"
+import { Button, type ButtonStatus } from "@/components/ui/pixel/button"
 
 export function Demo() {
   const [status, setStatus] = useState<ButtonStatus>("idle")
@@ -135,7 +135,7 @@ export function Demo() {
     ],
     usage: `import { useState } from "react"
 import { Bold, Italic, Link } from "lucide-react"
-import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/toolbar"
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/ui/pixel/toolbar"
 
 export function Demo() {
   const [bold, setBold] = useState(false)
@@ -170,7 +170,7 @@ export function Demo() {
       feedbackProp('"press"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
     ],
-    usage: `import { ProviderButton } from "@/components/ui/provider-button"
+    usage: `import { ProviderButton } from "@/components/ui/pixel/provider-button"
 
 export function Demo() {
   return (
@@ -195,7 +195,7 @@ export function Demo() {
       feedbackProp('"ready" | "resend"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
     ],
-    usage: `import { ResendTimer } from "@/components/ui/resend-timer"
+    usage: `import { ResendTimer } from "@/components/ui/pixel/resend-timer"
 
 export function Demo() {
   return <ResendTimer seconds={30} onResend={() => sendLink(email)} />
@@ -222,7 +222,7 @@ export function Demo() {
       feedbackProp('"error"'),
       { name: "className", type: "string", description: "Merged onto the wrapper. Other props go to the input." },
     ],
-    usage: `import { Input } from "@/components/ui/input"
+    usage: `import { Input } from "@/components/ui/pixel/input"
 
 export function Demo() {
   return <Input label="Email" type="email" />
@@ -254,7 +254,7 @@ export function Demo() {
       feedbackProp('"error"'),
       { name: "className", type: "string", description: "Merged onto the wrapper. Other props go to the textarea." },
     ],
-    usage: `import { Textarea } from "@/components/ui/textarea"
+    usage: `import { Textarea } from "@/components/ui/pixel/textarea"
 
 export function Demo() {
   return <Textarea placeholder="Leave a note" aria-label="Note" maxLength={140} />
@@ -286,7 +286,7 @@ export function Demo() {
       feedbackProp('"toggle"'),
       classNameProp,
     ],
-    usage: `import { Checkbox } from "@/components/ui/checkbox"
+    usage: `import { Checkbox } from "@/components/ui/pixel/checkbox"
 
 export function Demo() {
   return (
@@ -323,7 +323,7 @@ export function Demo() {
       feedbackProp('"toggle"'),
       classNameProp,
     ],
-    usage: `import { Switch } from "@/components/ui/switch"
+    usage: `import { Switch } from "@/components/ui/pixel/switch"
 
 export function Demo() {
   return (
@@ -365,7 +365,7 @@ export function Demo() {
       feedbackProp('"select"'),
       classNameProp,
     ],
-    usage: `import { RadioGroup } from "@/components/ui/radio-group"
+    usage: `import { RadioGroup } from "@/components/ui/pixel/radio-group"
 
 export function Demo() {
   return (
@@ -418,7 +418,7 @@ export function Demo() {
         description: "Merged onto the capsule. Other props, like aria-label, go to the inner range input.",
       },
     ],
-    usage: `import { Slider } from "@/components/ui/slider"
+    usage: `import { Slider } from "@/components/ui/pixel/slider"
 
 export function Demo() {
   return <Slider aria-label="Volume" defaultValue={40} formatValue={(v) => \`\${v}%\`} />
@@ -461,7 +461,7 @@ export function Demo() {
       feedbackProp('"open" | "close" | "select"'),
       classNameProp,
     ],
-    usage: `import { Select } from "@/components/ui/select"
+    usage: `import { Select } from "@/components/ui/pixel/select"
 
 export function Demo() {
   return (
@@ -507,7 +507,7 @@ export function Demo() {
       feedbackProp('"select"'),
       classNameProp,
     ],
-    usage: `import { Tabs } from "@/components/ui/tabs"
+    usage: `import { Tabs } from "@/components/ui/pixel/tabs"
 
 export function Demo() {
   return (
@@ -556,7 +556,7 @@ export function Demo() {
       feedbackProp('"open" | "close"'),
       { name: "className", type: "string", description: "Merged onto the label." },
     ],
-    usage: `import { Tooltip } from "@/components/ui/tooltip"
+    usage: `import { Tooltip } from "@/components/ui/pixel/tooltip"
 
 export function Demo() {
   return (
@@ -612,7 +612,7 @@ export function Demo() {
       feedbackProp('"open" | "close"'),
       { name: "className", type: "string", description: "Merged onto the panel." },
     ],
-    usage: `import { Popover } from "@/components/ui/popover"
+    usage: `import { Popover } from "@/components/ui/pixel/popover"
 
 export function Demo() {
   return (
@@ -664,7 +664,7 @@ export function Demo() {
       feedbackProp('"open" | "close"'),
       { name: "className", type: "string", description: "Merged onto the window." },
     ],
-    usage: `import { Dialog } from "@/components/ui/dialog"
+    usage: `import { Dialog } from "@/components/ui/pixel/dialog"
 
 export function Demo() {
   return (
@@ -707,7 +707,7 @@ export function Demo() {
       feedbackProp('"open" | "close" | "select"'),
       { name: "className", type: "string", description: "Merged onto the menu." },
     ],
-    usage: `import { DropdownMenu } from "@/components/ui/dropdown-menu"
+    usage: `import { DropdownMenu } from "@/components/ui/pixel/dropdown-menu"
 
 export function Demo() {
   return (
@@ -770,7 +770,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { Badge } from "@/components/ui/badge"
+    usage: `import { Badge } from "@/components/ui/pixel/badge"
 
 export function Demo({ live }: { live: boolean }) {
   return (
@@ -840,7 +840,7 @@ export function Demo({ live }: { live: boolean }) {
       classNameProp,
     ],
     usage: `import { useState } from "react"
-import { Avatar, AvatarGroup, type AvatarStatus } from "@/components/ui/avatar"
+import { Avatar, AvatarGroup, type AvatarStatus } from "@/components/ui/pixel/avatar"
 
 export function Demo() {
   const [status, setStatus] = useState<AvatarStatus>("online")
@@ -887,7 +887,7 @@ export function Demo() {
         description: "Muted body text under the title.",
       },
     ],
-    usage: `import { Card, CardDescription, CardTitle } from "@/components/ui/card"
+    usage: `import { Card, CardDescription, CardTitle } from "@/components/ui/pixel/card"
 
 export function Demo() {
   return (
@@ -925,7 +925,7 @@ export function Demo() {
       },
       classNameProp,
     ],
-    usage: `import { Separator } from "@/components/ui/separator"
+    usage: `import { Separator } from "@/components/ui/pixel/separator"
 
 export function Demo() {
   return (
@@ -954,7 +954,7 @@ export function Demo() {
       feedbackProp('"link"'),
       classNameProp,
     ],
-    usage: `import { Caption, CaptionLink } from "@/components/ui/caption"
+    usage: `import { Caption, CaptionLink } from "@/components/ui/pixel/caption"
 
 export function Demo() {
   return (
@@ -980,7 +980,7 @@ export function Demo() {
       { name: "max", type: "number", default: "100", description: "The value that means done." },
       classNameProp,
     ],
-    usage: `import { Progress } from "@/components/ui/progress"
+    usage: `import { Progress } from "@/components/ui/pixel/progress"
 
 export function Demo() {
   return <Progress value={64} aria-label="Upload" />
@@ -1010,7 +1010,7 @@ export function Demo() {
         description: "Sizes and shapes the placeholder, for example h-4 w-32 or size-11 rounded-full.",
       },
     ],
-    usage: `import { Skeleton } from "@/components/ui/skeleton"
+    usage: `import { Skeleton } from "@/components/ui/pixel/skeleton"
 
 export function Demo({ user }: { user?: { name: string } }) {
   return (
@@ -1035,7 +1035,7 @@ export function Demo({ user }: { user?: { name: string } }) {
       feedbackProp('"press"'), classNameProp,
     ],
     usage: `import { Inbox } from "lucide-react"
-import { NavItem } from "@/components/ui/nav-item"
+import { NavItem } from "@/components/ui/pixel/nav-item"
 
 export function Demo() {
   return <NavItem icon={<Inbox />} active>Inbox</NavItem>
@@ -1064,7 +1064,7 @@ export function Demo() {
       { name: "selected", type: "boolean", default: "false", description: "Marks the open row." },
       feedbackProp('"press"'), classNameProp,
     ],
-    usage: `import { ListItem } from "@/components/ui/list-item"
+    usage: `import { ListItem } from "@/components/ui/pixel/list-item"
 
 export function Demo() {
   return <ListItem name="Joseph Brown" subtitle="Branding summary" preview="Please take a look." meta="2h" />
@@ -1083,7 +1083,7 @@ export function Demo() {
       { name: "href", type: "string", description: "Where the file is. Without it the button only reports the press." },
       feedbackProp('"download"'), classNameProp,
     ],
-    usage: `import { FileCard } from "@/components/ui/file-card"
+    usage: `import { FileCard } from "@/components/ui/pixel/file-card"
 
 export function Demo() {
   return <FileCard name="Documents.pdf" size="2.8 MB" href="/documents.pdf" />
@@ -1102,7 +1102,7 @@ export function Demo() {
       { name: "onSearch", type: "(query: string) => void", description: "Called when Enter is pressed." },
       feedbackProp('"submit"'), classNameProp,
     ],
-    usage: `import { SearchField } from "@/components/ui/search-field"
+    usage: `import { SearchField } from "@/components/ui/pixel/search-field"
 
 export function Demo() {
   return <SearchField shortcut="⌘K" onSearch={(q) => console.log(q)} />
@@ -1122,7 +1122,7 @@ export function Demo() {
       feedbackProp('"press"'), classNameProp,
     ],
     usage: `import { Mail } from "lucide-react"
-import { IconTile } from "@/components/ui/icon-tile"
+import { IconTile } from "@/components/ui/pixel/icon-tile"
 
 export function Demo() {
   return <IconTile label="Mail" tone="violet"><Mail /></IconTile>
@@ -1143,7 +1143,7 @@ export function Demo() {
       { name: "onSelectDay", type: "(day: number) => void", description: "Called with the day pressed." },
       feedbackProp('"select"'), classNameProp,
     ],
-    usage: `import { MonthCalendar } from "@/components/ui/month-calendar"
+    usage: `import { MonthCalendar } from "@/components/ui/pixel/month-calendar"
 
 export function Demo() {
   return <MonthCalendar year={2026} month={12} events={[{ day: 13, title: "Review" }]} />
@@ -1163,7 +1163,7 @@ export function Demo() {
       { name: "defaultOpen", type: "boolean", default: "true", description: "Whether it starts unfolded." },
       feedbackProp('"open" | "close"'), classNameProp,
     ],
-    usage: `import { Disclosure } from "@/components/ui/disclosure"
+    usage: `import { Disclosure } from "@/components/ui/pixel/disclosure"
 
 export function Demo() {
   return <Disclosure title="Today">Two new messages</Disclosure>
@@ -1182,7 +1182,7 @@ export function Demo() {
       { name: "as", type: '"span" | "p" | "h1" | "h2" | "h3" | "h4"', default: '"span"', description: "The element to render." },
       classNameProp,
     ],
-    usage: `import { HaloText } from "@/components/ui/halo-text"
+    usage: `import { HaloText } from "@/components/ui/pixel/halo-text"
 
 export function Demo() {
   return <HaloText as="h2" className="text-4xl font-semibold">Plus</HaloText>
@@ -1211,7 +1211,7 @@ export function Demo() {
       { name: "onReact", type: "(emoji: string) => void", description: "Shows the reaction button on hover and is called once the picked emoji lands. Picking the current reaction again removes it." },
       classNameProp,
     ],
-    usage: `import { ChatBubble } from "@/components/ui/chat-bubble"
+    usage: `import { ChatBubble } from "@/components/ui/pixel/chat-bubble"
 
 export function Demo() {
   return (
@@ -1238,7 +1238,7 @@ export function Demo() {
       feedbackProp('"open" | "select"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
     ],
-    usage: `import { ReactionPicker } from "@/components/ui/reaction-picker"
+    usage: `import { ReactionPicker } from "@/components/ui/pixel/reaction-picker"
 
 export function Demo() {
   return <ReactionPicker onSelect={(emoji) => console.log(emoji)} />
@@ -1257,7 +1257,7 @@ export function Demo() {
       feedbackProp('"open" | "select"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
     ],
-    usage: `import { EmojiPicker } from "@/components/ui/emoji-picker"
+    usage: `import { EmojiPicker } from "@/components/ui/pixel/emoji-picker"
 
 export function Demo() {
   return <EmojiPicker onSelect={(emoji) => console.log(emoji)} />
@@ -1283,7 +1283,7 @@ export function Demo() {
       { name: "disabled", type: "boolean", default: "false", description: "Turns the field and button off." },
       feedbackProp('"send" | "voice"'), classNameProp,
     ],
-    usage: `import { MessageInput } from "@/components/ui/message-input"
+    usage: `import { MessageInput } from "@/components/ui/pixel/message-input"
 
 export function Demo() {
   return <MessageInput placeholder="Message Luna" attach onSend={(text, _, images) => console.log(text, images)} />
@@ -1304,7 +1304,7 @@ export function Demo() {
       feedbackProp('"open"'),
       { name: "className", type: "string", description: "Merged onto the root. Text takes the current color, so it sits in tinted surfaces." },
     ],
-    usage: `import { LinkPreview } from "@/components/ui/link-preview"
+    usage: `import { LinkPreview } from "@/components/ui/pixel/link-preview"
 
 export function Demo() {
   return (
@@ -1333,7 +1333,7 @@ export function Demo() {
       feedbackProp('"play" | "pause" | "speed"'),
       { name: "className", type: "string", description: "Merged onto the root. The player draws in the current text color." },
     ],
-    usage: `import { VoicePlayer } from "@/components/ui/voice-player"
+    usage: `import { VoicePlayer } from "@/components/ui/pixel/voice-player"
 
 export function Demo() {
   return <VoicePlayer src="/note.mp3" duration={14} />
@@ -1350,7 +1350,7 @@ export function Demo() {
       { name: "label", type: "string", default: '"Typing"', description: "Announced to screen readers." },
       classNameProp,
     ],
-    usage: `import { TypingIndicator } from "@/components/ui/typing-indicator"
+    usage: `import { TypingIndicator } from "@/components/ui/pixel/typing-indicator"
 
 export function Demo() {
   return <TypingIndicator className="text-foreground/60" />
@@ -1384,7 +1384,7 @@ export function Demo() {
       { name: "duration", type: "number", default: "1.4", description: "Seconds for one sweep." },
       classNameProp,
     ],
-    usage: `import { ShimmerText } from "@/components/ui/shimmer-text"
+    usage: `import { ShimmerText } from "@/components/ui/pixel/shimmer-text"
 
 export function Demo() {
   return <ShimmerText color="#3b82f6">Thinking…</ShimmerText>

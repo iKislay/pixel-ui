@@ -19,6 +19,8 @@
       }
     ],
     "paths": {
+      "@/components/ui/pixel/*": ["./components/ui/*"],
+      "@/lib/pixel/*": ["./lib/*"],
       "@/*": ["./*"],
       "@pro/*": ["./pro/*", "./lib/pro-fallback/*"]
     }

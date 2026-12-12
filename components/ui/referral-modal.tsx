@@ -3,7 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Check, Copy, Link2, X } from "lucide-react";
-import { RisingGlow } from "@/components/ui/rising-glow";
+import { RisingGlow } from "@/components/ui/pixel/rising-glow";
 import { cn } from "@/lib/utils";
 
 export type ReferralModalFeedback = "copy" | "close";

@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
-import { arcPath, formatCompact, seriesColor } from "@/lib/chart";
-import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { arcPath, formatCompact, seriesColor } from "@/lib/pixel/chart";
+import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type SpendCategory = {

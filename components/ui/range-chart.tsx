@@ -1,6 +1,6 @@
 "use client";
 
-import { CartesianChart, type CartesianChartProps } from "@/components/ui/chart";
+import { CartesianChart, type CartesianChartProps } from "@/components/ui/pixel/chart";
 
 export type RangeChartProps = Omit<
   CartesianChartProps,

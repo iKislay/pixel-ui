@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ComponentProps } from "react";
-import { seriesColor } from "@/lib/chart";
+import { seriesColor } from "@/lib/pixel/chart";
 import {
   ChartLegend,
   ChartTable,
@@ -14,7 +14,7 @@ import {
   type ChartEffect,
   type ChartSeries,
   type Format,
-} from "@/components/ui/chart";
+} from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type CapsuleStackChartProps = Omit<ComponentProps<"figure">, "children"> & {

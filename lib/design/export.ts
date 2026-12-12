@@ -1,6 +1,6 @@
 import { SOUND_NAMES } from "@/components/studio/sound";
 import { theme } from "@/components/studio/theme";
-import { TEXT_STYLES, type TextStyle } from "@/components/ui/text";
+import { TEXT_STYLES, type TextStyle } from "@/components/ui/pixel/text";
 import { backgrounds } from "@/lib/backgrounds";
 import { components, installCommand } from "@/lib/components";
 import { ALIGN, CANVAS_HEIGHT, frameClass, frameSize, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, sitting, TEXT_SIZES, dayEvents } from "@/lib/design/classes";
@@ -633,10 +633,10 @@ export function exportCode(root: Node, pro = false): string | null {
   const imports = [
     `import { ${[timed.length && "useEffect", (stacked || overlays || visible) && "useState", "type CSSProperties", "type ReactNode"].filter(Boolean).join(", ")} } from "react";`,
     icons.size && `import { ${[...icons].sort().join(", ")} } from "lucide-react";`,
-    needs.has("sound") && 'import { SOUNDS, playSound } from "@/lib/sound";',
+    needs.has("sound") && 'import { SOUNDS, playSound } from "@/lib/pixel/sound";',
     ...[...used].sort().map((kind) => {
       const names = [...named].filter((n) => n.startsWith(`${kind}:`)).map((n) => n.slice(kind.length + 1));
-      return `import { ${names.join(", ")} } from "@/components/ui/${kind}";`;
+      return `import { ${names.join(", ")} } from "@/components/ui/pixel/${kind}";`;
     }),
   ];
 

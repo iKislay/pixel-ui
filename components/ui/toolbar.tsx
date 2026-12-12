@@ -12,7 +12,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronDown } from "lucide-react";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/pixel/tooltip";
 import { cn } from "@/lib/utils";
 
 export type ToolbarFeedback = "press" | "toggle";

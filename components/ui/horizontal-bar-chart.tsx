@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { formatCompact } from "@/lib/chart";
-import { useDrawIn, type Format, EffectDefs, type ChartEffect } from "@/components/ui/chart";
+import { formatCompact } from "@/lib/pixel/chart";
+import { useDrawIn, type Format, EffectDefs, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type HorizontalBarDatum = { label: string; value: number; color?: string };

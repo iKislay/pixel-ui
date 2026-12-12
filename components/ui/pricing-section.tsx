@@ -2,10 +2,10 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { Check } from "lucide-react";
-import { Card, type CardProps } from "@/components/ui/card";
-import { Caption } from "@/components/ui/caption";
-import { HaloText, HALO_PALETTES } from "@/components/ui/halo-text";
-import { RisingGlow } from "@/components/ui/rising-glow";
+import { Card, type CardProps } from "@/components/ui/pixel/card";
+import { Caption } from "@/components/ui/pixel/caption";
+import { HaloText, HALO_PALETTES } from "@/components/ui/pixel/halo-text";
+import { RisingGlow } from "@/components/ui/pixel/rising-glow";
 import { cn } from "@/lib/utils";
 
 export type PricingFeature = { label: ReactNode; icon?: ReactNode };

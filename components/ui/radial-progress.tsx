@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type RadialProgressProps = Omit<ComponentProps<"div">, "children"> & {

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type MouseEven
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUp, Mic, MicOff, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EmojiPicker } from "@/components/ui/emoji-picker";
+import { EmojiPicker } from "@/components/ui/pixel/emoji-picker";
 
 export type MessageInputFeedback = "send" | "voice";
 
@@ -78,7 +78,7 @@ type Session = {
   chunks: Blob[];
   levels: number[];
   timer: number;
-  t0: number;
+  elapsed: () => number;
 };
 
 export function MessageInput({
@@ -156,15 +156,16 @@ export function MessageInput({
       const sample = new Uint8Array(analyser.fftSize);
       const levels: number[] = [];
       const t0 = performance.now();
+      const elapsed = () => (performance.now() - t0) / 1000;
       const timer = window.setInterval(() => {
         analyser.getByteTimeDomainData(sample);
         let sum = 0;
         for (const v of sample) sum += ((v - 128) / 128) ** 2;
         // speech rarely tops a quarter of full scale, so it is stretched to fill the bars
         levels.push(Math.min(1, Math.sqrt(sum / sample.length) * 4));
-        setLive({ levels: levels.slice(-LIVE), secs: (performance.now() - t0) / 1000 });
+        setLive({ levels: levels.slice(-LIVE), secs: elapsed() });
       }, 60);
-      session.current = { stream, ctx, recorder, chunks, levels, timer, t0 };
+      session.current = { stream, ctx, recorder, chunks, levels, timer, elapsed };
       setLive({ levels: [], secs: 0 });
     } catch {
       setLive("denied");
@@ -177,8 +178,7 @@ export function MessageInput({
     if (!s) return;
     session.current = null;
     clearInterval(s.timer);
-    // eslint-disable-next-line react-hooks/purity -- stop only runs from handlers; the exit variants reading leaving fool the compiler
-    const duration = (performance.now() - s.t0) / 1000;
+    const duration = s.elapsed();
     s.recorder.onstop = () => {
       s.stream.getTracks().forEach((t) => t.stop());
       void s.ctx.close();

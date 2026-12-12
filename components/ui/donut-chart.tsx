@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { arcLine, formatCompact, seriesColor } from "@/lib/chart";
-import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { arcLine, formatCompact, seriesColor } from "@/lib/pixel/chart";
+import { ChartTable, chartFocus, useChartNav, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type DonutSlice = { label: string; value: number; color?: string };

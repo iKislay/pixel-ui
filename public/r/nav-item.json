@@ -3,15 +3,19 @@
   "name": "nav-item",
   "title": "Nav Item",
   "description": "A sidebar row with an icon, a label and room for a note on the right.",
-  "registryDependencies": [
-    "utils"
-  ],
   "files": [
     {
       "path": "components/ui/nav-item.tsx",
       "content": "\"use client\";\n\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type NavItemFeedback = \"press\";\n\nexport type NavItemProps = ComponentProps<\"button\"> & {\n  icon?: ReactNode;\n  trailing?: ReactNode;\n  active?: boolean;\n  tone?: \"default\" | \"brand\";\n  onFeedback?: (event: NavItemFeedback) => void;\n};\n\nexport function NavItem({ icon, trailing, active = false, tone = \"default\", className, children, onClick, onFeedback, ...props }: NavItemProps) {\n  return (\n    <button\n      data-slot=\"nav-item\"\n      type=\"button\"\n      aria-current={active ? \"page\" : undefined}\n      onClick={(event) => {\n        onFeedback?.(\"press\");\n        onClick?.(event);\n      }}\n      className={cn(\n        \"flex h-9 w-full cursor-pointer select-none items-center gap-2.5 rounded-[12px] px-3 text-left text-[13px] font-medium outline-hidden transition-[background-color,color,scale] duration-200 [corner-shape:squircle] focus-visible:outline-2 focus-visible:outline-brand active:scale-[0.98] motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\",\n        tone === \"brand\"\n          ? \"bg-brand/10 text-brand hover:bg-brand/15\"\n          : active\n            ? \"bg-foreground/[0.07] text-foreground\"\n            : \"text-foreground/60 hover:bg-foreground/[0.05] hover:text-foreground\",\n        className,\n      )}\n      {...props}\n    >\n      {icon}\n      <span className=\"min-w-0 flex-1 truncate\">{children}</span>\n      {trailing && <span className=\"shrink-0 text-xs tabular-nums opacity-80\">{trailing}</span>}\n    </button>\n  );\n}\n",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/nav-item.tsx"
     }
   ],
+  "cssVars": {
+    "light": {
+      "brand": "#4785FF",
+      "brand-foreground": "#ffffff"
+    }
+  },
   "type": "registry:ui"
 }

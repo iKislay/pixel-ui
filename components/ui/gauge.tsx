@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { formatCompact } from "@/lib/chart";
-import { useDrawIn, type Format } from "@/components/ui/chart";
+import { formatCompact } from "@/lib/pixel/chart";
+import { useDrawIn, type Format } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type GaugeProps = Omit<ComponentProps<"div">, "children"> & {

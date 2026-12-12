@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, type ComponentProps } from "react";
-import { formatCompact, scaleLinear, smoothPath, type Point } from "@/lib/chart";
-import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { formatCompact, scaleLinear, smoothPath, type Point } from "@/lib/pixel/chart";
+import { useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type StatTileProps = Omit<ComponentProps<"div">, "children"> & {

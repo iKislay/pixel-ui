@@ -6,15 +6,19 @@
   "dependencies": [
     "motion"
   ],
-  "registryDependencies": [
-    "utils"
-  ],
   "files": [
     {
       "path": "components/ui/resend-timer.tsx",
       "content": "\"use client\";\n\nimport { useEffect, useState, type ComponentProps } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type ResendTimerFeedback = \"ready\" | \"resend\";\n\nexport type ResendTimerProps = Omit<ComponentProps<\"button\">, \"children\"> & {\n  seconds?: number;\n  label?: string;\n  onResend?: () => void;\n  onFeedback?: (event: ResendTimerFeedback) => void;\n};\n\nconst clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, \"0\")}`;\n\nexport function ResendTimer({\n  seconds = 30,\n  label = \"Resend\",\n  onResend,\n  onFeedback,\n  type = \"button\",\n  className,\n  onClick,\n  ...props\n}: ResendTimerProps) {\n  const reduce = useReducedMotion();\n  const [left, setLeft] = useState(seconds);\n  const ready = left <= 0;\n\n  useEffect(() => {\n    if (ready) return;\n    const timer = setTimeout(() => setLeft((l) => l - 1), 1000);\n    return () => clearTimeout(timer);\n  }, [left, ready]);\n\n  useEffect(() => {\n    if (ready && seconds > 0) onFeedback?.(\"ready\");\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [ready]);\n\n  const swap = reduce\n    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } }\n    : {\n        initial: { opacity: 0, y: 8, filter: \"blur(3px)\" },\n        animate: { opacity: 1, y: 0, filter: \"blur(0px)\" },\n        exit: { opacity: 0, y: -8, filter: \"blur(3px)\" },\n        transition: { type: \"spring\" as const, stiffness: 500, damping: 36 },\n      };\n\n  return (\n    <button\n      data-slot=\"resend-timer\"\n      data-ready={ready || undefined}\n      type={type}\n      disabled={!ready}\n      onClick={(event) => {\n        onFeedback?.(\"resend\");\n        onResend?.();\n        setLeft(seconds);\n        onClick?.(event);\n      }}\n      className={cn(\n        \"relative inline-flex h-8 cursor-pointer items-center overflow-hidden rounded-full px-2 text-sm font-medium whitespace-nowrap text-foreground/45 tabular-nums outline-hidden transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand disabled:cursor-default disabled:hover:text-foreground/45 data-ready:text-foreground/80 motion-reduce:transition-none\",\n        className,\n      )}\n      {...props}\n    >\n      <AnimatePresence initial={false} mode=\"popLayout\">\n        {ready ? (\n          <motion.span key=\"ready\" {...swap} className=\"underline decoration-foreground/25 underline-offset-[3px]\">\n            {label}\n          </motion.span>\n        ) : (\n          <motion.span key=\"waiting\" {...swap} className=\"inline-flex\">\n            {label} in&nbsp;\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              <motion.span key={left} {...swap} aria-hidden>\n                {clock(left)}\n              </motion.span>\n            </AnimatePresence>\n            <span className=\"sr-only\">{left} seconds</span>\n          </motion.span>\n        )}\n      </AnimatePresence>\n    </button>\n  );\n}\n",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/resend-timer.tsx"
     }
   ],
+  "cssVars": {
+    "light": {
+      "brand": "#4785FF",
+      "brand-foreground": "#ffffff"
+    }
+  },
   "type": "registry:ui"
 }

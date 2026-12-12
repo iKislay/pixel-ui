@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ComponentProps } from "react";
-import { bindFullscreenQuad, createProgram } from "@/lib/webgl";
+import { bindFullscreenQuad, createProgram } from "@/lib/pixel/webgl";
 import { cn } from "@/lib/utils";
 
 type RGB = [number, number, number];

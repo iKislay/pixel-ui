@@ -6,14 +6,12 @@
   "dependencies": [
     "motion"
   ],
-  "registryDependencies": [
-    "utils"
-  ],
   "files": [
     {
       "path": "components/ui/shimmer-text.tsx",
       "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport { cn } from \"@/lib/utils\";\n\nexport type ShimmerTextProps = ComponentProps<\"span\"> & {\n  color?: string;\n  duration?: number;\n};\n\nexport function ShimmerText({ color = \"currentColor\", duration = 1.4, className, children, ...props }: ShimmerTextProps) {\n  const reduce = useReducedMotion() ?? false;\n  const dim = \"color-mix(in oklab, currentColor 45%, transparent)\";\n\n  return (\n    <span data-slot=\"shimmer-text\" className={cn(\"inline-block\", className)} {...props}>\n      <motion.span\n        className=\"inline-block bg-clip-text [-webkit-text-fill-color:transparent]\"\n        // text fill is cleared instead of color so currentColor still reaches the gradient\n        style={{\n          backgroundImage: `linear-gradient(90deg, ${dim} 35%, ${color} 50%, ${dim} 65%)`,\n          backgroundSize: \"250% 100%\",\n          backgroundPosition: \"100% 0\",\n        }}\n        animate={reduce ? undefined : { backgroundPosition: [\"100% 0\", \"0% 0\"] }}\n        transition={{ duration, ease: \"easeInOut\", repeat: Infinity, repeatDelay: 0.3 }}\n      >\n        {children}\n      </motion.span>\n    </span>\n  );\n}\n",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/shimmer-text.tsx"
     }
   ],
   "type": "registry:ui"

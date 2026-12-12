@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { closedCurve, formatCompact, niceTicks, roundedPolygon, seriesColor, type Point } from "@/lib/chart";
-import { ChartLegend, ChartTable, chartFocus, useChartNav, useDrawIn, type ChartDatum, type ChartSeries, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { closedCurve, formatCompact, niceTicks, roundedPolygon, seriesColor, type Point } from "@/lib/pixel/chart";
+import { ChartLegend, ChartTable, chartFocus, useChartNav, useDrawIn, type ChartDatum, type ChartSeries, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type RadarChartProps = Omit<ComponentProps<"figure">, "children"> & {

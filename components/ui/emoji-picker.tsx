@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Apple, Flag, Hand, Heart, Lightbulb, PawPrint, Plane, Search, SearchX, Smile, Volleyball, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { EMOJI_CDN, Emoji } from "@/components/ui/emoji";
+import { EMOJI_CDN, Emoji } from "@/components/ui/pixel/emoji";
 
 export type EmojiPickerFeedback = "open" | "select";
 

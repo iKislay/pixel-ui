@@ -19,6 +19,8 @@ export default defineConfig({
         extends: true,
         resolve: {
           alias: {
+            '@/components/ui/pixel': path.join(dirname, 'components/ui'),
+            '@/lib/pixel': path.join(dirname, 'lib'),
             '@': dirname,
             '@pro/sound': path.join(dirname, existsSync(path.join(dirname, 'pro/lib/sound.ts')) ? 'pro/lib/sound.ts' : 'lib/pro-fallback/sound.ts'),
           },

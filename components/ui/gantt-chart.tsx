@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { formatCompact, niceTicks, scaleLinear, seriesColor } from "@/lib/chart";
-import { ChartTable, ChartTooltip, chartFocus, useChartNav, useChartWidth, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/chart";
+import { formatCompact, niceTicks, scaleLinear, seriesColor } from "@/lib/pixel/chart";
+import { ChartTable, ChartTooltip, chartFocus, useChartNav, useChartWidth, useDrawIn, type Format, EffectLayer, type ChartEffect } from "@/components/ui/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type GanttTask = { label: string; start: number; end: number; progress?: number; color?: string };

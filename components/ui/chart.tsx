@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { formatCompact, niceTicks, scaleLinear, seriesColor } from "@/lib/chart";
+import { formatCompact, niceTicks, scaleLinear, seriesColor } from "@/lib/pixel/chart";
 import { cn } from "@/lib/utils";
 
 export type ChartDatum = Record<string, string | number>;

@@ -27,19 +27,24 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "theme-toggle",
@@ -50,13 +55,11 @@
         "next-themes",
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/theme-toggle.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/theme-toggle.tsx"
         }
       ]
     },
@@ -70,13 +73,11 @@
         "lucide-react",
         "react-use-measure"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/otp-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/otp-input.tsx"
         }
       ]
     },
@@ -89,13 +90,11 @@
         "motion",
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/toast.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/toast.tsx"
         }
       ]
     },
@@ -117,7 +116,8 @@
       "files": [
         {
           "path": "components/ui/audio-chat-room.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/audio-chat-room.tsx"
         }
       ]
     },
@@ -126,13 +126,11 @@
       "type": "registry:ui",
       "title": "Member Selector",
       "description": "An avatar row for picking people, with a searchable dropdown to add more.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/member-selector.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/member-selector.tsx"
         }
       ]
     },
@@ -141,13 +139,11 @@
       "type": "registry:ui",
       "title": "Ascii Jellyfish",
       "description": "Translucent jellyfish drawn as ASCII glyphs, pulsing through the water with trailing tentacles.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/ascii-jellyfish.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/ascii-jellyfish.tsx"
         }
       ]
     },
@@ -156,13 +152,11 @@
       "type": "registry:ui",
       "title": "Ascii Butterflies",
       "description": "A few butterflies drawn as ASCII glyphs, flapping on wandering paths and landing now and then.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/ascii-butterflies.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/ascii-butterflies.tsx"
         }
       ]
     },
@@ -171,13 +165,11 @@
       "type": "registry:ui",
       "title": "Dot Globe",
       "description": "A dot sphere loader for AI agents, with one animation for each state an agent can be in.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dot-globe.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dot-globe.tsx"
         }
       ]
     },
@@ -186,13 +178,11 @@
       "type": "registry:ui",
       "title": "AI Image Reveal",
       "description": "An image frame for AI generation where a galaxy of glowing dots gathers into the finished picture.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/ai-image-reveal.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/ai-image-reveal.tsx"
         }
       ]
     },
@@ -201,13 +191,11 @@
       "type": "registry:ui",
       "title": "Swarm Reveal",
       "description": "A wrapper that has a swarm of cursors build your page in front of the visitor when it loads.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/swarm-reveal.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/swarm-reveal.tsx"
         }
       ]
     },
@@ -219,13 +207,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/pull-to-refresh.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/pull-to-refresh.tsx"
         }
       ]
     },
@@ -237,13 +223,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/spider-cursor.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/spider-cursor.tsx"
         }
       ]
     },
@@ -252,17 +236,16 @@
       "type": "registry:ui",
       "title": "Tracked Butterfly Ascii",
       "description": "A butterfly drawn in WebGL as a fine grid of glowing cells, under a motion tracking overlay that marks points on its wings.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/tracked-butterfly-ascii.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tracked-butterfly-ascii.tsx"
         },
         {
           "path": "lib/webgl.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/webgl.ts"
         }
       ]
     },
@@ -274,13 +257,11 @@
       "dependencies": [
         "three"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dimension-hero.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dimension-hero.tsx"
         }
       ]
     },
@@ -292,13 +273,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/poster-sphere.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/poster-sphere.tsx"
         }
       ]
     },
@@ -311,13 +290,11 @@
         "three",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/gallery-corridor.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/gallery-corridor.tsx"
         }
       ]
     },
@@ -326,13 +303,11 @@
       "type": "registry:ui",
       "title": "Comic Glitch Text",
       "description": "A paragraph that glitches in word by word through comic panels, torn color slices and print misregistration.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/comic-glitch-text.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/comic-glitch-text.tsx"
         }
       ]
     },
@@ -341,17 +316,16 @@
       "type": "registry:ui",
       "title": "Metal Button",
       "description": "A liquid metal ring with a wandering halo for buttons, icons, text and badges.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/metal-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/metal-button.tsx"
         },
         {
           "path": "lib/webgl.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/webgl.ts"
         }
       ]
     },
@@ -360,13 +334,11 @@
       "type": "registry:ui",
       "title": "Passkey Button",
       "description": "A passkey sign-in button with a fingerprint that scans while it waits and draws into a check once verified.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/passkey-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/passkey-button.tsx"
         }
       ]
     },
@@ -380,15 +352,19 @@
         "lucide-react",
         "react-use-measure"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/button.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "input",
@@ -398,15 +374,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/input.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "textarea",
@@ -416,15 +396,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/textarea.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/textarea.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "checkbox",
@@ -434,15 +418,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/checkbox.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/checkbox.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "switch",
@@ -452,15 +440,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/switch.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/switch.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "radio-group",
@@ -470,15 +462,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/radio-group.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/radio-group.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "slider",
@@ -488,15 +484,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/slider.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/slider.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "select",
@@ -507,15 +507,19 @@
         "motion",
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/select.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/select.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "tabs",
@@ -525,15 +529,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/tabs.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tabs.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "tooltip",
@@ -544,13 +552,11 @@
         "motion",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tooltip.tsx"
         }
       ]
     },
@@ -563,13 +569,11 @@
         "motion",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/popover.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/popover.tsx"
         }
       ]
     },
@@ -583,15 +587,19 @@
         "lucide-react",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dialog.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dialog.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "dropdown-menu",
@@ -602,13 +610,11 @@
         "motion",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dropdown-menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dropdown-menu.tsx"
         }
       ]
     },
@@ -620,15 +626,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/badge.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/badge.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "avatar",
@@ -637,37 +647,45 @@
       "description": "A portrait that sharpens in as it loads, with tinted initials, status and stacked groups.",
       "dependencies": [
         "motion",
-        "@phosphor-icons/react",
         "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils"
       ],
       "files": [
         {
           "path": "components/ui/avatar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/avatar.tsx"
         },
         {
           "path": "components/ui/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tooltip.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
       "description": "A large soft squircle surface, with an optional spotlight that follows the pointer.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/card.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/card.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "separator",
@@ -677,13 +695,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/separator.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/separator.tsx"
         }
       ]
     },
@@ -695,13 +711,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/progress.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/progress.tsx"
         }
       ]
     },
@@ -713,13 +727,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/skeleton.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/skeleton.tsx"
         }
       ]
     },
@@ -733,19 +745,24 @@
         "lucide-react",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/toolbar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/toolbar.tsx"
         },
         {
           "path": "components/ui/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tooltip.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "provider-button",
@@ -755,15 +772,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/provider-button.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/provider-button.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "resend-timer",
@@ -773,30 +794,38 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/resend-timer.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/resend-timer.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "caption",
       "type": "registry:ui",
       "title": "Caption",
       "description": "Quiet small print that can hold links and a bold word.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/caption.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/caption.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "mail-sent",
@@ -806,13 +835,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/mail-sent.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/mail-sent.tsx"
         }
       ]
     },
@@ -824,13 +851,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/empty-mailbox.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/empty-mailbox.tsx"
         }
       ]
     },
@@ -842,13 +867,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/empty-calendar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/empty-calendar.tsx"
         }
       ]
     },
@@ -860,23 +883,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/line-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/line-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "area-chart",
@@ -886,23 +915,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/area-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/area-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "bar-chart",
@@ -912,23 +947,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/bar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "stacked-bar-chart",
@@ -938,23 +979,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/stacked-bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/stacked-bar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "sparkline",
@@ -964,23 +1011,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/sparkline.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/sparkline.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "donut-chart",
@@ -990,23 +1043,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/donut-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/donut-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "radial-progress",
@@ -1016,23 +1075,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/radial-progress.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/radial-progress.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "scatter-chart",
@@ -1042,23 +1107,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/scatter-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/scatter-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "heatmap",
@@ -1068,23 +1139,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/heatmap.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/heatmap.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "stat-tile",
@@ -1094,23 +1171,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/stat-tile.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/stat-tile.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "pill-bar-chart",
@@ -1120,23 +1203,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/pill-bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/pill-bar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "horizontal-bar-chart",
@@ -1146,23 +1235,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/horizontal-bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/horizontal-bar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "lollipop-chart",
@@ -1172,23 +1267,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/lollipop-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/lollipop-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "dot-matrix-chart",
@@ -1198,23 +1299,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dot-matrix-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dot-matrix-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "comb-chart",
@@ -1224,23 +1331,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/comb-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/comb-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "gauge",
@@ -1250,23 +1363,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/gauge.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/gauge.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "activity-rings",
@@ -1276,23 +1395,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/activity-rings.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/activity-rings.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "segmented-bar",
@@ -1302,23 +1427,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/segmented-bar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/segmented-bar.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "waffle-chart",
@@ -1328,23 +1459,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/waffle-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/waffle-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "radar-chart",
@@ -1354,23 +1491,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/radar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/radar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "funnel-chart",
@@ -1380,23 +1523,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/funnel-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/funnel-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "calendar-heatmap",
@@ -1406,23 +1555,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/calendar-heatmap.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/calendar-heatmap.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "sankey-chart",
@@ -1432,23 +1587,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/sankey-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/sankey-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "flow-hub",
@@ -1458,23 +1619,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/flow-hub.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/flow-hub.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "gantt-chart",
@@ -1484,23 +1651,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/gantt-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/gantt-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "rose-chart",
@@ -1510,23 +1683,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/rose-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/rose-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "radial-bar-chart",
@@ -1536,23 +1715,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/radial-bar-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/radial-bar-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "range-chart",
@@ -1562,23 +1747,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/range-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/range-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "threshold-chart",
@@ -1588,23 +1779,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/threshold-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/threshold-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "tick-tape",
@@ -1614,15 +1811,19 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/tick-tape.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tick-tape.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "spending-ring",
@@ -1632,23 +1833,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/spending-ring.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/spending-ring.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "lens-bars",
@@ -1658,23 +1865,29 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/lens-bars.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/lens-bars.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "capsule-stack-chart",
@@ -1684,38 +1897,48 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/capsule-stack-chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/capsule-stack-chart.tsx"
         },
         {
           "path": "components/ui/chart.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chart.tsx"
         },
         {
           "path": "lib/chart.ts",
-          "type": "registry:lib"
+          "type": "registry:lib",
+          "target": "@lib/pixel/chart.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "nav-item",
       "type": "registry:ui",
       "title": "Nav Item",
       "description": "A sidebar row with an icon, a label and room for a note on the right.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/nav-item.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/nav-item.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "list-item",
@@ -1725,26 +1948,31 @@
       "dependencies": [
         "lucide-react",
         "motion",
-        "@phosphor-icons/react",
         "@radix-ui/react-slot"
-      ],
-      "registryDependencies": [
-        "utils"
       ],
       "files": [
         {
           "path": "components/ui/list-item.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/list-item.tsx"
         },
         {
           "path": "components/ui/avatar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/avatar.tsx"
         },
         {
           "path": "components/ui/tooltip.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/tooltip.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "reaction-picker",
@@ -1755,19 +1983,24 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/reaction-picker.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/reaction-picker.tsx"
         },
         {
           "path": "components/ui/emoji.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "emoji-picker",
@@ -1778,19 +2011,24 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/emoji-picker.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji-picker.tsx"
         },
         {
           "path": "components/ui/emoji.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "link-preview",
@@ -1800,15 +2038,19 @@
       "dependencies": [
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/link-preview.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/link-preview.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "voice-player",
@@ -1819,13 +2061,11 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/voice-player.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/voice-player.tsx"
         }
       ]
     },
@@ -1837,13 +2077,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/typing-indicator.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/typing-indicator.tsx"
         }
       ]
     },
@@ -1855,13 +2093,11 @@
       "dependencies": [
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/shimmer-text.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/shimmer-text.tsx"
         }
       ]
     },
@@ -1875,31 +2111,39 @@
         "motion",
         "@radix-ui/react-slot"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/chat-bubble.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/chat-bubble.tsx"
         },
         {
           "path": "components/ui/reaction-picker.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/reaction-picker.tsx"
         },
         {
           "path": "components/ui/dropdown-menu.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dropdown-menu.tsx"
         },
         {
           "path": "components/ui/typing-indicator.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/typing-indicator.tsx"
         },
         {
           "path": "components/ui/emoji.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "message-input",
@@ -1910,38 +2154,48 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/message-input.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/message-input.tsx"
         },
         {
           "path": "components/ui/emoji-picker.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji-picker.tsx"
         },
         {
           "path": "components/ui/emoji.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/emoji.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "month-calendar",
       "type": "registry:ui",
       "title": "Month Calendar",
       "description": "A month at a glance, with events written on their days.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/month-calendar.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/month-calendar.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "file-card",
@@ -1951,15 +2205,19 @@
       "dependencies": [
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/file-card.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/file-card.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "search-field",
@@ -1969,30 +2227,38 @@
       "dependencies": [
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/search-field.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/search-field.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "icon-tile",
       "type": "registry:ui",
       "title": "Icon Tile",
       "description": "A small square button that holds one icon in a colour.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/icon-tile.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/icon-tile.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "disclosure",
@@ -2003,28 +2269,30 @@
         "motion",
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/disclosure.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/disclosure.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     },
     {
       "name": "ledger-terrain",
       "type": "registry:ui",
       "title": "Ledger Terrain",
       "description": "A dark rolling terrain drawn in currency glyphs, with bright contour lines tracing the hills.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/ledger-terrain.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/ledger-terrain.tsx"
         }
       ]
     },
@@ -2033,13 +2301,11 @@
       "type": "registry:ui",
       "title": "Dither Tide",
       "description": "Slow drifting bands of ordered dither in two colours, like a halftone print that breathes.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/dither-tide.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/dither-tide.tsx"
         }
       ]
     },
@@ -2048,13 +2314,11 @@
       "type": "registry:ui",
       "title": "Braille Hills",
       "description": "A slowly drifting landscape drawn in braille characters, each one a tiny grid of eight dots.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/braille-hills.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/braille-hills.tsx"
         }
       ]
     },
@@ -2063,13 +2327,11 @@
       "type": "registry:ui",
       "title": "Film Grain",
       "description": "Flickering film grain that lays over a page or a single block.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/film-grain.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/film-grain.tsx"
         }
       ]
     },
@@ -2078,13 +2340,11 @@
       "type": "registry:ui",
       "title": "Rising Glow",
       "description": "A soft coloured glow that rises behind a headline and fills the frame as you scroll.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/rising-glow.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/rising-glow.tsx"
         }
       ]
     },
@@ -2093,13 +2353,11 @@
       "type": "registry:ui",
       "title": "Halo Text",
       "description": "Text filled with a soft multicolour gradient.",
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/halo-text.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/halo-text.tsx"
         }
       ]
     },
@@ -2112,17 +2370,16 @@
         "lucide-react",
         "motion"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/referral-modal.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/referral-modal.tsx"
         },
         {
           "path": "components/ui/rising-glow.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/rising-glow.tsx"
         }
       ]
     },
@@ -2134,31 +2391,39 @@
       "dependencies": [
         "lucide-react"
       ],
-      "registryDependencies": [
-        "utils"
-      ],
       "files": [
         {
           "path": "components/ui/pricing-section.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/pricing-section.tsx"
         },
         {
           "path": "components/ui/card.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/card.tsx"
         },
         {
           "path": "components/ui/caption.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/caption.tsx"
         },
         {
           "path": "components/ui/halo-text.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/halo-text.tsx"
         },
         {
           "path": "components/ui/rising-glow.tsx",
-          "type": "registry:ui"
+          "type": "registry:ui",
+          "target": "@ui/pixel/rising-glow.tsx"
         }
-      ]
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
     }
   ]
 }
