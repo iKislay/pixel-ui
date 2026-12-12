@@ -25,8 +25,7 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from "motion/react";
-import { CircleIcon, MinusCircleIcon, MoonIcon } from "@phosphor-icons/react";
-import { Tooltip } from "@/components/ui/tooltip";
+import { Tooltip } from "@/components/ui/pixel/tooltip";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -45,10 +44,10 @@ const SHAPES = {
 } as const;
 
 const STATUS = {
-  online: { label: "Online", icon: CircleIcon, weight: "fill", color: "text-emerald-500" },
-  away: { label: "Away", icon: MoonIcon, weight: "fill", color: "text-amber-400" },
-  busy: { label: "Busy", icon: MinusCircleIcon, weight: "fill", color: "text-red-500" },
-  offline: { label: "Offline", icon: CircleIcon, weight: "bold", color: "text-neutral-400 dark:text-neutral-500" },
+  online: { label: "Online", glyph: "M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24Z", color: "text-emerald-500" },
+  away: { label: "Away", glyph: "M12 0a8 8 0 0 0 12 12A12 12 0 1 1 12 0Z", color: "text-amber-400" },
+  busy: { label: "Busy", glyph: "M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24ZM8 11a1 1 0 0 0 0 2h8a1 1 0 0 0 0-2Z", color: "text-red-500" },
+  offline: { label: "Offline", glyph: "M12 0a12 12 0 1 0 0 24 12 12 0 1 0 0-24Zm0 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18Z", color: "text-neutral-400 dark:text-neutral-500" },
 } as const;
 
 export type AvatarStatus = keyof typeof STATUS;
@@ -166,7 +165,6 @@ function Hint({ show, below = false, children }: { show: boolean; below?: boolea
 // one face for the dot and the picker, so they match at any size; online pings, away rocks, busy beats, offline holds still
 function StatusFace({ status, reduce, idle = true }: { status: AvatarStatus; reduce: boolean; idle?: boolean }) {
   const look = STATUS[status];
-  const Icon = look.icon;
   const moving = idle && !reduce;
 
   return (
@@ -205,8 +203,9 @@ function StatusFace({ status, reduce, idle = true }: { status: AvatarStatus; red
                 : { duration: 0.3, ease: EASE }
           }
         >
-          {/* phosphor draws its circle at 104 of 256, so the glyph is grown to fill the face */}
-          <Icon weight={look.weight} className={cn("absolute -inset-[11.5%] size-[123%]", look.color)} />
+          <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className={cn("absolute inset-0 size-full", look.color)}>
+            <path d={look.glyph} />
+          </svg>
         </motion.span>
       </AnimatePresence>
     </span>
