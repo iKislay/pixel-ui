@@ -240,7 +240,7 @@ export function MessageInput({
           ex,
           ey: rim + 7,
           delay: 0,
-          fly: 0.55 + Math.random() * 0.2,
+          fly: 0.4 + Math.random() * 0.15,
           rgb: along > 0.86 ? "rgb(239 68 68)" : ink,
           alpha: along > 0.86 ? 1 : 0.3 + along * 0.55,
         });
@@ -248,7 +248,7 @@ export function MessageInput({
     });
     if (grains.length > 160) grains = grains.filter((_, k) => k % Math.ceil(grains.length / 160) === 0);
     const far = Math.max(...grains.map((g) => g.sx - cx), 1);
-    for (const g of grains) g.delay = ((g.sx - cx) / far) * 0.32 + Math.random() * 0.05;
+    for (const g of grains) g.delay = ((g.sx - cx) / far) * 0.2 + Math.random() * 0.05;
     const snap = (v: number) => Math.round(v / CELL) * CELL;
     const hidden = (x: number, y: number) => y > rim + 1 && Math.abs(x - cx) < 6.5;
     const plot = (x: number, y: number, rgb: string, a: number) => {
@@ -260,8 +260,8 @@ export function MessageInput({
       ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
     };
     form.current!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => animate(el, { opacity: 0, filter: "blur(4px)" }, { duration: 0.15 }));
-    if (lid.current) animate(lid.current, { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0] }, { duration: 1.5, times: [0, 0.08, 0.84, 0.93, 1] });
-    animate(bin.current!, { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)" }, { duration: 1.7, times: [0, 0.08, 0.84, 0.9, 0.95, 1] });
+    if (lid.current) animate(lid.current, { rotate: [0, 50, 50, -8, 0], y: [0, -2.5, -2.5, 0, 0] }, { duration: 0.95, times: [0, 0.08, 0.84, 0.93, 1] });
+    animate(bin.current!, { rotate: [0, 0, -12, 9, -5, 0], scale: [1, 1.08, 1.08, 0.94, 1.02, 1], color: "rgb(239 68 68)" }, { duration: 1.05, times: [0, 0.08, 0.84, 0.9, 0.95, 1] });
     const id = Date.now();
     setShattering(id);
     const t0 = performance.now();
@@ -286,7 +286,7 @@ export function MessageInput({
       }
       ctx.globalAlpha = 1;
       if (alive) requestAnimationFrame(frame);
-      else setTimeout(() => setShattering((n) => (n === id ? 0 : n)), 350);
+      else setTimeout(() => setShattering((n) => (n === id ? 0 : n)), 150);
     };
     requestAnimationFrame(frame);
   };
@@ -447,7 +447,7 @@ export function MessageInput({
                 reduce
                   ? { opacity: 0 }
                   : leaving.current === "discard"
-                    ? { opacity: 0, transition: { delay: 1.65, duration: 0.18 } }
+                    ? { opacity: 0, pointerEvents: "none", transition: { delay: 1, duration: 0.18, pointerEvents: { delay: 0, duration: 0 } } }
                     : leaving.current === "send"
                       ? { opacity: [1, 1, 0], transition: { duration: 0.5, times: [0, 0.75, 1] } }
                       : { opacity: 0, x: -16, filter: "blur(4px)" },
@@ -613,8 +613,7 @@ export function MessageInput({
         </>
       )}
       {emoji && <EmojiPicker disabled={disabled} onSelect={insert} className={cn("size-9 [&_svg]:size-5", live ? "invisible" : shattering ? "opacity-0" : "transition-opacity duration-300")} />}
-      {/* stays focusable but faded while the pixels fall, then fades back once the bin shuts */}
-      <div className={cn("relative min-w-0 flex-1 self-center", live ? "invisible" : shattering ? "opacity-0" : "transition-opacity duration-300")}>
+      <div className={cn("relative min-w-0 flex-1 self-center", live ? "invisible" : "transition-opacity duration-300")}>
         <textarea
           ref={field}
           rows={1}
