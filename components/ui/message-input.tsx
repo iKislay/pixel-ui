@@ -21,6 +21,7 @@ export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onCha
   attach?: boolean;
   emoji?: boolean;
   lift?: boolean;
+  wave?: "ribbon" | "glow";
   placeholder?: string;
   disabled?: boolean;
   onFeedback?: (event: MessageInputFeedback) => void;
@@ -32,6 +33,16 @@ const VB_W = 200;
 const VB_H = 28;
 const MID = VB_H / 2;
 
+const curve = (pts: (readonly [number, number])[]) => {
+  let d = "";
+  for (let k = 1; k < pts.length - 1; k++) {
+    const [mx, my] = [(pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2];
+    d += `Q${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+  }
+  const [lx, ly] = pts[pts.length - 1];
+  return d + `L${lx.toFixed(1)} ${ly.toFixed(1)}`;
+};
+
 const thickness = (levels: number[], i: number) => Math.max(0.7, levels[i] * 12) * Math.min(1, (i + 1) / 8);
 
 // your voice as one ribbon, oldest on the left tapering to a point, newest at the pen tip on the right
@@ -41,13 +52,7 @@ const ribbon = (levels: number[]) => {
   const x = (i: number) => VB_W - (levels.length - 1 - i) * step;
   const edge = (sign: number, order: number[]) => {
     const pts = order.map((i) => [x(i), MID + sign * thickness(levels, i)] as const);
-    let d = "";
-    for (let k = 1; k < pts.length - 1; k++) {
-      const [mx, my] = [(pts[k][0] + pts[k + 1][0]) / 2, (pts[k][1] + pts[k + 1][1]) / 2];
-      d += `Q${pts[k][0].toFixed(1)} ${pts[k][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-    }
-    const [lx, ly] = pts[pts.length - 1];
-    return { start: pts[0], d: d + `L${lx.toFixed(1)} ${ly.toFixed(1)}` };
+    return { start: pts[0], d: curve(pts) };
   };
   const forward = levels.map((_, i) => i);
   const top = edge(-1, forward);
@@ -55,7 +60,16 @@ const ribbon = (levels: number[]) => {
   return `M${top.start[0].toFixed(1)} ${MID}L${top.start[0].toFixed(1)} ${top.start[1].toFixed(1)}${top.d}L${bottom.start[0].toFixed(1)} ${bottom.start[1].toFixed(1)}${bottom.d}Z`;
 };
 
-
+// your voice as a soft mound of light, newest in the middle rippling out to both edges
+const mound = (levels: number[]) => {
+  const half = LIVE / 2;
+  const step = VB_W / 2 / (half - 1);
+  const pts = Array.from({ length: half * 2 - 1 }, (_, k) => {
+    const d = Math.abs(k - (half - 1));
+    return [k * step, VB_H - Math.max(1, (levels[levels.length - 1 - d] ?? 0) * (VB_H - 4)) * (1 - (d / half) ** 2)] as const;
+  });
+  return `M0 ${VB_H}L0 ${pts[0][1].toFixed(1)}${curve(pts)}L${VB_W} ${VB_H}Z`;
+};
 
 type Session = {
   stream: MediaStream;
@@ -79,6 +93,7 @@ export function MessageInput({
   disabled = false,
   onFeedback,
   lift = true,
+  wave = "ribbon",
   className,
   onKeyDown,
   ...props
@@ -429,7 +444,10 @@ export function MessageInput({
                   viewBox={`0 0 ${VB_W} ${VB_H}`}
                   preserveAspectRatio="none"
                   style={{ originX: 1 }}
-                  className="h-7 min-w-0 flex-1 overflow-visible text-foreground"
+                  className={cn(
+                    "h-7 min-w-0 flex-1 overflow-visible text-foreground",
+                    wave === "glow" && "[mask-image:radial-gradient(circle,#000_0.8px,transparent_1.1px)] [mask-size:3px_3px]",
+                  )}
                 >
                   <defs>
                     <linearGradient id={`${uid}-ink`} gradientUnits="userSpaceOnUse" x1="0" x2={VB_W}>
@@ -438,25 +456,35 @@ export function MessageInput({
                       <stop offset="0.8" stopColor="currentColor" stopOpacity="0.6" />
                       <stop offset="1" stopColor="rgb(239 68 68)" />
                     </linearGradient>
+                    <linearGradient id={`${uid}-glow`} x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity="0.55" />
+                    </linearGradient>
                     <filter id={`${uid}-warp`} x="-10%" y="-200%" width="120%" height="500%">
                       <feTurbulence type="fractalNoise" baseFrequency="0.035 0.4" numOctaves={2} seed={3} />
                       <feDisplacementMap ref={warp} in="SourceGraphic" scale={0} xChannelSelector="R" yChannelSelector="G" />
                     </filter>
                   </defs>
-                  <path d={ribbon(live.levels)} fill={`url(#${uid}-ink)`} filter={`url(#${uid}-warp)`} />
+                  {wave === "glow" ? (
+                    <path d={mound(live.levels)} fill={`url(#${uid}-glow)`} />
+                  ) : (
+                    <path d={ribbon(live.levels)} fill={`url(#${uid}-ink)`} filter={`url(#${uid}-warp)`} />
+                  )}
                 </motion.svg>
                 {/* the pen tip the ribbon flows out of, breathing with your voice */}
-                <motion.span
-                  data-fade
-                  aria-hidden
-                  className="relative -ml-1.5 grid size-2.5 shrink-0 place-items-center"
-                >
-                  <span className="absolute inset-0 rounded-full bg-red-500/40 motion-safe:animate-ping" />
-                  <span
-                    style={{ scale: 1 + level * 0.6 }}
-                    className="size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_2px_rgb(239_68_68/0.5)] transition-[scale] duration-100"
-                  />
-                </motion.span>
+                {wave === "ribbon" && (
+                  <motion.span
+                    data-fade
+                    aria-hidden
+                    className="relative -ml-1.5 grid size-2.5 shrink-0 place-items-center"
+                  >
+                    <span className="absolute inset-0 rounded-full bg-red-500/40 motion-safe:animate-ping" />
+                    <span
+                      style={{ scale: 1 + level * 0.6 }}
+                      className="size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_2px_rgb(239_68_68/0.5)] transition-[scale] duration-100"
+                    />
+                  </motion.span>
+                )}
               </>
             )}
           </motion.div>
