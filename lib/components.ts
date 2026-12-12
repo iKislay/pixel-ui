@@ -109,22 +109,36 @@ export const components: ComponentItem[] = [
     description: "A messaging page with a list of people, a conversation and a composer.",
     dependencies: [{ name: "lucide-react" }, { name: "motion" }],
     interaction:
-      "Until you pick someone, the conversation side invites you to start one. Pick someone and the highlight slides to their row while the conversation blurs across, with the cursor ready in the composer (except on touch screens, where it would raise the keyboard). Send a message and your words lift out of the composer and become the bubble, the conversation glides to the top of the list and the tick turns read, and a tiny copy of their photo glides down to rest under the newest message they have read until they write back. When they answer, a shimmering typing… shows in the header and the list while dots in the thread grow into their reply. Hover a bubble for a smiley button that opens a reaction picker; your pick arcs out of it and lands on the bubble. Tap a reaction to pop it off. Tap the quote in a reply to glide back to the original message, which gives a small pulse as it arrives. The three-dot button beside it opens Reply, which slides a quote above the composer, and Copy, which confirms with a small pill. On your own messages it also offers Edit, which loads the text into the composer under an editing strip and marks the bubble Edited once saved, and Delete: the words blur away and the bubble turns into an outlined placeholder. Scroll up to read back and a small arrow pill rises above the composer; replies that arrive meanwhile wait instead of pulling you down, and the pill turns blue and counts them. Tap it to glide to the latest. Double-tap a bubble and a heart pops where you tapped and lands on it. On touch screens, swipe a bubble toward the middle and it stretches on a rubber band while a reply arrow fills behind it; let go past the arrow to reply. A message that fails to send is marked Not delivered, with a tap to retry. With the composer empty, press the up arrow to edit your last message. Quiet day labels mark where each day starts, and while you scroll a small label under the header morphs letter by letter to the day you are reading, and opening a chat with unread messages lands on a line counting the new ones. Tap search and its icon glides across the header to become a quiet field; matches light up while every other message fades back, a rolling count shows where you are, and Enter or the arrows step through them with a pulse as each arrives. Fast scrolls make the bubbles lean and spread a little before they settle, and congrats, happy birthday, 🎉 or 🥳 sets off a small burst of confetti. Send only one to three emojis and they arrive big, without a bubble. With the composer empty, press the mic to record a voice note: your voice draws a ribbon of ink from a glowing red tip, sending pulls it into the button through a distortion wave, and the bin shatters it into pixels that arc in under its open lid; it arrives as a bubble with a waveform you can play, scrub and speed up. Voice notes you haven't played start as a dotted line that blooms as they play. Press the plus, paste or drop to attach photos: they pop into a tray above the composer and arrive framed in the bubble, softening in from a blur as they load. Tap a photo and it grows out of the bubble to fill the chat; tap again or press Escape and it settles back. Send a link and it arrives as a preview card above your words; point at it to see the full address. By default each conversation takes its accent from the person's photo, so bubbles and buttons shift colour as you switch chats. Search filters people as you type, and an unsent message shows as a draft in the list. Tap the pen beside Messages and it turns into a close button, the heading becomes New chat, the search becomes a To: field, and everyone you can message slides in from the right as your conversations drift aside. Pick someone, or press Enter for the first match, and your messages slide back with their chat open; Escape goes back. On narrow screens the thread slides over the list with a back button. Honors prefers-reduced-motion.",
+      "Until you pick someone, the conversation side invites you to start one. Pick someone and the highlight slides to their row while the conversation blurs across, with the cursor ready in the composer (except on touch screens, where it would raise the keyboard). Send a message and your words lift out of the composer and become the bubble, the ticks follow the status you set, and a tiny copy of their photo glides down to rest under the newest message they have read until they write back. While typing is set, a shimmering typing… shows in the header and the list while dots in the thread wait to grow into their reply. Scroll to the top and older messages load in above without moving the one you are reading. Hover a bubble for a smiley button that opens a reaction picker; your pick arcs out of it and lands on the bubble. Tap a reaction to pop it off. Tap the quote in a reply to glide back to the original message, which gives a small pulse as it arrives. The three-dot button beside it opens Reply, which slides a quote above the composer, and Copy, which confirms with a small pill. On your own messages it also offers Edit, which loads the text into the composer under an editing strip and marks the bubble Edited once saved, and Delete: the words blur away and the bubble turns into an outlined placeholder. Scroll up to read back and a small arrow pill rises above the composer; replies that arrive meanwhile wait instead of pulling you down, and the pill turns blue and counts them. Tap it to glide to the latest. Double-tap a bubble and a heart pops where you tapped and lands on it. On touch screens, swipe a bubble toward the middle and it stretches on a rubber band while a reply arrow fills behind it; let go past the arrow to reply. A message that fails to send is marked Not delivered, with a tap to retry. With the composer empty, press the up arrow to edit your last message. Quiet day labels mark where each day starts, and while you scroll a small label under the header morphs letter by letter to the day you are reading, and opening a chat with unread messages lands on a line counting the new ones. Tap search and its icon glides across the header to become a quiet field; matches light up while every other message fades back, a rolling count shows where you are, and Enter or the arrows step through them with a pulse as each arrives. Fast scrolls make the bubbles lean by a hair before they settle, and congrats, happy birthday, 🎉 or 🥳 sets off a small burst of confetti. Send only one to three emojis and they arrive big, without a bubble. With the composer empty, press the mic to record a voice note: your voice draws a ribbon of ink from a glowing red tip, sending pulls it into the button through a distortion wave, and the bin shatters it into pixels that arc in under its open lid; it arrives as a bubble with a waveform you can play, scrub and speed up. Voice notes you haven't played start as a dotted line that blooms as they play. Press the plus, paste or drop to attach photos: they pop into a tray above the composer and arrive framed in the bubble, softening in from a blur as they load. Tap a photo and it grows out of the bubble to fill the chat; tap again or press Escape and it settles back. Send a link and it arrives as a preview card above your words; point at it to see the full address. By default each conversation takes its accent from the person's photo, so bubbles and buttons shift colour as you switch chats. Search filters people as you type, and an unsent message shows as a draft in the list. Tap the pen beside Messages and it turns into a close button, the heading becomes New chat, the search becomes a To: field, and everyone you can message slides in from the right as your conversations drift aside. Pick someone, or press Enter for the first match, and your messages slide back with their chat open; Escape goes back. On narrow screens the thread slides over the list with a back button. Honors prefers-reduced-motion.",
     props: [
       {
         name: "conversations",
         type: "ChatConversation[]",
         required: true,
         description:
-          "Everyone in the list. Each has an id, name, messages and an optional avatar, status and unread count. A message can carry images: { src, width?, height?, alt? }[]. The first link in a message shows as a preview; give it a link: { title?, description?, image? } to fill the card yourself. New messages from them that appear in it later arrive with typing dots.",
+          "Your data, shown exactly as you pass it, in the order you pass it. Each has an id, name and messages, and optionally avatar, status, unread, typing, draft (text waiting in the composer), subtitle (a line under the name in place of the status), hasOlder (more history to load) and readOnly (true, or a note to show in place of the composer). Add, change or remove messages and the chat follows. Keep a message's id once it is shown; a new id replays its entrance.",
       },
+      {
+        name: "messages",
+        type: "ChatMessage[]",
+        required: true,
+        description:
+          'On each conversation, oldest first. Each has an id, from ("me" or "them") and text, and optionally time, status ("sending", "sent", "read" or "failed"), reaction, replyTo (a message id), edited, deleted, voice: { src?, duration, waveform? }, images: { src, width?, height?, alt? }[] and link: { title?, description?, image? } for its preview card. time is shown as written; whatever comes before a clock time, like Mar 3 in Mar 3, 9:14 PM, becomes its day label, and a clock time alone means today.',
+      },
+      { name: "active", type: "string", description: "Id of the open conversation, when you control it with onActiveChange." },
       { name: "defaultActive", type: "string", description: "Id of the conversation open at first. Leave it out to start on a prompt to pick someone." },
+      { name: "onActiveChange", type: "(conversationId: string) => void", description: "Called when someone is picked. Clear their unread count here, and load their messages if you have not." },
       {
         name: "onSend",
-        type: "(conversationId: string, text: string, images: MessageInputImage[]) => Promise<string | void> | void",
-        description: "Called when you send, with any attached photos. Return a promise to show them typing; a string it resolves to becomes their reply. A rejected promise marks the message Not delivered.",
+        type: "(conversationId: string, text: string, images: { file: File; src: string; width: number; height: number }[], replyTo?: string) => void",
+        description: "Called when you send, with any attached photos and the id of the message being answered. Add the message to conversations yourself, with status sending, then move it to sent, read or failed. The composer shows only when this is set.",
       },
-      { name: "onVoice", type: "(conversationId: string, note: { blob: Blob; src: string; duration: number; waveform: number[] }) => Promise<string | void> | void", description: "Called when you send a voice note, with the recording. Return a promise of their reply to show them typing back, like onSend." },
+      { name: "onVoice", type: "(conversationId: string, note: { blob: Blob; src: string; duration: number; waveform: number[] }, replyTo?: string) => void", description: "Called when you send a voice note, with the recording. Add it to conversations as a message with voice. The mic shows only when this is set." },
+      { name: "onEdit", type: "(conversationId: string, messageId: string, text: string) => void", description: "Called when an edit to your own message is saved. Without it, Edit is hidden." },
+      { name: "onDelete", type: "(conversationId: string, messageId: string) => void", description: "Called when you delete your own message. Set deleted on it to leave a placeholder, or remove it. Without it, Delete is hidden." },
+      { name: "onReact", type: "(conversationId: string, messageId: string, emoji: string | undefined) => void", description: "Called with the picked reaction, or undefined when it is taken off. Without it, reactions can't be added." },
+      { name: "onRetry", type: "(conversationId: string, messageId: string) => void", description: "Called when Not delivered is tapped on a failed message. Without it, the label is not a button." },
+      { name: "onLoadOlder", type: "(conversationId: string) => Promise<unknown> | void", description: "Called near the top of a conversation with hasOlder. Put the older messages at the start of messages. Called once per page; return a promise that rejects and scrolling up asks again." },
       { name: "onLink", type: "(url: string) => Promise<{ title?: string; description?: string; image?: string } | void>", description: "Called once per link that has no link data, to fetch its title, summary and picture for the card. Page tags can't be read from the browser, so point it at your own server route." },
       {
         name: "accent",
@@ -143,29 +157,54 @@ export const components: ComponentItem[] = [
         description: "true tints each conversation with a colour picked from the person's avatar; avatars must allow cross-origin reads. false keeps your brand colour. Any CSS color uses that colour everywhere.",
       },
       { name: "accentForeground", type: "string", description: "Text colour on your bubbles and accent buttons. Set it to a dark colour when the accent is light. Defaults to white." },
-      { name: "reactions", type: "boolean", default: "true", description: "Lets people react to bubbles with the picker and the double-tap heart. Turn it off to hide both; reactions already on messages still show." },
-      { name: "voice", type: "boolean", default: "true", description: "Shows the mic in an empty composer for recording voice notes." },
+      { name: "reactions", type: "boolean | ((message: ChatMessage) => boolean)", default: "true", description: "Which messages can be reacted to with the picker and the double-tap heart. Pass (m) => m.from === \"them\" to leave out your own. Reactions already on messages still show." },
+      { name: "maxLength", type: "number", description: "The most characters a message can have. A count appears as you near it." },
+      { name: "voice", type: "boolean", default: "true", description: "Shows the mic in an empty composer for recording voice notes. Needs onVoice." },
       { name: "attachments", type: "boolean", default: "true", description: "Lets people attach photos with the plus button, paste or drop." },
       { name: "confetti", type: "boolean", default: "true", description: "Throws confetti behind congrats, happy birthday, 🎉 or 🥳." },
       { name: "swipeReply", type: "boolean", default: "true", description: "On touch screens, swipe a bubble toward the middle to reply." },
-      { name: "onFeedback", type: '(event: "send" | "receive" | "open" | "react" | "copy" | "delete" | "fail") => void', description: "Called at each semantic moment, for wiring sound or haptics. fail fires when a message is not delivered." },
-      { name: "contacts", type: "{ id: string; name: string; avatar?: string; status?: string }[]", description: "People you can start a chat with. Passing any shows a new chat button beside the Messages heading; someone already in conversations just opens." },
+      { name: "onFeedback", type: '(event: "send" | "receive" | "open" | "react" | "copy" | "delete" | "fail") => void', description: "Called at each semantic moment, for wiring sound or haptics. The component makes no sound of its own. fail fires when a message turns failed." },
+      { name: "contacts", type: "{ id: string; name: string; avatar?: string; status?: string; subtitle?: string }[]", description: "People you can start a chat with. Someone not in conversations opens an empty chat; add them when onSend or onActiveChange names their id. Passing any shows a new chat button beside the Messages heading; someone already in conversations just opens." },
       { name: "className", type: "string", description: "Merged onto the root element. Set --chat-bubble and --chat-bubble-foreground there to colour their bubbles, --chat-radius for bubble corners (default 20px) and --chat-gap for the space between messages (default 2px)." },
     ],
-    usage: `import { ChatSection, type ChatConversation } from "@/components/ui/pixel/chat-section"
+    usage: `import { useState } from "react"
+import { ChatSection, type ChatConversation, type ChatMessage } from "@/components/ui/pixel/chat-section"
 
-const conversations: ChatConversation[] = [
+const start: ChatConversation[] = [
   {
     id: "luna",
     name: "Luna Chen",
     status: "online",
-    messages: [{ id: "1", from: "them", text: "Send something and I'll reply", time: "9:15" }],
+    messages: [{ id: "1", from: "them", text: "Did the new build land?", time: "9:15" }],
   },
-  { id: "matt", name: "Matt Cooper", unread: 2, messages: [{ id: "2", from: "them", text: "Pushed it to 4", time: "8:40" }] },
+  { id: "matt", name: "Matt Cooper", unread: 1, messages: [{ id: "2", from: "them", text: "Pushed it to 4", time: "8:40" }] },
 ]
 
 export function Demo() {
-  return <ChatSection conversations={conversations} onSend={async () => "On it"} />
+  const [conversations, setConversations] = useState(start)
+
+  const change = (id: string, fn: (c: ChatConversation) => ChatConversation) =>
+    setConversations((all) => all.map((c) => (c.id === id ? fn(c) : c)))
+  const changeMessage = (id: string, messageId: string, patch: Partial<ChatMessage>) =>
+    change(id, (c) => ({ ...c, messages: c.messages.map((m) => (m.id === messageId ? { ...m, ...patch } : m)) }))
+
+  const send = async (id: string, text: string) => {
+    const messageId = crypto.randomUUID()
+    change(id, (c) => ({ ...c, messages: [...c.messages, { id: messageId, from: "me", text, status: "sending" }] }))
+    const res = await fetch("/api/messages", { method: "POST", body: JSON.stringify({ id, text }) }).catch(() => null)
+    changeMessage(id, messageId, { status: res?.ok ? "sent" : "failed" })
+  }
+
+  return (
+    <ChatSection
+      conversations={conversations}
+      onActiveChange={(id) => change(id, (c) => ({ ...c, unread: 0 }))}
+      onSend={send}
+      onEdit={(id, messageId, text) => changeMessage(id, messageId, { text, edited: true })}
+      onDelete={(id, messageId) => changeMessage(id, messageId, { deleted: true })}
+      onReact={(id, messageId, reaction) => changeMessage(id, messageId, { reaction })}
+    />
+  )
 }`,
   },
   {
