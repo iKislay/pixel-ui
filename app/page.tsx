@@ -42,7 +42,7 @@ const FAQ: FaqItem[] = [
   {
     question: "Can I change the code?",
     answer:
-      "Yes. The file lands in `components/ui`, so edit anything. Props cover the common tweaks.",
+      "Yes. The file lands in `components/ui/pixel`, so edit anything. Props cover the common tweaks.",
   },
   {
     question: "Do the animations respect reduced motion?",

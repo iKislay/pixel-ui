@@ -61,7 +61,7 @@ const STEPS: { heading: string; content: ReactNode }[] = [
       <>
         <McpText>
           {
-            "Prefix the name with `@pixel-ui`, or ask in plain words. The file lands in `components/ui`, and it's yours from there."
+            "Prefix the name with `@pixel-ui`, or ask in plain words. The files land in `components/ui/pixel`, and it's yours from there."
           }
         </McpText>
         <McpAsk />
@@ -88,7 +88,7 @@ const FAQ: FaqItem[] = [
   },
   {
     question: "Is the code different from the CLI install?",
-    answer: "No. MCP and the CLI install the same files into `components/ui`.",
+    answer: "No. MCP and the CLI install the same files into `components/ui/pixel`.",
   },
   {
     question: "My agent can't find a component. What now?",

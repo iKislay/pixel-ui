@@ -141,7 +141,7 @@ const STEPS: { heading: string; content: ReactNode }[] = [
             />
             <McpText>
               {
-                "Then install any Pro component. It lands in `components/ui`, like every free one."
+                "Then install any Pro component. It lands in `components/ui/pixel`, like every free one."
               }
             </McpText>
             <McpCode value={INSTALL} />

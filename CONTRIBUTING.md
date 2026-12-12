@@ -32,6 +32,8 @@ components/ui/glow-badge.tsx
 Conventions:
 
 - Use the `cn()` helper from `@/lib/utils` for class merging.
+- Import our other components from `@/components/ui/pixel/<name>` and our lib files from `@/lib/pixel/<name>`. That is where they land in a project; this repo maps those paths back to `components/ui` and `lib`.
+- Don't ship sample content or faked behaviour. A component shows what it is given and calls back for the rest; samples belong in its demo and usage example.
 - Style with Tailwind utilities and the theme tokens defined in `app/globals.css` (`bg-primary`, `text-muted-foreground`, `border`, etc.) so the component adapts to any consumer's theme. Avoid hard-coded colors where a token exists.
 - Add `"use client"` at the top **only** if the component uses state, effects, event handlers, or browser APIs (see `spotlight-card.tsx` for an example). Leave it out otherwise (see `button.tsx`).
 - Export named exports, not default exports:
@@ -67,11 +69,11 @@ Add an entry to the `items` array in `registry.json` at the repo root. This is w
   "type": "registry:ui",
   "title": "Glow Badge",
   "description": "A badge with a soft glow.",
-  "registryDependencies": ["ikislay/pixel-ui/utils"],
   "files": [
     {
       "path": "components/ui/glow-badge.tsx",
-      "type": "registry:ui"
+      "type": "registry:ui",
+      "target": "@ui/pixel/glow-badge.tsx"
     }
   ]
 }
@@ -84,8 +86,8 @@ Field reference:
 | `name`                  | The install name: `npx shadcn add ikislay/pixel-ui/glow-badge`                                                                                                                                          |
 | `title` / `description` | Shown in `shadcn search` and `shadcn view`                                                                                                                                                                   |
 | `dependencies`          | npm packages your component imports (e.g. `"framer-motion"`). The CLI installs them in the consumer's project automatically.                                                                                 |
-| `registryDependencies`  | Other registry items your component imports, as full addresses. Almost always includes `ikislay/pixel-ui/utils` (for `cn`). If your component renders our `Button`, add `ikislay/pixel-ui/button`. |
-| `files`                 | The files that ship with the item. Multi-file components (component + hook) just add more entries.                                                                                                           |
+| `registryDependencies`  | Other registry items your component imports, as full addresses. If your component renders our `Button`, add `https://pixelui.dev/r/button.json`. Leave out `cn`: `shadcn init` already gives every project one. |
+| `files`                 | The files that ship with the item. `target` puts them in the `pixel` folder, so they never replace a file the project owns.                                                                                                           |
 | `css`                   | Extra CSS to inject into the consumer's stylesheet — used for keyframes. See the `shimmer-button` item in `registry.json` for an example.                                                                    |
 
 **Important:** if your component needs custom keyframes or CSS that isn't a Tailwind utility, you must do both:

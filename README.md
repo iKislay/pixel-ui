@@ -43,6 +43,10 @@ For example:
 npx shadcn@latest add ikislay/pixel-ui/toast
 ```
 
+You need React 19, Tailwind CSS v4 and a project set up with `npx shadcn@latest init`, which adds the `cn` helper every component uses. If your theme has no `--brand` and `--brand-foreground` colours, the install adds them to your CSS for you to change.
+
+Files land in `components/ui/pixel` and `lib/pixel`, so they never replace a file of your own. Run the command again to update. The CLI asks before it replaces a file you changed; in a script or CI it skips those files unless you pass `--overwrite`.
+
 Browse every component, with live previews and props, at [pixelui.dev/components](https://pixelui.dev/components).
 
 ## MCP (Claude Code, Cursor, Codex)
@@ -81,7 +85,7 @@ npm install
 npm run dev
 ```
 
-Components live in `components/ui`. After changing a component or `registry.json`, rebuild the registry output with `npm run registry:build`.
+Components live in `components/ui` here and install into `components/ui/pixel` in your project. After changing a component or `registry.json`, rebuild the registry output with `npm run registry:build`.
 
 ## Contributing
 
