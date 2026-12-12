@@ -40,6 +40,19 @@ export const PRO_PRODUCT_ID =
 
 export const POLAR_API = process.env.POLAR_API_URL ?? "https://api.polar.sh";
 
+// the caller checks for pro first: this answers with the paid source
+export const fetchProItem = (name: string) =>
+  fetch(
+    `https://api.github.com/repos/${process.env.PRO_REGISTRY_REPO}/contents/public/r/${name}.json`,
+    {
+      headers: {
+        accept: "application/vnd.github.raw+json",
+        authorization: `Bearer ${process.env.PRO_GITHUB_TOKEN}`,
+      },
+      cache: "no-store",
+    },
+  );
+
 const VALID_TTL = 5 * 60_000;
 
 const INVALID_TTL = 60_000;
