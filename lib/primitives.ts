@@ -1283,6 +1283,7 @@ export function Demo() {
       { name: "value", type: "string", description: "The text, when you control it. Leave it out and the field keeps its own." },
       { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
       { name: "placeholder", type: "string", default: '"Message"', description: "Hint text, also used as the field label." },
+      { name: "maxLength", type: "number", description: "The most characters the field takes. A count appears for the last 50, or the last fifth of a shorter limit." },
       { name: "disabled", type: "boolean", default: "false", description: "Turns the field and button off." },
       feedbackProp('"send" | "voice"'), classNameProp,
     ],

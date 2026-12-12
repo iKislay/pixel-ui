@@ -23,6 +23,7 @@ export type MessageInputProps = Omit<ComponentProps<"form">, "onSubmit" | "onCha
   lift?: boolean;
   wave?: "ribbon" | "glow";
   placeholder?: string;
+  maxLength?: number;
   disabled?: boolean;
   onFeedback?: (event: MessageInputFeedback) => void;
 };
@@ -90,6 +91,7 @@ export function MessageInput({
   attach = false,
   emoji = true,
   placeholder = "Message",
+  maxLength,
   disabled = false,
   onFeedback,
   lift = true,
@@ -107,7 +109,8 @@ export function MessageInput({
   const [images, setImages] = useState<MessageInputImage[]>([]);
   const kept = useRef(images);
   const [dragging, setDragging] = useState(false);
-  const ready = (text.trim().length > 0 || images.length > 0) && !disabled;
+  const left = maxLength === undefined ? Infinity : maxLength - text.length;
+  const ready = (text.trim().length > 0 || images.length > 0) && !disabled && left >= 0;
   const [live, setLive] = useState<{ levels: number[]; secs: number } | "denied" | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const strip = useRef<SVGSVGElement>(null);
@@ -272,7 +275,9 @@ export function MessageInput({
   const insert = (picked: string) => {
     const el = field.current!;
     const start = el.selectionStart ?? text.length;
-    change(text.slice(0, start) + picked + text.slice(el.selectionEnd ?? start));
+    const next = text.slice(0, start) + picked + text.slice(el.selectionEnd ?? start);
+    if (maxLength !== undefined && next.length > maxLength) return;
+    change(next);
     // after the picker hands focus back to its button
     setTimeout(() => {
       el.focus({ preventScroll: true });
@@ -560,6 +565,7 @@ export function MessageInput({
           rows={1}
           value={text}
           disabled={disabled}
+          maxLength={maxLength}
           placeholder={placeholder}
           aria-label={placeholder}
           onChange={(event) => change(event.target.value)}
@@ -581,6 +587,11 @@ export function MessageInput({
           }}
           className="block max-h-36 w-full resize-none bg-transparent py-1.5 text-[14px] leading-6 text-foreground outline-hidden [field-sizing:content] placeholder:text-foreground/40 disabled:cursor-not-allowed"
         />
+        {maxLength !== undefined && left <= Math.min(50, maxLength * 0.2) && (
+          <span role="status" aria-label={`${left} characters left`} className={cn("pointer-events-none absolute -top-5 right-0 rounded-full bg-background px-1.5 text-[11px] leading-4 tabular-nums", left <= 0 ? "text-red-500" : "text-foreground/45")}>
+            {left}
+          </span>
+        )}
         {/* the sent words lift out of the field while it clears, so sending feels like letting go */}
         <AnimatePresence>
           {ghost && lift && (
