@@ -7,6 +7,7 @@ import { usePreviewControl } from "../preview/PreviewControls";
 import { toast } from "../ui/toast";
 import { Slider } from "../ui/slider";
 import { Select } from "../ui/select";
+import { Switch } from "../ui/switch";
 import ColorSwatches from "../preview/ColorSwatches";
 import PreviewBehaviorControls from "../preview/PreviewBehaviorControls";
 import SectionHeader from "../preview/SectionHeader";
@@ -116,202 +117,31 @@ const TOAST_ACTIONS = [
 ];
 
 function ButterfliesControls() {
-  const [variant, setVariant] = usePreviewControl("variant", "color");
-  const [countStr, setCount] = usePreviewControl("count", "3");
-  const count = Number(countStr) || 3;
-
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Style" />
-        <div className="flex rounded-xl bg-muted/60 p-1">
-          {(["color", "mono"] as const).map((v) => {
-            const active = variant === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Number of Butterflies" />
-        <div className="flex gap-1.5 rounded-xl bg-muted/60 p-1">
-          {[1, 2, 3, 4, 5].map((n) => {
-            const active = count === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setCount(String(n))}
-                className={cn(
-                  "h-8 flex-1 rounded-lg text-xs font-medium transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <WavePicker name="variant" title="Style" options={["color", "mono"]} />
+      <WavePicker name="count" title="Number of butterflies" options={["1", "2", "3", "4", "5"]} fallback="3" />
     </div>
   );
 }
 
 function JellyfishControls() {
-  const [variant, setVariant] = usePreviewControl("variant", "color");
-  const [countStr, setCount] = usePreviewControl("count", "4");
-  const count = Number(countStr) || 4;
-
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Style" />
-        <div className="flex rounded-xl bg-muted/60 p-1">
-          {(["color", "mono"] as const).map((v) => {
-            const active = variant === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Number of Jellyfish" />
-        <div className="flex gap-1.5 rounded-xl bg-muted/60 p-1">
-          {[1, 2, 3, 4, 5, 6].map((n) => {
-            const active = count === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setCount(String(n))}
-                className={cn(
-                  "h-8 flex-1 rounded-lg text-xs font-medium transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <WavePicker name="variant" title="Style" options={["color", "mono"]} />
+      <WavePicker name="count" title="Number of jellyfish" options={["1", "2", "3", "4", "5", "6"]} fallback="4" />
     </div>
   );
 }
 
 function SwarmControls() {
-  const [cursorsStr, setCursors] = usePreviewControl("cursors", "24");
   const [replay, setReplay] = usePreviewControl("replay", "0");
-  const [variant, setVariant] = usePreviewControl("variant", "color");
-  const [status, setStatus] = usePreviewControl("status", "on");
-  const cursors = Number(cursorsStr) || 24;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Style" />
-        <div className="flex rounded-xl bg-muted/60 p-1">
-          {(["color", "mono"] as const).map((v) => {
-            const active = variant === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setVariant(v)}
-                className={cn(
-                  "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Status Pill" />
-        <div className="flex rounded-xl bg-muted/60 p-1">
-          {(["on", "off"] as const).map((v) => {
-            const active = status === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setStatus(v)}
-                className={cn(
-                  "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Number of Cursors" />
-        <div className="flex gap-1.5 rounded-xl bg-muted/60 p-1">
-          {[8, 16, 24, 40].map((n) => {
-            const active = cursors === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setCursors(String(n))}
-                className={cn(
-                  "h-8 flex-1 rounded-lg text-xs font-medium transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+      <WavePicker name="variant" title="Style" options={["color", "mono"]} />
+      <WavePicker name="status" title="Status pill" options={["on", "off"]} />
+      <WavePicker name="cursors" title="Number of cursors" options={["8", "16", "24", "40"]} fallback="24" />
       <button
         type="button"
         onClick={() => setReplay(String(Number(replay) + 1))}
@@ -325,34 +155,10 @@ function SwarmControls() {
 
 function ComicGlitchControls() {
   const [replay, setReplay] = usePreviewControl("replay", "0");
-  const [loop, setLoop] = usePreviewControl("loop", "on");
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Loop" />
-        <div className="flex rounded-xl bg-muted/60 p-1">
-          {(["on", "off"] as const).map((v) => {
-            const active = loop === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setLoop(v)}
-                className={cn(
-                  "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+      <WavePicker name="loop" title="Loop" options={["on", "off"]} />
       <button
         type="button"
         onClick={() => setReplay(String(Number(replay) + 1))}
@@ -422,35 +228,11 @@ function ToastControls() {
 }
 
 function MemberSelectorControls() {
-  const [maxStr, setMax] = usePreviewControl("maxVisible", "5");
   const [, setSelected] = usePreviewControl("selected", "1,2");
-  const max = Number(maxStr) || 5;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <SectionHeader title="Max Visible" />
-        <div className="flex gap-1.5 rounded-xl bg-muted/60 p-1">
-          {[3, 4, 5].map((n) => {
-            const active = max === n;
-            return (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setMax(String(n))}
-                className={cn(
-                  "h-8 flex-1 rounded-lg text-xs font-medium transition-all",
-                  active
-                    ? "bg-popover text-foreground shadow-xs font-semibold"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {n}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <WavePicker name="maxVisible" title="Max visible" options={["3", "4", "5"]} fallback="5" />
 
       <div className="flex flex-col gap-2">
         <SectionHeader title="Selection Actions" />
@@ -544,38 +326,11 @@ const POSTER_SPHERE_CONTROLS = [
   { name: "movement", title: "Movement", options: ["drag", "hover"], fallback: "drag" },
 ];
 
-function PosterSphereOption({ name, title, options, fallback }: (typeof POSTER_SPHERE_CONTROLS)[number]) {
-  const [value, setValue] = usePreviewControl(name, fallback);
-  return (
-    <div className="flex flex-col gap-2">
-      <SectionHeader title={title} />
-      <div className="flex rounded-xl bg-muted/60 p-1">
-        {options.map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={value === v}
-            onClick={() => setValue(v)}
-            className={cn(
-              "flex-1 py-1.5 px-3 text-xs font-medium rounded-lg capitalize transition-all",
-              value === v
-                ? "bg-popover text-foreground shadow-xs font-semibold"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function PosterSphereControls() {
   return (
     <div className="flex flex-col gap-5">
       {POSTER_SPHERE_CONTROLS.map((c) => (
-        <PosterSphereOption key={c.name} {...c} />
+        <WavePicker key={c.name} {...c} />
       ))}
     </div>
   );
@@ -598,7 +353,7 @@ function AvatarControls() {
   return (
     <div className="flex flex-col gap-5">
       {AVATAR_CONTROLS.map((c) => (
-        <PosterSphereOption key={c.name} {...c} />
+        <WavePicker key={c.name} {...c} />
       ))}
     </div>
   );
@@ -608,7 +363,7 @@ function BadgeControls() {
   return (
     <div className="flex flex-col gap-5">
       {BADGE_CONTROLS.map((c) => (
-        <PosterSphereOption key={c.name} {...c} />
+        <WavePicker key={c.name} {...c} />
       ))}
     </div>
   );
@@ -618,18 +373,43 @@ function WavePicker({
   name,
   title,
   options,
+  fallback,
   ...controlled
 }: {
   name: string;
   title: string;
   options: readonly string[];
+  fallback?: string;
   value?: string;
   onChange?: (value: string) => void;
 }) {
-  const [stored, setStored] = usePreviewControl(name, options[0]);
+  const [stored, setStored] = usePreviewControl(name, fallback ?? options[0]);
   const value = controlled.value ?? stored;
   const setValue = controlled.onChange ?? setStored;
-  if (options.length > 4)
+  const onWord = options.length === 2 ? options.find((v) => v === "on" || v === "show") : undefined;
+  const offWord = options.find((v) => v !== onWord);
+  if (onWord && offWord && (offWord === "off" || offWord === "hide"))
+    return (
+      <label className="flex items-center justify-between gap-3">
+        <span className="text-xs font-medium text-foreground">{title}</span>
+        <Switch aria-label={title} checked={value === onWord} onCheckedChange={(on) => setValue(on ? onWord : offWord)} />
+      </label>
+    );
+  const steps = options.map(Number);
+  const gap = steps[1] - steps[0];
+  if (steps.length > 2 && gap > 0 && steps.every((n, i) => n === steps[0] + gap * i))
+    return (
+      <WaveRange
+        title={title}
+        min={steps[0]}
+        max={steps[steps.length - 1]}
+        step={gap}
+        value={Number(value)}
+        changed={value !== (fallback ?? options[0])}
+        onChange={(v) => setValue(String(v))}
+      />
+    );
+  if (options.length > 3)
     return (
       <div className="flex flex-col gap-2">
         <SectionHeader title={title} />
