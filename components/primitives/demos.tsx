@@ -75,6 +75,7 @@ import { Popover } from "@/components/ui/popover";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { demoVoice } from "@/lib/demo-voice";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 import { Avatar, AvatarGroup, type AvatarProps, type AvatarStatus } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -860,14 +861,17 @@ function EmojiPickerDemo() {
   );
 }
 
+const NOTE_IN = demoVoice(14);
+const NOTE_OUT = demoVoice(9, 2);
+
 function VoicePlayerDemo() {
   return (
     <div className="flex flex-col gap-2">
       <div className="rounded-[20px] rounded-bl-[6px] bg-foreground/[0.06] px-3 py-2 text-foreground [corner-shape:squircle]">
-        <VoicePlayer duration={14} unplayed />
+        <VoicePlayer {...NOTE_IN} unplayed />
       </div>
       <div className="self-end rounded-[20px] rounded-br-[6px] bg-brand px-3 py-2 text-brand-foreground [corner-shape:squircle]">
-        <VoicePlayer duration={9} bars={28} className="w-48" />
+        <VoicePlayer {...NOTE_OUT} bars={28} className="w-48" />
       </div>
     </div>
   );

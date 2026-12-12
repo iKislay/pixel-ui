@@ -48,16 +48,6 @@ export const resample = (peaks: number[], n: number) => {
   return out.map((p) => Math.max(0.1, p / top));
 };
 
-// a believable shape for a note without real peaks, the same on server and client
-const seeded = (n: number, seed: number) => {
-  let s = seed >>> 0 || 1;
-  return Array.from({ length: n }, (_, i) => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    const swell = 0.55 + 0.45 * Math.sin((Math.PI * (i + 0.5)) / n);
-    return Math.round((0.2 + 0.8 * (s / 2 ** 32)) * swell * 100) / 100;
-  });
-};
-
 export function VoicePlayer({
   src,
   duration = 0,
@@ -87,8 +77,11 @@ export function VoicePlayer({
   const total = meta ?? decoded?.length ?? duration;
 
   const peaks = useMemo(
-    () => resample(waveform ?? decoded?.peaks ?? seeded(bars, Math.round(duration * 997) + bars), bars),
-    [waveform, decoded, bars, duration],
+    () => {
+      const real = waveform ?? decoded?.peaks;
+      return real?.length ? resample(real, bars) : Array<number>(bars).fill(0.2);
+    },
+    [waveform, decoded, bars],
   );
 
   useEffect(() => {
@@ -142,27 +135,20 @@ export function VoicePlayer({
     setStarted(false);
     setElapsed(0);
   };
-  const finishRef = useRef(finish);
-  useLayoutEffect(() => {
-    finishRef.current = finish;
-  });
 
   useEffect(() => {
-    if (!playing) return;
     const el = audio.current;
-    let last = performance.now();
+    if (!playing || !el) return;
     let frame = 0;
-    const tick = (now: number) => {
-      at.current = el ? el.currentTime : at.current + ((now - last) / 1000) * speed;
-      last = now;
-      if (!el && at.current >= total) return finishRef.current();
+    const tick = () => {
+      at.current = el.currentTime;
       paintRef.current();
       setElapsed(Math.floor(at.current));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, speed, total]);
+  }, [playing]);
 
   // one note plays at a time across the page
   useEffect(() => {
@@ -182,12 +168,11 @@ export function VoicePlayer({
       onFeedback?.("pause");
       return;
     }
-    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: id }));
     const el = audio.current;
-    if (el) {
-      el.playbackRate = speed;
-      el.play().catch(() => setPlaying(false));
-    }
+    if (!el) return;
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: id }));
+    el.playbackRate = speed;
+    el.play().catch(() => setPlaying(false));
     setPlaying(true);
     setStarted(true);
     onFeedback?.("play");
@@ -213,7 +198,7 @@ export function VoicePlayer({
     onFeedback?.("speed");
   };
 
-  const blocked = !total && !src;
+  const blocked = !src;
 
   return (
     <div
