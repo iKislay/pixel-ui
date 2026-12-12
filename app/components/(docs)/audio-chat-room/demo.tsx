@@ -26,7 +26,7 @@ export const YOU: AudioChatParticipant = {
 };
 
 export default function AudioChatRoomPage() {
-  const [speakingStr] = usePreviewControl("speaking", "1,6");
+  const [speakingStr] = usePreviewControl("speaking", "1,6,you");
   const [mutedStr] = usePreviewControl("muted", "false");
   const speakingIds = speakingStr ? speakingStr.split(",") : [];
 

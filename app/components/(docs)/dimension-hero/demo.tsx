@@ -2,11 +2,11 @@
 
 import { DimensionHero } from "@/components/ui/dimension-hero";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { DIMENSION_HEADLINE, DIMENSION_TAGLINE } from "@/components/Description/SidebarControls";
+import { DEMO_HERO } from "@/lib/demo-content";
 
 export default function Demo() {
-  const [headline] = usePreviewControl("headline", DIMENSION_HEADLINE);
-  const [tagline] = usePreviewControl("tagline", DIMENSION_TAGLINE);
+  const [headline] = usePreviewControl("headline", DEMO_HERO.headline);
+  const [tagline] = usePreviewControl("tagline", DEMO_HERO.tagline);
   const [replay] = usePreviewControl("replay", "0");
 
   return (

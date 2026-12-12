@@ -1,6 +1,7 @@
 "use client";
 
 import { DimensionHero } from "@/components/ui/dimension-hero";
+import { DEMO_HERO } from "@/lib/demo-content";
 import Player, { type RecordingProps, type Script } from "./Player";
 
 const script: Script = async (cursor) => {
@@ -24,7 +25,7 @@ const script: Script = async (cursor) => {
 export default function DimensionHeroRecording(props: RecordingProps) {
   return (
     <Player width={420} height={320} script={script} {...props}>
-      <DimensionHero className="h-full w-full" />
+      <DimensionHero {...DEMO_HERO} className="h-full w-full" />
     </Player>
   );
 }

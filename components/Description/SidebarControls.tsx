@@ -1,5 +1,6 @@
 "use client";
 
+import { DEMO_HERO } from "@/lib/demo-content";
 import { usePathname } from "next/navigation";
 import { activeComponent, type ComponentItem } from "@/lib/components";
 import { cn } from "@/lib/utils";
@@ -170,12 +171,9 @@ function ComicGlitchControls() {
   );
 }
 
-export const DIMENSION_HEADLINE = "Draw outside the frame";
-export const DIMENSION_TAGLINE = "Every flat page hides a little depth. Scroll to find it.";
-
 function DimensionHeroControls() {
-  const [headline, setHeadline] = usePreviewControl("headline", DIMENSION_HEADLINE);
-  const [tagline, setTagline] = usePreviewControl("tagline", DIMENSION_TAGLINE);
+  const [headline, setHeadline] = usePreviewControl("headline", DEMO_HERO.headline);
+  const [tagline, setTagline] = usePreviewControl("tagline", DEMO_HERO.tagline);
   const [replay, setReplay] = usePreviewControl("replay", "0");
   const fields = [
     { title: "Headline", value: headline, set: setHeadline },
@@ -258,7 +256,7 @@ function MemberSelectorControls() {
 }
 
 function AudioChatControls() {
-  const [speakingStr, setSpeaking] = usePreviewControl("speaking", "1,6");
+  const [speakingStr, setSpeaking] = usePreviewControl("speaking", "1,6,you");
   const [mutedStr, setMuted] = usePreviewControl("muted", "false");
   const speaking = speakingStr ? speakingStr.split(",") : [];
   const isMuted = mutedStr === "true";

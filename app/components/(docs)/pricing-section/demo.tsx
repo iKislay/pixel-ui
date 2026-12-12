@@ -16,7 +16,7 @@ import { usePreviewControl } from "@/components/preview/PreviewControls";
 import { PRICING_BACKGROUNDS } from "@/components/Description/SidebarControls";
 
 export const BACKGROUNDS: Record<(typeof PRICING_BACKGROUNDS)[number], ReactNode> = {
-  "rising glow": <RisingGlow lines={[]} emphasis="" interactive={false} />,
+  "rising glow": <RisingGlow interactive={false} />,
   "dither tide": <DitherTide />,
   "braille hills": <BrailleHills />,
   "film grain": <FilmGrain />,

@@ -6,6 +6,7 @@ import { DitherTide } from "@/components/ui/dither-tide";
 import { FilmGrain } from "@/components/ui/film-grain";
 import { LedgerTerrain } from "@/components/ui/ledger-terrain";
 import { RisingGlow } from "@/components/ui/rising-glow";
+import { DEMO_GLOW } from "@/lib/demo-content";
 import Player, { type RecordingProps, type Script } from "./Player";
 
 const still: Script = async (cursor) => {
@@ -77,7 +78,7 @@ const rise: Script = async (cursor) => {
 export function Glow(props: RecordingProps) {
   return (
     <Player width={480} height={360} script={rise} {...props}>
-      <RisingGlow className="h-full w-full" />
+      <RisingGlow {...DEMO_GLOW} className="h-full w-full" />
     </Player>
   );
 }

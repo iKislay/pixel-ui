@@ -3,6 +3,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RisingGlow, type RisingGlowProps } from "@/components/ui/rising-glow";
+import { DEMO_GLOW } from "@/lib/demo-content";
 import { useBackgroundControls } from "@/lib/background-controls";
 
 // sky is undefined so the component's own theme defaults show through; [dome, glow]
@@ -19,6 +20,7 @@ export default function Demo() {
 
   return (
     <RisingGlow
+      {...DEMO_GLOW}
       shape={str("shape") as RisingGlowProps["shape"]}
       color={palette?.[0]}
       glow={palette?.[1]}

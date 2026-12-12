@@ -1,6 +1,7 @@
 "use client";
 
 import { GalleryCorridor } from "@/components/ui/gallery-corridor";
+import { DEMO_WORK } from "@/lib/demo-content";
 import Player, { type RecordingProps, type Script } from "./Player";
 
 // the first piece hangs on the right wall at this stage size
@@ -23,7 +24,7 @@ const script: Script = async (cursor) => {
 export default function GalleryCorridorRecording(props: RecordingProps) {
   return (
     <Player width={420} height={320} script={script} {...props}>
-      <GalleryCorridor className="h-full w-full" />
+      <GalleryCorridor items={DEMO_WORK} className="h-full w-full" />
     </Player>
   );
 }

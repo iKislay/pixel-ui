@@ -29,6 +29,8 @@ export type AudioChatRoomProps = Omit<ComponentProps<"div">, "title"> & {
   you?: AudioChatParticipant;
   mutedText?: string;
   liveText?: string;
+  joined?: boolean;
+  muted?: boolean;
   defaultMuted?: boolean;
   onJoin?: () => void;
   onLeave?: () => void;
@@ -152,6 +154,8 @@ export function AudioChatRoom({
   you = { id: "you", name: "You" },
   expanded: expandedProp,
   defaultExpanded = false,
+  joined: joinedProp,
+  muted: mutedProp,
   defaultMuted = true,
   onExpandedChange,
   onJoin,
@@ -165,8 +169,10 @@ export function AudioChatRoom({
 }: AudioChatRoomProps) {
   const [inner, setInner] = useState(defaultExpanded);
   const expanded = expandedProp ?? inner;
-  const [joined, setJoined] = useState(false);
-  const [muted, setMuted] = useState(defaultMuted);
+  const [innerJoined, setJoined] = useState(false);
+  const [innerMuted, setMuted] = useState(defaultMuted);
+  const joined = joinedProp ?? innerJoined;
+  const muted = mutedProp ?? innerMuted;
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const joinRef = useRef<HTMLButtonElement>(null);
@@ -213,7 +219,7 @@ export function AudioChatRoom({
   }, [joined]);
 
   // you always render at the end of the grid so joining and leaving can animate both ways
-  const people = [...participants, { ...you, speaking: joined && !muted }];
+  const people = [...participants, { ...you, speaking: joined && !muted && you.speaking }];
   const count = participants.length + (joined ? 1 : 0);
   const rows = Math.max(1, Math.ceil(count / COLUMNS));
   const expandedHeight = GRID_Y + rows * ROW_HEIGHT + FOOTER;

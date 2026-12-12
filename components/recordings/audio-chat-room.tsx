@@ -27,7 +27,7 @@ export default function AudioChatRoomRecording(props: RecordingProps) {
   return (
     <Player width={400} height={450} script={script} {...props}>
       <div className="flex h-full items-center justify-center">
-        <AudioChatRoom participants={PEOPLE} you={YOU} />
+        <AudioChatRoom participants={PEOPLE} you={{ ...YOU, speaking: true }} />
       </div>
     </Player>
   );

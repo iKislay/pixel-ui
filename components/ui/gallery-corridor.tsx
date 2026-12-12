@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 export type CorridorItem = { title: string; meta: string; color: string };
 
 export type GalleryCorridorProps = Omit<ComponentProps<"div">, "children"> & {
-  items?: CorridorItem[];
+  items: CorridorItem[];
 };
 
 type Surface = "floor" | "right" | "ceil" | "left";
@@ -42,19 +42,6 @@ type Piece = {
   onAt: number;
   hover: number;
 };
-
-const DEFAULT_ITEMS: CorridorItem[] = [
-  { title: "Sunset, Extended", meta: "Live visuals · Ran 40 minutes over · 2026", color: "#ff6a3d" },
-  { title: "Weather for Indoors", meta: "LED ceiling · No umbrella required · 2026", color: "#8b7bff" },
-  { title: "Buffering, Lovingly", meta: "Station wall · Trains still late · 2025", color: "#3dd6ff" },
-  { title: "Two Dogs Disagreeing", meta: "Floor projection · Neither backed down · 2025", color: "#f2f2f2" },
-  { title: "Map of a Nap", meta: "Live data · Sponsored by a sofa · 2025", color: "#46f0b4" },
-  { title: "Toaster at Dusk", meta: "Stage backdrop · Bread not included · 2024", color: "#ff3d6e" },
-  { title: "Lavender, Unsupervised", meta: "Immersive room · Smells faintly of it · 2024", color: "#c9a7ff" },
-  { title: "Please Stand By", meta: "Video wall · Still standing by · 2024", color: "#ffb23d" },
-  { title: "Halo, Slightly Used", meta: "Exhibition identity · One previous owner · 2023", color: "#9fd7c8" },
-  { title: "The Floor Is Thinking", meta: "Generative print · Do not interrupt · 2023", color: "#7cff6b" },
-];
 
 const CELL = 0.8;
 const TW = 6 * CELL;
@@ -443,7 +430,7 @@ const isDark = (el: Element) => {
 
 type Api = { go: (i: number) => void; open: (i: number | null) => void };
 
-function GalleryCorridor({ items = DEFAULT_ITEMS, className, ...props }: GalleryCorridorProps) {
+function GalleryCorridor({ items, className, ...props }: GalleryCorridorProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<Api | null>(null);

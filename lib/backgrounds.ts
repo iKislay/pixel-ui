@@ -207,8 +207,8 @@ export function Demo() {
     props: [
       { name: "theme", type: '"auto" | "light" | "dark"', default: '"auto"', options: ["auto", "light", "dark"], description: "Auto follows your light or dark theme." },
       { name: "shape", type: '"twin" | "dome" | "spire"', default: '"twin"', options: ["twin", "dome", "spire"], description: "Twin rises as two offset peaks, dome as one wide bell, spire as one narrow peak." },
-      { name: "lines", type: "string[]", default: '["We build the", "small details"]', description: "Plain headline lines. They blur out as the glow fills the frame." },
-      { name: "emphasis", type: "string", default: '"that matter"', description: "The italic line that stays sharp. Leave both empty to hide the headline." },
+      { name: "lines", type: "string[]", default: "[]", description: "Plain headline lines. They blur out as the glow fills the frame." },
+      { name: "emphasis", type: "string", default: '""', description: "The italic line that stays sharp. Leave both empty for no headline." },
       { name: "color", type: "string", default: '"#6db1f0" light, "#2f7fd0" dark', description: "Hex colour of the main glow. The frame tints toward it as the glow rises." },
       { name: "glow", type: "string", default: '"#75e1ff" light, "#3fc3ea" dark', description: "Colour of the lighter glow behind it." },
       { name: "background", type: "string", default: '"#ffffff" light, "#05070c" dark', description: "Hex colour of the frame before the glow rises." },
@@ -225,7 +225,7 @@ export function Demo() {
     usage: `import { RisingGlow } from "@/components/ui/pixel/rising-glow"
 
 export function Demo() {
-  return <RisingGlow className="h-96 w-full rounded-2xl" />
+  return <RisingGlow lines={["We build the", "small details"]} emphasis="that matter" className="h-96 w-full rounded-2xl" />
 }`,
   },
 ];

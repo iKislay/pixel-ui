@@ -92,8 +92,8 @@ const domeStyle = {
 export function RisingGlow({
   theme = "auto",
   shape = "twin",
-  lines = ["We build the", "small details"],
-  emphasis = "that matter",
+  lines = [],
+  emphasis = "",
   color,
   glow,
   background,

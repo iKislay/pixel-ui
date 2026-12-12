@@ -1,6 +1,7 @@
 "use client";
 
 import { PosterSphere } from "@/components/ui/poster-sphere";
+import { DEMO_MOVIES } from "@/lib/demo-content";
 import Player, { type RecordingProps, type Script } from "./Player";
 
 // hover movement only: a scripted press never reaches react, and a click would open the full screen dialog
@@ -22,7 +23,7 @@ const script: Script = async (cursor) => {
 export default function PosterSphereRecording(props: RecordingProps) {
   return (
     <Player width={420} height={320} script={script} {...props}>
-      <PosterSphere movement="hover" className="h-full w-full" />
+      <PosterSphere movies={DEMO_MOVIES} movement="hover" className="h-full w-full" />
     </Player>
   );
 }

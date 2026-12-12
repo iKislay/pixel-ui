@@ -40,6 +40,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ALIGN, CANVAS_HEIGHT, frameClass, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, TEXT_SIZES, dayEvents } from "@/lib/design/classes";
+import { DEMO_HERO, DEMO_MOVIES, DEMO_WORK } from "@/lib/demo-content";
 import { ICONS } from "@/lib/design/icons";
 import { runs } from "@/lib/design/markup";
 import type { Node } from "@/lib/design/node";
@@ -98,7 +99,7 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
 
   "dimension-hero": ({ props, fire }) => (
     <DimensionHero
-      headline={s(props.headline) || undefined}
+      headline={s(props.headline) || DEMO_HERO.headline}
       tagline={s(props.tagline) || undefined}
       headlineStyle={textStyle(props.headlineStyle)}
       taglineStyle={textStyle(props.taglineStyle)}
@@ -106,9 +107,10 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
       className={cn(SCREEN, "w-full")}
     />
   ),
-  "gallery-corridor": () => <GalleryCorridor className={cn(SCREEN, "w-full")} />,
+  "gallery-corridor": () => <GalleryCorridor items={DEMO_WORK} className={cn(SCREEN, "w-full")} />,
   "poster-sphere": ({ props }) => (
     <PosterSphere
+      movies={DEMO_MOVIES}
       size={s(props.size) as "sm" | "md" | "lg"}
       smoothness={s(props.smoothness) as "snappy" | "smooth" | "floaty"}
       movement={s(props.movement) as "drag" | "hover"}

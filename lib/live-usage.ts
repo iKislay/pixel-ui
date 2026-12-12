@@ -19,7 +19,7 @@ const literal = (style: Record<string, unknown>) =>
 const ascii = (r: Read): Live => ({ props: { variant: r("variant"), count: num(r("count")) } });
 
 const PRICING_BACKGROUND: Record<string, string> = {
-  "rising glow": `<RisingGlow lines={[]} emphasis="" interactive={false} />`,
+  "rising glow": `<RisingGlow interactive={false} />`,
 };
 
 function liveBackground(r: Read): Live {

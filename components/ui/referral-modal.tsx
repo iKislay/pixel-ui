@@ -20,7 +20,7 @@ export type ReferralModalProps = Omit<React.ComponentProps<"section">, "title"> 
   onFeedback?: (event: ReferralModalFeedback) => void;
 };
 
-const DEFAULT_BACKGROUND = <RisingGlow lines={[]} emphasis="" interactive={false} />;
+const DEFAULT_BACKGROUND = <RisingGlow interactive={false} />;
 const RISE = { type: "spring", stiffness: 220, damping: 26, delay: 0.15 } as const;
 
 // two masks intersected, each punching one half circle, so the notches show whatever is behind

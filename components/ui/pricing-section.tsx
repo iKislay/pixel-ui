@@ -21,7 +21,7 @@ export type PricingCardProps = Omit<CardProps, "title"> & {
   halo?: keyof typeof HALO_PALETTES;
 };
 
-const DEFAULT_BACKGROUND = <RisingGlow lines={[]} emphasis="" interactive={false} />;
+const DEFAULT_BACKGROUND = <RisingGlow interactive={false} />;
 
 export function PricingCard({
   title,

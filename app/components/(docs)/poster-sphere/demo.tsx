@@ -1,6 +1,7 @@
 "use client";
 
 import { PosterSphere, type PosterSphereProps } from "@/components/ui/poster-sphere";
+import { DEMO_MOVIES } from "@/lib/demo-content";
 import { usePreviewControl } from "@/components/preview/PreviewControls";
 
 export default function Demo() {
@@ -11,6 +12,7 @@ export default function Demo() {
   return (
     <div className="relative flex h-full min-h-[600px] flex-col items-center justify-center gap-3 px-4 sm:px-6">
       <PosterSphere
+        movies={DEMO_MOVIES}
         size={size as PosterSphereProps["size"]}
         smoothness={smoothness as PosterSphereProps["smoothness"]}
         movement={movement as PosterSphereProps["movement"]}

@@ -322,12 +322,12 @@ export function Team({ tasks }: { tasks: TimelineTask[] }) {
       {
         name: "onApprove",
         type: "(task: TimelineTask) => void",
-        description: "Runs when Approve is pressed on a waiting task. Without it, the lanes mark the task done themselves.",
+        description: "Runs when Approve is pressed on a waiting task. Update the task in tasks to show the result. Without it, Approve is hidden.",
       },
       {
         name: "onReject",
         type: "(task: TimelineTask) => void",
-        description: "Runs when Reject is pressed on a waiting task. Without it, the lanes mark the task failed themselves.",
+        description: "Runs when Reject is pressed on a waiting task. Update the task in tasks to show the result. Without it, Reject is hidden.",
       },
       {
         name: "onOpen",
@@ -353,7 +353,7 @@ export function Team({ tasks }: { tasks: TimelineTask[] }) {
       "A prompt box for typing or talking to an AI, with a model picker and the voice bar's wave of soft pixels.",
     dependencies: [{ name: "lucide-react" }, { name: "motion" }, { name: "@radix-ui/react-slot" }],
     interaction:
-      "Press + to open a menu of options such as adding files, web search and deep research. Click the model name and the pill unfolds into a list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill. An effort switch at the bottom of the list sets how hard the model works, and Left and Right arrows change it too. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
+      "Press + to open a menu of the actions you pass, such as adding files or web search. Click the model name and the pill unfolds into a list, opening around the current model; arrow keys move the highlight and Enter picks. The picked row folds back into the pill. An effort switch at the bottom of the list sets how hard the model works, and Left and Right arrows change it too. Type to send a prompt; the wave stays still until you tap the waveform to talk, then it listens, thinks and speaks just like the Voice Bar. Honors prefers-reduced-motion: the list and the wave appear without motion.",
     usage: `import { useState } from "react";
 import { Sparkles, Zap } from "lucide-react";
 import { AiPromptBox } from "@/components/ui/pixel/ai-prompt-box";
@@ -376,6 +376,7 @@ export default function Demo() {
       models={models}
       model={model}
       onModelChange={setModel}
+      efforts={["Low", "Medium", "High"]}
       effort={effort}
       onEffortChange={setEffort}
       onSubmit={(prompt) => fetch("/api/chat", { method: "POST", body: JSON.stringify({ model, effort, prompt }) })}
@@ -413,8 +414,8 @@ export default function Demo() {
       {
         name: "efforts",
         type: "string[]",
-        default: '["Low", "Medium", "High"]',
-        description: "The effort levels in the switch at the bottom of the model list. Pass an empty array to hide it.",
+        default: "[]",
+        description: "The effort levels in the switch at the bottom of the model list. The switch shows once you pass some.",
       },
       {
         name: "effort",
@@ -425,7 +426,7 @@ export default function Demo() {
         name: "actions",
         type: "DropdownMenuItem[]",
         description:
-          'The options in the + menu, each with a label, icon and onSelect, or "separator". Defaults to add files, screenshot, create image, web search and deep research.',
+          'The options in the + menu, each with a label, icon and onSelect, or "separator". Defaults to Add photos and files when you pass onAttach; with neither, the + button is hidden.',
       },
       {
         name: "onAttach",
@@ -649,7 +650,7 @@ export default function Demo() {
         name: "getLevel",
         type: "() => number",
         description:
-          "Read every frame for loudness from 0 to 1. Spread useVoiceAudio(stream) to get it and getSpectrum. Without it, the wave plays a simulated voice.",
+          "Read every frame for loudness from 0 to 1. Spread useVoiceAudio(stream) to get it and getSpectrum. Without it, the wave rests at a low, steady level.",
       },
       {
         name: "getSpectrum",
@@ -1114,7 +1115,7 @@ export function Driven() {
       {
         name: "movies",
         type: "{ title: string; year: number; genre: string; rating: number; tagline: string; synopsis: string; poster: string }[]",
-        default: "24 sample films",
+        required: true,
         description:
           "The films on the wall, repeated to fill it. poster is an image URL; rating is out of 100.",
       },
@@ -1147,8 +1148,14 @@ export function Driven() {
     ],
     usage: `import { PosterSphere } from "@/components/ui/pixel/poster-sphere"
 
+const movies = [
+  { title: "The Last Lamplighter", year: 2024, genre: "Drama", rating: 88, tagline: "One street still glows.", synopsis: "A lamplighter keeps one street lit after the city goes electric.", poster: "https://picsum.photos/seed/lamp/400/600" },
+  { title: "Low Tide", year: 2025, genre: "Mystery", rating: 91, tagline: "The sea gives things back.", synopsis: "A harbour town finds a door in the sand every full moon.", poster: "https://picsum.photos/seed/tide/400/600" },
+  { title: "Paper Satellites", year: 2026, genre: "Adventure", rating: 84, tagline: "Fold. Launch. Hope.", synopsis: "Two sisters send a paper probe into orbit and it answers.", poster: "https://picsum.photos/seed/paper/400/600" },
+]
+
 export function Demo() {
-  return <PosterSphere movement="hover" className="h-[640px] w-full" />
+  return <PosterSphere movies={movies} movement="hover" className="h-[640px] w-full" />
 }`,
   },
   {
@@ -1332,8 +1339,9 @@ export default function Demo() {
       {
         name: "onVerify",
         type: "(code: string) => boolean | Promise<boolean>",
+        required: true,
         description:
-          "Runs once every slot is filled. Return true to show Verified, or false to reject the code. A thrown error counts as false. Without it, every code passes.",
+          "Runs once every slot is filled. Return true to show Verified, or false to reject the code. A thrown error counts as false.",
       },
       {
         name: "length",
@@ -1364,7 +1372,7 @@ export default function Demo() {
       "A voice chat pill that morphs into a card showing everyone in the room.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/audio-chat-room.tsx`,
     interaction:
-      "Click the pill to open the room. The avatars glide out into a grid, the names fade in and anyone speaking gets a live level badge. Press Join now and your avatar pops into the grid, while the button turns into a mic toggle and a Leave button. Unmute to show your own level badge. Close it with the X button or Escape. Honors prefers-reduced-motion: the layout snaps and content cross-fades, and the level bars stop moving.",
+      "Click the pill to open the room. The avatars glide out into a grid, the names fade in and anyone speaking gets a live level badge. Press Join now and your avatar pops into the grid, while the button turns into a mic toggle and a Leave button. Unmute and your own level badge shows while you speak. Close it with the X button or Escape. Honors prefers-reduced-motion: the layout snaps and content cross-fades, and the level bars stop moving.",
     props: [
       {
         name: "participants",
@@ -1393,9 +1401,19 @@ export default function Demo() {
       },
       {
         name: "you",
-        type: "{ id: string; name: string; avatar?: string }",
+        type: "{ id: string; name: string; avatar?: string; speaking?: boolean }",
         default: '{ id: "you", name: "You" }',
-        description: "The avatar added to the grid when you join.",
+        description: "The avatar added to the grid when you join. Set speaking from your mic level to show your badge; it stays hidden while you are muted.",
+      },
+      {
+        name: "joined",
+        type: "boolean",
+        description: "Controls whether you are in the room yourself, with onJoin and onLeave. Without it, the buttons do.",
+      },
+      {
+        name: "muted",
+        type: "boolean",
+        description: "Controls your mic yourself, with onMutedChange. Without it, the mic button does.",
       },
       {
         name: "defaultMuted",
@@ -1521,14 +1539,13 @@ export function Demo() {
       {
         name: "headline",
         type: "string",
-        default: '"Draw outside the frame"',
+        required: true,
         description: "The headline. Each word reveals on its own and becomes 3D letters in the 3D view.",
       },
       {
         name: "tagline",
         type: "string",
-        default: '"Every flat page hides a little depth. Scroll to find it."',
-        description: "The line under the headline. It also floats in the 3D view.",
+        description: "The line under the headline. It also floats in the 3D view. Leave it out for a headline alone.",
       },
       {
         name: "headlineStyle",
@@ -1554,7 +1571,13 @@ export function Demo() {
     usage: `import { DimensionHero } from "@/components/ui/pixel/dimension-hero"
 
 export function Demo() {
-  return <DimensionHero className="h-[640px] w-full" />
+  return (
+    <DimensionHero
+      headline="Draw outside the frame"
+      tagline="Every flat page hides a little depth. Scroll to find it."
+      className="h-[640px] w-full"
+    />
+  )
 }`,
     credits: ["Inspired by the shopify.design hero"],
   },
@@ -1605,7 +1628,7 @@ export function Demo() {
       {
         name: "items",
         type: "{ title: string; meta: string; color: string }[]",
-        default: "10 sample pieces",
+        required: true,
         description:
           "The pieces, in walking order. color tints the artwork, its frame and the grid around it; the first 24 light the grid.",
       },
@@ -1617,8 +1640,14 @@ export function Demo() {
     ],
     usage: `import { GalleryCorridor } from "@/components/ui/pixel/gallery-corridor"
 
+const work = [
+  { title: "Sunset, Extended", meta: "Live visuals · 2026", color: "#ff6a3d" },
+  { title: "Weather for Indoors", meta: "LED ceiling · 2026", color: "#8b7bff" },
+  { title: "Map of a Nap", meta: "Live data · 2025", color: "#46f0b4" },
+]
+
 export function Demo() {
-  return <GalleryCorridor className="h-[640px] w-full" />
+  return <GalleryCorridor items={work} className="h-[640px] w-full" />
 }`,
   },
   {
@@ -1889,9 +1918,10 @@ export function Demo({ onClose }: { onClose: () => void }) {
       {
         name: "onInvite",
         type: "(emails: string[]) => Promise<unknown> | void",
+        required: true,
         description: "Sends the invites. Throw an Error and its message shows under the field; the chips stay.",
       },
-      { name: "onClaim", type: "() => Promise<unknown> | void", description: "Gives the reward. Throw an Error and its message shows under the button." },
+      { name: "onClaim", type: "() => Promise<unknown> | void", required: true, description: "Gives the reward. Throw an Error and its message shows under the button." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
     usage: `import { ReferralRewardModal, type ReferralRewardFriend } from "@/components/ui/pixel/referral-reward-modal"

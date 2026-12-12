@@ -3,6 +3,7 @@ import { theme } from "@/components/studio/theme";
 import { TEXT_STYLES, type TextStyle } from "@/components/ui/pixel/text";
 import { backgrounds } from "@/lib/backgrounds";
 import { components, installCommand } from "@/lib/components";
+import { DEMO_HERO, DEMO_MOVIES, DEMO_WORK } from "@/lib/demo-content";
 import { ALIGN, CANVAS_HEIGHT, frameClass, frameSize, frameStyle, GAPS, JUSTIFY, lines, paragraphClass, parts, PADDING, SCREEN, sitting, TEXT_SIZES, dayEvents } from "@/lib/design/classes";
 import { ICONS } from "@/lib/design/icons";
 import { charts } from "@/lib/charts";
@@ -542,7 +543,7 @@ export function exportCode(root: Node, pro = false): string | null {
         ]);
       case "dimension-hero":
         return el(need("dimension-hero"), [
-          attr("headline", s(p.headline)),
+          attr("headline", s(p.headline) || DEMO_HERO.headline),
           attr("tagline", s(p.tagline)),
           `headlineStyle={${q(TEXT_STYLES[s(p.headlineStyle) as TextStyle] ?? TEXT_STYLES.sans)}}`,
           `taglineStyle={${q(TEXT_STYLES[s(p.taglineStyle) as TextStyle] ?? TEXT_STYLES.sans)}}`,
@@ -550,9 +551,10 @@ export function exportCode(root: Node, pro = false): string | null {
           attr("className", cn(SCREEN, "w-full")),
         ]);
       case "gallery-corridor":
-        return el(need("gallery-corridor"), [attr("className", cn(SCREEN, "w-full"))]);
+        return el(need("gallery-corridor"), [attr("items", DEMO_WORK), attr("className", cn(SCREEN, "w-full"))]);
       case "poster-sphere":
         return el(need("poster-sphere"), [
+          attr("movies", DEMO_MOVIES),
           attr("size", p.size),
           attr("smoothness", p.smoothness),
           attr("movement", p.movement),

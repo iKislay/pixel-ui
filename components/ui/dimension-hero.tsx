@@ -27,7 +27,7 @@ import type { TextGeometry as TextGeometryType } from "three/addons/geometries/T
 import { cn } from "@/lib/utils";
 
 export type DimensionHeroProps = Omit<ComponentProps<"section">, "children"> & {
-  headline?: string;
+  headline: string;
   tagline?: string;
   // typography for the flat text; the 3d letters keep their own typeface
   headlineStyle?: CSSProperties;
@@ -670,8 +670,8 @@ function createWorld(
 }
 
 export function DimensionHero({
-  headline = "Draw outside the frame",
-  tagline = "Every flat page hides a little depth. Scroll to find it.",
+  headline,
+  tagline,
   headlineStyle,
   taglineStyle,
   onFlyThrough,
@@ -769,7 +769,7 @@ export function DimensionHero({
               </span>
             ))}
           </h1>
-          <p style={taglineStyle} className="dh-tag mt-6 text-center text-[clamp(14px,2.2cqw,20px)] leading-[1.1]">{tagline}</p>
+          {tagline && <p style={taglineStyle} className="dh-tag mt-6 text-center text-[clamp(14px,2.2cqw,20px)] leading-[1.1]">{tagline}</p>}
         </div>
       </div>
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
