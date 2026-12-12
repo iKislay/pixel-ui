@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
-import { components } from "@/lib/components";
 import { fetchProItem } from "@/lib/pro";
 import { proStatus } from "@/lib/pro-status";
 import registry from "@/registry.json";
 
+const NAME = /^[a-z0-9][a-z0-9-]*$/;
 const PRIVATE = { "cache-control": "private, no-store" };
 
 async function proSource(name: string) {
@@ -16,6 +16,7 @@ async function proSource(name: string) {
   }
   try {
     const res = await fetchProItem(name);
+    if (res.status === 404) return new Response("Source not found.", { status: 404, headers: PRIVATE });
     if (!res.ok) throw new Error(`pro registry answered ${res.status}`);
     const item = (await res.json()) as { files: { content: string }[] };
     return new Response(item.files[0].content, {
@@ -32,9 +33,10 @@ export async function GET(request: Request) {
   const name = new URL(request.url).searchParams.get("name");
   if (!name) return new Response("Missing 'name' query.", { status: 400 });
 
-  if (components.some((entry) => entry.pro && entry.registry === name)) return proSource(name);
-
   const item = registry.items.find((entry) => entry.name === name);
+  // whatever the free registry does not list can only be pro
+  if (!item && NAME.test(name)) return proSource(name);
+
   const file = item?.files?.[0]?.path;
   if (!file) return new Response("Source not found.", { status: 404 });
 

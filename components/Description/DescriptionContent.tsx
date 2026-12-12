@@ -9,6 +9,7 @@ import SourceCodePreview from "./SourceCodePreview";
 import DependencyPill from "./DependencyPill";
 import PropsTable from "./PropsTable";
 import { ChartEffectNotice } from "../charts/ChartEffectControls";
+import { SOURCE_LOADING } from "./fetchSource";
 import { useChartEffect } from "@/lib/chart-effects";
 import { useLiveUsage } from "@/lib/live-usage";
 import { soundWiring, usePro, useSoundPreview } from "@/lib/sound-preview";
@@ -42,7 +43,8 @@ export default function DescriptionContent({
   const { choice: effect } = useChartEffect();
   const usage = useLiveUsage(item);
   const sound = useSoundPreview(!!item?.sound);
-  const pro = usePro(!!item?.pro);
+  const paid = !!item?.pro || !!effect;
+  const pro = usePro(paid);
   return (
     <div className={cn("flex flex-col gap-12 text-left", className)}>
       <div className="flex flex-col gap-4">
@@ -84,7 +86,9 @@ export default function DescriptionContent({
       {item?.registry && (
         <div className="flex flex-col gap-3">
           <SectionLabel as="h2">Source Code</SectionLabel>
-          {item.pro && !pro ? (
+          {paid && pro === undefined ? (
+            <PanelCode code={SOURCE_LOADING} />
+          ) : item.pro && !pro ? (
             <div className="flex flex-col items-start gap-3 rounded-lg bg-muted p-4">
               <p className="text-sm leading-relaxed text-foreground/70">
                 The source comes with Pro. Install it with your license key and
@@ -132,7 +136,15 @@ export default function DescriptionContent({
               </div>
             </div>
           ) : (
-            effect ? (
+            effect && pro ? (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm leading-relaxed text-foreground/70">
+                  Add the {effect.label.toLowerCase()} effect, then pass it to the chart.
+                </p>
+                <SourceCodePreview item={effect} />
+                <SourceCodePreview item={item} onOpenCode={onOpenCode} />
+              </div>
+            ) : effect ? (
               <ChartEffectNotice>The {effect.label.toLowerCase()} source comes with Pro.</ChartEffectNotice>
             ) : (
               <SourceCodePreview item={item} onOpenCode={onOpenCode} />

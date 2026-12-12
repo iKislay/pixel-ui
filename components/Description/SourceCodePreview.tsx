@@ -6,7 +6,7 @@ import PanelCode from "./PanelCode";
 import { fetchSource, SOURCE_LOADING } from "./fetchSource";
 
 type SourceCodePreviewProps = {
-  item: ComponentItem;
+  item: Pick<ComponentItem, "registry">;
   onOpenCode?: () => void;
 };
 

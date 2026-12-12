@@ -8,9 +8,9 @@ import type { ProStatus } from "@/lib/pro-status";
 
 let asked: Promise<boolean> | undefined;
 
-// asked once per page load, and only on pages with sound or pro source
+// undefined until answered; asked once per page load, and only on pages with sound or pro source
 export function usePro(enabled = true) {
-  const [pro, setPro] = useState(false);
+  const [pro, setPro] = useState<boolean>();
   useEffect(() => {
     if (!enabled) return;
     asked ??= fetch("/api/pro")
