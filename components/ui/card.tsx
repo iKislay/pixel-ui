@@ -27,7 +27,7 @@ export function Card({ spotlight = false, className, children, onPointerMove, ..
       {spotlight && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 motion-reduce:transition-none [background:radial-gradient(320px_circle_at_var(--spot-x,50%)_var(--spot-y,0%),rgb(var(--brand-rgb)/0.14),transparent_70%)]"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100 motion-reduce:transition-none [background:radial-gradient(320px_circle_at_var(--spot-x,50%)_var(--spot-y,0%),color-mix(in_srgb,var(--brand)_14%,transparent),transparent_70%)]"
         />
       )}
       {children}
