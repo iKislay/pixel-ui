@@ -396,7 +396,7 @@ export function ChatBubble({
                     type="button"
                     disabled={!onQuote}
                     onClick={onQuote}
-                    aria-label={`Go to ${quote.name}'s message: ${quote.text}`}
+                    aria-label={`Go to ${quote.name === "You" ? "your" : `${quote.name}'s`} message: ${quote.text}`}
                     className={cn(
                       "mb-1.5 block w-full cursor-pointer rounded-[10px] border-l-2 py-1 pr-2 pl-2 text-left text-[12px] leading-4 outline-hidden transition-[background-color,scale] duration-200 [corner-shape:squircle] focus-visible:ring-2 focus-visible:ring-current/40 active:scale-[0.97] disabled:cursor-default disabled:active:scale-100 motion-reduce:transition-none",
                       mine
