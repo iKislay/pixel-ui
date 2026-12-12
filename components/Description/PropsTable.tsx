@@ -49,6 +49,11 @@ export default function PropsTable({ props }: PropsTableProps) {
             <p className="pt-0.5 text-sm leading-relaxed text-foreground/90">
               {prop.description}
             </p>
+            {prop.default && (
+              <p className="mt-1.5 text-xs leading-relaxed text-foreground/55">
+                Default <code className="font-mono text-foreground/75">{prop.default}</code>
+              </p>
+            )}
           </div>
         </Fragment>
       ))}
