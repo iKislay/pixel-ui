@@ -67,6 +67,14 @@ const STROKE = 4.2;
 const SHOT = 1.25;
 const LAUNCH_SPEED = (CAT_LEN * 2.5) / SHOT;
 const RINGS = 7;
+const LAND_DIR = new Vector3(5.9, 0, -0.98).normalize();
+const LAND_SIDE = new Vector3(-LAND_DIR.z, 0, LAND_DIR.x);
+const TOUCH = new Vector3(-3.8, TOP + 0.004, 0.93);
+const LAND_YAW = -Math.atan2(LAND_DIR.z, LAND_DIR.x);
+const LAND_AT = 6;
+const APPROACH = 3;
+const ARREST = 0.9;
+const LAND_SPEED = 4.5;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, x: number) => {
@@ -392,6 +400,25 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       return { r, m, at: Math.pow(i / (RINGS - 1), 1 / 2.5) };
     });
 
+    const landFace = drafted(new MeshLambertMaterial({ color: c.face, transparent: true, ...poly }), draft);
+    const landLine = drafted(new LineBasicMaterial({ color: c.line, transparent: true }), draft);
+    const lander = buildJet(landFace, landLine);
+    lander.rotation.order = "YZX";
+    ship.add(lander);
+    const wires: number[] = [];
+    for (const k of [-0.28, 0.28, 0.56]) {
+      const m = TOUCH.clone().addScaledVector(LAND_DIR, k);
+      const a = m.clone().addScaledVector(LAND_SIDE, -0.32);
+      const b = m.clone().addScaledVector(LAND_SIDE, 0.32);
+      wires.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+    ship.add(new LineSegments(lines(wires), softMat));
+    const wireL = TOUCH.clone().addScaledVector(LAND_SIDE, -0.32);
+    const wireR = TOUCH.clone().addScaledVector(LAND_SIDE, 0.32);
+    const wireGeo = lines([...wireL.toArray(), ...TOUCH.toArray(), ...TOUCH.toArray(), ...wireR.toArray()]);
+    ship.add(new LineSegments(wireGeo, lineMat));
+    const hook = new Vector3();
+
     const heli = new Group();
     solid(heli, box(0.3, 0.11, 0.12, 0, 0, 0));
     solid(heli, box(0.36, 0.03, 0.03, -0.32, 0.03, 0));
@@ -541,6 +568,40 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
         s.m.opacity = age < 0 ? 0 : 0.55 * (1 - k) * (1 - k);
       }
 
+      const a = reduce ? -1 : (t - LAND_AT + CYCLE) % CYCLE;
+      const lp = lander.position;
+      let landAlpha = 0;
+      let roll = 0;
+      lander.rotation.set(0, LAND_YAW, 0);
+      if (a < 0 || t < LAND_AT) {
+        hook.copy(TOUCH);
+      } else if (a < APPROACH) {
+        const d = LAND_SPEED * (APPROACH - a);
+        lp.copy(TOUCH).addScaledVector(LAND_DIR, -d);
+        lp.y = TOP + 0.075 * d;
+        lander.rotation.z = 0.08;
+        roll = 0.07 * Math.sin(a * 2.3) * (1 - smooth(1.8, 2.8, a));
+        landAlpha = smooth(0, 1, a);
+        hook.copy(TOUCH);
+      } else {
+        const k = Math.min(a - APPROACH, ARREST);
+        const slide = 0.35 * smooth(5.4, 6.3, a);
+        lp.copy(TOUCH).addScaledVector(LAND_DIR, LAND_SPEED * k - (LAND_SPEED / (2 * ARREST)) * k * k + slide);
+        lp.y = TOP;
+        lander.rotation.z = -0.05 * Math.sin((Math.PI * k) / ARREST) + 0.08 * (1 - smooth(0, 0.25, k));
+        landAlpha = 1 - smooth(5.5, 6.3, a);
+        hook.copy(lp).addScaledVector(LAND_DIR, -0.3).lerp(TOUCH, smooth(5.5, 6.3, a));
+        hook.y = TOUCH.y;
+      }
+      lander.rotation.x = roll;
+      lander.visible = landAlpha > 0.01;
+      landFace.opacity = landAlpha;
+      landLine.opacity = landAlpha * 0.88;
+      const wp = wireGeo.attributes.position;
+      wp.setXYZ(1, hook.x, hook.y, hook.z);
+      wp.setXYZ(2, hook.x, hook.y, hook.z);
+      wp.needsUpdate = true;
+
       const h = t * 0.2;
       const hx = 0.4 + Math.cos(h) * 7.2;
       const hz = Math.sin(h) * 4.4;
@@ -559,8 +620,8 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
         renderer.domElement.style.opacity = "1";
       }
 
-      const onDeck = PARKED.length + (u < STROKE + SHOT ? 1 : 0);
-      const air = 1 + (u >= STROKE + SHOT && alpha > 0.01 ? 1 : 0);
+      const onDeck = PARKED.length + (u < STROKE + SHOT ? 1 : 0) + (a >= APPROACH && landAlpha > 0.01 ? 1 : 0);
+      const air = 1 + (u >= STROKE + SHOT && alpha > 0.01 ? 1 : 0) + (a >= 0 && a < APPROACH && landAlpha > 0.01 ? 1 : 0);
       const next = Math.ceil((STROKE - u + CYCLE) % CYCLE);
       const text = reduce ? `deck ${onDeck} · air 1` : `deck ${onDeck} · air ${air} · launch ${next}s`;
       if (text !== stat && statRef.current) statRef.current.textContent = stat = text;
