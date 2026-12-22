@@ -1,5 +1,6 @@
 import JsonLd from "@/components/JsonLd";
 import PrimitiveDemo from "@/components/primitives/demos";
+import ProDemo from "@/components/ProDemo";
 import { illustrations } from "@/lib/illustrations";
 import { componentJsonLd, componentPageMetadata } from "@/lib/seo";
 
@@ -22,9 +23,13 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <JsonLd data={componentJsonLd(`/illustrations/${slug}`)} />
-      <div className="flex min-h-[500px] w-full items-center justify-center px-6">
-        <PrimitiveDemo slug={slug} />
-      </div>
+      {illustrations.find((item) => item.registry === slug)?.pro ? (
+        <ProDemo name={slug} />
+      ) : (
+        <div className="flex min-h-[500px] w-full items-center justify-center px-6">
+          <PrimitiveDemo slug={slug} />
+        </div>
+      )}
     </>
   );
 }
