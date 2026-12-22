@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/pro.mjs && node scripts/migrate.mjs && shadcn build && next build",
+    "build": "node scripts/pro.mjs && node scripts/migrate.mjs && shadcn build && node scripts/credit.mjs && next build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "registry:build": "shadcn build && node scripts/credit.mjs",
