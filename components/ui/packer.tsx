@@ -72,6 +72,10 @@ export function Packer({ className, ...props }: PackerProps) {
 
   const working = (v: number) => Math.min(1, Math.max(0, Math.min((v - 0.28) / 0.04, (0.78 - v) / 0.04)));
   const shake = useTransform(time, (ms) => (still.current ? 0 : Math.sin(ms / 11) * 0.45 * working(t.get())));
+  const needle = useTransform(time, (ms) => {
+    const w = working(t.get());
+    return -60 + 105 * w + (still.current ? 0 : Math.sin(ms / 23) * 5 * w);
+  });
   const gulp = useTransform(t, [0.265, 0.285, 0.31, 0.33, 0.76, 0.775, 0.795], [1, 0.965, 1.015, 1, 1, 1.02, 1]);
   const lamp = useTransform(t, [0, 0.28, 0.32, 0.87, 0.89, 0.96, 1], [pink, pink, butter, butter, mint, mint, pink]);
   const glow = useTransform(time, (ms) => {
@@ -158,6 +162,17 @@ export function Packer({ className, ...props }: PackerProps) {
           {[0, 1, 2].map((i) => (
             <Flap key={i} i={i} t={t} />
           ))}
+          <g transform={`matrix(-1 -0.75 0 1 ${p(70, 0, 0)})`}>
+            <circle cx="6" cy="-55" r="4.6" fill="white" {...thin} />
+            <path d="M3.2 -53.4A3.2 3.2 0 0 1 8.8 -53.4" stroke="#e11d48" strokeWidth={0.9} strokeOpacity={0.6} transform="rotate(180 6 -55)" />
+            <g transform="translate(6 -55)">
+              <motion.g style={{ rotate: needle }}>
+                <circle r="4" fill="transparent" />
+                <path d="M0 0V-3.3" stroke={ink} strokeWidth={0.9} strokeLinecap="round" />
+              </motion.g>
+            </g>
+            <circle cx="6" cy="-55" r="0.8" fill={ink} />
+          </g>
           <path d={machine.top} className="fill-zinc-100" {...line} />
           <path d={machine.front} fill="white" {...line} />
 
@@ -182,6 +197,7 @@ export function Packer({ className, ...props }: PackerProps) {
 
           <rect x="78" y="49" width="52" height="34" rx="4" fill={glass} />
           <g clipPath={`url(#${id}w)`}>
+            <rect x="78" y="49" width="52" height="5" fill={ink} opacity="0.06" />
             <rect x="78" y="80" width="52" height="4" fill={ink} opacity="0.08" />
             <motion.g style={{ opacity: contents }}>
               {pixels.map((px, i) => (
@@ -202,7 +218,12 @@ export function Packer({ className, ...props }: PackerProps) {
             </motion.g>
             <motion.path d="M0 49L7 49L-3 83L-10 83Z" fill="white" opacity={0.5} style={{ x: glint }} />
           </g>
+          <path d="M99 49H109L107 53.5H101Z" fill={ink} />
           <rect x="78" y="49" width="52" height="34" rx="4" {...line} />
+          <rect x="80.5" y="51.5" width="47" height="29" rx="2.5" stroke="white" strokeOpacity={0.55} strokeWidth={0.8} />
+          {["74 46", "134 46", "74 108", "134 108"].map((c) => (
+            <circle key={c} cx={c.split(" ")[0]} cy={c.split(" ")[1]} r="0.9" fill={ink} opacity="0.45" />
+          ))}
 
           <rect x="78" y="89" width="28" height="9" rx="2" fill={ink} />
           <text x="92" y="95.3" textAnchor="middle" fill="white" fontSize="5" fontWeight="700" letterSpacing="0.9" fontFamily="ui-monospace, monospace">
@@ -267,8 +288,8 @@ function Puff({ i, t }: { i: number; t: MotionValue<number> }) {
 
 function Pixel({ px, t }: { px: (typeof pixels)[number]; t: MotionValue<number> }) {
   const { start: s, land, merge, packed } = px;
-  const x = useTransform(t, [0.5, 0.56, 0.62, 0.68], [land.x, merge.x, merge.x, packed.x], { ease: [out, easeInOut, backOut] });
-  const y = useTransform(t, [s, s + 0.045, s + 0.053, s + 0.06, 0.5, 0.56, 0.62, 0.68], [land.y - 40, land.y, land.y - 1.6, land.y, land.y, merge.y, merge.y, packed.y], {
+  const x = useTransform(t, [s, s + 0.045, 0.5, 0.56, 0.62, 0.68], [101.75, land.x, land.x, merge.x, merge.x, packed.x], { ease: [out, easeInOut, out, easeInOut, backOut] });
+  const y = useTransform(t, [s, s + 0.045, s + 0.053, s + 0.06, 0.5, 0.56, 0.62, 0.68], [44, land.y, land.y - 1.6, land.y, land.y, merge.y, merge.y, packed.y], {
     ease: [easeIn, out, easeIn, easeInOut, out, easeInOut, backOut],
   });
   const rotate = useTransform(t, [s, s + 0.045], [px.spin, 0], { ease: out });
