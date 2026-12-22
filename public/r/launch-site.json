@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/ui/launch-site.tsx",
-      "content": "\"use client\";\n\nimport { LittleWorld, type LittleWorldProps } from \"@/components/ui/little-world\";\n\nexport type LaunchSiteProps = Omit<LittleWorldProps, \"scene\">;\n\nexport function LaunchSite(props: LaunchSiteProps) {\n  return <LittleWorld scene=\"launch\" {...props} />;\n}\n",
+      "content": "// from https://pixelui.dev/illustrations/launch-site\n\"use client\";\n\nimport { LittleWorld, type LittleWorldProps } from \"@/components/ui/little-world\";\n\nexport type LaunchSiteProps = Omit<LittleWorldProps, \"scene\">;\n\nexport function LaunchSite(props: LaunchSiteProps) {\n  return <LittleWorld scene=\"launch\" {...props} />;\n}\n",
       "type": "registry:ui",
       "target": "@ui/pixel/launch-site.tsx"
     }
