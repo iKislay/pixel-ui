@@ -90,7 +90,7 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
-import { LittleWorld, type LittleWorldProps, type LittleWorldScene, type LittleWorldTheme } from "@/components/ui/little-world";
+import { LittleWorld } from "@/components/ui/little-world";
 import { Packer } from "@/components/ui/packer";
 import { Carrier } from "@/components/ui/carrier";
 import { HeartLike, type HeartLikeVariant } from "@/components/ui/heart-like";
@@ -1015,41 +1015,6 @@ function HeartLikeDemo() {
   return <HeartLike key={variant} variant={variant as HeartLikeVariant} className="size-32" />;
 }
 
-function LittleWorldDemo({ scene }: { scene: LittleWorldScene }) {
-  const [theme] = usePreviewControl("theme", "colour");
-  const [title] = usePreviewControl("title", "");
-  const [body] = usePreviewControl("body", "");
-  const [button] = usePreviewControl("button", "");
-  const [href] = usePreviewControl("href", "/");
-  const [text] = usePreviewControl("text", "on");
-  const [font] = usePreviewControl("font", "mono");
-  const [labels] = usePreviewControl("labels", "on");
-  const [drag] = usePreviewControl("drag", "on");
-  const [speed] = usePreviewControl("speed", "1");
-  const [turn] = usePreviewControl("turn", "0");
-  const [tilt] = usePreviewControl("tilt", "0");
-  const [zoom] = usePreviewControl("zoom", "1");
-  return (
-    <LittleWorld
-      scene={scene}
-      theme={theme as LittleWorldTheme}
-      title={title || undefined}
-      body={body || undefined}
-      button={button || undefined}
-      href={href}
-      text={text === "on"}
-      font={font as LittleWorldProps["font"]}
-      labels={labels === "on"}
-      drag={drag === "on"}
-      speed={Number(speed)}
-      turn={Number(turn)}
-      tilt={Number(tilt)}
-      zoom={Number(zoom)}
-      className="max-w-3xl"
-    />
-  );
-}
-
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -1078,11 +1043,6 @@ export const DEMOS: Record<string, ComponentType> = {
   "mail-sent": MailSentDemo,
   "empty-mailbox": EmptyMailboxDemo,
   "empty-calendar": EmptyCalendarDemo,
-  "launch-site": () => <LittleWorldDemo scene="launch" />,
-  "lighthouse": () => <LittleWorldDemo scene="lighthouse" />,
-  "mountain-railway": () => <LittleWorldDemo scene="railway" />,
-  "funfair": () => <LittleWorldDemo scene="funfair" />,
-  "drawbridge": () => <LittleWorldDemo scene="drawbridge" />,
   packer: () => <Packer className="w-80" />,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
@@ -1109,6 +1069,11 @@ const CARDS: Record<string, ComponentType> = {
 
 // demos that take their props straight from the sidebar, which builds its controls from the docs entry
 const PROP_DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
+  "launch-site": (p) => <LittleWorld {...p} scene="launch" className="max-w-3xl" />,
+  "lighthouse": (p) => <LittleWorld {...p} scene="lighthouse" className="max-w-3xl" />,
+  "mountain-railway": (p) => <LittleWorld {...p} scene="railway" className="max-w-3xl" />,
+  "funfair": (p) => <LittleWorld {...p} scene="funfair" className="max-w-3xl" />,
+  "drawbridge": (p) => <LittleWorld {...p} scene="drawbridge" className="max-w-3xl" />,
   carrier: (p) => <Carrier {...p} className="w-[min(100%,56rem)]" />,
 };
 

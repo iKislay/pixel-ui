@@ -100,26 +100,20 @@ export function Demo() {
     released: "2026-12-22",
     description: "A tiny launch site in 3D, for a page that has left orbit.",
     interaction:
-      "Drag to turn the world and double-click to set it straight again. A 404 title, a line of copy and a home button sit over the scene. The top button switches between full colour and the theme's own ink. Honors prefers-reduced-motion: the scene holds still.",
+      "The world turns slowly on its own and takes on the colour of whatever it sits on, so it has no card around it. Drag to turn it; double-click to set it straight. Honors prefers-reduced-motion: the scene and the orbit hold still.",
     props: [
       { name: "theme", type: '"colour" | "dark" | "paper" | "light" | "blueprint" | "sepia"', default: '"colour"', description: "The palette. colour paints the scene in full colour; the rest draw it in one ink." },
-      { name: "title", type: "string", description: "The headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "body", type: "string", description: "The line under the headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "button", type: "string", description: "The button label. Defaults to the scene's own; an empty string hides it." },
-      { name: "href", type: "string", default: '"/"', description: "Where the button goes." },
-      { name: "text", type: "boolean", default: "true", description: "Shows the headline, body and button. Turn it off for the scene alone." },
-      { name: "font", type: '"mono" | "sans" | "serif"', default: '"mono"', description: "The typeface of the copy." },
-      { name: "labels", type: "boolean", default: "true", description: "Shows the small captions in the corners." },
+      { name: "orbit", type: "boolean", default: "true", description: "Turns the world slowly on its own. It rests while someone drags and picks up from where they left it." },
       { name: "drag", type: "boolean", default: "true", description: "Lets people drag to turn the world." },
-      { name: "speed", type: "number", default: "1", description: "How fast the scene moves, from 0 (still) to 4." },
-      { name: "turn", type: "number", default: "0", description: "Degrees the view is turned around the world." },
-      { name: "tilt", type: "number", default: "0", description: "Degrees the view is tipped up or down." },
-      { name: "zoom", type: "number", default: "1", description: "How close the view sits. Above 1 moves in." },
+      { name: "speed", type: "number", default: "1", options: ["0", "0.5", "1", "1.5", "2"], description: "How fast the scene's own life moves, from 0 (still) to 4." },
+      { name: "turn", type: "number", default: "0", options: ["-90", "-60", "-30", "0", "30", "60", "90"], description: "The starting angle in degrees." },
+      { name: "tilt", type: "number", default: "0", options: ["-20", "-10", "0", "10", "20", "30"], description: "Degrees the view is tipped up or down." },
+      { name: "zoom", type: "number", default: "1", options: ["0.5", "0.75", "1", "1.25", "1.5"], description: "How close the view sits. Above 1 moves in." },
       { name: "className", type: "string", description: "Merged onto the root, which is 4:3 and full width by default." },
     ],
     usage: `import { LaunchSite } from "@/components/ui/pixel/launch-site"
 
-export function NotFound() {
+export function Demo() {
   return <LaunchSite />
 }`,
   },
@@ -132,26 +126,20 @@ export function NotFound() {
     released: "2026-12-22",
     description: "A tiny lighthouse at sea in 3D, for a page that got lost.",
     interaction:
-      "Drag to turn the world and double-click to set it straight again. A 404 title, a line of copy and a home button sit over the scene. The top button switches between full colour and the theme's own ink. Honors prefers-reduced-motion: the scene holds still.",
+      "The world turns slowly on its own and takes on the colour of whatever it sits on, so it has no card around it. Drag to turn it; double-click to set it straight. Honors prefers-reduced-motion: the scene and the orbit hold still.",
     props: [
       { name: "theme", type: '"colour" | "dark" | "paper" | "light" | "blueprint" | "sepia"', default: '"colour"', description: "The palette. colour paints the scene in full colour; the rest draw it in one ink." },
-      { name: "title", type: "string", description: "The headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "body", type: "string", description: "The line under the headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "button", type: "string", description: "The button label. Defaults to the scene's own; an empty string hides it." },
-      { name: "href", type: "string", default: '"/"', description: "Where the button goes." },
-      { name: "text", type: "boolean", default: "true", description: "Shows the headline, body and button. Turn it off for the scene alone." },
-      { name: "font", type: '"mono" | "sans" | "serif"', default: '"mono"', description: "The typeface of the copy." },
-      { name: "labels", type: "boolean", default: "true", description: "Shows the small captions in the corners." },
+      { name: "orbit", type: "boolean", default: "true", description: "Turns the world slowly on its own. It rests while someone drags and picks up from where they left it." },
       { name: "drag", type: "boolean", default: "true", description: "Lets people drag to turn the world." },
-      { name: "speed", type: "number", default: "1", description: "How fast the scene moves, from 0 (still) to 4." },
-      { name: "turn", type: "number", default: "0", description: "Degrees the view is turned around the world." },
-      { name: "tilt", type: "number", default: "0", description: "Degrees the view is tipped up or down." },
-      { name: "zoom", type: "number", default: "1", description: "How close the view sits. Above 1 moves in." },
+      { name: "speed", type: "number", default: "1", options: ["0", "0.5", "1", "1.5", "2"], description: "How fast the scene's own life moves, from 0 (still) to 4." },
+      { name: "turn", type: "number", default: "0", options: ["-90", "-60", "-30", "0", "30", "60", "90"], description: "The starting angle in degrees." },
+      { name: "tilt", type: "number", default: "0", options: ["-20", "-10", "0", "10", "20", "30"], description: "Degrees the view is tipped up or down." },
+      { name: "zoom", type: "number", default: "1", options: ["0.5", "0.75", "1", "1.25", "1.5"], description: "How close the view sits. Above 1 moves in." },
       { name: "className", type: "string", description: "Merged onto the root, which is 4:3 and full width by default." },
     ],
     usage: `import { Lighthouse } from "@/components/ui/pixel/lighthouse"
 
-export function NotFound() {
+export function Demo() {
   return <Lighthouse />
 }`,
   },
@@ -164,26 +152,20 @@ export function NotFound() {
     released: "2026-12-22",
     description: "A tiny mountain railway in 3D, for a page that missed the train.",
     interaction:
-      "Drag to turn the world and double-click to set it straight again. A 404 title, a line of copy and a home button sit over the scene. The top button switches between full colour and the theme's own ink. Honors prefers-reduced-motion: the scene holds still.",
+      "The world turns slowly on its own and takes on the colour of whatever it sits on, so it has no card around it. Drag to turn it; double-click to set it straight. Honors prefers-reduced-motion: the scene and the orbit hold still.",
     props: [
       { name: "theme", type: '"colour" | "dark" | "paper" | "light" | "blueprint" | "sepia"', default: '"colour"', description: "The palette. colour paints the scene in full colour; the rest draw it in one ink." },
-      { name: "title", type: "string", description: "The headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "body", type: "string", description: "The line under the headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "button", type: "string", description: "The button label. Defaults to the scene's own; an empty string hides it." },
-      { name: "href", type: "string", default: '"/"', description: "Where the button goes." },
-      { name: "text", type: "boolean", default: "true", description: "Shows the headline, body and button. Turn it off for the scene alone." },
-      { name: "font", type: '"mono" | "sans" | "serif"', default: '"mono"', description: "The typeface of the copy." },
-      { name: "labels", type: "boolean", default: "true", description: "Shows the small captions in the corners." },
+      { name: "orbit", type: "boolean", default: "true", description: "Turns the world slowly on its own. It rests while someone drags and picks up from where they left it." },
       { name: "drag", type: "boolean", default: "true", description: "Lets people drag to turn the world." },
-      { name: "speed", type: "number", default: "1", description: "How fast the scene moves, from 0 (still) to 4." },
-      { name: "turn", type: "number", default: "0", description: "Degrees the view is turned around the world." },
-      { name: "tilt", type: "number", default: "0", description: "Degrees the view is tipped up or down." },
-      { name: "zoom", type: "number", default: "1", description: "How close the view sits. Above 1 moves in." },
+      { name: "speed", type: "number", default: "1", options: ["0", "0.5", "1", "1.5", "2"], description: "How fast the scene's own life moves, from 0 (still) to 4." },
+      { name: "turn", type: "number", default: "0", options: ["-90", "-60", "-30", "0", "30", "60", "90"], description: "The starting angle in degrees." },
+      { name: "tilt", type: "number", default: "0", options: ["-20", "-10", "0", "10", "20", "30"], description: "Degrees the view is tipped up or down." },
+      { name: "zoom", type: "number", default: "1", options: ["0.5", "0.75", "1", "1.25", "1.5"], description: "How close the view sits. Above 1 moves in." },
       { name: "className", type: "string", description: "Merged onto the root, which is 4:3 and full width by default." },
     ],
     usage: `import { MountainRailway } from "@/components/ui/pixel/mountain-railway"
 
-export function NotFound() {
+export function Demo() {
   return <MountainRailway />
 }`,
   },
@@ -196,26 +178,20 @@ export function NotFound() {
     released: "2026-12-22",
     description: "A tiny funfair in 3D, for a page that went for a ride.",
     interaction:
-      "Drag to turn the world and double-click to set it straight again. A 404 title, a line of copy and a home button sit over the scene. The top button switches between full colour and the theme's own ink. Honors prefers-reduced-motion: the scene holds still.",
+      "The world turns slowly on its own and takes on the colour of whatever it sits on, so it has no card around it. Drag to turn it; double-click to set it straight. Honors prefers-reduced-motion: the scene and the orbit hold still.",
     props: [
       { name: "theme", type: '"colour" | "dark" | "paper" | "light" | "blueprint" | "sepia"', default: '"colour"', description: "The palette. colour paints the scene in full colour; the rest draw it in one ink." },
-      { name: "title", type: "string", description: "The headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "body", type: "string", description: "The line under the headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "button", type: "string", description: "The button label. Defaults to the scene's own; an empty string hides it." },
-      { name: "href", type: "string", default: '"/"', description: "Where the button goes." },
-      { name: "text", type: "boolean", default: "true", description: "Shows the headline, body and button. Turn it off for the scene alone." },
-      { name: "font", type: '"mono" | "sans" | "serif"', default: '"mono"', description: "The typeface of the copy." },
-      { name: "labels", type: "boolean", default: "true", description: "Shows the small captions in the corners." },
+      { name: "orbit", type: "boolean", default: "true", description: "Turns the world slowly on its own. It rests while someone drags and picks up from where they left it." },
       { name: "drag", type: "boolean", default: "true", description: "Lets people drag to turn the world." },
-      { name: "speed", type: "number", default: "1", description: "How fast the scene moves, from 0 (still) to 4." },
-      { name: "turn", type: "number", default: "0", description: "Degrees the view is turned around the world." },
-      { name: "tilt", type: "number", default: "0", description: "Degrees the view is tipped up or down." },
-      { name: "zoom", type: "number", default: "1", description: "How close the view sits. Above 1 moves in." },
+      { name: "speed", type: "number", default: "1", options: ["0", "0.5", "1", "1.5", "2"], description: "How fast the scene's own life moves, from 0 (still) to 4." },
+      { name: "turn", type: "number", default: "0", options: ["-90", "-60", "-30", "0", "30", "60", "90"], description: "The starting angle in degrees." },
+      { name: "tilt", type: "number", default: "0", options: ["-20", "-10", "0", "10", "20", "30"], description: "Degrees the view is tipped up or down." },
+      { name: "zoom", type: "number", default: "1", options: ["0.5", "0.75", "1", "1.25", "1.5"], description: "How close the view sits. Above 1 moves in." },
       { name: "className", type: "string", description: "Merged onto the root, which is 4:3 and full width by default." },
     ],
     usage: `import { Funfair } from "@/components/ui/pixel/funfair"
 
-export function NotFound() {
+export function Demo() {
   return <Funfair />
 }`,
   },
@@ -228,26 +204,20 @@ export function NotFound() {
     released: "2026-12-22",
     description: "A tiny drawbridge in 3D with the bridge up, for a page out of reach.",
     interaction:
-      "Drag to turn the world and double-click to set it straight again. A 404 title, a line of copy and a home button sit over the scene. The top button switches between full colour and the theme's own ink. Honors prefers-reduced-motion: the scene holds still.",
+      "The world turns slowly on its own and takes on the colour of whatever it sits on, so it has no card around it. Drag to turn it; double-click to set it straight. Honors prefers-reduced-motion: the scene and the orbit hold still.",
     props: [
       { name: "theme", type: '"colour" | "dark" | "paper" | "light" | "blueprint" | "sepia"', default: '"colour"', description: "The palette. colour paints the scene in full colour; the rest draw it in one ink." },
-      { name: "title", type: "string", description: "The headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "body", type: "string", description: "The line under the headline. Defaults to the scene's own; an empty string hides it." },
-      { name: "button", type: "string", description: "The button label. Defaults to the scene's own; an empty string hides it." },
-      { name: "href", type: "string", default: '"/"', description: "Where the button goes." },
-      { name: "text", type: "boolean", default: "true", description: "Shows the headline, body and button. Turn it off for the scene alone." },
-      { name: "font", type: '"mono" | "sans" | "serif"', default: '"mono"', description: "The typeface of the copy." },
-      { name: "labels", type: "boolean", default: "true", description: "Shows the small captions in the corners." },
+      { name: "orbit", type: "boolean", default: "true", description: "Turns the world slowly on its own. It rests while someone drags and picks up from where they left it." },
       { name: "drag", type: "boolean", default: "true", description: "Lets people drag to turn the world." },
-      { name: "speed", type: "number", default: "1", description: "How fast the scene moves, from 0 (still) to 4." },
-      { name: "turn", type: "number", default: "0", description: "Degrees the view is turned around the world." },
-      { name: "tilt", type: "number", default: "0", description: "Degrees the view is tipped up or down." },
-      { name: "zoom", type: "number", default: "1", description: "How close the view sits. Above 1 moves in." },
+      { name: "speed", type: "number", default: "1", options: ["0", "0.5", "1", "1.5", "2"], description: "How fast the scene's own life moves, from 0 (still) to 4." },
+      { name: "turn", type: "number", default: "0", options: ["-90", "-60", "-30", "0", "30", "60", "90"], description: "The starting angle in degrees." },
+      { name: "tilt", type: "number", default: "0", options: ["-20", "-10", "0", "10", "20", "30"], description: "Degrees the view is tipped up or down." },
+      { name: "zoom", type: "number", default: "1", options: ["0.5", "0.75", "1", "1.25", "1.5"], description: "How close the view sits. Above 1 moves in." },
       { name: "className", type: "string", description: "Merged onto the root, which is 4:3 and full width by default." },
     ],
     usage: `import { Drawbridge } from "@/components/ui/pixel/drawbridge"
 
-export function NotFound() {
+export function Demo() {
   return <Drawbridge />
 }`,
   },

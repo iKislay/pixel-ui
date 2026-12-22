@@ -11,7 +11,7 @@ const recording = (scene: LittleWorldScene) =>
   function LittleWorldRecording(props: RecordingProps) {
     return (
       <Player script={script} showCursor={false} {...props}>
-        <LittleWorld scene={scene} className="aspect-auto size-full rounded-none" />
+        <LittleWorld scene={scene} className="aspect-auto size-full" />
       </Player>
     );
   };

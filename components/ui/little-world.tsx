@@ -7,16 +7,10 @@ import { cn } from "@/lib/utils";
 export type LittleWorldScene = "launch" | "lighthouse" | "railway" | "funfair" | "drawbridge";
 export type LittleWorldTheme = "colour" | "dark" | "paper" | "light" | "blueprint" | "sepia";
 
-export type LittleWorldProps = Omit<ComponentProps<"div">, "children" | "title"> & {
+export type LittleWorldProps = Omit<ComponentProps<"div">, "children"> & {
   scene: LittleWorldScene;
   theme?: LittleWorldTheme;
-  title?: string;
-  body?: string;
-  button?: string;
-  href?: string;
-  text?: boolean;
-  font?: "mono" | "sans" | "serif";
-  labels?: boolean;
+  orbit?: boolean;
   drag?: boolean;
   speed?: number;
   turn?: number;
@@ -25,10 +19,11 @@ export type LittleWorldProps = Omit<ComponentProps<"div">, "children" | "title">
 };
 
 type World = { set(options: object): void; dispose(): void };
-type Engine = {
-  SCENES: { id: string; text: { title: string; body: string; button: string } }[];
-  createWorld(host: HTMLElement, options: object, hooks: object): World;
-};
+type Engine = { createWorld(host: HTMLElement, options: object, hooks: object): World };
+
+// degrees per second of the idle orbit, and how long it waits after a drag
+const ORBIT = 4;
+const REST = 2500;
 
 let loading: Promise<Engine> | undefined;
 
@@ -47,16 +42,31 @@ function loadEngine() {
   return loading;
 }
 
+// the engine only takes #rrggbb, and the page may hand back oklch, so let a canvas convert it
+function surfaceColours(el: HTMLElement) {
+  let node: HTMLElement | null = el;
+  let colour = "rgb(255, 255, 255)";
+  while (node) {
+    const bg = getComputedStyle(node).backgroundColor;
+    if (bg && bg !== "transparent" && !/,\s*0\)$|\/\s*0\)$/.test(bg)) {
+      colour = bg;
+      break;
+    }
+    node = node.parentElement;
+  }
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, 1, 1);
+  const rgb = [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  const hex = (c: number[]) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  // the world casts onto the surface, so its shadow is the surface a shade darker
+  return { bg: hex(rgb), shadow: hex(rgb.map((v) => v * 0.78)) };
+}
+
 export function LittleWorld({
   scene,
   theme = "colour",
-  title,
-  body,
-  button,
-  href = "/",
-  text = true,
-  font = "mono",
-  labels = true,
+  orbit = true,
   drag = true,
   speed = 1,
   turn = 0,
@@ -67,29 +77,32 @@ export function LittleWorld({
 }: LittleWorldProps) {
   const ref = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
-  const engine = useRef<Engine | null>(null);
+  const angle = useRef(turn);
   const reduce = useReducedMotion();
 
-  // unset copy falls back to the scene's own lines, so clearing an override restores them
   const options = useEffectEvent(() => {
-    const copy = engine.current?.SCENES.find((s) => s.id === scene)?.text;
+    const surface = ref.current ? surfaceColours(ref.current) : { bg: "#ffffff", shadow: "#c7c7c7" };
     return {
       ...(theme === "colour" ? { colour: true } : { theme, colour: false }),
-      textTitle: title ?? copy?.title,
-      textBody: body ?? copy?.body,
-      textButton: button ?? copy?.button,
-      textLink: href,
-      text,
-      textFont: font,
-      labels,
+      bg: surface.bg,
+      cBg: surface.bg,
+      shadow: surface.shadow,
+      cShadow: surface.shadow,
+      text: false,
+      labels: false,
+      wheelZoom: false,
       drag,
       speed,
-      turn,
       tilt,
       zoom,
-      wheelZoom: false,
     };
   });
+  const moving = useEffectEvent(() => orbit && !reduce);
+
+  useEffect(() => {
+    angle.current = turn;
+    world.current?.set({ turn });
+  }, [turn]);
 
   useEffect(() => {
     const root = ref.current;
@@ -98,15 +111,49 @@ export function LittleWorld({
     host.style.cssText = "position:absolute;inset:0;overflow:hidden;border-radius:inherit";
     root.append(host);
     let live = true;
+    let frame = 0;
+    let held = 0;
+    let last = performance.now();
+
+    const hold = () => (held = Infinity);
+    const release = () => (held = performance.now() + REST);
+    root.addEventListener("pointerdown", hold);
+    window.addEventListener("pointerup", release);
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (world.current && moving() && now > held) {
+        angle.current = (angle.current + dt * ORBIT) % 360;
+        world.current.set({ turn: angle.current });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    // follow the page when the site flips between light and dark
+    const recolour = new MutationObserver(() => world.current?.set(options()));
+    recolour.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+
     loadEngine()
-      .then((loaded) => {
+      .then((engine) => {
         if (!live) return;
-        engine.current = loaded;
-        world.current = loaded.createWorld(host, { scene, ...options() }, { paused: Boolean(reduce) });
+        world.current = engine.createWorld(
+          host,
+          { scene, turn: angle.current, ...options() },
+          // a drag ends somewhere new, so the orbit carries on from there instead of snapping back
+          { paused: Boolean(reduce), onView: (view: { turn: number }) => (angle.current = view.turn) },
+        );
+        host.querySelector(":scope > button")?.remove();
+        frame = requestAnimationFrame(tick);
       })
       .catch(console.error);
+
     return () => {
       live = false;
+      cancelAnimationFrame(frame);
+      recolour.disconnect();
+      root.removeEventListener("pointerdown", hold);
+      window.removeEventListener("pointerup", release);
       world.current?.dispose();
       world.current = null;
       host.remove();
@@ -115,13 +162,15 @@ export function LittleWorld({
 
   useEffect(() => {
     world.current?.set(options());
-  }, [theme, title, body, button, href, text, font, labels, drag, speed, turn, tilt, zoom]);
+  }, [theme, drag, speed, tilt, zoom]);
 
   return (
     <div
       ref={ref}
       data-slot="little-world"
-      className={cn("relative aspect-[4/3] w-full overflow-hidden rounded-xl", className)}
+      role="img"
+      aria-label={`A little ${scene} world`}
+      className={cn("relative aspect-[4/3] w-full touch-none", className)}
       {...props}
     />
   );
