@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { usePreviewValues } from "@/components/preview/PreviewControls";
-import { propValue, sidebarProps, swatchProp, type ComponentItem } from "@/lib/components";
+import { propValue, registryComponent, sidebarProps, swatchProp, type ComponentItem } from "@/lib/components";
 import { BACKGROUND_CONTROLS } from "@/lib/background-controls";
 
 type Value = string | number | boolean | { jsx: string };
@@ -10,7 +10,6 @@ type Props = Record<string, Value | undefined>;
 type Read = (name: string) => string | undefined;
 type Live = { tag?: string; props: Props; imports?: string[] };
 
-const onOff = (v?: string) => (v === undefined ? undefined : v === "on");
 const num = (v?: string) => (v === undefined ? undefined : Number(v));
 const json = (v?: string) => (v ? (JSON.parse(v) as Record<string, string | number>) : {});
 const literal = (style: Record<string, unknown>) =>
@@ -34,47 +33,26 @@ function liveBackground(r: Read): Live {
 const LIVE: Record<string, (read: Read) => Live> = {
   "/backgrounds/ascii-butterflies": ascii,
   "/backgrounds/ascii-jellyfish": ascii,
-  "/components/swarm-reveal": (r) => ({
-    props: { variant: r("variant"), cursors: num(r("cursors")), status: onOff(r("status")) },
-  }),
-  "/components/dimension-hero": (r) => ({ props: { headline: r("headline"), tagline: r("tagline") } }),
-  "/components/ai-image-reveal": (r) => ({ props: { density: num(r("density")) } }),
-  "/components/member-selector": (r) => ({ props: { maxVisible: num(r("maxVisible")) } }),
-  "/components/poster-sphere": (r) => ({
-    props: { size: r("size"), smoothness: r("smoothness"), movement: r("movement") },
-  }),
   "/components/referral-modal": liveBackground,
   "/components/referral-reward-modal": liveBackground,
   "/components/pricing-section": (r) => {
     const live = liveBackground(r);
-    return { ...live, tag: "PricingCard", props: { ...live.props, halo: r("halo") } };
+    return { ...live, tag: "PricingCard" };
   },
   "/components/distortion-wave": (r) => {
-    const live = r("dw-live");
-    const resolution = r("dw-resolution");
+    const live = r("live");
+    const resolution = r("resolution");
+    const style = (registryComponent("distortion-wave")?.controls ?? []).filter((p) => p.range && p.name !== "progress" && r(p.name) !== undefined);
     return {
       props: {
-        type: r("dw-type") === "scene" ? undefined : r("dw-type"),
-        palette: r("dw-palette") === "scene" ? undefined : r("dw-palette"),
         live: live === undefined || live === "animations" ? live : live === "on",
-        capture: r("dw-capture") === undefined ? undefined : r("dw-capture") === "picture",
+        capture: r("capture") === undefined ? undefined : r("capture") === "picture",
         resolution: resolution === "display" ? undefined : num(resolution?.replace("x", "")),
-        reducedMotion: r("dw-motion"),
-        waveStyle: literal(json(r("dw-style"))),
+        reducedMotion: r("reducedMotion"),
+        waveStyle: literal(Object.fromEntries(style.map((p) => [p.name, Number(r(p.name))]))),
       },
     };
   },
-  "/components/voice-glow": (r) => ({
-    props: {
-      type: r("vg-type"),
-      colorVariant: r("vg-variant"),
-      theme: r("vg-theme"),
-      processing: onOff(r("vg-processing")),
-      active: onOff(r("vg-active")),
-      paused: onOff(r("vg-paused")),
-      ...json(r("vg-style")),
-    },
-  }),
   "/primitives/metal-button": () => ({ tag: "MetalButton", props: {} }),
 };
 

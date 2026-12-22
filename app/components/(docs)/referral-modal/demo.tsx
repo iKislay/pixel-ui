@@ -4,8 +4,8 @@ import { useState } from "react";
 import { CalendarDays, Clock, Eye, MapPin } from "lucide-react";
 import { ReferralModal } from "@/components/ui/referral-modal";
 import { Button } from "@/components/ui/button";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { PRICING_BACKGROUNDS } from "@/components/Description/SidebarControls";
+import { usePropValues } from "@/components/preview/PreviewControls";
+import { PRICING_BACKGROUNDS } from "@/lib/demo-content";
 import { BACKGROUNDS } from "../pricing-section/demo";
 import { useFeedbackSound } from "@/lib/sound-preview";
 
@@ -37,7 +37,7 @@ const STUB = (
 );
 
 export default function Demo() {
-  const [background] = usePreviewControl("background", PRICING_BACKGROUNDS[0]);
+  const { background = PRICING_BACKGROUNDS[0] } = usePropValues();
   const [open, setOpen] = useState(true);
   const fire = useFeedbackSound("/components/referral-modal");
 

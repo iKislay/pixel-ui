@@ -5,6 +5,7 @@ import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
 import { illustrations } from "@/lib/illustrations";
 import { primitives } from "@/lib/primitives";
+import { PRICING_BACKGROUNDS } from "@/lib/demo-content";
 
 export type Dependency = {
   name: string;
@@ -188,6 +189,12 @@ export const components: ComponentItem[] = [
       { name: "contacts", type: "{ id: string; name: string; avatar?: string; status?: string; subtitle?: string }[]", description: "People you can start a chat with. Someone not in conversations opens an empty chat; add them when onSend or onActiveChange names their id. Passing any shows a new chat button beside the Messages heading; someone already in conversations just opens." },
       { name: "className", type: "string", description: "Merged onto the root element. Set --chat-bubble and --chat-bubble-foreground there to colour their bubbles, --chat-radius for bubble corners (default 20px) and --chat-gap for the space between messages (default 2px)." },
     ],
+    controls: [
+      { name: "reactions", type: "boolean", default: "true", description: "Lets people react to messages in the demo." },
+      { name: "accentText", type: '"white" | "black"', description: "Text colour on your bubbles, passed as accentForeground." },
+      { name: "corners", type: '"round" | "soft" | "sharp"', description: "Bubble corner radius in the demo." },
+      { name: "spacing", type: '"normal" | "tight" | "airy"', description: "Gap between messages in the demo." },
+    ],
     usage: `import { useState } from "react"
 import { ChatSection, type ChatConversation, type ChatMessage } from "@/components/ui/pixel/chat-section"
 
@@ -256,55 +263,62 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
         default: '"rings"',
         description: "How the dots are laid out on the sphere.",
       },
-      { name: "dotSize", type: "number", default: "3", description: "Diameter of the front dots in px. Back dots shrink automatically." },
-      { name: "density", type: "number", default: "12", description: "Rows of dots. Higher means more dots." },
-      { name: "size", type: "number", default: "160", description: "Width and height of the orb in px." },
+      { name: "dotSize", range: [1, 8, 0.5], type: "number", default: "3", description: "Diameter of the front dots in px. Back dots shrink automatically." },
+      { name: "density", range: [4, 24, 1], type: "number", default: "12", description: "Rows of dots. Higher means more dots." },
+      { name: "size", range: [64, 320, 8], type: "number", default: "160", description: "Width and height of the orb in px." },
       {
         name: "duration",
+        range: [0.2, 5, 0.1],
         type: "number",
         default: "1",
         description: "Seconds for one turn, sweep or push. Defaults to 0.5 for process, 1.8 for compact, 2 for read and parallel, 2.4 for search.",
       },
       {
         name: "gap",
+        range: [0, 2, 0.1], when: { animation: ["think", "ponder", "process", "work", "reason", "read", "transfer", "compact"] },
         type: "number",
         default: "0.4",
         description: "Seconds to rest between loops. For reason, seconds it holds once scrambled and again once solved.",
       },
       {
         name: "stagger",
+        range: [0, 0.5, 0.01], when: { animation: ["ponder", "process"] },
         type: "number",
         default: "0.1",
         description: "ponder and process: seconds between one row starting and the next. Defaults to 0.14 for process.",
       },
       {
         name: "direction",
+        when: { animation: ["think", "ponder", "search", "transfer"] },
         type: '"left" | "right" | "up" | "down"',
         default: '"left"',
         description: 'think, ponder and search turn left or right. transfer goes "up" to upload, the default, or "down" to download.',
       },
-      { name: "from", type: '"top" | "bottom"', default: '"top"', description: "process and work: which pole the wave starts from." },
+      { name: "from", when: { animation: ["process", "work"] }, type: '"top" | "bottom"', default: '"top"', description: "process and work: which pole the wave starts from." },
       {
         name: "lift",
+        range: [0, 0.5, 0.01], when: { animation: ["process", "transfer", "parallel"] },
         type: "number",
         default: "0.16",
         description: "process, transfer and parallel: how far a ring pushes outward, as a fraction of the radius.",
       },
       {
         name: "depth",
+        range: [0, 0.9, 0.01], when: { animation: ["work", "transfer", "compact", "parallel"] },
         type: "number",
         default: "0.2",
         description: "work, transfer, compact and parallel: how far a wave pulls dots inward, as a fraction of the radius. Capped at 0.9.",
       },
-      { name: "width", type: "number", default: "3.5", description: "work and transfer: how many rows the wave moves at once." },
-      { name: "waves", type: "number", default: "2", description: "parallel: waves running at once, 1 to 4." },
+      { name: "width", range: [0.5, 8, 0.5], when: { animation: ["work", "transfer"] }, type: "number", default: "3.5", description: "work and transfer: how many rows the wave moves at once." },
+      { name: "waves", range: [1, 4, 1], when: { animation: ["parallel"] }, type: "number", default: "2", description: "parallel: waves running at once, 1 to 4." },
       {
         name: "moves",
+        range: [1, 10, 1], when: { animation: ["reason"] },
         type: "number",
         default: "4",
         description: "reason: turns in each scramble. The same turns then play back in reverse to solve it.",
       },
-      { name: "tilt", type: "number", default: "18", description: "Lean toward the viewer in degrees, so the top shows." },
+      { name: "tilt", range: [-45, 45, 1], type: "number", default: "18", description: "Lean toward the viewer in degrees, so the top shows." },
       {
         name: "color",
         type: "string",
@@ -321,7 +335,7 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
         },
         description: "Any CSS color, including currentColor and CSS variables. Follows the text color by default.",
       },
-      { name: "backOpacity", type: "number", default: "0.2", description: "Opacity of the furthest dots. Front dots are always fully opaque." },
+      { name: "backOpacity", range: [0, 1, 0.05], type: "number", default: "0.2", description: "Opacity of the furthest dots. Front dots are always fully opaque." },
       { name: "paused", type: "boolean", default: "false", description: "Coasts to a stop on the current frame. Turning it off eases back up to speed." },
       { name: "label", type: "string", default: '"Thinking"', description: 'Accessible name. The wrapper has role="status".' },
     ],
@@ -569,6 +583,7 @@ export default function Demo() {
     description: "A paragraph for AI replies that shows text as it streams in, word by word.",
     interaction:
       "New words fade in at the end of the text, the newest two tinted, then settle into the body color. A caret pulses after the last word while the reply is streaming and disappears once it is done. Honors prefers-reduced-motion: words appear without fading and the caret holds still.",
+    controls: [{ name: "stream", type: "string", control: "action", options: ["Stream again"], description: "Streams the demo reply again." }],
     usage: `import { StreamingText } from "@/components/ui/pixel/streaming-text"
 
 export function Reply({ text, done }: { text: string; done: boolean }) {
@@ -584,6 +599,7 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
       },
       {
         name: "streaming",
+        control: "none",
         type: "boolean",
         default: "false",
         description: "Tints the newest two words and shows the caret. Set it to false when the reply is complete.",
@@ -616,6 +632,7 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
     description: "An AI answer that streams in with inline citations you can open to read the quoted source.",
     interaction:
       "The answer streams in sentence by sentence; the one being written stays dark while the rest fade back, and a source chip pops in once a sentence is done. Hover, focus or tap a chip to open its source: the site, the title, the quoted passage with the part that backs the claim highlighted, and the link. The sentence it backs lights up from left to right, then a slow shimmer keeps running over it while the source is open. A chip with more than one source pages through them with the arrows or the arrow keys, and Escape closes it. When the answer is done, a sources row appears; open it to list every source, and hover one to light up each sentence that cites it. Honors prefers-reduced-motion: nothing sweeps, slides or blurs.",
+    controls: [{ name: "stream", type: "string", control: "action", options: ["Stream again"], description: "Streams the demo reply again." }],
     usage: `import { CitedAnswer, type CitationSource } from "@/components/ui/pixel/cited-answer"
 
 const sources: CitationSource[] = [
@@ -656,6 +673,7 @@ export function Answer({ done }: { done: boolean }) {
       },
       {
         name: "streaming",
+        control: "none",
         type: "boolean",
         default: "false",
         description: "Treats the last sentence as still being written: it shows the caret and gets its chip once the next one starts. The sources row appears when this is false.",
@@ -688,6 +706,11 @@ export function Answer({ done }: { done: boolean }) {
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/ai-image-reveal.tsx`,
     interaction:
       "While the image is generating, glowing dots swirl in a tilted galaxy. Once it is ready, the dots swoop to random places in a grid and take on the picture's colors. They then melt away one by one, the busiest details first, while the picture comes into focus underneath. The frame and dots follow light and dark mode. Honors prefers-reduced-motion: the galaxy holds still and the image fades in over it without any dot moving.",
+    controls: [
+      { name: "image", type: '"lake" | "desert" | "forest"', description: "The picture the demo generates." },
+      { name: "aspect", type: '"4:3" | "1:1" | "16:9"', description: "The demo frame, passed as aspectRatio." },
+      { name: "generate", type: "string", control: "action", options: ["Generate again"], description: "Runs the reveal again." },
+    ],
     usage: `import { AIImageReveal } from "@/components/ui/pixel/ai-image-reveal"
 
 export function Demo({ url }: { url?: string }) {
@@ -714,11 +737,13 @@ export function Demo({ url }: { url?: string }) {
       },
       {
         name: "generating",
+        control: "none",
         type: "boolean",
         description: "Holds the cloud even when src is set. Defaults to true only while src is empty.",
       },
       {
         name: "aspectRatio",
+        control: "none",
         type: "number",
         default: "1",
         description: "Width divided by height of the frame. The image is cropped to cover it.",
@@ -741,18 +766,21 @@ export function Demo({ url }: { url?: string }) {
       },
       {
         name: "density",
+        range: [0.5, 2, 0.5],
         type: "number",
         default: "1",
         description: "How many dots make up the galaxy, from 0.4 to 2. Higher means smaller, finer dots.",
       },
       {
         name: "duration",
+        range: [1, 6, 0.2],
         type: "number",
         default: "3.2",
         description: "Seconds the reveal takes, from gathering to sharp.",
       },
       {
         name: "crossOrigin",
+        control: "none",
         type: '"anonymous" | "use-credentials" | ""',
         default: '"anonymous"',
         description: "CORS mode for loading the image. Without CORS the dots keep their own colors instead of the picture's.",
@@ -1200,53 +1228,62 @@ export function Driven() {
       },
       {
         name: "sensitivity",
+        range: [0, 4, 0.05],
         type: "number",
         default: "1.5",
         description: "Gain applied to the input before the threshold.",
       },
       {
         name: "threshold",
+        range: [0, 0.5, 0.01],
         type: "number",
         default: "0.05",
         description: "Input below this, from 0 to 1, is treated as silence.",
       },
       {
         name: "attack",
+        range: [0, 0.5, 0.01],
         type: "number",
         default: "0.06",
         description: "Seconds the glow takes to rise toward a louder input.",
       },
       {
         name: "release",
+        range: [0, 1.5, 0.01],
         type: "number",
         default: "0.35",
         description: "Seconds the glow takes to fall back after the input drops.",
       },
       {
         name: "reach",
+        range: [0, 1, 0.01],
         type: "number",
         description: "How high the glow can climb, as a share of the element's height. Defaults to 0.9, 1 or 0.4 for default, pill and mobile.",
       },
       {
         name: "spread",
+        range: [0, 1, 0.01],
         type: "number",
         default: "0.8",
         description: "How far apart the lobes sit across the width, from 0 to 1.",
       },
       {
         name: "flow",
+        range: [0, 1, 0.01],
         type: "number",
         default: "0.5",
         description: "How fast and far the lobes drift and wobble, from 0 to 1.",
       },
       {
         name: "bend",
+        range: [0, 1, 0.01],
         type: "number",
         default: "0.5",
         description: "How much shorter the lobes are toward the sides, from 0 to 1.",
       },
       {
         name: "idle",
+        range: [0, 1, 0.01],
         type: "number",
         default: "0.12",
         description: "Height the glow rests at during silence, from 0 to 1.",
@@ -1260,6 +1297,7 @@ export function Driven() {
       },
       {
         name: "strength",
+        range: [0, 1, 0.01],
         type: "number",
         default: "1",
         description: "Opacity of the effect, from 0 to 1.",
@@ -1278,6 +1316,7 @@ export function Driven() {
       },
       {
         name: "scale",
+        range: [0.25, 2, 0.05],
         type: "number",
         default: "1",
         description: "Multiplies the size and blur of the lobes.",
@@ -1365,6 +1404,36 @@ export function Demo() {
     dependencies: [{ name: "distortion-waves" }],
     interaction:
       "Press the control that changes the view and a wave opens from it, bending the old view as it passes and leaving the new one behind. Pressing it again collapses the wave back into the control. The controls in the overlay stay sharp and clickable the whole time. Honors prefers-reduced-motion: the views crossfade instead.",
+    controls: [
+      { name: "live", type: '"on" | "animations" | "off"', description: "Whether the picture under the wave keeps moving." },
+      { name: "capture", type: '"picture" | "colour only"', description: "Whether the wave bends a capture of the page or only its colours." },
+      { name: "resolution", type: '"display" | "1x" | "0.5x"', description: "The pixel ratio of the capture." },
+      { name: "reducedMotion", type: '"system" | "always" | "never"', description: "Whether the demo follows the reduced motion setting." },
+      { name: "scrub", type: "boolean", default: "false", description: "Holds every wave at one point." },
+      { name: "progress", type: "number", default: "0.4", range: [0, 1, 0.01], when: { scrub: ["on"] }, description: "Where the waves are held." },
+      { name: "anticipation", type: "number", default: "0.5", range: [0, 1.5, 0.05], description: "Anticipation, passed in waveStyle." },
+      { name: "travel", type: "number", default: "2.28", range: [0.5, 6, 0.05], description: "Travel, passed in waveStyle." },
+      { name: "returnSpeed", type: "number", default: "1.45", range: [0.5, 4, 0.05], description: "Return speed, passed in waveStyle." },
+      { name: "linger", type: "number", default: "-0.35", range: [-1, 1, 0.05], description: "Linger, passed in waveStyle." },
+      { name: "rimFade", type: "number", default: "3.03", range: [0.5, 6, 0.05], description: "Edge fade, passed in waveStyle." },
+      { name: "amplitude", type: "number", default: "34", range: [0, 80, 1], description: "Amplitude, passed in waveStyle." },
+      { name: "lensWidth", type: "number", default: "150", range: [30, 300, 5], description: "Lens width, passed in waveStyle." },
+      { name: "swell", type: "number", default: "22", range: [0, 60, 1], description: "Swell, passed in waveStyle." },
+      { name: "aberration", type: "number", default: "0.78", range: [0, 2, 0.02], description: "Aberration, passed in waveStyle." },
+      { name: "blur", type: "number", default: "18", range: [0, 50, 1], description: "Blur, passed in waveStyle." },
+      { name: "strength", type: "number", default: "0.92", range: [0, 1.5, 0.02], description: "Colour strength, passed in waveStyle." },
+      { name: "pull", type: "number", default: "24", range: [0, 60, 1], description: "Pull, passed in waveStyle." },
+      { name: "inhale", type: "number", default: "56", range: [0, 120, 1], description: "Inhale, passed in waveStyle." },
+      { name: "rimWidth", type: "number", default: "14", range: [0, 40, 1], description: "Edge width, passed in waveStyle." },
+      { name: "rimStrength", type: "number", default: "0.82", range: [0, 1.5, 0.02], description: "Edge strength, passed in waveStyle." },
+      { name: "rimPulse", type: "number", default: "0.6", range: [0, 1.5, 0.05], description: "Edge pulse, passed in waveStyle." },
+      { name: "hairlineWidth", type: "number", default: "1.5", range: [0, 4, 0.1], description: "Hairline width, passed in waveStyle." },
+      { name: "hairlineOpacity", type: "number", default: "0.9", range: [0, 1, 0.05], description: "Hairline opacity, passed in waveStyle." },
+      { name: "particleCount", type: "number", default: "64", range: [0, 200, 1], description: "Count, passed in waveStyle." },
+      { name: "particleSize", type: "number", default: "1.8", range: [0.5, 5, 0.1], description: "Size, passed in waveStyle." },
+      { name: "particleReach", type: "number", default: "150", range: [0, 300, 5], description: "Reach, passed in waveStyle." },
+      { name: "particleLife", type: "number", default: "2.19", range: [0.5, 6, 0.05], description: "Life, passed in waveStyle." },
+    ],
     usage: `import { useState } from "react";
 import { DistortionWave } from "@/components/ui/pixel/distortion-wave";
 
@@ -1402,6 +1471,7 @@ export default function Demo() {
       },
       {
         name: "revealed",
+        control: "none",
         type: "boolean",
         description:
           "Which view shows. Setting it to true sends the wave out; false collapses it back. Leave it out to drive the wave with ref.play().",
@@ -1603,6 +1673,7 @@ export default function Demo() {
       },
       {
         name: "joined",
+        control: "none",
         type: "boolean",
         description: "Controls whether you are in the room yourself, with onJoin and onLeave. Without it, the buttons do.",
       },
@@ -1660,6 +1731,11 @@ export default function Demo() {
         type: "(expanded: boolean) => void",
         description: "Runs when the room opens or closes.",
       },
+    ],
+    controls: [
+      { name: "lenaSpeaking", type: "boolean", default: "true", description: "Lena talks in the demo." },
+      { name: "raviSpeaking", type: "boolean", default: "true", description: "Ravi talks in the demo." },
+      { name: "youSpeaking", type: "boolean", default: "true", description: "You talk in the demo." },
     ],
     usage: `import { AudioChatRoom } from "@/components/ui/pixel/audio-chat-room"
 
@@ -1736,12 +1812,14 @@ export function Demo() {
     props: [
       {
         name: "headline",
+        control: "text",
         type: "string",
         required: true,
         description: "The headline. Each word reveals on its own and becomes 3D letters in the 3D view.",
       },
       {
         name: "tagline",
+        control: "text",
         type: "string",
         description: "The line under the headline. It also floats in the 3D view. Leave it out for a headline alone.",
       },
@@ -1766,6 +1844,7 @@ export function Demo() {
         description: "Classes applied to the root. Give it a height; the headline scales to its width.",
       },
     ],
+    controls: [{ name: "replay", type: "string", control: "action", options: ["Replay intro"], description: "Plays the intro again." }],
     usage: `import { DimensionHero } from "@/components/ui/pixel/dimension-hero"
 
 export function Demo() {
@@ -1985,6 +2064,7 @@ export default function Demo() {
       },
       {
         name: "duration",
+        range: [1000, 10000, 500],
         type: "number",
         default: "5000",
         description:
@@ -2011,11 +2091,13 @@ export default function Demo() {
       },
       {
         name: "gap",
+        range: [4, 32, 2],
         type: "number",
         default: "12",
         description: "On Toaster, the space in pixels between expanded toasts.",
       },
     ],
+    controls: [{ name: "trigger", type: "string", control: "action", options: ["Deploy", "Deploy fails", "Success", "Error", "Warning", "Info", "Promise", "Undo"], description: "Fires a demo toast." }],
     usage: `"use client"
 
 import { Toaster, toast } from "@/components/ui/pixel/toast"
@@ -2065,6 +2147,7 @@ export function Demo() {
       { name: "onFeedback", type: '(event: "copy" | "close") => void', description: "Called when the link is copied or the card is closed, for wiring sound or haptics." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
+    controls: [{ name: "background", type: "string", options: [...PRICING_BACKGROUNDS], description: "The background drawn behind the demo." }],
     usage: `import { Eye } from "lucide-react"
 import { ReferralModal } from "@/components/ui/pixel/referral-modal"
 import { Button } from "@/components/ui/pixel/button"
@@ -2103,7 +2186,7 @@ export function Demo({ onClose }: { onClose: () => void }) {
         required: true,
         description: 'Everyone you invited, newest first. Each has an id, email, optional name, and a status of "invited" or "joined".',
       },
-      { name: "goal", type: "number", required: true, description: "How many friends must join to unlock the reward. One notch each." },
+      { name: "goal", range: [1, 5, 1], type: "number", required: true, description: "How many friends must join to unlock the reward. One notch each." },
       { name: "reward", type: "string", required: true, description: 'What you get, such as "a free month of Pro".' },
       { name: "offer", type: "string", description: "A line under the link saying what your friends get." },
       { name: "background", type: "ReactNode", description: "Any background, drawn behind the pass under a tint of your primary color. The pass is a flat primary color without it." },
@@ -2112,7 +2195,7 @@ export function Demo({ onClose }: { onClose: () => void }) {
         type: '(event: "copy" | "add" | "remove" | "send" | "sent" | "join" | "claim" | "claimed" | "error") => void',
         description: "Called at each moment worth hearing, such as a chip added, invites sent or a friend landing in a notch, for wiring sound or haptics.",
       },
-      { name: "claimed", type: "boolean", description: "Marks the reward claimed. Without it, the pass tracks this itself after onClaim resolves." },
+      { name: "claimed", control: "none", type: "boolean", description: "Marks the reward claimed. Without it, the pass tracks this itself after onClaim resolves." },
       {
         name: "onInvite",
         type: "(emails: string[]) => Promise<unknown> | void",
@@ -2122,6 +2205,7 @@ export function Demo({ onClose }: { onClose: () => void }) {
       { name: "onClaim", type: "() => Promise<unknown> | void", required: true, description: "Gives the reward. Throw an Error and its message shows under the button." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
+    controls: [{ name: "background", type: "string", options: [...PRICING_BACKGROUNDS], description: "The background drawn behind the demo." }],
     usage: `import { ReferralRewardModal, type ReferralRewardFriend } from "@/components/ui/pixel/referral-reward-modal"
 
 export function Invite({ friends }: { friends: ReferralRewardFriend[] }) {
@@ -2163,6 +2247,7 @@ export function Invite({ friends }: { friends: ReferralRewardFriend[] }) {
       { name: "children", type: "ReactNode", description: "Extra content between the features and the footer." },
       { name: "className", type: "string", description: "Merged onto the root element." },
     ],
+    controls: [{ name: "background", type: "string", options: [...PRICING_BACKGROUNDS], description: "The background drawn behind the demo." }],
     usage: `import { Video } from "lucide-react"
 import { PricingCard, PricingSection } from "@/components/ui/pixel/pricing-section"
 import { Button } from "@/components/ui/pixel/button"
@@ -2221,6 +2306,7 @@ export function Demo() {
       },
       {
         name: "maxVisible",
+        range: [3, 5, 1],
         type: "number",
         default: "5",
         description:
@@ -2232,6 +2318,7 @@ export function Demo() {
         description: "Small uppercase heading above the row.",
       },
     ],
+    controls: [{ name: "selection", type: "string", control: "action", options: ["Select all", "Clear"], description: "Selects everyone or no one in the demo." }],
     usage: `"use client"
 
 import { useState } from "react"
@@ -2330,6 +2417,7 @@ export function Demo() {
     props: [
       {
         name: "cursors",
+        options: ["8", "16", "24", "40"],
         type: "number",
         default: "24",
         description:
@@ -2352,11 +2440,13 @@ export function Demo() {
       },
       {
         name: "data-swarm",
+        control: "none",
         type: '"" | "text" | "image" | "carry"',
         description:
           "Put it on any child to have a cursor build it. Leave it empty to pop the element in; images, videos and svgs paint in by default.",
       },
     ],
+    controls: [{ name: "replay", type: "string", control: "action", options: ["Replay reveal"], description: "Plays the reveal again." }],
     usage: `import { SwarmReveal } from "@/components/ui/pixel/swarm-reveal"
 
 export function Demo() {

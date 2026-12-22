@@ -12,8 +12,8 @@ import { LedgerTerrain } from "@/components/ui/ledger-terrain";
 import { AsciiJellyfish } from "@/components/ui/ascii-jellyfish";
 import { AsciiButterflies } from "@/components/ui/ascii-butterflies";
 import type { HALO_PALETTES } from "@/components/ui/halo-text";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { PRICING_BACKGROUNDS } from "@/components/Description/SidebarControls";
+import { usePropValues } from "@/components/preview/PreviewControls";
+import { PRICING_BACKGROUNDS } from "@/lib/demo-content";
 
 export const BACKGROUNDS: Record<(typeof PRICING_BACKGROUNDS)[number], ReactNode> = {
   "rising glow": <RisingGlow interactive={false} />,
@@ -38,8 +38,7 @@ const PERIOD = (
 );
 
 export default function Demo() {
-  const [background] = usePreviewControl("background", PRICING_BACKGROUNDS[0]);
-  const [halo] = usePreviewControl("halo", "dusk");
+  const { background = PRICING_BACKGROUNDS[0], halo = "dusk" } = usePropValues();
 
   return (
     <div className="flex min-h-[640px] w-full justify-center px-6 py-14">

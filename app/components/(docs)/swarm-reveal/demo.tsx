@@ -1,7 +1,7 @@
 "use client";
 
 import { SwarmReveal } from "@/components/ui/swarm-reveal";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 const PROJECTS = [
   { name: "Forg", note: "A place for builders to share what they are making.", art: "linear-gradient(135deg,#ff9f0a,#ff375f)" },
@@ -12,20 +12,15 @@ const PROJECTS = [
 const STACK = ["TypeScript", "React", "Next.js", "Node.js", "MongoDB"];
 
 export default function Demo() {
-  const [cursors] = usePreviewControl("cursors", "24");
-  const [replay] = usePreviewControl("replay", "0");
-  const [variant] = usePreviewControl("variant", "color");
-  const [status] = usePreviewControl("status", "on");
+  const { replay, ...p } = usePropValues();
 
   return (
     <div className="relative h-full min-h-[500px] w-full">
       <div className="no-scrollbar absolute inset-0 overflow-y-auto">
         <SwarmReveal
-          key={`${cursors}-${replay}-${variant}`}
-          cursors={Number(cursors) || 24}
-          variant={variant === "mono" ? "mono" : "color"}
-          status={status === "on"}
+          key={`${p.cursors}-${replay}-${p.variant}`}
           className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-10 text-foreground"
+          {...p}
         >
           <div
             data-swarm="image"

@@ -4,7 +4,7 @@ import {
   AudioChatRoom,
   type AudioChatParticipant,
 } from "@/components/ui/audio-chat-room";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=160&h=160&fit=crop&crop=faces&auto=format&q=80`;
@@ -26,9 +26,8 @@ export const YOU: AudioChatParticipant = {
 };
 
 export default function AudioChatRoomPage() {
-  const [speakingStr] = usePreviewControl("speaking", "1,6,you");
-  const [mutedStr] = usePreviewControl("muted", "false");
-  const speakingIds = speakingStr ? speakingStr.split(",") : [];
+  const { lenaSpeaking = true, raviSpeaking = true, youSpeaking = true, ...props } = usePropValues();
+  const speakingIds = [lenaSpeaking && "1", raviSpeaking && "6"];
 
   const participants = PARTICIPANTS.map((p) => ({
     ...p,
@@ -41,8 +40,9 @@ export default function AudioChatRoomPage() {
         participants={participants}
         you={{
           ...YOU,
-          speaking: mutedStr !== "true" && speakingIds.includes("you"),
+          speaking: youSpeaking === true,
         }}
+        {...props}
       />
     </div>
   );

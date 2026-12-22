@@ -47,3 +47,5 @@ export const DEMO_HERO = {
 };
 
 export const DEMO_GLOW = { lines: ["We build the", "small details"], emphasis: "that matter" };
+
+export const PRICING_BACKGROUNDS = ["rising glow", "dither tide", "braille hills", "film grain", "ledger terrain", "ascii jellyfish", "ascii butterflies", "none"] as const;

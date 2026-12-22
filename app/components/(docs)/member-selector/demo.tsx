@@ -1,7 +1,8 @@
 "use client";
 
 import { MemberSelector, type Member } from "@/components/ui/member-selector";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { useEffect, useState } from "react";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=160&h=160&fit=crop&crop=faces&auto=format&q=80`;
@@ -23,12 +24,14 @@ export const MEMBERS: Member[] = [
 }));
 
 export default function MemberSelectorPage() {
-  const [maxStr] = usePreviewControl("maxVisible", "5");
-  const [selectedStr, setSelectedStr] = usePreviewControl("selected", "1,2");
+  const { selection, ...p } = usePropValues();
+  const [selected, setSelected] = useState(["1", "2"]);
 
-  const selected = selectedStr ? selectedStr.split(",").filter(Boolean) : [];
-  const setSelected = (next: string[]) => setSelectedStr(next.join(","));
-  const maxVisible = Number(maxStr) || 5;
+  useEffect(() => {
+    if (typeof selection !== "string") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the sidebar button is an outside event
+    setSelected(selection.startsWith("Select all") ? MEMBERS.map((m) => m.id) : []);
+  }, [selection]);
 
   return (
     <div className="relative flex h-full min-h-[500px] items-center justify-center px-6 pb-24">
@@ -36,8 +39,8 @@ export default function MemberSelectorPage() {
         members={MEMBERS}
         selected={selected}
         onChange={setSelected}
-        maxVisible={maxVisible}
         label="Participants"
+        {...p}
       />
     </div>
   );
