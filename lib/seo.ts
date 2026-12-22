@@ -74,6 +74,8 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Switch a dot sphere between ten agent states and tune each animation live.",
   "/components/agent-timeline":
     "Watch AI agents work side by side in live lanes, and approve a waiting task right on its block.",
+  "/components/cited-answer":
+    "Watch an answer stream in with source chips, and hover one to read the quote that backs it.",
   "/components/streaming-text":
     "Watch a reply stream in word by word, the newest words tinted before they settle.",
   "/components/ai-prompt-box":

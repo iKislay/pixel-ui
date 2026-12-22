@@ -528,6 +528,77 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
     ],
   },
   {
+    name: "Cited Answer",
+    href: "/components/cited-answer",
+    released: "2026-12-22",
+    category: "ai",
+    pro: true,
+    registry: "cited-answer",
+    description: "An AI answer that streams in with inline citations you can open to read the quoted source.",
+    interaction:
+      "The answer streams in sentence by sentence; the one being written stays dark while the rest fade back, and a source chip pops in once a sentence is done. Hover, focus or tap a chip to open its source: the site, the title, the quoted passage with the part that backs the claim highlighted, and the link. The sentence it backs lights up from left to right. A chip with more than one source pages through them with the arrows or the arrow keys, and Escape closes it. When the answer is done, a sources row appears; open it to list every source, and hover one to light up each sentence that cites it. Honors prefers-reduced-motion: nothing sweeps, slides or blurs.",
+    usage: `import { CitedAnswer, type CitationSource } from "@/components/ui/pixel/cited-answer"
+
+const sources: CitationSource[] = [
+  {
+    id: "mdn",
+    name: "MDN",
+    title: "Cache-Control header",
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control",
+    quote: "The immutable directive tells the browser the response will not change while it is fresh.",
+    highlight: "will not change while it is fresh",
+  },
+]
+
+export function Answer({ done }: { done: boolean }) {
+  // the last sentence is the one still streaming
+  return (
+    <CitedAnswer
+      streaming={!done}
+      sources={sources}
+      sentences={[
+        { text: "Mark hashed files immutable so the browser never asks for them again.", sources: ["mdn"] },
+      ]}
+    />
+  )
+}`,
+    props: [
+      {
+        name: "sentences",
+        type: "{ text: string; sources?: string[] }[]",
+        required: true,
+        description: "The answer so far, one entry per sentence, with the ids of the sources that back it. Grow the last one as tokens arrive.",
+      },
+      {
+        name: "sources",
+        type: "CitationSource[]",
+        required: true,
+        description: "Every source the sentences can cite: id, name, title, url and quote, plus an optional highlight inside the quote, date and icon. Without an icon the first letter of the name is shown.",
+      },
+      {
+        name: "streaming",
+        type: "boolean",
+        default: "false",
+        description: "Treats the last sentence as still being written: it shows the caret and gets its chip once the next one starts. The sources row appears when this is false.",
+      },
+      {
+        name: "accent",
+        type: "string",
+        default: '"#f97316"',
+        options: ["#f97316", "#3b82f6", "#8b5cf6", "#10b981", "#f43f5e"],
+        control: "swatch",
+        optionColors: {
+          "#f97316": "#f97316",
+          "#3b82f6": "#3b82f6",
+          "#8b5cf6": "#8b5cf6",
+          "#10b981": "#10b981",
+          "#f43f5e": "#f43f5e",
+        },
+        description: "Any CSS color for the newest words, the caret, the sweep across a cited sentence and the quote highlight.",
+      },
+    ],
+  },
+  {
     name: "AI Image Reveal",
     href: "/components/ai-image-reveal",
     released: "2026-12-10",
