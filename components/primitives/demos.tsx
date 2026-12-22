@@ -76,8 +76,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { demoVoice } from "@/lib/demo-voice";
-import { usePreviewControl, usePreviewValues } from "@/components/preview/PreviewControls";
-import { propChoices, propFallback, propValue, registryComponent } from "@/lib/components";
+import { usePreviewControl, usePropValues } from "@/components/preview/PreviewControls";
+import { registryComponent } from "@/lib/components";
 import { Avatar, AvatarGroup, type AvatarProps, type AvatarStatus } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -1077,17 +1077,12 @@ const PROP_DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   carrier: (p) => <Carrier {...p} className="w-[min(100%,56rem)]" />,
 };
 
-export const takesProps = (slug?: string) => !!slug && slug in PROP_DEMOS;
-
 function PropDemo({ slug }: { slug: string }) {
-  const read = usePreviewValues();
   const Demo = PROP_DEMOS[slug];
-  const props: Record<string, unknown> = {};
-  for (const p of registryComponent(slug)?.props ?? []) {
-    const choices = propChoices(p);
-    if (choices) props[p.name] = propValue(p, read(p.name) ?? propFallback(p, choices));
-  }
-  return <Demo {...props} />;
+  const props = usePropValues(registryComponent(slug));
+  // default* props only apply on mount, so a change to one remounts the demo
+  const key = Object.entries(props).filter(([name]) => name.startsWith("default")).join();
+  return <Demo key={key} {...props} />;
 }
 
 export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {

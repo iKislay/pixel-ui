@@ -2,10 +2,9 @@
 
 import { DEMO_HERO } from "@/lib/demo-content";
 import { usePathname } from "next/navigation";
-import { activeComponent, propChoices, propFallback, type ComponentItem } from "@/lib/components";
-import { takesProps } from "@/components/primitives/demos";
+import { activeComponent, propChoices, propFallback, sidebarProps, type ComponentItem, type ComponentProp } from "@/lib/components";
 import { cn } from "@/lib/utils";
-import { usePreviewControl } from "../preview/PreviewControls";
+import { useClearPreview, usePreviewControl, usePreviewValues } from "../preview/PreviewControls";
 import { toast } from "../ui/toast";
 import { Slider } from "../ui/slider";
 import { Select } from "../ui/select";
@@ -733,12 +732,73 @@ function BackgroundControls({ href }: { href: string }) {
   );
 }
 
+const titleOf = (name: string) => name.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+
+function PropControl({ prop }: { prop: ComponentProp }) {
+  const title = titleOf(prop.name);
+  const fallback = propFallback(prop);
+  const [value, setValue] = usePreviewControl(prop.name, fallback);
+  const choices = propChoices(prop);
+  if (choices) return <WavePicker name={prop.name} title={title} options={choices} fallback={fallback} />;
+  if (prop.range) {
+    const [min, max, step] = prop.range;
+    return <WaveRange title={title} min={min} max={max} step={step} value={Number(value)} changed={value !== fallback} onChange={(v) => setValue(String(v))} />;
+  }
+  if (prop.control === "text")
+    return (
+      <label className="flex flex-col gap-2">
+        <SectionHeader title={title} />
+        <input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className="rounded-xl bg-muted/60 px-3 py-2 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground/20"
+        />
+      </label>
+    );
+  return (
+    <div className="flex flex-col gap-1.5">
+      {prop.options?.map((label) => (
+        <button
+          key={label}
+          type="button"
+          // a fresh value on every press, so a demo can watch it to replay or fire
+          onClick={() => setValue(`${label}|${Date.now()}`)}
+          className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80 active:scale-[0.98]"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PropControls({ item }: { item: ComponentItem }) {
-  return item.props?.map((p) => {
-    const choices = propChoices(p);
-    const title = p.name.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
-    return choices && <WavePicker key={p.name} name={p.name} title={title} options={choices} fallback={propFallback(p, choices)} />;
-  });
+  const read = usePreviewValues();
+  const clear = useClearPreview();
+  const props = sidebarProps(item);
+  const current = (name: string) => {
+    const prop = props.find((p) => p.name === name);
+    return read(name) ?? (prop && propFallback(prop));
+  };
+  const shown = props.filter((p) => !p.when || Object.entries(p.when).every(([name, values]) => values.includes(current(name) ?? "")));
+  const touched = props.filter((p) => p.control !== "action" && read(p.name) !== undefined).map((p) => p.name);
+
+  return (
+    <>
+      {shown.map((p) => (
+        <PropControl key={p.name} prop={p} />
+      ))}
+      {touched.length > 0 && (
+        <button
+          type="button"
+          onClick={() => clear(touched)}
+          className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
+        >
+          Reset controls
+        </button>
+      )}
+    </>
+  );
 }
 
 export default function SidebarControls({
@@ -791,7 +851,7 @@ export default function SidebarControls({
       {pathname === "/primitives/message-input" && <WavePicker name="wave" title="Wave" options={["ribbon", "glow"]} />}
       {pathname === "/primitives/heart-like" && <WavePicker name="variant" title="Variant" options={["liquid", "ember", "glitch", "burst"]} />}
       {takesEffect(pathname) && <ChartEffectControls />}
-      {activeItem && takesProps(activeItem.registry) && <PropControls item={activeItem} />}
+      {activeItem && <PropControls item={activeItem} />}
 
       {activeItem?.sound && <WavePicker name="sound" title="Sound" options={["off", "on"]} value={sound.on ? "on" : "off"} onChange={(v) => sound.setOn(v === "on")} />}
 

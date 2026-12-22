@@ -17,7 +17,11 @@ export type ComponentProp = {
   default?: string;
   required?: boolean;
   options?: string[];
-  control?: "swatch";
+  range?: [min: number, max: number, step: number];
+  // text is a free field, action a row of buttons whose value changes on each press, none keeps it out of the sidebar
+  control?: "swatch" | "text" | "action" | "none";
+  // the control only shows while each named control holds one of the listed values
+  when?: Record<string, string[]>;
   optionColors?: Record<string, string>;
   description: string;
 };
@@ -105,6 +109,8 @@ export type ComponentItem = {
   interaction?: string;
   usage?: string;
   props?: ComponentProp[];
+  // sidebar knobs the demo reads that are not props of the component, so they stay out of the props table
+  controls?: ComponentProp[];
   credits?: string[];
 };
 
@@ -2376,7 +2382,7 @@ export function cleanDefault(prop?: ComponentProp): string | undefined {
 }
 
 export function propChoices(prop: ComponentProp): string[] | undefined {
-  if (prop.control === "swatch") return undefined;
+  if (prop.control || prop.range) return undefined;
   if (prop.options) return prop.options;
   if (prop.type === "boolean") return ["on", "off"];
   const words = prop.type.split("|").map((w) => w.trim());
@@ -2384,14 +2390,23 @@ export function propChoices(prop: ComponentProp): string[] | undefined {
   return undefined;
 }
 
-export function propFallback(prop: ComponentProp, choices: string[]): string {
+export function sidebarProps(item?: ComponentItem): ComponentProp[] {
+  return [...(item?.props ?? []), ...(item?.controls ?? [])].filter(
+    (p) => propChoices(p) || p.range || p.control === "text" || p.control === "action",
+  );
+}
+
+export function propFallback(prop: ComponentProp, choices = propChoices(prop) ?? []): string {
   const value = cleanDefault(prop);
   if (prop.type === "boolean") return value === "true" ? "on" : "off";
+  if (prop.range) return value ?? String(prop.range[0]);
+  if (prop.control) return value ?? "";
   return value !== undefined && choices.includes(value) ? value : choices[0];
 }
 
 export function propValue(prop: ComponentProp, raw: string): unknown {
-  if (prop.type === "boolean") return raw === "on";
-  if (prop.type === "number") return Number(raw);
+  if (prop.type === "boolean") return raw === "on" || raw === "true";
+  if (prop.type === "number" || /^[\d\s|.]+$/.test(prop.type)) return Number(raw);
+  if (prop.control === "text") return raw || undefined;
   return raw;
 }
