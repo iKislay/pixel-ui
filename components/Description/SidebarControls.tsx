@@ -446,6 +446,46 @@ function WavePicker({
   );
 }
 
+const LITTLE_WORLDS = ["launch-site", "lighthouse", "mountain-railway", "funfair", "drawbridge"].map((slug) => `/illustrations/${slug}`);
+
+function LittleWorldControls() {
+  const [title, setTitle] = usePreviewControl("title", "");
+  const [body, setBody] = usePreviewControl("body", "");
+  const [button, setButton] = usePreviewControl("button", "");
+  const [href, setHref] = usePreviewControl("href", "/");
+  const fields = [
+    { title: "Title", value: title, set: setTitle, placeholder: "Scene default" },
+    { title: "Body", value: body, set: setBody, placeholder: "Scene default" },
+    { title: "Button", value: button, set: setButton, placeholder: "Scene default" },
+    { title: "Link", value: href, set: setHref, placeholder: "/" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <WavePicker name="theme" title="Theme" options={["colour", "dark", "paper", "light", "blueprint", "sepia"]} />
+      {fields.map((field) => (
+        <label key={field.title} className="flex flex-col gap-2">
+          <SectionHeader title={field.title} />
+          <input
+            value={field.value}
+            placeholder={field.placeholder}
+            onChange={(e) => field.set(e.target.value)}
+            className="rounded-xl bg-muted/60 px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground/20"
+          />
+        </label>
+      ))}
+      <WavePicker name="text" title="Copy" options={["on", "off"]} />
+      <WavePicker name="font" title="Font" options={["mono", "sans", "serif"]} />
+      <WavePicker name="labels" title="Labels" options={["on", "off"]} />
+      <WavePicker name="drag" title="Drag to turn" options={["on", "off"]} />
+      <WavePicker name="speed" title="Speed" options={["0", "0.5", "1", "1.5", "2"]} fallback="1" />
+      <WavePicker name="turn" title="Turn" options={["-90", "-60", "-30", "0", "30", "60", "90"]} fallback="0" />
+      <WavePicker name="tilt" title="Tilt" options={["-20", "-10", "0", "10", "20", "30"]} fallback="0" />
+      <WavePicker name="zoom" title="Zoom" options={["0.5", "0.75", "1", "1.25", "1.5"]} fallback="1" />
+    </div>
+  );
+}
+
 export const PRICING_BACKGROUNDS = ["rising glow", "dither tide", "braille hills", "film grain", "ledger terrain", "ascii jellyfish", "ascii butterflies", "none"] as const;
 
 function AIImageRevealControls() {
@@ -790,6 +830,7 @@ export default function SidebarControls({
       {pathname === "/primitives/avatar" && <AvatarControls />}
       {pathname === "/primitives/message-input" && <WavePicker name="wave" title="Wave" options={["ribbon", "glow"]} />}
       {pathname === "/primitives/heart-like" && <WavePicker name="variant" title="Variant" options={["liquid", "ember", "glitch", "burst"]} />}
+      {LITTLE_WORLDS.includes(pathname) && <LittleWorldControls />}
       {takesEffect(pathname) && <ChartEffectControls />}
       {activeItem && takesProps(activeItem.registry) && <PropControls item={activeItem} />}
 
