@@ -519,6 +519,13 @@ export function WorkflowCanvas({
     setAnnouncement(`Run finished after ${runPath.length} steps`);
   };
 
+  const litEdges = new Set<string>();
+  for (const id of [hovered, selected]) {
+    if (!id) continue;
+    for (const kid of children.get(id) ?? []) litEdges.add(kid.id);
+    for (let node = byId.get(id); node?.parent; node = byId.get(node.parent)) litEdges.add(node.id);
+  }
+
   const edges = visible
     .filter((node) => node.parent && byId.has(node.parent))
     .map((node) => {
@@ -574,7 +581,7 @@ export function WorkflowCanvas({
       >
         <svg aria-hidden className="absolute top-0 left-0 size-px overflow-visible">
           {edges.map(({ node, d }) => {
-            const lit = hovered === node.id || hovered === node.parent || selected === node.id || selected === node.parent;
+            const lit = litEdges.has(node.id);
             const flow = run.edges[node.id];
             const skipped = run.nodes[node.id] === "skipped";
             return (
@@ -628,7 +635,11 @@ export function WorkflowCanvas({
                 strokeLinejoin="round"
                 className={cn(
                   "transition-[stroke,opacity] duration-300",
-                  run.edges[node.id] === "done" ? "stroke-primary" : "stroke-foreground/30",
+                  run.edges[node.id] === "done"
+                    ? "stroke-primary"
+                    : litEdges.has(node.id)
+                      ? "stroke-foreground/55"
+                      : "stroke-foreground/30",
                   run.nodes[node.id] === "skipped" && "opacity-35",
                 )}
               />
