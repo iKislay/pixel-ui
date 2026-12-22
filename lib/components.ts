@@ -327,6 +327,64 @@ export function AgentStatus({ state }: { state: "think" | "search" | "read" }) {
     ],
   },
   {
+    name: "Agent Thinking",
+    href: "/components/agent-thinking",
+    released: "2026-12-22",
+    category: "ai",
+    pro: true,
+    registry: "agent-thinking",
+    description: "A thinking block for AI agents that streams the model's reasoning under a spinning dot globe and a rolling timer.",
+    interaction:
+      "While the agent thinks, a small dot globe spins next to a timer whose digits roll up each second. Its reasoning streams in below as it arrives, the newest words tinted. When it is done the globe coasts to a stop and the label settles on how long it took. Honors prefers-reduced-motion: the globe holds still, words appear without fading and digits change without rolling.",
+    usage: `import { AgentThinking } from "@/components/ui/pixel/agent-thinking"
+
+export function Reasoning({ text, done }: { text: string; done: boolean }) {
+  // text is the reasoning received so far
+  return <AgentThinking text={text} thinking={!done} />
+}`,
+    props: [
+      {
+        name: "text",
+        type: "string",
+        required: true,
+        description: "The reasoning received so far. Leave it empty to show only the globe and timer.",
+      },
+      {
+        name: "thinking",
+        type: "boolean",
+        default: "false",
+        description: "Spins the globe, runs the timer and streams the text. Set it to false when the agent is done.",
+      },
+      {
+        name: "seconds",
+        type: "number",
+        description: "How long it thought, for replies loaded from history. Counts on its own from when thinking turns on by default.",
+      },
+      {
+        name: "animation",
+        type: '"think" | "ponder" | "process" | "work" | "reason" | "read" | "transfer" | "search" | "compact" | "parallel"',
+        default: '"think"',
+        description: "Which Dot Globe animation plays while it thinks.",
+      },
+      {
+        name: "color",
+        type: "string",
+        default: '"#3b82f6"',
+        options: ["#3b82f6", "#8b5cf6", "#10b981", "#f97316", "#f43f5e", "none"],
+        control: "swatch",
+        optionColors: {
+          "#3b82f6": "#3b82f6",
+          "#8b5cf6": "#8b5cf6",
+          "#10b981": "#10b981",
+          "#f97316": "#f97316",
+          "#f43f5e": "#f43f5e",
+          none: "var(--foreground)",
+        },
+        description: 'Any CSS color for the globe and the newest words. Pass "none" to use the text color.',
+      },
+    ],
+  },
+  {
     name: "Agent Timeline",
     href: "/components/agent-timeline",
     released: "2026-12-10",

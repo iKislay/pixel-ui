@@ -72,6 +72,8 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Type a code into animated slots and watch it verify in place.",
   "/components/dot-globe":
     "Switch a dot sphere between ten agent states and tune each animation live.",
+  "/components/agent-thinking":
+    "Watch an agent think out loud under a spinning dot globe while its timer rolls up each second.",
   "/components/agent-timeline":
     "Watch AI agents work side by side in live lanes, and approve a waiting task right on its block.",
   "/components/cited-answer":
