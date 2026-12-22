@@ -636,6 +636,22 @@ export function WorkflowCanvas({
           })}
         </svg>
 
+        {!reduced &&
+          edges.map(({ node, d }) =>
+            run.edges[node.id] === "flowing" ? (
+              <span
+                key={node.id}
+                aria-hidden
+                className="absolute top-0 left-0 size-2 rounded-full bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent),0_0_14px_2px_var(--primary)]"
+                style={{
+                  offsetPath: `path('${d}')`,
+                  offsetRotate: "0deg",
+                  animation: `workflow-travel ${EDGE_MS}ms cubic-bezier(0.65, 0, 0.35, 1) forwards`,
+                }}
+              />
+            ) : null,
+          )}
+
         {edges.map(({ node, label }) =>
           node.branch ? (
             <span
@@ -815,7 +831,8 @@ export function WorkflowCanvas({
       <style>
         {"@property --workflow-angle{syntax:'<angle>';inherits:false;initial-value:0deg}" +
           "@keyframes workflow-sweep{to{--workflow-angle:360deg}}" +
-          "@keyframes workflow-pop{from{transform:scale(0);opacity:0}}"}
+          "@keyframes workflow-pop{from{transform:scale(0);opacity:0}}" +
+          "@keyframes workflow-travel{from{offset-distance:0%}80%{opacity:1}to{offset-distance:100%;opacity:0}}"}
       </style>
     </div>
   );
