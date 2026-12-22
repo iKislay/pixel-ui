@@ -92,7 +92,6 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
-import { Packer } from "@/components/ui/packer";
 import { Carrier } from "@/components/ui/carrier";
 import { LittleWorld } from "@/components/ui/little-world";
 import { HeartLike } from "@/components/ui/heart-like";
@@ -1036,7 +1035,6 @@ export const DEMOS: Record<string, ComponentType<P>> = {
   "mail-sent": MailSentDemo,
   "empty-mailbox": EmptyMailboxDemo,
   "empty-calendar": EmptyCalendarDemo,
-  packer: () => <Packer className="w-80" />,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
   "halo-text": HaloTextDemo,

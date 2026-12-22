@@ -57,9 +57,9 @@ export function Demo() {
   {
     href: "/illustrations/packer",
     registry: "packer",
-    source: `${SITE_REPO}/blob/main/components/ui/packer.tsx`,
     name: "Packer",
     category: "files",
+    pro: true,
     released: "2026-12-22",
     description: "A machine that packs a heavy file into a light box, for a file being compressed.",
     interaction:

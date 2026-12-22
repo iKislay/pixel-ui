@@ -911,22 +911,6 @@
       ]
     },
     {
-      "name": "packer",
-      "type": "registry:ui",
-      "title": "Packer",
-      "description": "A machine that packs a heavy file into a light box, for a file being compressed.",
-      "dependencies": [
-        "motion"
-      ],
-      "files": [
-        {
-          "path": "components/ui/packer.tsx",
-          "type": "registry:ui",
-          "target": "@ui/pixel/packer.tsx"
-        }
-      ]
-    },
-    {
       "name": "carrier",
       "type": "registry:ui",
       "title": "Carrier",

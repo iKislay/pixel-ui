@@ -36,7 +36,6 @@ const RECORDINGS: Record<string, ComponentType<RecordingProps>> = {
   "mail-sent": dynamic(() => import("./mail-sent"), { ssr: false }),
   "empty-mailbox": dynamic(() => import("./empty-mailbox"), { ssr: false }),
   "empty-calendar": dynamic(() => import("./empty-calendar"), { ssr: false }),
-  packer: dynamic(() => import("./packer"), { ssr: false }),
   "launch-site": dynamic(() => import("./little-world").then((m) => m.LaunchSite), { ssr: false }),
   "lighthouse": dynamic(() => import("./little-world").then((m) => m.Lighthouse), { ssr: false }),
   "mountain-railway": dynamic(() => import("./little-world").then((m) => m.MountainRailway), { ssr: false }),

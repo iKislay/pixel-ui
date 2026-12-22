@@ -47,7 +47,6 @@ const IMPORTS: Record<string, string> = {
   "mail-sent": "MailSent",
   "empty-mailbox": "EmptyMailbox",
   "empty-calendar": "EmptyCalendar",
-  packer: "Packer",
   carrier: "Carrier",
   "metal-button": "MetalButton",
   "otp-input": "OtpInput",
@@ -523,8 +522,6 @@ export function exportCode(root: Node, pro = false): string | null {
         return el(need("empty-mailbox"), []);
       case "empty-calendar":
         return el(need("empty-calendar"), []);
-      case "packer":
-        return el(need("packer"), []);
       case "carrier":
         return el(need("carrier"), []);
       case "tooltip":

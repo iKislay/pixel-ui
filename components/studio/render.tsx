@@ -22,7 +22,6 @@ import { Input } from "@/components/ui/input";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
-import { Packer } from "@/components/ui/packer";
 import { Carrier } from "@/components/ui/carrier";
 import { OtpInput } from "@/components/ui/otp-input";
 import { PasskeyButton } from "@/components/ui/passkey-button";
@@ -324,7 +323,6 @@ export const RENDERERS: Record<string, (c: RenderContext) => ReactNode> = {
   "mail-sent": () => <MailSent />,
   "empty-mailbox": () => <EmptyMailbox />,
   "empty-calendar": () => <EmptyCalendar />,
-  packer: () => <Packer />,
   carrier: () => <Carrier />,
 
   tooltip: ({ props, fire }) => (

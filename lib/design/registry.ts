@@ -453,7 +453,6 @@ export const DEFINITIONS: Definition[] = [
   def({ ...primitive("mail-sent", "", "Illustrations"), ...about("/illustrations/mail-sent"), level: "illustration", family: undefined }),
   def({ ...primitive("empty-mailbox", "", "Illustrations"), ...about("/illustrations/empty-mailbox"), level: "illustration", family: undefined }),
   def({ ...primitive("empty-calendar", "", "Illustrations"), ...about("/illustrations/empty-calendar"), level: "illustration", family: undefined }),
-  def({ ...primitive("packer", "", "Illustrations"), ...about("/illustrations/packer"), level: "illustration", family: undefined }),
   def({ ...primitive("carrier", "", "Illustrations"), ...about("/illustrations/carrier"), level: "illustration", family: undefined }),
 
   def({
