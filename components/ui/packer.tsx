@@ -32,7 +32,8 @@ const box = (x: number, w: number, d0: number, d1: number, z0: number, z1: numbe
 });
 
 const machine = box(70, 68, 0, 1, 0, 70);
-const belt = box(12, 58, 0.15, 0.85, 0, 8);
+const belt = box(2, 68, 0.15, 0.85, 0, 8);
+const stage = box(6, 152, -1.3, 1.15, -5, 0);
 const crate = box(113, 18, 0, 0.6, 0, 15);
 const mouth = poly(p(70, 0.15, 4), p(70, 0.15, 40), p(70, 0.85, 40), p(70, 0.85, 4));
 
@@ -110,7 +111,7 @@ export function Packer({ className, ...props }: PackerProps) {
 
   return (
     <div data-slot="packer" role="img" aria-label="A machine packing a heavy file into a light box" className={cn("relative aspect-[3/2] w-72", className)} {...props}>
-      <svg viewBox="0 14 180 120" fill="none" aria-hidden className="absolute inset-0 size-full">
+      <svg viewBox="-8 14 188 125.3" fill="none" aria-hidden className="absolute inset-0 size-full">
         <defs>
           <clipPath id={`${id}w`}>
             <rect x="78" y="49" width="52" height="34" rx="4" />
@@ -123,12 +124,15 @@ export function Packer({ className, ...props }: PackerProps) {
           </clipPath>
         </defs>
 
-        <ellipse cx="100" cy="113" rx="50" ry="5" fill={ink} opacity="0.08" />
+        <path d={stage.top} fill="#f4f4ef" {...line} />
+        <path d={stage.front} fill="#deded8" {...line} />
+        <path d={stage.left} fill="#e9e9e3" {...line} />
+        <path d={poly(p(70, -0.25, 0), p(138, -0.25, 0), p(146, 1.05, 0), p(78, 1.05, 0))} fill={ink} opacity="0.07" />
 
         <path d={belt.top} className="fill-zinc-200" {...line} />
         <path d={belt.front} className="fill-zinc-500" {...line} />
-        <motion.path d={`M${p(12, 0.5, 8)}L${p(70, 0.5, 8)}`} stroke={ink} strokeOpacity={0.25} strokeWidth={1.2} strokeDasharray="3 3" style={{ strokeDashoffset: beltDash }} />
-        {[18, 30, 42, 54].map((x) => (
+        <motion.path d={`M${p(2, 0.5, 8)}L${p(70, 0.5, 8)}`} stroke={ink} strokeOpacity={0.25} strokeWidth={1.2} strokeDasharray="3 3" style={{ strokeDashoffset: beltDash }} />
+        {[10, 22, 34, 46, 58].map((x) => (
           <g key={x} transform={`translate(${p(x, 0.15, 4)})`}>
             <circle r="2.4" fill="white" {...thin} />
             <motion.path d="M-1.4 0H1.4M0 -1.4V1.4" {...thin} strokeWidth={0.9} style={{ rotate: rollerSpin }} />
