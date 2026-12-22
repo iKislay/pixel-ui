@@ -84,20 +84,21 @@ export function Demo() {
     name: "Heart Like",
     category: "buttons",
     released: "2026-12-22",
-    description: "A heart button that fills with rising waves of colour when you like something.",
+    description: "A heart button that fills with liquid, fire or glitching pixels when you like something.",
     interaction:
-      "Press the outline and the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop. Once full it turns solid with a small shine and wobbles back to size. Press again and the colour lets go and the heart dips once. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
+      "Press the outline and the heart plays its variant. Liquid: the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop, and settles solid with a small shine. Ember: the outline shivers, flames lick up inside while embers drift out of the top, and a warm glow stays at the base. Glitch: pixels light up in random order under a scanline while slices of colour tear sideways, then it snaps solid. Press again and the same animation plays backward, from wherever it is. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
     props: [
+      { name: "variant", type: '"liquid" | "ember" | "glitch"', default: '"liquid"', options: ["liquid", "ember", "glitch"], description: "How the heart fills when liked." },
       { name: "liked", type: "boolean", description: "Controls the state yourself. Leave it out and the button keeps its own." },
       { name: "onLikedChange", type: "(liked: boolean) => void", description: "Called with the new state on each press." },
-      { name: "colors", type: "{ fill?: string; deep?: string; bubble?: string; ink?: string }", description: "The solid heart, the back wave, the bubbles and shine, and the outline. Red with a currentColor outline by default." },
+      { name: "colors", type: "{ fill?: string; deep?: string; light?: string; glow?: string; bubble?: string; ink?: string }", description: "The solid heart, its darker shade, the light glitch slices, the flame tips and embers, the bubbles, shine and scanline, and the outline. Red with a currentColor outline by default." },
       { name: "aria-label", type: "string", default: '"Like"', description: "What the button is called for screen readers." },
       classNameProp,
     ],
     usage: `import { HeartLike } from "@/components/ui/pixel/heart-like"
 
 export function Demo() {
-  return <HeartLike onLikedChange={(liked) => console.log(liked)} />
+  return <HeartLike variant="ember" onLikedChange={(liked) => console.log(liked)} />
 }`,
   }),
   primitive("toolbar", {
