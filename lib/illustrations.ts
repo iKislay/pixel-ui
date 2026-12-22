@@ -80,9 +80,10 @@ export function Demo() {
     released: "2026-12-22",
     description: "An aircraft carrier at sea drawn as a living technical figure, for a hero or an about page.",
     interaction:
-      "The ship rides a slow swell with a wake behind it while a helicopter circles overhead. Every 11 seconds a jet taxis onto the bow catapult and launches. Drag or use the arrow keys to turn the view; let go and it drifts on. Screen readers hear a carrier at sea. Honors prefers-reduced-motion: a still scene you can still turn.",
+      "The figure drafts itself in from stern to bow on a blueprint grid, then the ship rides a slow swell under drifting cloud shadows while a helicopter circles. Every 11 seconds a jet launches off the bow catapult, and between launches another lands on the angled deck and catches a wire. Numbered callouts follow their parts as you drag or use the arrow keys to turn the view; let go and it drifts on. Screen readers hear a carrier at sea. Honors prefers-reduced-motion: a still scene you can still turn.",
     props: [
       { name: "theme", type: '"blueprint" | "paper" | "night"', default: '"blueprint"', description: "The palette." },
+      { name: "labels", type: "boolean", default: "true", description: "Shows the numbered callouts that name the island, catapult, angled deck, wires and helicopter." },
       { name: "className", type: "string", description: "Merged onto the root. It fills its width at 16:9; size it with w-* or aspect-*." },
     ],
     usage: `import { Carrier } from "@/components/ui/pixel/carrier"

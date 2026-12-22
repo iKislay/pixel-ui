@@ -36,6 +36,7 @@ export type CarrierTheme = "blueprint" | "paper" | "night";
 
 export type CarrierProps = Omit<ComponentProps<"div">, "children"> & {
   theme?: CarrierTheme;
+  labels?: boolean;
 };
 
 const THEMES: Record<CarrierTheme, { bg: string; face: string; deck: string; line: string; shadow: string; wake: string; wave: string; text: string }> = {
@@ -75,6 +76,14 @@ const LAND_AT = 6;
 const APPROACH = 3;
 const ARREST = 0.9;
 const LAND_SPEED = 4.5;
+const CALLOUTS: { id: string; text: string; at?: [number, number, number]; row: number }[] = [
+  { id: "01", text: "Island", at: [1.0, TOP + 0.66, -0.74], row: 0 },
+  { id: "02", text: "Bow catapult", at: [3.6, TOP, -0.27], row: 1 },
+  { id: "03", text: "Angled deck", at: [-1.6, TOP, 0.75], row: 1 },
+  { id: "04", text: "Arresting wires", at: [TOUCH.x, TOUCH.y, TOUCH.z], row: 0 },
+  { id: "05", text: "Plane guard", row: 0 },
+];
+const OUTLINE = [...DECK.map(([x, z]) => new Vector3(x, TOP, z)), ...HULL.map(([x, z]) => new Vector3(x, 0, z)), new Vector3(1.1, TOP + 1.4, -0.74)];
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, x: number) => {
@@ -254,8 +263,9 @@ function drafted<M extends Material>(m: M, draft: { value: number }) {
   return m;
 }
 
-export function Carrier({ theme = "blueprint", className, style, ...props }: CarrierProps) {
+export function Carrier({ theme = "blueprint", labels = true, className, style, ...props }: CarrierProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const calloutRef = useRef<SVGSVGElement>(null);
   const statRef = useRef<HTMLSpanElement>(null);
   const palette = THEMES[theme];
 
@@ -493,6 +503,7 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
     let stat = "";
     let shown = false;
     const target = new Vector3(0.3, 0.5, 0);
+    const spot = new Vector3();
 
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -615,6 +626,45 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       heliShadow.rotation.y = heli.rotation.y + Math.PI / 2;
 
       renderer.render(scene, camera);
+
+      const svg = calloutRef.current;
+      if (svg) {
+        if (reduce || t > 2.8) svg.style.opacity = "1";
+        const w = root.clientWidth;
+        const hh = root.clientHeight;
+        const px = (v: Vector3) => [(v.x + 1) * 0.5 * w, (1 - v.y) * 0.5 * hh];
+        let top = hh;
+        let bottom = 0;
+        let mid = 0;
+        for (const o of OUTLINE) {
+          const [ox, oy] = px(ship.localToWorld(spot.copy(o)).project(camera));
+          top = Math.min(top, oy);
+          bottom = Math.max(bottom, oy);
+          mid += ox / OUTLINE.length;
+        }
+        const centre = (top + bottom) / 2;
+        CALLOUTS.forEach((co, i) => {
+          const g = svg.children[i] as SVGGElement | undefined;
+          if (!g) return;
+          if (co.at) ship.localToWorld(spot.set(...co.at));
+          else spot.copy(heli.position);
+          spot.project(camera);
+          const [x, y] = px(spot);
+          g.style.display = spot.z > 1 || x < 0 || x > w || y < 0 || y > hh ? "none" : "";
+          const sx = x > w * 0.8 ? -1 : x < w * 0.2 ? 1 : x >= mid ? 1 : -1;
+          // labels step out past the hull so they sit on open water
+          const free = co.at ? (y < centre ? top - 16 - co.row * 18 : bottom + 16 + co.row * 18) : y - 22;
+          const ey = clamp(free, 12, hh - 34);
+          const ex = x + sx * 14;
+          const [dot, leader, label] = g.children as unknown as [SVGCircleElement, SVGPolylineElement, SVGTextElement];
+          dot.setAttribute("cx", x.toFixed(1));
+          dot.setAttribute("cy", y.toFixed(1));
+          leader.setAttribute("points", `${x.toFixed(1)},${y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${(ex + sx * 14).toFixed(1)},${ey.toFixed(1)}`);
+          label.setAttribute("x", (ex + sx * 18).toFixed(1));
+          label.setAttribute("y", ey.toFixed(1));
+          label.setAttribute("text-anchor", sx > 0 ? "start" : "end");
+        });
+      }
       if (!shown) {
         shown = true;
         renderer.domElement.style.opacity = "1";
@@ -660,6 +710,20 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
     >
       <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.14em]">Drag to turn</span>
       <span ref={statRef} className="pointer-events-none absolute right-4 bottom-3 font-mono text-[10px] tracking-[0.08em] tabular-nums" />
+      {labels && (
+        <svg ref={calloutRef} aria-hidden className="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-700">
+          {CALLOUTS.map((co) => (
+            <g key={co.id}>
+              <circle r="2" fill="currentColor" />
+              <polyline fill="none" stroke="currentColor" strokeWidth="1" strokeOpacity="0.7" />
+              <text dominantBaseline="middle" fill="currentColor" className="font-mono text-[10px] tracking-[0.06em]">
+                <tspan opacity="0.55">{co.id} </tspan>
+                {co.text}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )}
     </div>
   );
 }
