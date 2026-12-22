@@ -927,6 +927,107 @@
       ]
     },
     {
+      "name": "little-world",
+      "type": "registry:ui",
+      "title": "Little World",
+      "description": "The shared 3D engine behind the little world illustrations.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/little-world.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/little-world.tsx"
+        },
+        {
+          "path": "public/little-world.js",
+          "type": "registry:file",
+          "target": "public/little-world.js"
+        }
+      ]
+    },
+    {
+      "name": "launch-site",
+      "type": "registry:ui",
+      "title": "Launch Site",
+      "description": "A tiny launch site in 3D, for a page that has left orbit.",
+      "registryDependencies": [
+        "https://pixelui.dev/r/little-world.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/launch-site.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/launch-site.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lighthouse",
+      "type": "registry:ui",
+      "title": "Lighthouse",
+      "description": "A tiny lighthouse at sea in 3D, for a page that got lost.",
+      "registryDependencies": [
+        "https://pixelui.dev/r/little-world.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/lighthouse.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/lighthouse.tsx"
+        }
+      ]
+    },
+    {
+      "name": "mountain-railway",
+      "type": "registry:ui",
+      "title": "Mountain Railway",
+      "description": "A tiny mountain railway in 3D, for a page that missed the train.",
+      "registryDependencies": [
+        "https://pixelui.dev/r/little-world.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mountain-railway.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/mountain-railway.tsx"
+        }
+      ]
+    },
+    {
+      "name": "funfair",
+      "type": "registry:ui",
+      "title": "Funfair",
+      "description": "A tiny funfair in 3D, for a page that went for a ride.",
+      "registryDependencies": [
+        "https://pixelui.dev/r/little-world.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/funfair.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/funfair.tsx"
+        }
+      ]
+    },
+    {
+      "name": "drawbridge",
+      "type": "registry:ui",
+      "title": "Drawbridge",
+      "description": "A tiny drawbridge in 3D with the bridge up, for a page out of reach.",
+      "registryDependencies": [
+        "https://pixelui.dev/r/little-world.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/drawbridge.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/drawbridge.tsx"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",

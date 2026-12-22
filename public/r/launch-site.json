@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "launch-site",
+  "title": "Launch Site",
+  "description": "A tiny launch site in 3D, for a page that has left orbit.",
+  "registryDependencies": [
+    "https://pixelui.dev/r/little-world.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/launch-site.tsx",
+      "content": "\"use client\";\n\nimport { LittleWorld, type LittleWorldProps } from \"@/components/ui/little-world\";\n\nexport type LaunchSiteProps = Omit<LittleWorldProps, \"scene\">;\n\nexport function LaunchSite(props: LaunchSiteProps) {\n  return <LittleWorld scene=\"launch\" {...props} />;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/pixel/launch-site.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lighthouse",
+  "title": "Lighthouse",
+  "description": "A tiny lighthouse at sea in 3D, for a page that got lost.",
+  "registryDependencies": [
+    "https://pixelui.dev/r/little-world.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/lighthouse.tsx",
+      "content": "\"use client\";\n\nimport { LittleWorld, type LittleWorldProps } from \"@/components/ui/little-world\";\n\nexport type LighthouseProps = Omit<LittleWorldProps, \"scene\">;\n\nexport function Lighthouse(props: LighthouseProps) {\n  return <LittleWorld scene=\"lighthouse\" {...props} />;\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/pixel/lighthouse.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
