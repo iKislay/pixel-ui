@@ -54,4 +54,24 @@ export function Demo() {
   return <EmptyCalendar />
 }`,
   },
+  {
+    href: "/illustrations/carrier",
+    registry: "carrier",
+    source: `${SITE_REPO}/blob/main/components/ui/carrier.tsx`,
+    name: "Carrier",
+    category: "hero",
+    released: "2026-12-22",
+    description: "An aircraft carrier at sea drawn as a living technical figure, for a hero or an about page.",
+    interaction:
+      "The ship rides a slow swell with a wake behind it while a helicopter circles overhead. Every 11 seconds a jet taxis onto the bow catapult and launches. Drag or use the arrow keys to turn the view; let go and it drifts on. Screen readers hear a carrier at sea. Honors prefers-reduced-motion: a still scene you can still turn.",
+    props: [
+      { name: "theme", type: '"blueprint" | "paper" | "night"', description: 'The palette. Defaults to "blueprint".' },
+      { name: "className", type: "string", description: "Merged onto the root. It fills its width at 16:9; size it with w-* or aspect-*." },
+    ],
+    usage: `import { Carrier } from "@/components/ui/pixel/carrier"
+
+export function Demo() {
+  return <Carrier theme="blueprint" />
+}`,
+  },
 ];

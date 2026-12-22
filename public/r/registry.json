@@ -911,6 +911,22 @@
       ]
     },
     {
+      "name": "carrier",
+      "type": "registry:ui",
+      "title": "Carrier",
+      "description": "An aircraft carrier at sea drawn as a living technical figure, for a hero or an about page.",
+      "dependencies": [
+        "three"
+      ],
+      "files": [
+        {
+          "path": "components/ui/carrier.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/carrier.tsx"
+        }
+      ]
+    },
+    {
       "name": "line-chart",
       "type": "registry:ui",
       "title": "Line Chart",
