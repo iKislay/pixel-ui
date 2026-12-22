@@ -89,6 +89,7 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
+import { Packer } from "@/components/ui/packer";
 import { Carrier } from "@/components/ui/carrier";
 import { HeartLike, type HeartLikeVariant } from "@/components/ui/heart-like";
 import { AnimatePresence, motion } from "motion/react";
@@ -1040,6 +1041,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "mail-sent": MailSentDemo,
   "empty-mailbox": EmptyMailboxDemo,
   "empty-calendar": EmptyCalendarDemo,
+  packer: () => <Packer className="w-80" />,
   carrier: () => <Carrier className="w-[min(100%,56rem)]" />,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,

@@ -55,6 +55,23 @@ export function Demo() {
 }`,
   },
   {
+    href: "/illustrations/packer",
+    registry: "packer",
+    source: `${SITE_REPO}/blob/main/components/ui/packer.tsx`,
+    name: "Packer",
+    category: "files",
+    released: "2026-12-22",
+    description: "A machine that packs a heavy file into a light box, for a file being compressed.",
+    interaction:
+      "A photo file rides the belt into the machine. Its pixels fall into the window, merge by colour and get boxed up. The box drops out, gets stamped, a receipt prints, and the size counter falls from 8.6 MB to 1.2 MB. It loops. Screen readers hear a machine packing a file. Honors prefers-reduced-motion: it holds still on the packed box.",
+    props: [{ name: "className", type: "string", description: "Merged onto the root. Size it with w-*, for example w-72; the height follows at 3:2." }],
+    usage: `import { Packer } from "@/components/ui/pixel/packer"
+
+export function Demo() {
+  return <Packer />
+}`,
+  },
+  {
     href: "/illustrations/carrier",
     registry: "carrier",
     source: `${SITE_REPO}/blob/main/components/ui/carrier.tsx`,
