@@ -66,7 +66,8 @@ export function Packer({ className, ...props }: PackerProps) {
     ease: [easeInOut, easeOut, easeIn, easeInOut, easeInOut, out, easeInOut],
   });
   const fileSkew = useTransform(t, [0, 0.1, 0.125, 0.15, 0.2, 0.26, 0.9, 0.93, 0.975, 0.99, 1], [0, 0, -4, 7, 2, 0, 0, 6, -6, 2, 0]);
-  const fileSquash = useTransform(t, [0.97, 0.982, 0.994, 1], [1, 0.95, 1.02, 1]);
+  const fileSquash = useTransform(t, [0.975, 0.985, 0.994, 1], [1, 0.88, 1.03, 1]);
+  const weightHop = useTransform(t, [0.985, 0.991, 0.997], [0, -1.8, 0], { ease: [easeOut, easeIn] });
   const beltDash = useTransform(fileX, (x) => -x);
   const rollerSpin = useTransform(fileX, (x) => x * 7.5);
 
@@ -93,12 +94,13 @@ export function Packer({ className, ...props }: PackerProps) {
   const contents = useTransform(t, [0.69, 0.7], [1, 0]);
 
   const d = useTransform(t, [0.76, 0.82, 0.86], [0.7, -0.45, -1.1], { ease: [easeInOut, out] });
-  const z = useTransform(t, [0.82, 0.845], [6, 0], { ease: easeIn });
+  // a light box: it lands in small hops where the file landed with a thud
+  const z = useTransform(t, [0.82, 0.845, 0.853, 0.861, 0.865, 0.869], [6, 0, 2.6, 0, 0.8, 0], { ease: [easeIn, easeOut, easeIn, easeOut, easeIn] });
   const slide = useTransform(t, [0.94, 1], [0, 26], { ease: easeIn });
   const crateX = useTransform([d, slide], ([dv, s]: number[]) => -12 * dv + s);
   const crateY = useTransform([d, z], ([dv, zv]: number[]) => -9 * dv - zv);
   const crateFade = useTransform(t, [0.755, 0.76, 0.95, 1], [0, 1, 1, 0]);
-  const crateSquash = useTransform(t, [0.845, 0.855, 0.865, 0.872, 0.875, 0.88, 0.888, 0.896], [1, 0.88, 1.04, 1, 1, 0.9, 1.03, 1]);
+  const crateSquash = useTransform(t, [0.845, 0.849, 0.853, 0.861, 0.864, 0.869, 0.875, 0.88, 0.888, 0.896], [1, 0.86, 1.05, 1, 0.94, 1, 1, 0.9, 1.03, 1]);
   const shadow = useTransform(z, [0, 6], [1, 0.75]);
   const shadowY = useTransform(d, (v) => -9 * v);
   const shadowOn = useTransform(t, [0.79, 0.84, 0.95, 1], [0, 0.1, 0.1, 0]);
@@ -152,9 +154,18 @@ export function Packer({ className, ...props }: PackerProps) {
               <circle cx="15.5" cy="-18" r="2.2" fill={pink} {...thin} />
               <path d="M3.5 -11.5L8.5 -16L12.5 -12.5L15 -14.5L20.5 -10V-10.5A1.5 1.5 0 0 1 19 -9H5A1.5 1.5 0 0 1 3.5 -10.5Z" fill={mint} {...thin} />
               <path d="M4 -4.5H14" {...thin} strokeOpacity={0.35} />
+              <motion.g style={{ y: weightHop }}>
+                <path d="M9.6 -36.5A2.4 2.4 0 0 1 14.4 -36.5" {...thin} />
+                <path d="M6 -30L8 -36.5H16L18 -30Z" className="fill-zinc-500" {...thin} />
+                <path d="M9 -32.5H15" stroke="white" strokeOpacity={0.5} strokeWidth={0.9} strokeLinecap="round" />
+              </motion.g>
             </motion.g>
           </g>
         </motion.g>
+
+        {[-1, 1].map((dir) => (
+          <Dust key={dir} dir={dir} t={t} />
+        ))}
 
         <motion.g style={{ x: shake, scaleY: gulp, originX: 0.5, originY: 1 }} className="[transform-box:fill-box]">
           <path d={machine.left} className="fill-zinc-300" {...line} />
@@ -275,6 +286,14 @@ function Flap({ i, t }: { i: number; t: MotionValue<number> }) {
   const d1 = d0 + 0.7 / 3 - 0.02;
   const path = useTransform(push, (v) => poly(p(70, d0, 40), p(70 + 6 * v, d0, 6 + 8 * v), p(70 + 6 * v, d1, 6 + 8 * v), p(70, d1, 40)));
   return <motion.path d={path} className="fill-zinc-500" {...thin} />;
+}
+
+function Dust({ dir, t }: { dir: number; t: MotionValue<number> }) {
+  const f = useTransform(t, [0.985, 1], [0, 1], { ease: out });
+  const cx = useTransform(f, (v) => 28 + dir * (13 + 6 * v));
+  const r = useTransform(f, (v) => 1 + 1.8 * v);
+  const opacity = useTransform(t, [0.984, 0.986, 1], [0, 0.9, 0]);
+  return <motion.circle cx={cx} cy="99" r={r} className="fill-zinc-100" stroke={ink} strokeWidth={0.9} style={{ opacity }} />;
 }
 
 function Puff({ i, t }: { i: number; t: MotionValue<number> }) {
