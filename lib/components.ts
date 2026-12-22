@@ -2122,7 +2122,7 @@ export function Demo() {
       "A canvas that lays out an automation as a tree of trigger, logic and action steps.",
     source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/workflow-canvas.tsx`,
     interaction:
-      "Drag the background or scroll to pan; pinch or hold Ctrl and scroll to zoom around the cursor. Drag a step to move it: it lifts and tilts with your motion, the connectors follow, and it settles onto an 8px grid when you let go. Hover a step to light up its connectors, click it to select it. Press Test run and each step spins, checks off, and fills its connector on the way to the next, while branches not taken fade out. With a step focused, the arrow keys move between steps and Shift with an arrow nudges it. Honors prefers-reduced-motion.",
+      "Drag the background or scroll to pan, and flick it to let it glide; pinch or hold Ctrl and scroll to zoom around the cursor. Double-click a step to zoom to it, or the background to fit everything. Drag a step to move it: it lifts and tilts with your motion, the connectors follow, and it settles onto an 8px grid when you let go. Hover or click a step to light its path back to the trigger. Press Test run and a light sweeps around each step's border before it checks off, then a glowing dot fills the connector to the next step while branches not taken fade out; a summary shows how many steps passed and how long it took. With a step focused, the arrow keys move between steps and Shift with an arrow nudges it. Honors prefers-reduced-motion.",
     props: [
       {
         name: "nodes",
