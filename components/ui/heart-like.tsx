@@ -4,7 +4,7 @@ import { useId, useRef, useState, type ComponentProps, type MouseEvent } from "r
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export type HeartLikeVariant = "liquid" | "ember" | "glitch";
+export type HeartLikeVariant = "liquid" | "ember" | "glitch" | "burst";
 
 export type HeartLikeColors = {
   fill?: string;
@@ -138,8 +138,37 @@ const TEAR = [
   [-3, 1.8], [-2.9, 1.6], [-2.9, -1.2], [-0.4, 0.2], [-0.5, 0.2], [2.2, -3.9], [-0.3, 2.4], [0, -2.3], [-1.4, 2.6], [1.9, 2.6], [-2.7, 2.8],
 ].map(([x, skew]) => ({ transform: `translateX(${x}px) skewX(${skew}deg)` }));
 
+// burst: the heart springs in from nothing while a ring flashes out and dots fly off around it
+const spring = (t: number) => {
+  const w = Math.sqrt(300);
+  const z = 10 / (2 * w);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + ((z * w) / wd) * Math.sin(wd * t));
+};
+const POP = frames(40, (o) => ({ transform: `scale(${Math.max(0, spring(o))})` }));
+
+const DOTS = [
+  ["#9EC9F5", "#9ED8C6", 0.97, 590], ["#91D3F7", "#9AE4CF", 1.08, 655], ["#DC93CF", "#E3D36B", 0.89, 520], ["#CF8EEF", "#CBEB98", 1.13, 610],
+  ["#87E9C6", "#1FCC93", 0.92, 690], ["#A7ECD0", "#9AE4CF", 1.02, 540], ["#87E9C6", "#A635D9", 0.86, 630], ["#D58EB3", "#E0B6F5", 1.11, 575],
+  ["#F48BA2", "#CF8EEF", 0.95, 665], ["#91D3F7", "#A635D9", 1.05, 505], ["#CF8EEF", "#CBEB98", 0.88, 600], ["#87E9C6", "#A635D9", 1.14, 560],
+  ["#9EC9F5", "#9ED8C6", 0.99, 680], ["#91D3F7", "#9AE4CF", 0.9, 530],
+].map(([from, to, reach, duration], i, all) => {
+  const angle = ((i / all.length) * 360 + 45) * (Math.PI / 180);
+  const out = angle + (13 * Math.PI) / 180;
+  const far = 114 * (reach as number);
+  return {
+    from: from as string,
+    to: to as string,
+    duration: duration as number,
+    path: [
+      { transform: `translate(${14 * Math.cos(angle)}px, ${14 * Math.sin(angle)}px)` },
+      { transform: `translate(${far * Math.cos(out)}px, ${far * Math.sin(out)}px)` },
+    ],
+  };
+});
+
 // when the fill lands, and how long it takes
-const FILL_AT = { liquid: [1700, 320], ember: [1300, 400], glitch: [940, 250] } as const;
+const FILL_AT = { liquid: [1700, 320], ember: [1300, 400], glitch: [940, 250], burst: [0, 1] } as const;
 
 export function HeartLike({
   variant = "liquid",
@@ -161,7 +190,7 @@ export function HeartLike({
   const likedAt = useRef(0);
 
   const c = { fill: "#E60018", deep: "#A40010", light: "#FF8981", glow: "#FFBD76", bubble: "#FFECEA", ink: "currentColor", ...colors };
-  const accent = { liquid: 0.5, ember: 0.55, glitch: 0 }[variant];
+  const accent = { liquid: 0.5, ember: 0.55, glitch: 0, burst: 0 }[variant];
 
   const build = () => {
     const list: Animation[] = [];
@@ -201,6 +230,26 @@ export function HeartLike({
         { duration: 1300, easing: EASE },
       );
       heart([{ transform: "scale(1.1)" }, { transform: "scale(1)" }], { delay: 1300, duration: 500, easing: SETTLE });
+    }
+
+    if (variant === "burst") {
+      heart(POP, { delay: 300, duration: 1000, fill: "both" });
+      run("ring", [{ transform: "scale(0)", stroke: c.fill, strokeWidth: 144 }, { transform: "scale(1)", stroke: "#CC8EF5", strokeWidth: 0 }], {
+        duration: 400,
+        easing: "cubic-bezier(.33,1,.68,1)",
+      });
+      DOTS.forEach((d, i) => {
+        run("dot", d.path, { delay: 300, duration: d.duration, easing: "cubic-bezier(.23,1,.32,1)" }, i);
+        run("dot-fill", [{ fill: d.from, transform: "scale(1)" }, { fill: d.to, transform: "scale(0)" }], {
+          delay: 300,
+          duration: d.duration,
+          easing: "cubic-bezier(.55,.085,.68,.53)",
+        }, i);
+        run("dot-fill", [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 0.01 }, { opacity: 1, offset: 0.99 }, { opacity: 0, offset: 1 }], {
+          delay: 400,
+          duration: d.duration,
+        }, i);
+      });
     }
 
     if (variant === "glitch") {
@@ -283,6 +332,14 @@ export function HeartLike({
               </clipPath>
             ))}
         </defs>
+        {variant === "burst" && (
+          <>
+            <clipPath id={`${id}-ring`}>
+              <circle r={80} />
+            </clipPath>
+            <circle data-part="ring" r={72} fill="none" stroke={c.fill} strokeWidth={0} clipPath={`url(#${id}-ring)`} />
+          </>
+        )}
         <g data-part="heart">
           <g data-part="inner">
             <path data-part="fill" d={HEART} fill={c.fill} opacity={on ? 1 : 0} />
@@ -352,6 +409,12 @@ export function HeartLike({
         </g>
         {variant === "ember" &&
           EMBERS.map((e, i) => <circle key={i} data-part="ember" r={e.r} fill={c[e.color]} opacity={0} />)}
+        {variant === "burst" &&
+          DOTS.map((d, i) => (
+            <g key={i} data-part="dot">
+              <circle data-part="dot-fill" r={12} fill={d.from} opacity={0} />
+            </g>
+          ))}
       </svg>
     </button>
   );
