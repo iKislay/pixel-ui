@@ -8,6 +8,7 @@ import {
   Color,
   DirectionalLight,
   DoubleSide,
+  Fog,
   EdgesGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -172,6 +173,14 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+const NOISE = /* glsl */ `
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}`;
+
 const WAKE_VERT = /* glsl */ `
 varying vec2 vP;
 void main() {
@@ -184,12 +193,7 @@ const WAKE_FRAG = /* glsl */ `
 uniform vec3 color;
 uniform float time;
 varying vec2 vP;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
+${NOISE}
 void main() {
   float d = -4.7 - vP.x;
   float w = 0.8 + max(d, 0.0) * 0.12;
@@ -204,6 +208,43 @@ void main() {
   gl_FragColor = vec4(color, a * 0.9);
   #include <colorspace_fragment>
 }`;
+
+// drafting paper: a fine grid that fades out, under slow cloud shadows
+const SEA_FRAG = /* glsl */ `
+uniform vec3 color;
+uniform vec3 shade;
+uniform vec3 grid;
+uniform float time;
+varying vec2 vP;
+${NOISE}
+void main() {
+  float r = length(vP);
+  vec2 drift = vec2(time * 0.035, time * 0.012);
+  float f = noise(vP * 0.07 + drift) * 0.6 + noise(vP * 0.15 + drift * 1.7 + 3.1) * 0.3 + noise(vP * 0.33 + 7.7) * 0.1;
+  float cloud = smoothstep(0.5, 0.78, f) * (1.0 - smoothstep(25.0, 60.0, r));
+  vec3 col = mix(color, shade, cloud * 0.5);
+  vec2 g = abs(fract(vP - 0.5) - 0.5) / fwidth(vP);
+  vec2 m = abs(fract(vP / 5.0 - 0.5) - 0.5) / fwidth(vP / 5.0);
+  float minor = 1.0 - min(min(g.x, g.y), 1.0);
+  float major = 1.0 - min(min(m.x, m.y), 1.0);
+  col = mix(col, grid, (minor * 0.022 + major * 0.055) * (1.0 - smoothstep(4.0, 17.0, r)));
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+// the drawing appears behind a scan that sweeps from stern to bow
+function drafted<M extends Material>(m: M, draft: { value: number }) {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.draft = draft;
+    s.vertexShader = s.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vDraftX;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvDraftX = (modelMatrix * vec4(transformed, 1.0)).x;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float draft;\nvarying float vDraftX;")
+      .replace("#include <fog_fragment>", "#include <fog_fragment>\nif (vDraftX > draft) discard;\ngl_FragColor.rgb += (1.0 - smoothstep(0.0, 0.6, draft - vDraftX)) * 0.45;");
+  };
+  return m;
+}
 
 export function Carrier({ theme = "blueprint", className, style, ...props }: CarrierProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -229,11 +270,14 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
     sun.position.set(-3, 8, 5);
     scene.add(sun);
 
+    const fog = new Fog(c.bg, 12, 40);
+    scene.fog = fog;
+    const draft = { value: reduce ? 1e3 : -7 };
     const poly = { side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
-    const faceMat = new MeshLambertMaterial({ color: c.face, ...poly });
-    const deckMat = new MeshLambertMaterial({ color: c.deck, ...poly });
-    const lineMat = new LineBasicMaterial({ color: c.line, transparent: true, opacity: 0.88 });
-    const softMat = new LineBasicMaterial({ color: c.line, transparent: true, opacity: 0.38 });
+    const faceMat = drafted(new MeshLambertMaterial({ color: c.face, ...poly }), draft);
+    const deckMat = drafted(new MeshLambertMaterial({ color: c.deck, ...poly }), draft);
+    const lineMat = drafted(new LineBasicMaterial({ color: c.line, transparent: true, opacity: 0.88 }), draft);
+    const softMat = drafted(new LineBasicMaterial({ color: c.line, transparent: true, opacity: 0.38 }), draft);
 
     const solid = (parent: Object3D, geo: BufferGeometry, face: Material = faceMat, line: LineBasicMaterial = lineMat) => {
       const m = new Mesh(geo, face);
@@ -242,7 +286,15 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       return m;
     };
 
-    const sea = new Mesh(new PlaneGeometry(240, 240).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: c.bg, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+    const seaMat = new ShaderMaterial({
+      uniforms: { color: { value: new Color(c.bg) }, shade: { value: new Color(c.shadow) }, grid: { value: new Color(c.line) }, time: { value: 0 } },
+      vertexShader: WAKE_VERT,
+      fragmentShader: SEA_FRAG,
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 2,
+    });
+    const sea = new Mesh(new PlaneGeometry(240, 240).rotateX(-Math.PI / 2), seaMat);
     scene.add(sea);
 
     const shadow = new Mesh(slab(DECK, 0.001, 0.002).translate(0.3, 0, -0.45), new MeshBasicMaterial({ color: c.shadow, transparent: true, opacity: 0.75, depthWrite: false }));
@@ -318,8 +370,8 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       ship.add(j);
     }
 
-    const launchFace = new MeshLambertMaterial({ color: c.face, transparent: true, ...poly });
-    const launchLine = new LineBasicMaterial({ color: c.line, transparent: true });
+    const launchFace = drafted(new MeshLambertMaterial({ color: c.face, transparent: true, ...poly }), draft);
+    const launchLine = drafted(new LineBasicMaterial({ color: c.line, transparent: true }), draft);
     const launcher = buildJet(launchFace, launchLine);
     launcher.rotation.order = "YZX";
     ship.add(launcher);
@@ -432,6 +484,9 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       view.el = damp(view.el, view.tel, 7, dt);
       view.dist = damp(view.dist, 1, 1.6, dt);
       const r = 14.5 * Math.max(1, 1.55 / camera.aspect) * view.dist;
+      fog.near = r * 0.85;
+      fog.far = r * 2.4;
+      if (draft.value < 1e3) draft.value = t > 3 ? 1e3 : -7 + 15 * smooth(0.2, 2.8, t);
       const sway = reduce ? 0 : 0.04 * Math.sin(t * 0.4);
       camera.position.set(Math.sin(view.az) * Math.cos(view.el) * r, Math.sin(view.el) * r + sway, -Math.cos(view.az) * Math.cos(view.el) * r).add(target);
       camera.lookAt(target);
@@ -443,6 +498,7 @@ export function Carrier({ theme = "blueprint", className, style, ...props }: Car
       dish.rotation.y = Math.sin(t * 0.5) * 0.9;
       wake.material.uniforms.time.value = t;
       waveMat.uniforms.time.value = t;
+      seaMat.uniforms.time.value = t;
 
       const u = reduce ? 2 : t % CYCLE;
       const p = launcher.position;
