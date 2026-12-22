@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ComponentType } from "react";
 
-type DemoProps = { compact?: boolean; effect?: ChartEffect };
+type DemoProps = { compact?: boolean; effect?: ChartEffect } & Record<string, unknown>;
 import { formatCompact } from "@/lib/chart";
 import type { ChartEffect } from "@/components/ui/chart";
 import { AreaChart } from "@/components/ui/area-chart";
@@ -44,7 +44,7 @@ const visitors = [1840, 2120, 1980, 2640, 3010, 2870, 3320, 3580, 3410, 3960, 42
 const returning = [920, 1010, 1140, 1180, 1360, 1490, 1520, 1710, 1840, 1900, 2150, 2380];
 const traffic = months.map((month, i) => ({ month, visitors: visitors[i], returning: returning[i] }));
 
-function LineChartDemo({ compact, effect }: DemoProps) {
+function LineChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <LineChart effect={effect}
       height={compact ? 170 : undefined}
@@ -55,6 +55,7 @@ function LineChartDemo({ compact, effect }: DemoProps) {
         { key: "visitors", label: "Visitors" },
         { key: "returning", label: "Returning" },
       ]}
+      {...p}
     />
   );
 }
@@ -62,7 +63,7 @@ function LineChartDemo({ compact, effect }: DemoProps) {
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const takings = [4200, 5100, 4800, 6300, 7900, 9400, 8100];
 
-function AreaChartDemo({ compact, effect }: DemoProps) {
+function AreaChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <AreaChart effect={effect}
       height={compact ? 170 : undefined}
@@ -71,6 +72,7 @@ function AreaChartDemo({ compact, effect }: DemoProps) {
       index="day"
       series={[{ key: "revenue", label: "Revenue" }]}
       format={(n) => "$" + formatCompact(n)}
+      {...p}
     />
   );
 }
@@ -82,7 +84,7 @@ const signups = [
   { quarter: "Q4", web: 520, mobile: 430 },
 ];
 
-function BarChartDemo({ compact, effect }: DemoProps) {
+function BarChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <BarChart effect={effect}
       height={compact ? 170 : undefined}
@@ -93,6 +95,7 @@ function BarChartDemo({ compact, effect }: DemoProps) {
         { key: "web", label: "Web" },
         { key: "mobile", label: "Mobile" },
       ]}
+      {...p}
     />
   );
 }
@@ -104,7 +107,7 @@ const plans = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({
   team: [12, 18, 25, 31, 36, 47][i],
 }));
 
-function StackedBarChartDemo({ compact, effect }: DemoProps) {
+function StackedBarChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <StackedBarChart effect={effect}
       height={compact ? 170 : undefined}
@@ -116,6 +119,7 @@ function StackedBarChartDemo({ compact, effect }: DemoProps) {
         { key: "pro", label: "Pro" },
         { key: "team", label: "Team" },
       ]}
+      {...p}
     />
   );
 }
@@ -126,7 +130,7 @@ const trends = [
   { name: "Refunds", value: "37", data: [9, 7, 8, 6, 7, 5, 6, 4, 5, 4, 3, 4], color: "var(--chart-4)" },
 ];
 
-function SparklineDemo({ compact, effect }: DemoProps) {
+function SparklineDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <ul className="mx-auto flex w-full max-w-md flex-col divide-y divide-foreground/[0.06]">
       {trends.slice(0, compact ? 2 : 3).map((trend) => (
@@ -135,7 +139,7 @@ function SparklineDemo({ compact, effect }: DemoProps) {
             <p className="text-sm font-semibold text-muted-foreground">{trend.name}</p>
             <p className="font-mono text-xl font-medium tabular-nums">{trend.value}</p>
           </div>
-          <Sparkline effect={effect} className="w-36" label={`${trend.name} over twelve months`} labels={months} data={trend.data} color={trend.color} />
+          <Sparkline effect={effect} className="w-36" label={`${trend.name} over twelve months`} labels={months} data={trend.data} color={trend.color} {...p} />
         </li>
       ))}
     </ul>
@@ -150,23 +154,24 @@ const sources = [
   { label: "Email", value: 620 },
 ];
 
-function DonutChartDemo({ compact, effect }: DemoProps) {
+function DonutChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <DonutChart effect={effect}
       label="Traffic by source"
       data={sources}
       totalLabel="Visits"
       className={compact ? "flex-nowrap gap-x-6 [&_ul]:min-w-0 [&_ul]:text-xs" : undefined}
+      {...p}
     />
   );
 }
 
-function RadialProgressDemo({ compact, effect }: DemoProps) {
+function RadialProgressDemo({ compact, effect, ...p }: DemoProps) {
   const size = compact ? "w-32" : "w-40";
   return (
     <div className="flex items-center justify-center gap-8">
-      <RadialProgress effect={effect} className={size} label="Storage used" value={72} caption="Storage" />
-      <RadialProgress effect={effect} className={size} label="Weekly goal" value={18} max={25} format={(n) => `${n}/25`} caption="Workouts" color="var(--chart-2)" />
+      <RadialProgress effect={effect} className={size} label="Storage used" value={72} caption="Storage" {...p} />
+      <RadialProgress effect={effect} className={size} label="Weekly goal" value={18} max={25} format={(n) => `${n}/25`} caption="Workouts" color="var(--chart-2)" {...p} />
     </div>
   );
 }
@@ -179,7 +184,7 @@ const cloud = (seed: number, count: number, slope: number) =>
     return { x: +load.toFixed(2), y: Math.round(Math.max(8, 88 - load * slope + (noise - 0.5) * 26)) };
   });
 
-function ScatterChartDemo({ compact, effect }: DemoProps) {
+function ScatterChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <ScatterChart effect={effect}
       height={compact ? 170 : undefined}
@@ -192,6 +197,7 @@ function ScatterChartDemo({ compact, effect }: DemoProps) {
         { label: "Desktop", points: cloud(1, 22, 16) },
         { label: "Mobile", points: cloud(2, 22, 22) },
       ]}
+      {...p}
     />
   );
 }
@@ -205,11 +211,11 @@ const activity = days.map((_, d) =>
   }),
 );
 
-function HeatmapDemo({ effect }: DemoProps) {
-  return <Heatmap effect={effect} label="Sessions by day and hour" rows={days} columns={hours} data={activity} />;
+function HeatmapDemo({ effect, ...p }: DemoProps) {
+  return <Heatmap effect={effect} label="Sessions by day and hour" rows={days} columns={hours} data={activity} {...p} />;
 }
 
-function StatTileDemo({ compact, effect }: DemoProps) {
+function StatTileDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <div className={compact ? "grid w-full max-w-64 [&>:nth-child(2)]:hidden" : "grid w-full gap-3 sm:grid-cols-2"}>
       <StatTile effect={effect}
@@ -220,6 +226,7 @@ function StatTileDemo({ compact, effect }: DemoProps) {
         trend={[31, 34, 33, 38, 41, 40, 46, 48]}
         format={(n) => "$" + Math.round(n).toLocaleString("en-US")}
         className="bg-background"
+        {...p}
       />
       <StatTile effect={effect}
         label="Churn"
@@ -231,6 +238,7 @@ function StatTileDemo({ compact, effect }: DemoProps) {
         format={(n) => `${n.toFixed(1)}%`}
         color="var(--chart-4)"
         className="bg-background"
+        {...p}
       />
     </div>
   );
@@ -238,7 +246,7 @@ function StatTileDemo({ compact, effect }: DemoProps) {
 
 const focus = days.map((day, i) => ({ day, hours: [5.2, 6.8, 4.9, 7.6, 6.1, 2.4, 1.8][i] }));
 
-function PillBarChartDemo({ compact, effect }: DemoProps) {
+function PillBarChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <PillBarChart effect={effect}
       height={compact ? 170 : undefined}
@@ -248,6 +256,7 @@ function PillBarChartDemo({ compact, effect }: DemoProps) {
       series={[{ key: "hours", label: "Hours" }]}
       format={(n) => `${n}h`}
       highlight={3}
+      {...p}
     />
   );
 }
@@ -260,12 +269,13 @@ const countries = [
   { label: "Japan", value: 860 },
 ];
 
-function HorizontalBarChartDemo({ compact, effect }: DemoProps) {
+function HorizontalBarChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <HorizontalBarChart effect={effect}
       className="mx-auto max-w-md"
       label="Visitors by country"
       data={compact ? countries.slice(0, 4) : countries}
+      {...p}
     />
   );
 }
@@ -278,7 +288,7 @@ const teams = [
   { team: "Ops", now: 69, before: 61 },
 ];
 
-function LollipopChartDemo({ compact, effect }: DemoProps) {
+function LollipopChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <LollipopChart effect={effect}
       height={compact ? 170 : undefined}
@@ -289,6 +299,7 @@ function LollipopChartDemo({ compact, effect }: DemoProps) {
         { key: "now", label: "This quarter" },
         { key: "before", label: "Last quarter" },
       ]}
+      {...p}
     />
   );
 }
@@ -299,7 +310,7 @@ const requests = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "1
   writes: [3, 6, 9, 12, 8, 10, 14, 11, 12, 8, 5, 4][i],
 }));
 
-function DotMatrixChartDemo({ compact, effect }: DemoProps) {
+function DotMatrixChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <DotMatrixChart effect={effect}
       height={compact ? 170 : undefined}
@@ -311,6 +322,7 @@ function DotMatrixChartDemo({ compact, effect }: DemoProps) {
         { key: "reads", label: "Reads" },
         { key: "writes", label: "Writes" },
       ]}
+      {...p}
     />
   );
 }
@@ -320,7 +332,7 @@ const commits = Array.from({ length: 36 }, (_, i) => ({
   commits: Math.round(6 + Math.sin(i * 0.55) * 3 + Math.sin(i * 1.7) * 2 + i * 0.18),
 }));
 
-function CombChartDemo({ compact, effect }: DemoProps) {
+function CombChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <CombChart effect={effect}
       height={compact ? 170 : undefined}
@@ -328,14 +340,15 @@ function CombChartDemo({ compact, effect }: DemoProps) {
       data={commits}
       index="day"
       series={[{ key: "commits", label: "Commits" }]}
+      {...p}
     />
   );
 }
 
-function GaugeDemo({ compact }: DemoProps) {
+function GaugeDemo({ compact, ...p }: DemoProps) {
   return (
     <div className="flex items-center justify-center gap-8">
-      <Gauge label="Server load" value={68} caption="CPU load" format={(n) => `${Math.round(n)}%`} />
+      <Gauge label="Server load" value={68} caption="CPU load" format={(n) => `${Math.round(n)}%`} {...p} />
       {!compact && (
         <Gauge
           label="Response time"
@@ -344,6 +357,7 @@ function GaugeDemo({ compact }: DemoProps) {
           caption="Response, ms"
           color="var(--chart-2)"
           format={(n) => `${Math.round(n)}`}
+          {...p}
         />
       )}
     </div>
@@ -356,12 +370,13 @@ const goals = [
   { label: "Stand", value: 9, max: 12 },
 ];
 
-function ActivityRingsDemo({ compact, effect }: DemoProps) {
+function ActivityRingsDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <ActivityRings effect={effect}
       label="Today's goals"
       data={goals}
       className={compact ? "flex-nowrap gap-x-6 [&_svg]:max-w-36 [&_ul]:min-w-0 [&_ul]:text-xs" : undefined}
+      {...p}
     />
   );
 }
@@ -374,8 +389,8 @@ const storage = [
   { label: "Other", value: 9 },
 ];
 
-function SegmentedBarDemo({ effect }: DemoProps) {
-  return <SegmentedBar effect={effect} className="mx-auto max-w-md" label="Storage by type" data={storage} format={(n) => `${n} GB`} />;
+function SegmentedBarDemo({ effect, ...p }: DemoProps) {
+  return <SegmentedBar effect={effect} className="mx-auto max-w-md" label="Storage by type" data={storage} format={(n) => `${n} GB`} {...p} />;
 }
 
 const renewals = [
@@ -384,7 +399,7 @@ const renewals = [
   { label: "Paused", value: 7 },
 ];
 
-function WaffleChartDemo({ compact, effect }: DemoProps) {
+function WaffleChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <WaffleChart effect={effect}
       label="Subscriptions this year"
@@ -392,6 +407,7 @@ function WaffleChartDemo({ compact, effect }: DemoProps) {
       total={100}
       format={(n) => `${n}`}
       className={compact ? "flex-nowrap gap-x-6 [&>div]:max-w-36 [&_ul]:min-w-0 [&_ul]:text-xs" : undefined}
+      {...p}
     />
   );
 }
@@ -405,7 +421,7 @@ const plansCompared = [
   { skill: "Privacy", pro: 84, free: 62 },
 ];
 
-function RadarChartDemo({ compact, effect }: DemoProps) {
+function RadarChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <RadarChart effect={effect}
       curve="smooth"
@@ -418,6 +434,7 @@ function RadarChartDemo({ compact, effect }: DemoProps) {
         { key: "pro", label: "Pro" },
         { key: "free", label: "Free" },
       ]}
+      {...p}
     />
   );
 }
@@ -429,8 +446,8 @@ const funnel = [
   { label: "Paid", value: 640 },
 ];
 
-function FunnelChartDemo({ compact, effect }: DemoProps) {
-  return <FunnelChart effect={effect} className="mx-auto max-w-md" label="Signup funnel" data={compact ? funnel.slice(0, 3) : funnel} />;
+function FunnelChartDemo({ compact, effect, ...p }: DemoProps) {
+  return <FunnelChart effect={effect} className="mx-auto max-w-md" label="Signup funnel" data={compact ? funnel.slice(0, 3) : funnel} {...p} />;
 }
 
 const contributions = Array.from({ length: 26 * 7 - 3 }, (_, i) => {
@@ -441,8 +458,8 @@ const contributions = Array.from({ length: 26 * 7 - 3 }, (_, i) => {
   return { date, value: weekday >= 5 ? Math.round(noise * 3) : Math.round(wave * 8 + noise * 6) };
 });
 
-function CalendarHeatmapDemo({ compact, effect }: DemoProps) {
-  return <CalendarHeatmap effect={effect} label="Contributions over six months" data={compact ? contributions.slice(-18 * 7) : contributions} />;
+function CalendarHeatmapDemo({ compact, effect, ...p }: DemoProps) {
+  return <CalendarHeatmap effect={effect} label="Contributions over six months" data={compact ? contributions.slice(-18 * 7) : contributions} {...p} />;
 }
 
 const budgetNodes = [
@@ -466,7 +483,7 @@ const budgetLinks = [
   { source: "income", target: "savings", value: 2500 },
 ];
 
-function SankeyChartDemo({ compact, effect }: DemoProps) {
+function SankeyChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <SankeyChart effect={effect}
       height={compact ? 190 : undefined}
@@ -474,6 +491,7 @@ function SankeyChartDemo({ compact, effect }: DemoProps) {
       nodes={budgetNodes}
       links={budgetLinks}
       format={(n) => "$" + formatCompact(n)}
+      {...p}
     />
   );
 }
@@ -492,7 +510,7 @@ const hubOutputs = [
   { label: "Reserves", value: 19842 },
 ];
 
-function FlowHubDemo({ compact, effect }: DemoProps) {
+function FlowHubDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <FlowHub effect={effect}
       height={compact ? 200 : undefined}
@@ -501,6 +519,7 @@ function FlowHubDemo({ compact, effect }: DemoProps) {
       inputs={hubInputs}
       outputs={hubOutputs}
       format={(n) => "$" + formatCompact(n)}
+      {...p}
     />
   );
 }
@@ -517,13 +536,14 @@ const plan = [
 
 const hour = (h: number) => `${Math.floor(h) % 12 || 12}${h < 12 ? "am" : "pm"}`;
 
-function GanttChartDemo({ compact, effect }: DemoProps) {
+function GanttChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <GanttChart effect={effect}
       label="Today's plan"
       tasks={compact ? plan.slice(0, 5) : plan}
       formatTime={hour}
       rowHeight={compact ? 32 : undefined}
+      {...p}
     />
   );
 }
@@ -537,13 +557,14 @@ const moods = [
   { label: "Proud", value: 9 },
 ];
 
-function RoseChartDemo({ compact, effect }: DemoProps) {
+function RoseChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <RoseChart effect={effect}
       label="How the release felt"
       data={moods}
       format={(n) => `${n}`}
       className={compact ? "flex-nowrap gap-x-6 [&>div]:max-w-40 [&_ul]:min-w-0 [&_ul]:text-xs" : undefined}
+      {...p}
     />
   );
 }
@@ -553,7 +574,7 @@ const byHour = Array.from({ length: 24 }, (_, hour) => ({
   orders: Math.round(Math.max(4, 26 + 22 * Math.sin((hour - 9) / 3.8) + 6 * Math.sin(hour * 1.3))),
 }));
 
-function RadialBarChartDemo({ compact }: DemoProps) {
+function RadialBarChartDemo({ compact, ...p }: DemoProps) {
   return (
     <RadialBarChart
       className={compact ? "[&>div]:max-w-48" : undefined}
@@ -562,6 +583,7 @@ function RadialBarChartDemo({ compact }: DemoProps) {
       index="hour"
       value="orders"
       totalLabel="Orders today"
+      {...p}
     />
   );
 }
@@ -572,7 +594,7 @@ const activeRange = Array.from({ length: 14 }, (_, i) => {
   return { day: `Feb ${i + 1}`, min: Math.round(mid - spread), max: Math.round(mid + spread) };
 });
 
-function RangeChartDemo({ compact, effect }: DemoProps) {
+function RangeChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <RangeChart effect={effect}
       height={compact ? 170 : undefined}
@@ -581,6 +603,7 @@ function RangeChartDemo({ compact, effect }: DemoProps) {
       index="day"
       low="min"
       high="max"
+      {...p}
     />
   );
 }
@@ -621,8 +644,8 @@ const october = [
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
-function SpendingRingDemo({ compact, effect }: DemoProps) {
-  return <SpendingRing effect={effect} className={compact ? "[&>div]:max-w-48" : undefined} label="Spent in October" data={october} format={usd} />;
+function SpendingRingDemo({ compact, effect, ...p }: DemoProps) {
+  return <SpendingRing effect={effect} className={compact ? "[&>div]:max-w-48" : undefined} label="Spent in October" data={october} format={usd} {...p} />;
 }
 
 const dailySignups = Array.from({ length: 365 }, (_, i) => {
@@ -632,8 +655,8 @@ const dailySignups = Array.from({ length: 365 }, (_, i) => {
   return { date, value: Math.round((60 + i * 0.12 + Math.sin(i / 40) * 14) * (weekend ? 0.85 : 1) + noise * 10) };
 });
 
-function LensBarsDemo({ compact }: DemoProps) {
-  return <LensBars height={compact ? 150 : undefined} label="Signups over the last year" data={dailySignups} />;
+function LensBarsDemo({ compact, ...p }: DemoProps) {
+  return <LensBars height={compact ? 150 : undefined} label="Signups over the last year" data={dailySignups} {...p} />;
 }
 
 const latency = Array.from({ length: 30 }, (_, i) => ({
@@ -641,7 +664,7 @@ const latency = Array.from({ length: 30 }, (_, i) => ({
   p95: Math.round(180 + 60 * Math.sin(i / 3.1) + 45 * Math.sin(i * 1.7) + (i % 9 === 4 ? 140 : 0)),
 }));
 
-function ThresholdChartDemo({ compact, effect }: DemoProps) {
+function ThresholdChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <ThresholdChart effect={effect}
       height={compact ? 170 : undefined}
@@ -652,13 +675,14 @@ function ThresholdChartDemo({ compact, effect }: DemoProps) {
       valueLabel="p95"
       defaultThreshold={300}
       caption="days would have alerted"
+      {...p}
     />
   );
 }
 
 const routes = ["GET /orders", "GET /users", "POST /checkout", "GET /search"];
 
-function TickTapeDemo({ compact }: DemoProps) {
+function TickTapeDemo({ compact, ...p }: DemoProps) {
   const tape = useRef<TickTapeHandle>(null);
   useEffect(() => {
     let timer = 0;
@@ -675,7 +699,7 @@ function TickTapeDemo({ compact }: DemoProps) {
     tick();
     return () => window.clearTimeout(timer);
   }, []);
-  return <TickTape ref={tape} label="Requests" height={compact ? 80 : undefined} className="bg-background" />;
+  return <TickTape ref={tape} label="Requests" height={compact ? 80 : undefined} className="bg-background" {...p} />;
 }
 
 const workdays = ["27 Jun", "28 Jun", "29 Jun", "30 Jun", "1 Jul", "2 Jul", "3 Jul"].map((day, i) => ({
@@ -684,7 +708,7 @@ const workdays = ["27 Jun", "28 Jun", "29 Jun", "30 Jun", "1 Jul", "2 Jul", "3 J
   meetings: [40, 38, 41, 30, 50, 22, 50][i],
 }));
 
-function CapsuleStackChartDemo({ compact, effect }: DemoProps) {
+function CapsuleStackChartDemo({ compact, effect, ...p }: DemoProps) {
   return (
     <CapsuleStackChart
       effect={effect}
@@ -696,6 +720,7 @@ function CapsuleStackChartDemo({ compact, effect }: DemoProps) {
         { key: "focus", label: "Focus" },
         { key: "meetings", label: "Meetings", color: "var(--chart-4)" },
       ]}
+      {...p}
     />
   );
 }
@@ -736,7 +761,7 @@ export const DEMOS: Record<string, ComponentType<DemoProps>> = {
   "bar-chart": BarChartDemo,
 };
 
-export default function ChartDemo({ slug, compact, effect }: { slug: string } & DemoProps) {
+export default function ChartDemo({ slug, ...props }: { slug: string } & DemoProps) {
   const Demo = DEMOS[slug];
-  return Demo ? <Demo compact={compact} effect={effect} /> : null;
+  return Demo ? <Demo {...props} /> : null;
 }
