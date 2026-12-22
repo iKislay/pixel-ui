@@ -89,6 +89,7 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
+import { HeartLike } from "@/components/ui/heart-like";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -1027,6 +1028,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "skeleton": SkeletonDemo,
   "toolbar": ToolbarDemo,
   "provider-button": ProviderButtonDemo,
+  "heart-like": () => <HeartLike className="size-32" />,
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,

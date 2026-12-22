@@ -80,6 +80,26 @@ export function Demo() {
   return <Button status={status} onClick={save}>Save changes</Button>
 }`,
   }),
+  primitive("heart-like", {
+    name: "Heart Like",
+    category: "buttons",
+    released: "2026-12-22",
+    description: "A heart button that fills with rising waves of colour when you like something.",
+    interaction:
+      "Press the outline and the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop. Once full it turns solid with a small shine and wobbles back to size. Press again and the colour lets go and the heart dips once. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
+    props: [
+      { name: "liked", type: "boolean", description: "Controls the state yourself. Leave it out and the button keeps its own." },
+      { name: "onLikedChange", type: "(liked: boolean) => void", description: "Called with the new state on each press." },
+      { name: "colors", type: "{ fill?: string; deep?: string; bubble?: string; ink?: string }", description: "The solid heart, the back wave, the bubbles and shine, and the outline. Red with a currentColor outline by default." },
+      { name: "aria-label", type: "string", default: '"Like"', description: "What the button is called for screen readers." },
+      classNameProp,
+    ],
+    usage: `import { HeartLike } from "@/components/ui/pixel/heart-like"
+
+export function Demo() {
+  return <HeartLike onLikedChange={(liked) => console.log(liked)} />
+}`,
+  }),
   primitive("toolbar", {
     name: "Toolbar",
     category: "buttons",
