@@ -366,6 +366,19 @@ export function WorkflowCanvas({
     cancelCamera.current = () => cancelAnimationFrame(raf);
   };
 
+  const zoomToNode = (id: string) => {
+    const root = rootRef.current;
+    if (!root) return;
+    userMovedCamera.current = true;
+    const p = positionOf(id);
+    const k = clamp(Math.max(camera.k, 1.25), MIN_ZOOM, MAX_ZOOM);
+    moveCamera({
+      k,
+      x: root.clientWidth / 2 - (p.x + NODE_W / 2) * k,
+      y: root.clientHeight / 2 - (p.y + NODE_H / 2) * k,
+    });
+  };
+
   const onCanvasPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.target !== event.currentTarget) return;
     cancelCamera.current();
@@ -572,6 +585,11 @@ export function WorkflowCanvas({
       aria-roledescription="workflow canvas"
       aria-label="Workflow"
       onPointerDown={onCanvasPointerDown}
+      onDoubleClick={(e) => {
+        if (e.target !== e.currentTarget) return;
+        userMovedCamera.current = false;
+        fit();
+      }}
       className={cn(
         "relative isolate h-[560px] w-full touch-none overflow-hidden rounded-2xl border bg-background select-none",
         panning ? "cursor-grabbing" : "cursor-grab",
@@ -729,6 +747,10 @@ export function WorkflowCanvas({
               onPointerEnter={() => setHovered(node.id)}
               onPointerLeave={() => setHovered((h) => (h === node.id ? null : h))}
               onKeyDown={(e) => onNodeKeyDown(node, e)}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                zoomToNode(node.id);
+              }}
               className={cn(
                 "group/node pointer-events-auto absolute top-0 left-0 flex flex-col rounded-[14px] bg-muted/80 p-[3px] outline-none backdrop-blur-sm",
                 "shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)] transition-[transform,box-shadow,opacity,filter] duration-200 ease-out motion-reduce:transition-none",
