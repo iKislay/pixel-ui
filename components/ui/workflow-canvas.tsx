@@ -42,6 +42,7 @@ type Run = {
   phase: "idle" | "running" | "done";
   nodes: Record<string, Status>;
   edges: Record<string, "flowing" | "done">;
+  elapsed?: number;
 };
 
 const NODE_W = 264;
@@ -530,6 +531,7 @@ export function WorkflowCanvas({
       into[id] = "skipped";
       for (const kid of children.get(id) ?? []) skipSubtree(kid.id, into);
     };
+    const startedAt = performance.now();
     setRun({ phase: "running", nodes: {}, edges: {} });
     await wait(reduced ? 0 : 120);
     for (let i = 0; i < runPath.length; i++) {
@@ -552,7 +554,7 @@ export function WorkflowCanvas({
       setRun((r) => ({ ...r, edges: { ...r.edges, [following]: "done" } }));
     }
     if (!live()) return;
-    setRun((r) => ({ ...r, phase: "done" }));
+    setRun((r) => ({ ...r, phase: "done", elapsed: performance.now() - startedAt }));
     setAnnouncement(`Run finished after ${runPath.length} steps`);
   };
 
@@ -831,6 +833,25 @@ export function WorkflowCanvas({
         })}
       </div>
 
+      {run.phase === "done" && (
+        <div
+          key={run.elapsed}
+          data-slot="workflow-summary"
+          className="pointer-events-none absolute bottom-14 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-background/85 py-1 pr-2.5 pl-1.5 text-[11px] text-muted-foreground shadow-[0_0_0_1px_var(--border),0_4px_14px_-6px_rgb(0_0_0/0.15)] backdrop-blur-md motion-safe:animate-[workflow-rise_320ms_cubic-bezier(0.22,1,0.36,1)]"
+        >
+          <span className="grid size-3.5 place-items-center rounded-full bg-emerald-500 text-white">
+            <svg viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 6.2 5 8l4-4.2" />
+            </svg>
+          </span>
+          <span className="font-medium text-foreground">{runPath.length} steps passed</span>
+          {Object.values(run.nodes).some((s) => s === "skipped") && (
+            <span>· {Object.values(run.nodes).filter((s) => s === "skipped").length} skipped</span>
+          )}
+          <span className="font-mono tabular-nums">· {((run.elapsed ?? 0) / 1000).toFixed(1)}s</span>
+        </div>
+      )}
+
       <div
         data-slot="workflow-toolbar"
         onPointerDown={(e) => e.stopPropagation()}
@@ -889,7 +910,8 @@ export function WorkflowCanvas({
         {"@property --workflow-angle{syntax:'<angle>';inherits:false;initial-value:0deg}" +
           "@keyframes workflow-sweep{to{--workflow-angle:360deg}}" +
           "@keyframes workflow-pop{from{transform:scale(0);opacity:0}}" +
-          "@keyframes workflow-travel{from{offset-distance:0%}80%{opacity:1}to{offset-distance:100%;opacity:0}}"}
+          "@keyframes workflow-travel{from{offset-distance:0%}80%{opacity:1}to{offset-distance:100%;opacity:0}}" +
+          "@keyframes workflow-rise{from{opacity:0;transform:translateY(6px) scale(0.96)}}"}
       </style>
     </div>
   );
