@@ -9,7 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 
 const FEATURES = ["Every component and template", "Studio exports to code", "Priority requests"];
-import { useBackgroundControls } from "@/lib/background-controls";
+import { useTheme } from "next-themes";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 // cobalt is undefined so the component's own theme defaults show through
 const PALETTES: Record<string, { dark: [string, string]; light: [string, string] } | undefined> = {
@@ -20,23 +21,15 @@ const PALETTES: Record<string, { dark: [string, string]; light: [string, string]
 };
 
 export default function Demo() {
-  const { dark, str, num } = useBackgroundControls("/backgrounds/dither-tide");
-  const palette = PALETTES[str("palette")]?.[dark ? "dark" : "light"];
+  const { palette: tone = "cobalt", ...p } = usePropValues();
+  const dark = useTheme().resolvedTheme === "dark";
+  const palette = PALETTES[String(tone)]?.[dark ? "dark" : "light"];
 
   return (
     <DitherTide
       color={palette?.[0]}
       paperColor={palette?.[1]}
-      matrix={Number(str("matrix")) as 2 | 4 | 8}
-      interactive={str("interactive") === "on"}
-      paused={str("paused") === "on"}
-      pixelSize={num("pixelSize")}
-      density={num("density")}
-      speed={num("speed")}
-      scale={num("scale")}
-      angle={num("angle")}
-      warp={num("warp")}
-      warpRadius={num("warpRadius")}
+      {...p}
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">

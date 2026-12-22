@@ -4,7 +4,7 @@ import { AsciiButterflies } from "@/components/ui/ascii-butterflies";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MonthCalendar } from "@/components/ui/month-calendar";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 const TASKS = [
   { label: "Sow wildflower seeds", done: true },
@@ -13,15 +13,11 @@ const TASKS = [
 ];
 
 export default function Page() {
-  const [variantStr] = usePreviewControl("variant", "color");
-  const [countStr] = usePreviewControl("count", "3");
-
-  const variant = (variantStr === "mono" ? "mono" : "color") as "color" | "mono";
-  const count = Number(countStr) || 3;
+  const p = usePropValues();
 
   return (
     <div className="relative h-full min-h-[500px] w-full overflow-hidden">
-      <AsciiButterflies variant={variant} count={count} className="absolute inset-0" />
+      <AsciiButterflies className="absolute inset-0" {...p} />
       <div className="relative flex h-full min-h-[500px] flex-wrap items-center justify-center gap-4 px-6 pb-16">
         <MonthCalendar
           year={2026}

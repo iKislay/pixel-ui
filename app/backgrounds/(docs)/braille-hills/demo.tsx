@@ -7,7 +7,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { OtpInput } from "@/components/ui/otp-input";
 import { ResendTimer } from "@/components/ui/resend-timer";
-import { useBackgroundControls } from "@/lib/background-controls";
+import { useTheme } from "next-themes";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 // silver is undefined so the component's own theme defaults show through
 const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
@@ -18,18 +19,13 @@ const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
 };
 
 export default function Demo() {
-  const { dark, str, num } = useBackgroundControls("/backgrounds/braille-hills");
+  const { palette: tone = "silver", ...p } = usePropValues();
+  const dark = useTheme().resolvedTheme === "dark";
 
   return (
     <BrailleHills
-      color={PALETTES[str("palette")]?.[dark ? "dark" : "light"]}
-      floor={str("floor") === "on"}
-      paused={str("paused") === "on"}
-      cellSize={num("cellSize")}
-      scale={num("scale")}
-      contrast={num("contrast")}
-      speed={num("speed")}
-      opacity={num("opacity")}
+      color={PALETTES[String(tone)]?.[dark ? "dark" : "light"]}
+      {...p}
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">

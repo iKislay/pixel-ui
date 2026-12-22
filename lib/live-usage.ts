@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { usePreviewValues } from "@/components/preview/PreviewControls";
 import { propValue, registryComponent, sidebarProps, swatchProp, type ComponentItem } from "@/lib/components";
-import { BACKGROUND_CONTROLS } from "@/lib/background-controls";
 
 type Value = string | number | boolean | { jsx: string };
 type Props = Record<string, Value | undefined>;
@@ -11,11 +10,8 @@ type Read = (name: string) => string | undefined;
 type Live = { tag?: string; props: Props; imports?: string[] };
 
 const num = (v?: string) => (v === undefined ? undefined : Number(v));
-const json = (v?: string) => (v ? (JSON.parse(v) as Record<string, string | number>) : {});
 const literal = (style: Record<string, unknown>) =>
   Object.keys(style).length ? { jsx: `{ ${Object.entries(style).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} }` } : undefined;
-
-const ascii = (r: Read): Live => ({ props: { variant: r("variant"), count: num(r("count")) } });
 
 const PRICING_BACKGROUND: Record<string, string> = {
   "rising glow": `<RisingGlow interactive={false} />`,
@@ -31,8 +27,6 @@ function liveBackground(r: Read): Live {
 }
 
 const LIVE: Record<string, (read: Read) => Live> = {
-  "/backgrounds/ascii-butterflies": ascii,
-  "/backgrounds/ascii-jellyfish": ascii,
   "/components/referral-modal": liveBackground,
   "/components/referral-reward-modal": liveBackground,
   "/components/pricing-section": (r) => {
@@ -55,15 +49,6 @@ const LIVE: Record<string, (read: Read) => Live> = {
   },
   "/primitives/metal-button": () => ({ tag: "MetalButton", props: {} }),
 };
-
-// palettes are theme-dependent colours in the preview, so they stay out of the snippet
-function backgroundProps(r: Read): Props {
-  return Object.fromEntries(
-    Object.entries(json(r("bg-style")))
-      .filter(([key]) => key !== "palette")
-      .map(([key, v]) => [key, v === "on" || v === "off" ? v === "on" : key === "matrix" ? Number(v) : v]),
-  );
-}
 
 function format(name: string, value: Value) {
   if (value === true) return name;
@@ -116,7 +101,7 @@ export function useLiveUsage(item?: ComponentItem) {
   const usage = item?.usage;
   if (!usage) return usage;
 
-  const live = LIVE[pathname]?.(read) ?? { props: pathname in BACKGROUND_CONTROLS ? backgroundProps(read) : {} };
+  const live = LIVE[pathname]?.(read) ?? { props: {} };
   // every touched prop of the entry lands in the snippet; demo-only controls do not
   for (const p of sidebarProps({ ...item, controls: [] })) {
     const raw = read(p.name);

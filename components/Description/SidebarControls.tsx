@@ -11,7 +11,6 @@ import ColorSwatches from "../preview/ColorSwatches";
 import PreviewBehaviorControls from "../preview/PreviewBehaviorControls";
 import SectionHeader from "../preview/SectionHeader";
 import { takesEffect, useChartEffect } from "@/lib/chart-effects";
-import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-controls";
 import { ChartEffectControls } from "../charts/ChartEffectControls";
 import { usePro, useSoundPreview } from "@/lib/sound-preview";
 
@@ -20,24 +19,6 @@ type SidebarControlsProps = {
   onOpenCode?: () => void;
   className?: string;
 };
-
-function ButterfliesControls() {
-  return (
-    <div className="flex flex-col gap-5">
-      <WavePicker name="variant" title="Style" options={["color", "mono"]} />
-      <WavePicker name="count" title="Number of butterflies" options={["1", "2", "3", "4", "5"]} fallback="3" />
-    </div>
-  );
-}
-
-function JellyfishControls() {
-  return (
-    <div className="flex flex-col gap-5">
-      <WavePicker name="variant" title="Style" options={["color", "mono"]} />
-      <WavePicker name="count" title="Number of jellyfish" options={["1", "2", "3", "4", "5", "6"]} fallback="4" />
-    </div>
-  );
-}
 
 function WavePicker({
   name,
@@ -147,33 +128,6 @@ function WaveRange({
   );
 }
 
-function BackgroundControls({ href }: { href: string }) {
-  const { set, style, str, num, update, reset } = useBackgroundControls(href);
-
-  return (
-    <div className="flex flex-col gap-5">
-      {set.pickers.map(({ key, title, options }) => (
-        <WavePicker key={key} name={key} title={title} options={options} value={str(key)} onChange={(v) => update(key, v)} />
-      ))}
-
-      <div className="flex flex-col gap-4">
-        <SectionHeader title="Tuning" />
-        {set.sliders.map(({ key, title, min, max, step }) => (
-          <WaveRange key={key} title={title} min={min} max={max} step={step} value={num(key)} changed={key in style} onChange={(v) => update(key, v)} />
-        ))}
-      </div>
-
-      <button
-        type="button"
-        onClick={reset}
-        className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
-      >
-        Reset background
-      </button>
-    </div>
-  );
-}
-
 const titleOf = (name: string) => name.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
 
 function PropControl({ prop }: { prop: ComponentProp }) {
@@ -269,9 +223,6 @@ export default function SidebarControls({
         </h2>
       </div>
 
-      {pathname === "/backgrounds/ascii-butterflies" && <ButterfliesControls />}
-      {pathname === "/backgrounds/ascii-jellyfish" && <JellyfishControls />}
-      {pathname in BACKGROUND_CONTROLS && <BackgroundControls href={pathname} />}
       {takesEffect(pathname) && <ChartEffectControls />}
       {activeItem && <PropControls item={activeItem} />}
 

@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { SegmentedBar } from "@/components/ui/segmented-bar";
 import { StatTile } from "@/components/ui/stat-tile";
-import { useBackgroundControls } from "@/lib/background-controls";
+import { useTheme } from "next-themes";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 // ash is undefined so the component's own theme defaults show through
 const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
@@ -16,21 +17,14 @@ const PALETTES: Record<string, { dark: string; light: string } | undefined> = {
 };
 
 export default function Demo() {
-  const { dark, str, num } = useBackgroundControls("/backgrounds/ledger-terrain");
-  const palette = PALETTES[str("palette")];
+  const { palette: tone = "ash", ...p } = usePropValues();
+  const dark = useTheme().resolvedTheme === "dark";
+  const palette = PALETTES[String(tone)];
 
   return (
     <LedgerTerrain
-      glyphs={str("glyphs")}
+      {...p}
       color={palette?.[dark ? "dark" : "light"]}
-      paused={str("paused") === "on"}
-      speed={num("speed")}
-      scale={num("scale")}
-      contourSpacing={num("contourSpacing")}
-      cellWidth={num("cellWidth")}
-      cellHeight={num("cellHeight")}
-      fontSize={num("fontSize")}
-      opacity={num("opacity")}
       className="h-full min-h-[500px]"
     >
       <div className="flex h-full min-h-[500px] items-center justify-center pb-16">

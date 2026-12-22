@@ -2,9 +2,10 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RisingGlow, type RisingGlowProps } from "@/components/ui/rising-glow";
+import { RisingGlow } from "@/components/ui/rising-glow";
 import { DEMO_GLOW } from "@/lib/demo-content";
-import { useBackgroundControls } from "@/lib/background-controls";
+import { useTheme } from "next-themes";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 // sky is undefined so the component's own theme defaults show through; [dome, glow]
 const PALETTES: Record<string, { dark: [string, string]; light: [string, string] } | undefined> = {
@@ -15,22 +16,16 @@ const PALETTES: Record<string, { dark: [string, string]; light: [string, string]
 };
 
 export default function Demo() {
-  const { dark, str, num } = useBackgroundControls("/backgrounds/rising-glow");
-  const palette = PALETTES[str("palette")]?.[dark ? "dark" : "light"];
+  const { palette: tone = "sky", ...p } = usePropValues();
+  const dark = useTheme().resolvedTheme === "dark";
+  const palette = PALETTES[String(tone)]?.[dark ? "dark" : "light"];
 
   return (
     <RisingGlow
       {...DEMO_GLOW}
-      shape={str("shape") as RisingGlowProps["shape"]}
+      {...p}
       color={palette?.[0]}
       glow={palette?.[1]}
-      interactive={str("interactive") === "on"}
-      rest={num("rest")}
-      blur={num("blur")}
-      glowOpacity={num("glowOpacity")}
-      textBlur={num("textBlur")}
-      smoothing={num("smoothing")}
-      introMs={num("introMs")}
       className="h-full min-h-[500px]"
     >
       {/* clicks fall through to the glow so dragging still scrubs it */}
