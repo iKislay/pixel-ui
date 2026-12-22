@@ -76,7 +76,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { demoVoice } from "@/lib/demo-voice";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
+import { usePreviewControl, usePreviewValues } from "@/components/preview/PreviewControls";
+import { propChoices, propFallback, propValue, registryComponent } from "@/lib/components";
 import { Avatar, AvatarGroup, type AvatarProps, type AvatarStatus } from "@/components/ui/avatar";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -1042,7 +1043,6 @@ export const DEMOS: Record<string, ComponentType> = {
   "empty-mailbox": EmptyMailboxDemo,
   "empty-calendar": EmptyCalendarDemo,
   packer: () => <Packer className="w-80" />,
-  carrier: () => <Carrier className="w-[min(100%,56rem)]" />,
   "disclosure": DisclosureDemo,
   "icon-tile": IconTileDemo,
   "halo-text": HaloTextDemo,
@@ -1066,7 +1066,26 @@ const CARDS: Record<string, ComponentType> = {
   toolbar: ToolbarCard,
 };
 
+// demos that take their props straight from the sidebar, which builds its controls from the docs entry
+const PROP_DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
+  carrier: (p) => <Carrier {...p} className="w-[min(100%,56rem)]" />,
+};
+
+export const takesProps = (slug?: string) => !!slug && slug in PROP_DEMOS;
+
+function PropDemo({ slug }: { slug: string }) {
+  const read = usePreviewValues();
+  const Demo = PROP_DEMOS[slug];
+  const props: Record<string, unknown> = {};
+  for (const p of registryComponent(slug)?.props ?? []) {
+    const choices = propChoices(p);
+    if (choices) props[p.name] = propValue(p, read(p.name) ?? propFallback(p, choices));
+  }
+  return <Demo {...props} />;
+}
+
 export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {
+  if (slug in PROP_DEMOS) return <PropDemo slug={slug} />;
   const Demo = (card && CARDS[slug]) || DEMOS[slug];
   return Demo ? <Demo /> : null;
 }

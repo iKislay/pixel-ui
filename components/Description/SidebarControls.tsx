@@ -2,7 +2,8 @@
 
 import { DEMO_HERO } from "@/lib/demo-content";
 import { usePathname } from "next/navigation";
-import { activeComponent, type ComponentItem } from "@/lib/components";
+import { activeComponent, propChoices, propFallback, type ComponentItem } from "@/lib/components";
+import { takesProps } from "@/components/primitives/demos";
 import { cn } from "@/lib/utils";
 import { usePreviewControl } from "../preview/PreviewControls";
 import { toast } from "../ui/toast";
@@ -732,6 +733,14 @@ function BackgroundControls({ href }: { href: string }) {
   );
 }
 
+function PropControls({ item }: { item: ComponentItem }) {
+  return item.props?.map((p) => {
+    const choices = propChoices(p);
+    const title = p.name.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
+    return choices && <WavePicker key={p.name} name={p.name} title={title} options={choices} fallback={propFallback(p, choices)} />;
+  });
+}
+
 export default function SidebarControls({
   item,
   onOpenCode,
@@ -782,6 +791,7 @@ export default function SidebarControls({
       {pathname === "/primitives/message-input" && <WavePicker name="wave" title="Wave" options={["ribbon", "glow"]} />}
       {pathname === "/primitives/heart-like" && <WavePicker name="variant" title="Variant" options={["liquid", "ember", "glitch", "burst"]} />}
       {takesEffect(pathname) && <ChartEffectControls />}
+      {activeItem && takesProps(activeItem.registry) && <PropControls item={activeItem} />}
 
       {activeItem?.sound && <WavePicker name="sound" title="Sound" options={["off", "on"]} value={sound.on ? "on" : "off"} onChange={(v) => sound.setOn(v === "on")} />}
 

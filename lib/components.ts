@@ -2374,3 +2374,24 @@ export function swatchProp(item?: ComponentItem): ComponentProp | undefined {
 export function cleanDefault(prop?: ComponentProp): string | undefined {
   return prop?.default?.replace(/^["']|["']$/g, "");
 }
+
+export function propChoices(prop: ComponentProp): string[] | undefined {
+  if (prop.control === "swatch") return undefined;
+  if (prop.options) return prop.options;
+  if (prop.type === "boolean") return ["on", "off"];
+  const words = prop.type.split("|").map((w) => w.trim());
+  if (words.length > 1 && words.every((w) => /^"[^"]*"$/.test(w))) return words.map((w) => w.slice(1, -1));
+  return undefined;
+}
+
+export function propFallback(prop: ComponentProp, choices: string[]): string {
+  const value = cleanDefault(prop);
+  if (prop.type === "boolean") return value === "true" ? "on" : "off";
+  return value !== undefined && choices.includes(value) ? value : choices[0];
+}
+
+export function propValue(prop: ComponentProp, raw: string): unknown {
+  if (prop.type === "boolean") return raw === "on";
+  if (prop.type === "number") return Number(raw);
+  return raw;
+}
