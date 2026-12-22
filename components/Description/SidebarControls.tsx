@@ -770,7 +770,7 @@ export default function SidebarControls({
       {pathname === "/components/pricing-section" && <PricingSectionControls />}
       {(pathname === "/components/referral-modal" || pathname === "/components/referral-reward-modal") && <ModalControls />}
       {pathname === "/components/ai-image-reveal" && <AIImageRevealControls />}
-      {pathname === "/components/streaming-text" && <StreamingTextControls />}
+      {(pathname === "/components/streaming-text" || pathname === "/components/cited-answer") && <StreamingTextControls />}
       {pathname === "/components/dot-globe" && <DotGlobeControls />}
       {pathname === "/components/audio-chat-room" && <AudioChatControls />}
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
