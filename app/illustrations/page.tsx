@@ -2,6 +2,7 @@ import Footer from "@/components/Footer";
 import PrimitiveCard from "@/components/gallery/PrimitiveCard";
 import GooeyNavbar from "@/components/GooeyNavbar";
 import { fetchStarCount } from "@/lib/github";
+import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/components";
 import { illustrations } from "@/lib/illustrations";
 import { sectionMetadata } from "@/lib/seo";
 
@@ -11,6 +12,12 @@ export const metadata = sectionMetadata({
     "Small animated React illustrations from Pixel UI for the moments between screens, like an email that just went out.",
   path: "/illustrations",
 });
+
+const sections = CATEGORY_ORDER.map((id) => ({
+  id,
+  label: CATEGORY_LABELS[id],
+  items: illustrations.filter((item) => item.category === id),
+})).filter((section) => section.items.length > 0);
 
 export default async function IllustrationsIndexPage() {
   const stars = await fetchStarCount();
@@ -30,11 +37,24 @@ export default async function IllustrationsIndexPage() {
           </p>
         </header>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {illustrations.map((item) => (
-            <PrimitiveCard key={item.href} item={item} />
-          ))}
-        </div>
+        {sections.map((section) => (
+          <section key={section.id} id={section.id} className="mt-14 scroll-mt-28 first:mt-10">
+            <h2 className="text-2xl font-medium tracking-tight sm:text-3xl">
+              {section.label}{" "}
+              <span className="text-muted-foreground">
+                <span className="text-brand">[</span>
+                {section.items.length}
+                <span className="text-brand">]</span>
+              </span>
+            </h2>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {section.items.map((item) => (
+                <PrimitiveCard key={item.href} item={item} />
+              ))}
+            </div>
+          </section>
+        ))}
       </main>
 
       <Footer />

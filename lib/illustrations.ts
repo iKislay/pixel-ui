@@ -8,7 +8,7 @@ export const illustrations: ComponentItem[] = [
     registry: "mail-sent",
     source: `${SITE_REPO}/blob/main/components/ui/mail-sent.tsx`,
     name: "Mail Sent",
-    category: "display",
+    category: "success",
     released: "2026-12-09",
     description: "An envelope with a green tick, for the screen after an email goes out.",
     interaction:
@@ -25,7 +25,7 @@ export function Demo() {
     registry: "empty-mailbox",
     source: `${SITE_REPO}/blob/main/components/ui/empty-mailbox.tsx`,
     name: "Empty Mailbox",
-    category: "display",
+    category: "empty",
     released: "2026-12-10",
     description: "A mailbox with its door open and nothing inside, for an empty inbox.",
     interaction:
@@ -42,7 +42,7 @@ export function Demo() {
     registry: "empty-calendar",
     source: `${SITE_REPO}/blob/main/components/ui/empty-calendar.tsx`,
     name: "Empty Calendar",
-    category: "display",
+    category: "empty",
     released: "2026-12-10",
     description: "A dazed calendar with nothing on it, for when there are no meetings yet.",
     interaction:

@@ -37,7 +37,12 @@ export type ComponentCategory =
   | "comparison"
   | "composition"
   | "progress"
-  | "flow";
+  | "flow"
+  | "success"
+  | "empty"
+  | "files"
+  | "hero"
+  | "3d";
 
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   ai: "AI kit",
@@ -55,6 +60,11 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   composition: "Parts of a whole",
   progress: "Progress",
   flow: "Flow",
+  success: "Success",
+  empty: "Empty states",
+  files: "Files",
+  hero: "Heroes",
+  "3d": "3D",
 };
 
 export const CATEGORY_ORDER: ComponentCategory[] = [
@@ -73,6 +83,11 @@ export const CATEGORY_ORDER: ComponentCategory[] = [
   "composition",
   "progress",
   "flow",
+  "success",
+  "empty",
+  "files",
+  "hero",
+  "3d",
 ];
 
 export type ComponentItem = {
