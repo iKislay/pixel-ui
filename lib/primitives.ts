@@ -84,11 +84,11 @@ export function Demo() {
     name: "Heart Like",
     category: "buttons",
     released: "2026-12-22",
-    description: "A heart button that fills with liquid, fire or glitching pixels when you like something.",
+    description: "A heart button that fills with liquid, fire, glitching pixels or a burst of colour when you like something.",
     interaction:
-      "Press the outline and the heart plays its variant. Liquid: the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop, and settles solid with a small shine. Ember: the outline shivers, flames lick up inside while embers drift out of the top, and a warm glow stays at the base. Glitch: pixels light up in random order under a scanline while slices of colour tear sideways, then it snaps solid. Press again and the same animation plays backward, from wherever it is. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
+      "Press the outline and the heart plays its variant. Liquid: the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop, and settles solid with a small shine. Ember: the outline shivers, flames lick up inside while embers drift out of the top, and a warm glow stays at the base. Glitch: pixels light up in random order under a scanline while slices of colour tear sideways, then it snaps solid. Burst: the heart springs in solid from nothing while a ring flashes out and coloured dots fly off around it. Press again and the same animation plays backward, from wherever it is. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
     props: [
-      { name: "variant", type: '"liquid" | "ember" | "glitch"', default: '"liquid"', options: ["liquid", "ember", "glitch"], description: "How the heart fills when liked." },
+      { name: "variant", type: '"liquid" | "ember" | "glitch" | "burst"', default: '"liquid"', options: ["liquid", "ember", "glitch", "burst"], description: "How the heart fills when liked." },
       { name: "liked", type: "boolean", description: "Controls the state yourself. Leave it out and the button keeps its own." },
       { name: "onLikedChange", type: "(liked: boolean) => void", description: "Called with the new state on each press." },
       { name: "colors", type: "{ fill?: string; deep?: string; light?: string; glow?: string; bubble?: string; ink?: string }", description: "The solid heart, its darker shade, the light glitch slices, the flame tips and embers, the bubbles, shine and scanline, and the outline. Red with a currentColor outline by default." },

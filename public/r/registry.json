@@ -359,7 +359,7 @@
       "name": "heart-like",
       "type": "registry:ui",
       "title": "Heart Like",
-      "description": "A heart button that fills with liquid, fire or glitching pixels when you like something.",
+      "description": "A heart button that fills with liquid, fire, glitching pixels or a burst of colour when you like something.",
       "dependencies": [
         "motion"
       ],
