@@ -1,6 +1,6 @@
 "use client";
 
-import { LittleWorld, type LittleWorldProps } from "@/components/ui/little-world";
+import { LittleWorld, type LittleWorldProps } from "@/components/ui/pixel/little-world";
 
 export type LaunchSiteProps = Omit<LittleWorldProps, "scene">;
 

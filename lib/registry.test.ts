@@ -24,11 +24,12 @@ const targets = (item: Item) => installContents(item.name, [item, ...free])!.fil
 const GIVEN = ["react", "react-dom", "next"];
 
 describe.each(all)("$item.name installs on its own", ({ item, dir }) => {
-  const code = item.files.map((f) => readFileSync(path.join(ROOT, dir, f.path), "utf8")).join("\n");
+  // a vendored bundle like the little world engine has no imports to install
+  const code = item.files.filter((f) => /\.tsx?$/.test(f.path)).map((f) => readFileSync(path.join(ROOT, dir, f.path), "utf8")).join("\n");
   const imports = [...code.matchAll(/(?:from|import)\s*\(?\s*["']([^"'\s]+)["']/g)].map((m) => m[1]);
 
   it("writes only into pixel folders, so it never replaces a project's own file", () => {
-    for (const target of targets(item)) expect(target).toMatch(/^(components\/ui|lib)\/pixel\//);
+    for (const target of targets(item)) expect(target).toMatch(/^(components\/ui|lib|public)\/pixel\//);
   });
 
   it("ships every file it imports", () => {

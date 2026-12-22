@@ -941,9 +941,9 @@
           "target": "@ui/pixel/little-world.tsx"
         },
         {
-          "path": "public/little-world.js",
+          "path": "public/pixel/little-world.js",
           "type": "registry:file",
-          "target": "public/little-world.js"
+          "target": "public/pixel/little-world.js"
         }
       ]
     },

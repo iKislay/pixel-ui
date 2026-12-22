@@ -31,7 +31,7 @@ let loading: Promise<Engine> | undefined;
 function loadEngine() {
   loading ??= new Promise<Engine>((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "/little-world.js";
+    script.src = "/pixel/little-world.js";
     script.onload = () => resolve((window as unknown as { MFWorlds: Engine }).MFWorlds);
     script.onerror = () => {
       loading = undefined;
