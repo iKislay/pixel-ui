@@ -89,7 +89,7 @@ export function Demo() {
       "Press the outline and the heart plays its variant. Liquid: the heart squeezes, then swells as two waves rise inside it and bubbles float up and pop, and settles solid with a small shine. Ember: the outline shivers, flames lick up inside while embers drift out of the top, and a warm glow stays at the base. Glitch: pixels light up in random order under a scanline while slices of colour tear sideways, then it snaps solid. Burst: the heart springs in solid from nothing while a ring flashes out and coloured dots fly off around it. Press again and the same animation plays backward, from wherever it is. A second tap right after liking is ignored, so a double tap never unlikes. Honors prefers-reduced-motion: the heart swaps between outline and solid at once.",
     props: [
       { name: "variant", type: '"liquid" | "ember" | "glitch" | "burst"', default: '"liquid"', options: ["liquid", "ember", "glitch", "burst"], description: "How the heart fills when liked." },
-      { name: "liked", type: "boolean", description: "Controls the state yourself. Leave it out and the button keeps its own." },
+      { name: "liked", type: "boolean", control: "none", description: "Controls the state yourself. Leave it out and the button keeps its own." },
       { name: "onLikedChange", type: "(liked: boolean) => void", description: "Called with the new state on each press." },
       { name: "colors", type: "{ fill?: string; deep?: string; light?: string; glow?: string; bubble?: string; ink?: string }", description: "The solid heart, its darker shade, the light glitch slices, the flame tips and embers, the bubbles, shine and scanline, and the outline. Red with a currentColor outline by default." },
       { name: "aria-label", type: "string", default: '"Like"', description: "What the button is called for screen readers." },
@@ -210,7 +210,7 @@ export function Demo() {
     interaction:
       "The seconds tick down, each digit rising in as the last one leaves. At zero the line becomes a link you can press; pressing it starts the wait again. Screen readers hear the seconds left. Honors prefers-reduced-motion: the digits swap in place.",
     props: [
-      { name: "seconds", type: "number", default: "30", description: "How long to wait before a resend is allowed." },
+      { name: "seconds", type: "number", default: "30", range: [5, 60, 5], description: "How long to wait before a resend is allowed." },
       { name: "label", type: "string", default: '"Resend"', description: "The word before the countdown, and the link once it ends." },
       { name: "onResend", type: "() => void", description: "Called when the link is pressed." },
       feedbackProp('"ready" | "resend"'),
@@ -572,6 +572,7 @@ export function Demo() {
         name: "delay",
         type: "number",
         default: "300",
+        range: [0, 1000, 50],
         description: "Milliseconds of hover before it shows.",
       },
       feedbackProp('"open" | "close"'),
@@ -791,6 +792,7 @@ export function Demo() {
       },
       classNameProp,
     ],
+    controls: [{ name: "icons", type: "boolean", default: "true", description: "Shows an icon in each demo badge." }],
     usage: `import { Badge } from "@/components/ui/pixel/badge"
 
 export function Demo({ live }: { live: boolean }) {
@@ -1199,7 +1201,7 @@ export function Demo() {
     props: [
       { name: "palette", type: '"dusk" | "ocean" | "ember" | "aurora"', default: '"dusk"', options: ["dusk", "ocean", "ember", "aurora"], description: "The colour set. Dusk runs blue to orange." },
       { name: "colors", type: "string[]", description: "Your own stops. Replaces the palette." },
-      { name: "angle", type: "number", default: "90", description: "Gradient direction in degrees. 90 runs left to right." },
+      { name: "angle", type: "number", default: "90", range: [0, 360, 15], description: "Gradient direction in degrees. 90 runs left to right." },
       { name: "as", type: '"span" | "p" | "h1" | "h2" | "h3" | "h4"', default: '"span"', description: "The element to render." },
       classNameProp,
     ],
@@ -1257,7 +1259,7 @@ export function Demo() {
       { name: "onSelect", type: "(emoji: string, from: DOMRect) => void", description: "Called with the picked emoji and where it sits on screen, so you can animate it out." },
       { name: "reactions", type: "string[]", description: "The emojis to offer. Six common reactions by default." },
       { name: "selected", type: "string", description: "Highlights the current pick and starts keyboard focus on it." },
-      { name: "columns", type: "number", default: "6", description: "How many emojis per row." },
+      { name: "columns", type: "number", default: "6", range: [4, 8, 1], description: "How many emojis per row." },
       { name: "children", type: "ReactNode", description: "The button's icon. A smiley by default." },
       feedbackProp('"open" | "select"'),
       { name: "className", type: "string", description: "Merged onto the button. Other props go to the button too." },
@@ -1352,7 +1354,7 @@ export function Demo() {
       { name: "src", type: "string", description: "The audio file. The play button stays off until there is one." },
       { name: "duration", type: "number", default: "0", description: "Length in seconds. Used until the file reports its own, and always for recordings that report none." },
       { name: "waveform", type: "number[]", description: "Loudness peaks from 0 to 1, any length. Without it the peaks are read from the file, and the bars stay level until they are known." },
-      { name: "bars", type: "number", default: "32", description: "How many bars the waveform is drawn with." },
+      { name: "bars", type: "number", default: "32", range: [16, 48, 4], description: "How many bars the waveform is drawn with." },
       { name: "speeds", type: "number[]", default: "[1, 1.2, 1.5, 2]", description: "Playback speeds the chip cycles through. Pass one speed to hide the chip." },
       { name: "unplayed", type: "boolean", default: "false", description: "Starts the waveform as a dotted line that blooms as the note plays. Off, the full waveform shows from the start." },
       feedbackProp('"play" | "pause" | "speed"'),
@@ -1406,7 +1408,7 @@ export function Demo() {
         },
         description: "Any CSS color for the band of light.",
       },
-      { name: "duration", type: "number", default: "1.4", description: "Seconds for one sweep." },
+      { name: "duration", type: "number", default: "1.4", range: [0.5, 4, 0.1], description: "Seconds for one sweep." },
       classNameProp,
     ],
     usage: `import { ShimmerText } from "@/components/ui/pixel/shimmer-text"

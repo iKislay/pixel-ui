@@ -1027,6 +1027,7 @@ export default function Demo() {
         name: "strength",
         type: "number",
         default: "1",
+        range: [0, 1, 0.01],
         description: "From 0 to 1. Scales the opacity of the metal and its glow.",
       },
       {
@@ -1058,6 +1059,7 @@ export default function Demo() {
         name: "glowGain",
         type: "number",
         default: "1",
+        range: [0, 3, 0.05],
         description: "Multiplies the halo's brightness.",
       },
       {
@@ -1088,6 +1090,10 @@ export default function Demo() {
         type: "RefObject<HTMLElement>",
         description: "Makes a text element catch the halo with a soft colored text shadow.",
       },
+    ],
+    controls: [
+      { name: "bend", type: "boolean", default: "true", description: "Bends the demo button toward the cursor." },
+      { name: "reflect", type: "boolean", default: "true", description: "Reflects the demo button in the text beside it." },
     ],
     usage: `import { useRef } from "react"
 import { ArrowUp } from "lucide-react"
@@ -1536,6 +1542,7 @@ export default function Demo() {
         name: "length",
         type: "number",
         default: "6",
+        range: [4, 8, 1],
         description: "How many digits the code has.",
       },
       {
@@ -1692,6 +1699,7 @@ export function Demo() {
         name: "stagger",
         type: "number",
         default: "3",
+        range: [1, 10, 1],
         description: "Frames between one word and the next, at 24 frames a second.",
       },
       {
@@ -1702,6 +1710,7 @@ export function Demo() {
         description: "Scrambles the text out and plays the reveal again. Off, the text stays after the first reveal.",
       },
     ],
+    controls: [{ name: "replay", type: "string", control: "action", options: ["Replay reveal"], description: "Plays the reveal again." }],
     usage: `import { ComicGlitchText } from "@/components/ui/pixel/comic-glitch-text"
 
 export function Demo() {
@@ -2441,17 +2450,18 @@ export function cleanDefault(prop?: ComponentProp): string | undefined {
 
 export function propChoices(prop: ComponentProp): string[] | undefined {
   if (prop.control || prop.range) return undefined;
-  if (prop.options) return prop.options;
   if (prop.type === "boolean") return ["on", "off"];
+  if (prop.options) return prop.options;
   const words = prop.type.split("|").map((w) => w.trim());
   if (words.length > 1 && words.every((w) => /^"[^"]*"$/.test(w))) return words.map((w) => w.slice(1, -1));
   return undefined;
 }
 
 export function sidebarProps(item?: ComponentItem): ComponentProp[] {
-  return [...(item?.props ?? []), ...(item?.controls ?? [])].filter(
-    (p) => propChoices(p) || p.range || p.control === "text" || p.control === "action",
-  );
+  const all = [...(item?.props ?? []), ...(item?.controls ?? [])];
+  // a controlled prop with a default* twin is driven through the twin, so the demo keeps its own state
+  const twinned = (p: ComponentProp) => all.some((q) => q.name === `default${p.name[0].toUpperCase()}${p.name.slice(1)}`);
+  return all.filter((p) => !twinned(p) && (propChoices(p) || p.range || p.control === "text" || p.control === "action"));
 }
 
 export function propFallback(prop: ComponentProp, choices = propChoices(prop) ?? []): string {
@@ -2463,7 +2473,7 @@ export function propFallback(prop: ComponentProp, choices = propChoices(prop) ??
 }
 
 export function propValue(prop: ComponentProp, raw: string): unknown {
-  if (prop.type === "boolean") return raw === "on" || raw === "true";
+  if (prop.type === "boolean") return raw === "on";
   if (prop.type === "number" || /^[\d\s|.]+$/.test(prop.type)) return Number(raw);
   if (prop.control === "text") return raw || undefined;
   return raw;

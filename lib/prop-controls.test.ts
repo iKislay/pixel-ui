@@ -38,6 +38,8 @@ describe("prop controls", () => {
     ];
     const replay = prop({ name: "replay", type: "string", control: "action", options: ["Replay"] });
     expect(sidebarProps({ name: "", href: "", released: "", category: "display", props, controls: [replay] }).map((p) => p.name)).toEqual(["speed", "title", "replay"]);
+    const twins = [prop({ name: "open", type: "boolean" }), prop({ name: "defaultOpen", type: "boolean" })];
+    expect(sidebarProps({ name: "", href: "", released: "", category: "display", props: twins }).map((p) => p.name)).toEqual(["defaultOpen"]);
     expect(propChoices(props[0])).toBeUndefined();
     expect(propChoices(replay)).toBeUndefined();
     expect(propFallback(props[0])).toBe("1");

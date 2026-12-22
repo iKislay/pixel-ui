@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { usePreviewValues } from "@/components/preview/PreviewControls";
-import { swatchProp, type ComponentItem } from "@/lib/components";
+import { propValue, sidebarProps, swatchProp, type ComponentItem } from "@/lib/components";
 import { BACKGROUND_CONTROLS } from "@/lib/background-controls";
 
 type Value = string | number | boolean | { jsx: string };
@@ -37,7 +37,6 @@ const LIVE: Record<string, (read: Read) => Live> = {
   "/components/swarm-reveal": (r) => ({
     props: { variant: r("variant"), cursors: num(r("cursors")), status: onOff(r("status")) },
   }),
-  "/primitives/comic-glitch-text": (r) => ({ props: { loop: onOff(r("loop")) } }),
   "/components/dimension-hero": (r) => ({ props: { headline: r("headline"), tagline: r("tagline") } }),
   "/components/ai-image-reveal": (r) => ({ props: { density: num(r("density")) } }),
   "/components/member-selector": (r) => ({ props: { maxVisible: num(r("maxVisible")) } }),
@@ -76,24 +75,7 @@ const LIVE: Record<string, (read: Read) => Live> = {
       ...json(r("vg-style")),
     },
   }),
-  "/primitives/metal-button": (r) => {
-    const glow = r("mt-glow");
-    return {
-      tag: "MetalButton",
-      props: {
-        preset: r("mt-preset"),
-        variant: r("mt-variant"),
-        innerShadow: onOff(r("mt-inner")),
-        disableGlow: glow === undefined ? undefined : glow === "off",
-        paused: onOff(r("mt-paused")),
-        ...json(r("mt-style")),
-      },
-    };
-  },
-  "/primitives/badge": (r) => ({ props: { variant: r("variant"), size: r("size") } }),
-  "/primitives/avatar": (r) => ({
-    props: { shape: r("shape"), size: r("size"), ring: r("ring") === undefined ? undefined : r("ring") === "show" },
-  }),
+  "/primitives/metal-button": () => ({ tag: "MetalButton", props: {} }),
 };
 
 // palettes are theme-dependent colours in the preview, so they stay out of the snippet
@@ -157,6 +139,11 @@ export function useLiveUsage(item?: ComponentItem) {
   if (!usage) return usage;
 
   const live = LIVE[pathname]?.(read) ?? { props: pathname in BACKGROUND_CONTROLS ? backgroundProps(read) : {} };
+  // every touched prop of the entry lands in the snippet; demo-only controls do not
+  for (const p of sidebarProps({ ...item, controls: [] })) {
+    const raw = read(p.name);
+    if (raw !== undefined && p.control !== "action") live.props[p.name] ??= propValue(p, raw) as Value | undefined;
+  }
   const swatch = swatchProp(item);
   if (swatch) live.props[swatch.name] ??= read(swatch.name);
   const tag = live.tag ?? /import \{\s*(\w+)[^}]*\} from "@\/components\/ui\//.exec(usage)?.[1];

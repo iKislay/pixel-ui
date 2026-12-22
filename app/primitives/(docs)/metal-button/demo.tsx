@@ -3,26 +3,14 @@
 import { useRef, type RefObject } from "react";
 import { ArrowUp, ChevronDown, Plus } from "lucide-react";
 import { MetalBadge, MetalButton, MetalText, useMetalBend, useMetalTextReflection } from "@/components/ui/metal-button";
-import { usePreviewControl } from "@/components/preview/PreviewControls";
-import { useMetalStyle } from "@/lib/metal-button-controls";
+import { usePropValues } from "@/components/preview/PreviewControls";
 
 type Preset = "chromatic" | "silver" | "gold";
 
 export default function Demo() {
-  const [preset] = usePreviewControl("mt-preset", "chromatic");
-  const [variant] = usePreviewControl("mt-variant", "button");
-  const [inner] = usePreviewControl("mt-inner", "on");
-  const [glow] = usePreviewControl("mt-glow", "on");
-  const [bend] = usePreviewControl("mt-bend", "on");
-  const [reflect] = usePreviewControl("mt-reflect", "on");
-  const [paused] = usePreviewControl("mt-paused", "off");
-  const [style] = useMetalStyle();
-
-  const options = {
-    preset: preset as Preset,
-    strength: style.strength ?? 1,
-    paused: paused === "on",
-  };
+  const { bend = true, reflect = true, variant = "button", innerShadow = true, disableGlow = false, glowGain = 1, ...p } = usePropValues();
+  const options = { preset: "chromatic" as Preset, strength: 1, paused: false, ...p };
+  const look = { bend: bend === true, reflect: reflect === true, innerShadow: innerShadow === true, disableGlow: disableGlow === true, glowGain: Number(glowGain) };
 
   return (
     <div className="flex h-full min-h-[500px] w-full flex-col items-center justify-center gap-12 px-6">
@@ -32,25 +20,8 @@ export default function Demo() {
         </MetalText>
         <MetalBadge {...options}>New</MetalBadge>
       </div>
-      <Hero
-        key={`${variant}-${bend}-${reflect}`}
-        variant={variant as "button" | "circle"}
-        bend={bend === "on"}
-        reflect={reflect === "on"}
-        innerShadow={inner === "on"}
-        disableGlow={glow === "off"}
-        glowGain={style.glowGain ?? 1}
-        {...options}
-      />
-      <PromptBox
-        key={`prompt-${bend}-${reflect}`}
-        bend={bend === "on"}
-        reflect={reflect === "on"}
-        innerShadow={inner === "on"}
-        disableGlow={glow === "off"}
-        glowGain={style.glowGain ?? 1}
-        {...options}
-      />
+      <Hero key={`${variant}-${bend}-${reflect}`} variant={variant as "button" | "circle"} {...look} {...options} />
+      <PromptBox key={`prompt-${bend}-${reflect}`} {...look} {...options} />
     </div>
   );
 }

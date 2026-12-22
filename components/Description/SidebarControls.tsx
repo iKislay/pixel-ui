@@ -20,7 +20,6 @@ import {
   type WaveSlider,
 } from "@/lib/distortion-wave-controls";
 import { VOICE_PICKERS, VOICE_SLIDERS, useVoiceStyle } from "@/lib/voice-glow-controls";
-import { METAL_PICKERS, METAL_SLIDERS, useMetalStyle } from "@/lib/metal-button-controls";
 import { takesEffect, useChartEffect } from "@/lib/chart-effects";
 import { BACKGROUND_CONTROLS, useBackgroundControls } from "@/lib/background-controls";
 import { GLOBE_PICKERS, globeDirection, globeSliders, globeTakesFrom, useGlobeStyle } from "@/lib/dot-globe-controls";
@@ -143,23 +142,6 @@ function SwarmControls() {
       <WavePicker name="variant" title="Style" options={["color", "mono"]} />
       <WavePicker name="status" title="Status pill" options={["on", "off"]} />
       <WavePicker name="cursors" title="Number of cursors" options={["8", "16", "24", "40"]} fallback="24" />
-      <button
-        type="button"
-        onClick={() => setReplay(String(Number(replay) + 1))}
-        className="rounded-xl bg-muted/40 py-2.5 px-3 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
-      >
-        Replay reveal
-      </button>
-    </div>
-  );
-}
-
-function ComicGlitchControls() {
-  const [replay, setReplay] = usePreviewControl("replay", "0");
-
-  return (
-    <div className="flex flex-col gap-5">
-      <WavePicker name="loop" title="Loop" options={["on", "off"]} />
       <button
         type="button"
         onClick={() => setReplay(String(Number(replay) + 1))}
@@ -328,39 +310,6 @@ function PosterSphereControls() {
   return (
     <div className="flex flex-col gap-5">
       {POSTER_SPHERE_CONTROLS.map((c) => (
-        <WavePicker key={c.name} {...c} />
-      ))}
-    </div>
-  );
-}
-
-const BADGE_CONTROLS = [
-  { name: "variant", title: "Variant", options: ["soft", "solid", "outline"], fallback: "soft" },
-  { name: "size", title: "Size", options: ["sm", "md", "lg"], fallback: "md" },
-  { name: "icon", title: "Icon", options: ["show", "hide"], fallback: "show" },
-];
-
-const AVATAR_CONTROLS = [
-  { name: "shape", title: "Shape", options: ["squircle", "circle", "square"], fallback: "squircle" },
-  { name: "size", title: "Size", options: ["sm", "md", "lg", "xl"], fallback: "lg" },
-  { name: "status", title: "Status", options: ["show", "hide"], fallback: "show" },
-  { name: "ring", title: "Ring", options: ["show", "hide"], fallback: "hide" },
-];
-
-function AvatarControls() {
-  return (
-    <div className="flex flex-col gap-5">
-      {AVATAR_CONTROLS.map((c) => (
-        <WavePicker key={c.name} {...c} />
-      ))}
-    </div>
-  );
-}
-
-function BadgeControls() {
-  return (
-    <div className="flex flex-col gap-5">
-      {BADGE_CONTROLS.map((c) => (
         <WavePicker key={c.name} {...c} />
       ))}
     </div>
@@ -672,39 +621,6 @@ function VoiceGlowControls() {
   );
 }
 
-function MetalControls() {
-  const [style, setStyle, resetStyle] = useMetalStyle();
-
-  return (
-    <div className="flex flex-col gap-5">
-      {METAL_PICKERS.map((picker) => (
-        <WavePicker key={picker.name} {...picker} />
-      ))}
-
-      <div className="flex flex-col gap-3">
-        <SectionHeader title="Intensity" />
-        {METAL_SLIDERS.map(({ key, fallback, ...slider }) => (
-          <WaveRange
-            key={key}
-            {...slider}
-            value={style[key] ?? fallback}
-            changed={key in style}
-            onChange={(v) => setStyle(key, v)}
-          />
-        ))}
-      </div>
-
-      <button
-        type="button"
-        onClick={resetStyle}
-        className="rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-semibold text-foreground transition-all hover:bg-muted/80"
-      >
-        Reset intensity
-      </button>
-    </div>
-  );
-}
-
 function BackgroundControls({ href }: { href: string }) {
   const { set, style, str, num, update, reset } = useBackgroundControls(href);
 
@@ -831,7 +747,6 @@ export default function SidebarControls({
       {pathname === "/backgrounds/ascii-jellyfish" && <JellyfishControls />}
       {pathname in BACKGROUND_CONTROLS && <BackgroundControls href={pathname} />}
       {pathname === "/components/swarm-reveal" && <SwarmControls />}
-      {pathname === "/primitives/comic-glitch-text" && <ComicGlitchControls />}
       {pathname === "/components/toast" && <ToastControls />}
       {pathname === "/components/dimension-hero" && <DimensionHeroControls />}
       {pathname === "/components/member-selector" && <MemberSelectorControls />}
@@ -845,11 +760,6 @@ export default function SidebarControls({
       {pathname === "/components/poster-sphere" && <PosterSphereControls />}
       {pathname === "/components/distortion-wave" && <DistortionWaveControls />}
       {pathname === "/components/voice-glow" && <VoiceGlowControls />}
-      {pathname === "/primitives/metal-button" && <MetalControls />}
-      {pathname === "/primitives/badge" && <BadgeControls />}
-      {pathname === "/primitives/avatar" && <AvatarControls />}
-      {pathname === "/primitives/message-input" && <WavePicker name="wave" title="Wave" options={["ribbon", "glow"]} />}
-      {pathname === "/primitives/heart-like" && <WavePicker name="variant" title="Variant" options={["liquid", "ember", "glitch", "burst"]} />}
       {takesEffect(pathname) && <ChartEffectControls />}
       {activeItem && <PropControls item={activeItem} />}
 

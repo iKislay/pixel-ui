@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ComponentType, type ReactNode } from "react";
+
+type P = Record<string, unknown>;
 import {
   ALargeSmall,
   Archive,
@@ -90,13 +92,13 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
-import { LittleWorld } from "@/components/ui/little-world";
 import { Packer } from "@/components/ui/packer";
 import { Carrier } from "@/components/ui/carrier";
-import { HeartLike, type HeartLikeVariant } from "@/components/ui/heart-like";
+import { LittleWorld } from "@/components/ui/little-world";
+import { HeartLike } from "@/components/ui/heart-like";
 import { AnimatePresence, motion } from "motion/react";
 
-function ButtonDemo() {
+function ButtonDemo(p: P) {
   const [status, setStatus] = useState<ButtonStatus>("idle");
   const [fail, setFail] = useState<ButtonStatus>("idle");
 
@@ -109,10 +111,10 @@ function ButtonDemo() {
   return (
     <div className="flex flex-col items-center gap-6">
       <div className="flex items-center gap-3">
-        <Button status={status} onClick={() => run(setStatus, "success")}>
+        <Button status={status} onClick={() => run(setStatus, "success")} {...p}>
           Publish site <ArrowRight />
         </Button>
-        <Button variant="secondary" status={fail} onClick={() => run(setFail, "error")}>
+        <Button variant="secondary" status={fail} onClick={() => run(setFail, "error")} {...p}>
           Retry payment
         </Button>
       </div>
@@ -160,7 +162,7 @@ function InputDemo() {
   );
 }
 
-function TextareaDemo() {
+function TextareaDemo(p: P) {
   return (
     <Textarea
       className="max-w-sm"
@@ -169,6 +171,7 @@ function TextareaDemo() {
       placeholder="What should we build next?"
       aria-label="Feedback"
     />
+      {...p}
   );
 }
 
@@ -200,7 +203,7 @@ function CheckboxDemo() {
   );
 }
 
-function SwitchDemo() {
+function SwitchDemo(p: P) {
   const rows = [
     ["Notifications", true],
     ["Sync over cellular", false],
@@ -212,7 +215,7 @@ function SwitchDemo() {
       {rows.map(([label, on]) => (
         <label key={label} className="flex cursor-pointer items-center justify-between gap-6">
           {label}
-          <Switch defaultChecked={on} />
+          <Switch defaultChecked={on} {...p} />
         </label>
       ))}
     </div>
@@ -290,29 +293,29 @@ function TabsDemo() {
   );
 }
 
-function TooltipDemo() {
+function TooltipDemo(p: P) {
   return (
     <div className="flex items-center gap-3">
-      <Tooltip content="Bold">
+      <Tooltip content="Bold" {...p}>
         <Button size="icon" variant="secondary" aria-label="Bold">
           <span className="font-bold">B</span>
         </Button>
       </Tooltip>
-      <Tooltip content="Italic" side="bottom">
+      <Tooltip content="Italic" side="bottom" {...p}>
         <Button size="icon" variant="secondary" aria-label="Italic">
           <span className="font-serif text-lg italic">i</span>
         </Button>
       </Tooltip>
-      <Tooltip content="Publish to the web" side="right">
+      <Tooltip content="Publish to the web" side="right" {...p}>
         <Button>Publish</Button>
       </Tooltip>
     </div>
   );
 }
 
-function PopoverDemo() {
+function PopoverDemo(p: P) {
   return (
-    <Popover aria-label="Rename" trigger={<Button variant="secondary">Rename file</Button>}>
+    <Popover aria-label="Rename" trigger={<Button variant="secondary">Rename file</Button>} {...p}>
       <form onSubmit={(event) => event.preventDefault()} className="flex flex-col gap-3">
         <p className="font-semibold">Rename</p>
         <Input label="File name" defaultValue="moodboard-final-v2.fig" />
@@ -324,8 +327,8 @@ function PopoverDemo() {
   );
 }
 
-function DialogDemo() {
-  const [open, setOpen] = useState(false);
+function DialogDemo({ defaultOpen }: P) {
+  const [open, setOpen] = useState(defaultOpen === true);
 
   return (
     <Dialog
@@ -347,7 +350,7 @@ function DialogDemo() {
   );
 }
 
-function DropdownMenuDemo() {
+function DropdownMenuDemo(p: P) {
   return (
     <DropdownMenu
       trigger={
@@ -363,6 +366,7 @@ function DropdownMenuDemo() {
         { label: "Delete", icon: <Trash2 />, destructive: true },
       ]}
     />
+      {...p}
   );
 }
 
@@ -373,20 +377,13 @@ const DEPLOY = [
   { label: "Live", icon: <Rocket /> },
 ];
 
-function BadgeDemo() {
+function BadgeDemo({ icons = true, ...p }: P) {
   const [count, setCount] = useState(18);
   const [stage, setStage] = useState(0);
   const [tone] = usePreviewControl("tone", "neutral");
-  const [variant] = usePreviewControl("variant", "soft");
-  const [size] = usePreviewControl("size", "md");
-  const [icon] = usePreviewControl("icon", "show");
 
-  const look = {
-    tone: tone as BadgeProps["tone"],
-    variant: variant as BadgeProps["variant"],
-    size: size as BadgeProps["size"],
-  };
-  const iconed = (node: ReactNode) => (icon === "show" ? node : undefined);
+  const look = { tone: tone as BadgeProps["tone"], ...p };
+  const iconed = (node: ReactNode) => (icons ? node : undefined);
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -429,19 +426,16 @@ const PEOPLE = [
   { name: "Ravi Nair", photo: "1506794778202-cad84cf45f1d" },
   { name: "Iris Novak", photo: "1544005313-94ddf0286df2" },
 ];
-const AVATAR_PX = { sm: 32, md: 44, lg: 64, xl: 88 };
+const AVATAR_PX = { xs: 24, sm: 32, md: 44, lg: 64, xl: 88 };
 
 const portrait = (id: string, px: number) =>
   `https://images.unsplash.com/photo-${id}?w=${px}&h=${px}&fit=crop&crop=faces&auto=format&q=75`;
 
-function AvatarDemo() {
+function AvatarDemo({ status, ring, ...p }: P) {
   const [statuses, setStatuses] = useState<AvatarStatus[]>(["online", "away", "busy", "offline"]);
-  const [shape] = usePreviewControl("shape", "squircle");
-  const [size] = usePreviewControl("size", "lg");
-  const [status] = usePreviewControl("status", "show");
-  const [ring] = usePreviewControl("ring", "hide");
+  const size = (p.size ?? "lg") as AvatarProps["size"] & string;
   const px = AVATAR_PX[size as keyof typeof AVATAR_PX] ?? 64;
-  const look = { shape: shape as AvatarProps["shape"], size: size as AvatarProps["size"] };
+  const look = { shape: "squircle" as AvatarProps["shape"], ...p, size };
   const photo = (id?: string) => id && { src: portrait(id, px), srcSet: `${portrait(id, px)} 1x, ${portrait(id, px * 2)} 2x` };
 
   return (
@@ -453,8 +447,8 @@ function AvatarDemo() {
             name={person.name}
             {...photo(person.photo)}
             {...look}
-            ring={ring === "show" && i === 0}
-            status={status === "show" ? statuses[i] : undefined}
+            ring={ring === true && i === 0}
+            status={(status as AvatarStatus | undefined) ?? statuses[i]}
             onStatusChange={(next) => setStatuses((all) => all.map((value, at) => (at === i ? next : value)))}
           />
         ))}
@@ -468,9 +462,9 @@ function AvatarDemo() {
   );
 }
 
-function CardDemo() {
+function CardDemo(p: P) {
   return (
-    <Card spotlight className="w-full max-w-sm bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_32px_-12px_rgba(0,0,0,0.12)]">
+    <Card spotlight {...p} className="w-full max-w-sm bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_32px_-12px_rgba(0,0,0,0.12)]">
       <div className="flex items-center justify-between">
         <CardTitle>Weekly digest</CardTitle>
         <Badge tone="brand">Beta</Badge>
@@ -483,29 +477,29 @@ function CardDemo() {
   );
 }
 
-function SeparatorDemo() {
+function SeparatorDemo(p: P) {
   return (
     <div className="flex w-full max-w-xs flex-col gap-4 text-sm">
       <div className="flex flex-col gap-1">
         <p className="font-semibold">Pixel UI</p>
         <p className="text-foreground/55">Small parts, carefully made.</p>
       </div>
-      <Separator label="or" />
+      <Separator label="or" {...p} />
       <div className="flex h-5 items-center gap-4 font-medium text-foreground/70">
         Docs
-        <Separator orientation="vertical" />
+        <Separator orientation="vertical" {...p} />
         Primitives
-        <Separator orientation="vertical" />
+        <Separator orientation="vertical" {...p} />
         Blog
       </div>
     </div>
   );
 }
 
-function ProviderButtonDemo() {
+function ProviderButtonDemo(p: P) {
   return (
     <div className="grid w-full max-w-xs grid-cols-2 gap-2">
-      <ProviderButton provider="google" />
+      <ProviderButton provider="google" {...p} />
       <ProviderButton provider="github" />
       <ProviderButton provider="gmail">Open Gmail</ProviderButton>
       <ProviderButton provider="outlook">Open Outlook</ProviderButton>
@@ -513,19 +507,19 @@ function ProviderButtonDemo() {
   );
 }
 
-function ResendTimerDemo() {
+function ResendTimerDemo(p: P) {
   return (
     <div className="flex flex-col items-center gap-1">
       <p className="text-sm font-semibold">Check your inbox</p>
-      <ResendTimer seconds={10} />
+      <ResendTimer key={String(p.seconds)} seconds={10} {...p} />
     </div>
   );
 }
 
-function CaptionDemo() {
+function CaptionDemo(p: P) {
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-4 text-center">
-      <Caption>
+      <Caption {...p}>
         We sent a sign in link to <strong>maya@gmail.com</strong>
       </Caption>
       <Caption size="xs">
@@ -670,7 +664,7 @@ function CommentBar() {
   );
 }
 
-function ToolbarDemo() {
+function ToolbarDemo(p: P) {
   const [marks, setMarks] = useState<Record<string, boolean>>({ bold: true });
   const toggle = (mark: string) => ({
     pressed: !!marks[mark],
@@ -680,7 +674,7 @@ function ToolbarDemo() {
   return (
     <div className="flex w-full max-w-2xl flex-col gap-3">
       <div className="flex flex-wrap items-start gap-3">
-        <Toolbar aria-label="Insert">
+        <Toolbar aria-label="Insert" {...p}>
           <ToolbarButton icon={<ImageIcon />} tooltip="Image" />
           <ToolbarButton icon={<Table />} tooltip="Table" />
           <ToolbarButton icon={<Plus />} tooltip="More" />
@@ -717,7 +711,7 @@ function ToolbarDemo() {
         </Toolbar>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Toolbar aria-label="Ask AI" collapse>
+        <Toolbar aria-label="Ask AI" collapse {...p}>
           <ToolbarButton icon={<TextCursorInput />}>Improve</ToolbarButton>
           <ToolbarButton icon={<Lightbulb />}>Explain</ToolbarButton>
         </Toolbar>
@@ -727,7 +721,7 @@ function ToolbarDemo() {
           <ToolbarButton icon={<MessageCirclePlus />}>Comment</ToolbarButton>
         </Toolbar>
       </div>
-      <Toolbar aria-label="Formatting" className="self-start">
+      <Toolbar aria-label="Formatting" className="self-start" {...p}>
         <ToolbarButton icon={<MessageCircle />} tooltip="Comment" className="max-sm:hidden" />
         <ToolbarButton icon={<SmilePlus />} tooltip="React" className="max-sm:hidden" />
         <ToolbarSeparator className="max-sm:hidden" />
@@ -784,8 +778,9 @@ function ToolbarCard() {
   );
 }
 
-function SkeletonDemo() {
-  const [loading, setLoading] = useState(true);
+function SkeletonDemo(p: P) {
+  const [own, setLoading] = useState(true);
+  const loading = (p.loading as boolean | undefined) ?? own;
 
   return (
     <div className="flex w-full max-w-xs flex-col items-center gap-6">
@@ -809,17 +804,17 @@ function SkeletonDemo() {
   );
 }
 
-function NavItemDemo() {
+function NavItemDemo(p: P) {
   return (
     <div className="flex w-56 flex-col gap-1">
-      <NavItem icon={<Archive />} active>Inbox</NavItem>
+      <NavItem icon={<Archive />} active {...p}>Inbox</NavItem>
       <NavItem icon={<ArrowUp />} trailing="12">Sent</NavItem>
       <NavItem icon={<Sparkles />} tone="brand" trailing="$12/month">Go Pro</NavItem>
     </div>
   );
 }
 
-function ListItemDemo() {
+function ListItemDemo(p: P) {
   const [open, setOpen] = useState(0);
   const mail = [
     { name: "Joseph Brown", subtitle: "Branding summary", preview: "Please take a look at this one.", meta: "2h", chips: ["Brief.pdf", "+2"] },
@@ -829,13 +824,13 @@ function ListItemDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col">
       {mail.map((m, i) => (
-        <ListItem key={m.name} {...m} selected={open === i} onClick={() => setOpen(i)} />
+        <ListItem key={m.name} {...m} selected={open === i} onClick={() => setOpen(i)} {...p} />
       ))}
     </div>
   );
 }
 
-function ChatBubbleDemo() {
+function ChatBubbleDemo(p: P) {
   const [typing, setTyping] = useState(true);
   const [liked, setLiked] = useState(false);
 
@@ -843,7 +838,7 @@ function ChatBubbleDemo() {
     <div className="flex w-full max-w-xs flex-col gap-0.5">
       <ChatBubble from="them" group="first">Did you see the new deck?</ChatBubble>
       <ChatBubble from="them" group="last" time="9:41">The motion is unreal</ChatBubble>
-      <ChatBubble from="me" time="9:42" status="read" reaction={liked ? "❤️" : undefined} onDoubleClick={() => setLiked((l) => !l)}>
+      <ChatBubble from="me" time="9:42" status="read" reaction={liked ? "❤️" : undefined} onDoubleClick={() => setLiked((l) => !l)} {...p}>
         Shipping it tonight
       </ChatBubble>
       <ChatBubble from="them" typing={typing} time={typing ? undefined : "9:43"} onClick={() => setTyping((t) => !t)}>
@@ -869,11 +864,11 @@ function EmojiPickerDemo() {
 const NOTE_IN = demoVoice(14);
 const NOTE_OUT = demoVoice(9, 2);
 
-function VoicePlayerDemo() {
+function VoicePlayerDemo(p: P) {
   return (
     <div className="flex flex-col gap-2">
       <div className="rounded-[20px] rounded-bl-[6px] bg-foreground/[0.06] px-3 py-2 text-foreground [corner-shape:squircle]">
-        <VoicePlayer {...NOTE_IN} unplayed />
+        <VoicePlayer {...NOTE_IN} unplayed {...p} />
       </div>
       <div className="self-end rounded-[20px] rounded-br-[6px] bg-brand px-3 py-2 text-brand-foreground [corner-shape:squircle]">
         <VoicePlayer {...NOTE_OUT} bars={28} className="w-48" />
@@ -896,20 +891,19 @@ function LinkPreviewDemo() {
   );
 }
 
-function ReactionPickerDemo() {
+function ReactionPickerDemo(p: P) {
   const [picked, setPicked] = useState("❤️");
 
   return (
     <div className="flex items-center gap-2 rounded-full bg-foreground/[0.05] py-1 pr-1 pl-4 text-sm">
       <span className="text-foreground/60">Reacted with <Emoji emoji={picked} /></span>
-      <ReactionPicker selected={picked} onSelect={setPicked} className="size-8" />
+      <ReactionPicker selected={picked} onSelect={setPicked} className="size-8" {...p} />
     </div>
   );
 }
 
-function MessageInputDemo() {
+function MessageInputDemo(p: P) {
   const [sent, setSent] = useState<({ text: string; images: MessageInputImage[] } | MessageInputVoice)[]>([]);
-  const [wave] = usePreviewControl("wave", "ribbon");
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-0.5">
@@ -932,7 +926,7 @@ function MessageInputDemo() {
           )}
         </ChatBubble>
       ))}
-      <MessageInput className="mt-2" placeholder="Message Luna" attach wave={wave as "ribbon" | "glow"} onSend={(text, _, images) => setSent((all) => [...all, { text, images }])} onVoice={(note) => setSent((all) => [...all, note])} />
+      <MessageInput className="mt-2" placeholder="Message Luna" attach {...p} onSend={(text, _, images) => setSent((all) => [...all, { text, images }])} onVoice={(note) => setSent((all) => [...all, note])} />
     </div>
   );
 }
@@ -954,21 +948,21 @@ function SearchFieldDemo() {
   return <SearchField shortcut="⌘K" className="w-64" />;
 }
 
-function IconTileDemo() {
+function IconTileDemo(p: P) {
   return (
     <div className="flex gap-3">
-      <IconTile label="Notifications" tone="violet" size="md"><Bell /></IconTile>
-      <IconTile label="Share" tone="sky" size="md"><Share /></IconTile>
-      <IconTile label="Ideas" tone="amber" size="md"><Lightbulb /></IconTile>
-      <IconTile label="Add" size="md"><Plus /></IconTile>
+      <IconTile label="Notifications" tone="violet" size="md" {...p}><Bell /></IconTile>
+      <IconTile label="Share" tone="sky" size="md" {...p}><Share /></IconTile>
+      <IconTile label="Ideas" tone="amber" size="md" {...p}><Lightbulb /></IconTile>
+      <IconTile label="Add" size="md" {...p}><Plus /></IconTile>
     </div>
   );
 }
 
-function DisclosureDemo() {
+function DisclosureDemo(p: P) {
   return (
     <div className="w-56">
-      <Disclosure title="Folders">
+      <Disclosure title="Folders" {...p}>
         <p className="px-10 py-1 text-sm">Operations</p>
         <p className="px-10 py-1 text-sm">Design</p>
       </Disclosure>
@@ -976,11 +970,11 @@ function DisclosureDemo() {
   );
 }
 
-function HaloTextDemo() {
+function HaloTextDemo(p: P) {
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       {(Object.keys(HALO_PALETTES) as (keyof typeof HALO_PALETTES)[]).map((palette) => (
-        <HaloText key={palette} as="p" palette={palette} className="text-4xl font-semibold tracking-tight capitalize">
+        <HaloText key={palette} as="p" palette={palette} className="text-4xl font-semibold tracking-tight capitalize" {...p}>
           {palette}
         </HaloText>
       ))}
@@ -999,23 +993,22 @@ function TypingIndicatorDemo() {
   );
 }
 
-function ShimmerTextDemo() {
+function ShimmerTextDemo(p: P) {
   const [color] = usePreviewControl("color", "currentColor");
 
   return (
     <div className="flex flex-col items-center gap-3 text-foreground">
-      <ShimmerText color={color} className="text-2xl font-medium">Thinking…</ShimmerText>
-      <ShimmerText color={color} className="text-sm">Searching the web</ShimmerText>
+      <ShimmerText color={color} className="text-2xl font-medium" {...p}>Thinking…</ShimmerText>
+      <ShimmerText color={color} className="text-sm" {...p}>Searching the web</ShimmerText>
     </div>
   );
 }
 
-function HeartLikeDemo() {
-  const [variant] = usePreviewControl("variant", "liquid");
-  return <HeartLike key={variant} variant={variant as HeartLikeVariant} className="size-32" />;
+function HeartLikeDemo(p: P) {
+  return <HeartLike key={String(p.variant)} {...p} className="size-32" />;
 }
 
-export const DEMOS: Record<string, ComponentType> = {
+export const DEMOS: Record<string, ComponentType<P>> = {
   button: ButtonDemo,
   input: InputDemo,
   "textarea": TextareaDemo,
@@ -1060,15 +1053,6 @@ export const DEMOS: Record<string, ComponentType> = {
   "shimmer-text": ShimmerTextDemo,
   "nav-item": NavItemDemo,
   "month-calendar": MonthCalendarDemo,
-};
-
-// demos too large for a gallery card get a smaller stand-in there
-const CARDS: Record<string, ComponentType> = {
-  toolbar: ToolbarCard,
-};
-
-// demos that take their props straight from the sidebar, which builds its controls from the docs entry
-const PROP_DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   "launch-site": (p) => <LittleWorld {...p} scene="launch" className="max-w-3xl" />,
   "lighthouse": (p) => <LittleWorld {...p} scene="lighthouse" className="max-w-3xl" />,
   "mountain-railway": (p) => <LittleWorld {...p} scene="railway" className="max-w-3xl" />,
@@ -1077,16 +1061,18 @@ const PROP_DEMOS: Record<string, ComponentType<Record<string, unknown>>> = {
   carrier: (p) => <Carrier {...p} className="w-[min(100%,56rem)]" />,
 };
 
-function PropDemo({ slug }: { slug: string }) {
-  const Demo = PROP_DEMOS[slug];
-  const props = usePropValues(registryComponent(slug));
-  // default* props only apply on mount, so a change to one remounts the demo
-  const key = Object.entries(props).filter(([name]) => name.startsWith("default")).join();
-  return <Demo key={key} {...props} />;
-}
+// demos too large for a gallery card get a smaller stand-in there
+const CARDS: Record<string, ComponentType<P>> = {
+  toolbar: ToolbarCard,
+};
 
 export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {
-  if (slug in PROP_DEMOS) return <PropDemo slug={slug} />;
+  const props = usePropValues(registryComponent(slug));
+
+
+// every demo gets the sidebar values someone touched, so its controls come from the docs entry alone
   const Demo = (card && CARDS[slug]) || DEMOS[slug];
-  return Demo ? <Demo /> : null;
+  // default* props only apply on mount, so a change to one remounts the demo
+  const key = Object.entries(props).filter(([name]) => name.startsWith("default")).join();
+  return Demo ? <Demo key={key} {...props} /> : null;
 }
