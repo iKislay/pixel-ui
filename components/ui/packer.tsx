@@ -92,6 +92,8 @@ export function Packer({ className, ...props }: PackerProps) {
   const flapRight = useTransform(flap, (v) => -v);
   const crateSlide = useTransform(t, [0.73, 0.79], [0, 50], { ease: easeIn });
   const contents = useTransform(t, [0.69, 0.7], [1, 0]);
+  const scanY = useTransform(t, [0.49, 0.555], [47, 83], { ease: easeInOut });
+  const scanOn = useTransform(t, [0.485, 0.495, 0.545, 0.56], [0, 1, 1, 0]);
 
   const d = useTransform(t, [0.76, 0.82, 0.86], [0.7, -0.45, -1.1], { ease: [easeInOut, out] });
   // a light box: it lands in small hops where the file landed with a thud
@@ -218,6 +220,10 @@ export function Packer({ className, ...props }: PackerProps) {
                 <Block key={c} c={c} t={t} />
               ))}
             </motion.g>
+            <motion.g style={{ y: scanY, opacity: scanOn }}>
+              <rect x="78" y="-7" width="52" height="7" fill={mint} opacity="0.3" />
+              <rect x="78" y="-1.2" width="52" height="1.6" fill="white" />
+            </motion.g>
             <motion.g style={{ x: crateSlide }}>
               <motion.g style={{ scaleY: crateIn, opacity: crateIn, originX: 0.5, originY: 1 }} className="[transform-box:fill-box]">
                 <rect x="92" y="61" width="24" height="22" rx="1.5" fill={butter} {...line} />
@@ -274,8 +280,21 @@ export function Packer({ className, ...props }: PackerProps) {
             <circle cy="-18" r="3.5" fill={pink} {...thin} />
           </g>
         </motion.g>
+        {[-172, -145, -35, -8].map((a) => (
+          <Spark key={a} angle={a} t={t} />
+        ))}
       </svg>
     </div>
+  );
+}
+
+function Spark({ angle, t }: { angle: number; t: MotionValue<number> }) {
+  const x = useTransform(t, [0.88, 0.9], [0, 5], { ease: out });
+  const opacity = useTransform(t, [0.879, 0.882, 0.9], [0, 1, 0]);
+  return (
+    <g transform={`translate(131.6 104.2) rotate(${angle})`}>
+      <motion.path d="M8 0H13" stroke="#f59e0b" strokeWidth={1.5} strokeLinecap="round" style={{ x, opacity }} />
+    </g>
   );
 }
 
