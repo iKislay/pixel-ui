@@ -349,12 +349,30 @@ export function WorkflowCanvas({
     moveCamera({ k, x: px - (px - camera.x) * (k / camera.k), y: py - (py - camera.y) * (k / camera.k) });
   };
 
+  // carries a flicked pan on with exponential decay, in px per ms
+  const glide = (vx: number, vy: number) => {
+    let raf = 0;
+    let previous = performance.now();
+    const step = (now: number) => {
+      const dt = now - previous;
+      previous = now;
+      const decay = Math.exp(-dt / 160);
+      vx *= decay;
+      vy *= decay;
+      setCamera((cam) => ({ ...cam, x: cam.x + vx * dt, y: cam.y + vy * dt }));
+      if (Math.hypot(vx, vy) > 0.02) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    cancelCamera.current = () => cancelAnimationFrame(raf);
+  };
+
   const onCanvasPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || event.target !== event.currentTarget) return;
     cancelCamera.current();
     userMovedCamera.current = true;
     const start = { x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y };
     let movedFar = false;
+    const sample = { x: event.clientX, y: event.clientY, t: performance.now(), vx: 0, vy: 0 };
     const el = event.currentTarget;
     el.setPointerCapture(event.pointerId);
     setPanning(true);
@@ -362,6 +380,11 @@ export function WorkflowCanvas({
       const dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (Math.hypot(dx, dy) > DRAG_THRESHOLD) movedFar = true;
+      const now = performance.now();
+      const dt = Math.max(1, now - sample.t);
+      sample.vx = sample.vx * 0.2 + ((e.clientX - sample.x) / dt) * 0.8;
+      sample.vy = sample.vy * 0.2 + ((e.clientY - sample.y) / dt) * 0.8;
+      Object.assign(sample, { x: e.clientX, y: e.clientY, t: now });
       setCamera((cam) => ({ ...cam, x: start.cx + dx, y: start.cy + dy }));
     };
     const onUp = () => {
@@ -370,6 +393,7 @@ export function WorkflowCanvas({
       el.removeEventListener("pointercancel", onUp);
       setPanning(false);
       if (!movedFar) select(null);
+      else if (!reduced && performance.now() - sample.t < 60) glide(sample.vx, sample.vy);
     };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerup", onUp);
