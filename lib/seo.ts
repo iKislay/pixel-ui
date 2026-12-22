@@ -36,6 +36,8 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Click to open, join with live voice badges, and toggle mic controls.",
   "/components/toast":
     "Stack in a corner, fan out on hover, and morph in place.",
+  "/components/workflow-canvas":
+    "Pan, zoom and drag steps around, then press Test run to watch it flow down a branch.",
   "/components/member-selector":
     "Tap avatars to select, or search and filter members with keyboard navigation.",
   "/backgrounds/ascii-jellyfish":

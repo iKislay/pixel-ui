@@ -2113,6 +2113,51 @@ export function Demo() {
 }`,
   },
   {
+    name: "Workflow Canvas",
+    href: "/components/workflow-canvas",
+    released: "2026-12-22",
+    category: "flow",
+    registry: "workflow-canvas",
+    description:
+      "A canvas that lays out an automation as a tree of trigger, logic and action steps.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/workflow-canvas.tsx`,
+    interaction:
+      "Drag the background or scroll to pan; pinch or hold Ctrl and scroll to zoom around the cursor. Drag a step to move it: it lifts and tilts with your motion, the connectors follow, and it settles onto an 8px grid when you let go. Hover a step to light up its connectors, click it to select it. Press Test run and each step spins, checks off, and fills its connector on the way to the next, while branches not taken fade out. With a step focused, the arrow keys move between steps and Shift with an arrow nudges it. Honors prefers-reduced-motion.",
+    props: [
+      {
+        name: "nodes",
+        type: "WorkflowNode[]",
+        required: true,
+        description:
+          "The steps. Each has an id, a type, a title and an optional group, detail, icon and tone; give a parent id to hang it below another step and a branch to label that connector. Yes and No labels turn green and red.",
+      },
+      {
+        name: "path",
+        type: "string[]",
+        description:
+          "Ids of the steps a test run passes through, in order. Follows the first child of each step by default.",
+      },
+      {
+        name: "onSelect",
+        type: "(id: string | null) => void",
+        description: "Called with the selected step's id, or null when the selection clears.",
+      },
+    ],
+    usage: `import { Funnel, Mail, UserRound } from "lucide-react"
+import { WorkflowCanvas, type WorkflowNode } from "@/components/ui/pixel/workflow-canvas"
+
+const nodes: WorkflowNode[] = [
+  { id: "signup", type: "Trigger", group: "User activity", title: "User registered", icon: <UserRound />, tone: "blue" },
+  { id: "filter", parent: "signup", type: "Logic", title: "Filter", detail: "User tag = VIP", icon: <Funnel />, tone: "violet" },
+  { id: "welcome", parent: "filter", branch: "No", type: "Action", title: "Send email", detail: "Template = Welcome", icon: <Mail />, tone: "orange" },
+  { id: "vip", parent: "filter", branch: "Yes", type: "Action", title: "Send email", detail: "Template = VIP", icon: <Mail />, tone: "orange" },
+]
+
+export function Demo() {
+  return <WorkflowCanvas nodes={nodes} path={["signup", "filter", "vip"]} />
+}`,
+  },
+  {
     name: "Swarm Reveal",
     href: "/components/swarm-reveal",
     released: "2026-11-07",
