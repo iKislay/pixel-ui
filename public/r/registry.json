@@ -356,6 +356,28 @@
       ]
     },
     {
+      "name": "heart-like",
+      "type": "registry:ui",
+      "title": "Heart Like",
+      "description": "A heart button that fills with rising waves of colour when you like something.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/heart-like.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/heart-like.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
