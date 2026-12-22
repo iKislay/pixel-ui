@@ -37,6 +37,8 @@ export default function AudioChatRoomPage() {
   return (
     <div className="relative flex h-full min-h-[500px] items-center justify-center px-6">
       <AudioChatRoom
+        // default* props only apply on mount, so a change to one remounts the room
+        key={`${props.defaultMuted}-${props.defaultExpanded}`}
         participants={participants}
         you={{
           ...YOU,
