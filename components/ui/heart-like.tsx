@@ -4,34 +4,44 @@ import { useId, useRef, useState, type ComponentProps, type MouseEvent } from "r
 import { useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
+export type HeartLikeVariant = "liquid" | "ember" | "glitch";
+
 export type HeartLikeColors = {
   fill?: string;
   deep?: string;
+  light?: string;
+  glow?: string;
   bubble?: string;
   ink?: string;
 };
 
 export type HeartLikeProps = Omit<ComponentProps<"button">, "children"> & {
+  variant?: HeartLikeVariant;
   liked?: boolean;
   onLikedChange?: (liked: boolean) => void;
   colors?: HeartLikeColors;
 };
 
+type Color = keyof HeartLikeColors;
+
 const HEART = "M0 38C-24 22-40 5-40-14-40-29-29-38-16-38-8-38-2-34 0-27 2-34 8-38 16-38 29-38 40-29 40-14 40 5 24 22 0 38Z";
 const EASE = "cubic-bezier(.42,0,.58,1)";
-
-const wave = (count: number, width: number, height: number) =>
-  `M-90 0${Array.from({ length: count }, (_, i) => ` q${width / 2} ${i % 2 ? height : -height} ${width} 0`).join("")} L90 220 L-90 220Z`;
+const SETTLE = "cubic-bezier(0,0,.58,1)";
 
 const frames = (stops: number, at: (o: number) => Keyframe) => Array.from({ length: stops + 1 }, (_, i) => at(i / stops));
+const scales = (...steps: [number, string][]) =>
+  steps.map(([offset, s]) => ({ offset, transform: s })) as Keyframe[];
 
+// liquid: two waves rise inside the outline while bubbles float up and pop
+const wave = (count: number, width: number, height: number) =>
+  `M-90 0${Array.from({ length: count }, (_, i) => ` q${width / 2} ${i % 2 ? height : -height} ${width} 0`).join("")} L90 220 L-90 220Z`;
 const inOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-const rise = (o: number) => 52 - 142 * inOutCubic(o);
+const waveRise = (o: number) => 52 - 142 * inOutCubic(o);
 
 const WAVES = [
-  { d: wave(12, 15, 7), color: "deep" as const, opacity: 1, x: (o: number) => 10 * Math.sin(6 * Math.PI * o) },
-  { d: wave(10, 19, 9), color: "fill" as const, opacity: 0.92, x: (o: number) => 13 * Math.cos(6 * Math.PI * o + 0.4296) },
-].map((w) => ({ ...w, frames: frames(48, (o) => ({ transform: `translate(${w.x(o)}px, ${rise(o)}px)` })) }));
+  { d: wave(12, 15, 7), color: "deep" as Color, opacity: 1, x: (o: number) => 10 * Math.sin(6 * Math.PI * o) },
+  { d: wave(10, 19, 9), color: "fill" as Color, opacity: 0.92, x: (o: number) => 13 * Math.cos(6 * Math.PI * o + 0.4296) },
+].map((w) => ({ ...w, frames: frames(48, (o) => ({ transform: `translate(${w.x(o)}px, ${waveRise(o)}px)` })) }));
 
 // each bubble wobbles around its own x with a phase set by its order, then pops for the last 12% of its rise
 const BUBBLES = [
@@ -53,56 +63,184 @@ const BUBBLES = [
   })),
 }));
 
-export function HeartLike({ liked, onLikedChange, colors, className, onClick, "aria-label": label = "Like", ...props }: HeartLikeProps) {
+// ember: three layers of flames lick upward while embers drift out of the top and flicker
+const flameRise = (o: number) => 60 - 100 * (1 - (1 - Math.min(1, o / 0.7)) ** 3);
+const FLAMES = (
+  [
+    { rx: 16, ry: 22, color: "deep", x: [-31.22, -12.3, 6.01, 31.45] },
+    { rx: 13, ry: 18, color: "fill", x: [-27.53, -13.61, 10.78, 31.62] },
+    { rx: 10, ry: 14, color: "glow", x: [-26.5, -13.7, 10.52, 33.22] },
+  ] as const
+).flatMap((layer, l) =>
+  layer.x.map((x, j) => ({
+    rx: layer.rx,
+    ry: layer.ry,
+    color: layer.color as Color,
+    delay: 40 * j + 90 * l,
+    frames: frames(40, (o) => ({
+      transform: `translate(${x + 3 * Math.sin(14 * o + j)}px, ${flameRise(o) + 3 * Math.sin(20 * (o + 0.05 * l))}px) scale(1, ${1 + 0.15 * Math.sin(25 * o + 2 * j)})`,
+    })),
+  })),
+);
+
+const EMBERS = [
+  [5.95, -34.22, 1.81, 1177],
+  [-11.21, -31.12, 1.12, 1211],
+  [20.34, -31.54, 1.17, 957],
+  [25.04, -28.74, 1.32, 1436],
+  [-28.62, -28.78, 0.82, 1011],
+  [11.74, -30.75, 1.31, 1339],
+  [-6.45, -34.57, 0.9, 1119],
+  [36.4, -26.26, 1.97, 1361],
+  [-7.69, -31.91, 0.8, 1254],
+  [-20.97, -28.97, 1.4, 1001],
+  [19, -29.32, 1.9, 1040],
+  [12.17, -30.55, 1.16, 1358],
+  [27.85, -26.68, 0.99, 1421],
+  [32.82, -26.91, 1.45, 907],
+  [10.95, -34.5, 1.65, 1294],
+  [10.97, -33.88, 1.94, 1387],
+].map(([x, y, r, duration], i) => ({
+  r,
+  color: (i % 3 ? "glow" : "fill") as Color,
+  delay: 250 + 70 * i,
+  duration,
+  frames: frames(30, (o) => ({
+    opacity: Math.min(1, o * 10) * (0.6 + 0.4 * Math.sin(40 * o + i)),
+    transform: `translate(${x + 6 * (Math.sin(6 * o + i) - Math.sin(i))}px, ${y - 60 * o}px) scale(${1 - o})`,
+  })),
+}));
+
+const JITTER = [
+  [1.4, -0.4], [0, 0.6], [0, -0.3], [-1.3, 0.5], [1.5, 0.7], [-0.1, 0.9], [1.2, 0.9], [0.4, -0.5], [-0.1, -0.4],
+  [0.8, 0.7], [0.4, 0.6], [0.9, 0.3], [-0.1, -0.9], [-0.5, -0.6], [0.8, -0.8], [-0.7, -0.9], [0.4, 0.9],
+].map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` }));
+
+// glitch: pixels of an 8x8 grid light up in this order, 10ms apart, under a passing scanline
+const PIXELS = [
+  43, 4, 0, 33, 25, 47, 18, 35, 16, 10, 45, 55, 23, 34, 44, 12, 1, 38, 50, 32, 36, 62, 58, 3, 48, 14, 41, 37, 24, 39, 26, 59,
+  8, 52, 54, 56, 40, 6, 17, 46, 57, 51, 63, 49, 11, 60, 20, 2, 13, 42, 21, 27, 7, 53, 9, 28, 29, 5, 30, 31, 15, 61, 19, 22,
+];
+const DARK_PIXELS = new Set([5, 8, 16, 17, 18, 23, 24, 28, 32, 34, 41, 54, 62]);
+
+const SLICES = [
+  { band: [-38, -20], color: "deep", on: "1011010100110", x: [-4.6, -1.7, 1.2, 3.3, 1.2, -6.2, -3.3, -3.7, -2.8, -3, 7, 2, -2.8] },
+  { band: [-20, -6], color: "light", on: "1011100010101", x: [-0.3, 3.7, -1.2, -5.4, 2.2, -1.2, -3.5, 6.8, -0.6, 1.9, -2.6, -2.2, 3.6] },
+  { band: [-6, 14], color: "deep", on: "1000000110000", x: [2, -5.6, -2.2, -6.8, -4.9, -1.6, 0, -0.7, 0.2, 0.2, 1.4, -3.5, -6.6] },
+  { band: [14, 40], color: "light", on: "1001000001100", x: [3.7, 3.5, 5.1, 0.2, 1.1, -2, 1.7, -2.7, 6, 2.7, 6.4, 5.6, 6.6] },
+].map((s) => ({
+  ...s,
+  color: s.color as Color,
+  frames: s.x.map((x, i) => ({ opacity: s.on[i] === "1" ? 0.85 : 0, transform: `translateX(${x}px)` })),
+}));
+
+const TEAR = [
+  [-3, 1.8], [-2.9, 1.6], [-2.9, -1.2], [-0.4, 0.2], [-0.5, 0.2], [2.2, -3.9], [-0.3, 2.4], [0, -2.3], [-1.4, 2.6], [1.9, 2.6], [-2.7, 2.8],
+].map(([x, skew]) => ({ transform: `translateX(${x}px) skewX(${skew}deg)` }));
+
+// when the fill lands, and how long it takes
+const FILL_AT = { liquid: [1700, 320], ember: [1300, 400], glitch: [940, 250] } as const;
+
+export function HeartLike({
+  variant = "liquid",
+  liked,
+  onLikedChange,
+  colors,
+  className,
+  onClick,
+  "aria-label": label = "Like",
+  ...props
+}: HeartLikeProps) {
   const [own, setOwn] = useState(false);
   const on = liked ?? own;
   const reduced = useReducedMotion();
-  const clip = `heart-${useId().replace(/[^\w-]/g, "")}`;
-  const heart = useRef<SVGGElement>(null);
-  const fill = useRef<SVGPathElement>(null);
-  const outline = useRef<SVGPathElement>(null);
-  const shine = useRef<SVGEllipseElement>(null);
-  const waves = useRef<(SVGPathElement | null)[]>([]);
-  const bubbles = useRef<(SVGCircleElement | null)[]>([]);
+  const id = `heart-${useId().replace(/[^\w-]/g, "")}`;
+  const svg = useRef<SVGSVGElement>(null);
   const running = useRef<Animation[]>([]);
+  const runId = useRef(0);
   const likedAt = useRef(0);
 
-  const c = { fill: "#E60018", deep: "#A40010", bubble: "#FFECEA", ink: "currentColor", ...colors };
+  const c = { fill: "#E60018", deep: "#A40010", light: "#FF8981", glow: "#FFBD76", bubble: "#FFECEA", ink: "currentColor", ...colors };
+  const accent = { liquid: 0.5, ember: 0.55, glitch: 0 }[variant];
 
-  const play = (next: boolean) => {
-    running.current.forEach((a) => a.cancel());
-    if (reduced) return;
+  const build = () => {
     const list: Animation[] = [];
-    const run = (el: Element | null | undefined, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
-      const a = el?.animate(keyframes, { fill: "both", ...options });
-      if (a) list.push(a);
+    const parts = (name: string) => Array.from(svg.current?.querySelectorAll(`[data-part="${name}"]`) ?? []);
+    const run = (name: string, keyframes: Keyframe[], options: KeyframeAnimationOptions, at = 0) => {
+      const el = parts(name)[at];
+      if (el) list.push(el.animate(keyframes, { fill: "both", ...options }));
     };
-    if (next) {
+    const [fillAt, fillFor] = FILL_AT[variant];
+
+    run("fill", [{ opacity: 0 }, { opacity: 1 }], { delay: fillAt, duration: fillFor });
+    run("outline", [{ stroke: c.ink }, { stroke: c.fill }], { delay: fillAt, duration: fillFor });
+    if (accent) run("accent", [{ opacity: 0 }, { opacity: accent }], { delay: variant === "ember" ? 1800 : fillAt, duration: variant === "ember" ? 500 : 400 });
+
+    // forwards only: a backwards fill on the second heart move would override the first while it waits
+    const heart = (keyframes: Keyframe[], options: KeyframeAnimationOptions) => run("heart", keyframes, { fill: "forwards", ...options });
+
+    if (variant === "liquid") {
       WAVES.forEach((w, i) => {
-        run(waves.current[i], w.frames, { delay: 200, duration: 1500 });
-        run(waves.current[i], [{ opacity: w.opacity }, { opacity: 0 }], { delay: 1700, duration: 450 });
+        run("wave", w.frames, { delay: 200, duration: 1500 }, i);
+        run("wave", [{ opacity: w.opacity }, { opacity: 0 }], { delay: 1700, duration: 450 }, i);
       });
-      BUBBLES.forEach((b, i) => run(bubbles.current[i], b.frames, { delay: b.delay, duration: b.duration }));
-      run(fill.current, [{ opacity: 0 }, { opacity: 1 }], { delay: 1700, duration: 320 });
-      run(outline.current, [{ stroke: c.ink }, { stroke: c.fill }], { delay: 1700, duration: 320 });
-      run(shine.current, [{ opacity: 0 }, { opacity: 0.5 }], { delay: 1700, duration: 400 });
-      // forwards only: a backwards fill on the second squash would override the first while it waits
-      run(heart.current, [{ transform: "scale(1)" }, { transform: "scale(0.9)", offset: 0.14 }, { transform: "scale(1.08)" }], { duration: 1700, easing: EASE, fill: "forwards" });
-      run(
-        heart.current,
-        [{ transform: "scale(1.08)" }, { transform: "scale(0.95, 1.07)", offset: 0.35 }, { transform: "scale(1.04, 0.97)", offset: 0.7 }, { transform: "scale(1)" }],
-        { delay: 1700, duration: 650, easing: EASE, fill: "forwards" },
+      BUBBLES.forEach((b, i) => run("bubble", b.frames, { delay: b.delay, duration: b.duration }, i));
+      heart(scales([0, "scale(1)"], [0.14, "scale(0.9)"], [1, "scale(1.08)"]), { duration: 1700, easing: EASE });
+      heart(scales([0, "scale(1.08)"], [0.35, "scale(0.95, 1.07)"], [0.7, "scale(1.04, 0.97)"], [1, "scale(1)"]), { delay: 1700, duration: 650, easing: EASE });
+    }
+
+    if (variant === "ember") {
+      run("inner", JITTER, { duration: 400, easing: "steps(16, end)", fill: "none" });
+      FLAMES.forEach((f, i) => {
+        run("flame", f.frames, { delay: f.delay, duration: 1300 }, i);
+        run("flame", [{ opacity: 1 }, { opacity: 0 }], { delay: 1300, duration: 500 }, i);
+      });
+      EMBERS.forEach((e, i) => run("ember", e.frames, { delay: e.delay, duration: e.duration }, i));
+      heart(
+        scales([0, "scale(1) skewX(0deg)"], [0.4, "scale(1.06) skewX(2deg)"], [0.7, "scale(1.12) skewX(-2deg)"], [1, "scale(1.1) skewX(0deg)"]),
+        { duration: 1300, easing: EASE },
       );
-    } else {
-      run(fill.current, [{ opacity: 1 }, { opacity: 0 }], { duration: 280 });
-      run(shine.current, [{ opacity: 0.5 }, { opacity: 0 }], { duration: 280 });
-      run(outline.current, [{ stroke: c.fill }, { stroke: c.ink }], { duration: 280 });
-      run(heart.current, [{ transform: "scale(1)" }, { transform: "scale(0.78)" }, { transform: "scale(1)" }], { duration: 380, easing: EASE });
+      heart([{ transform: "scale(1.1)" }, { transform: "scale(1)" }], { delay: 1300, duration: 500, easing: SETTLE });
+    }
+
+    if (variant === "glitch") {
+      PIXELS.forEach((_, i) => run("pixel", [{ opacity: 1 }, { opacity: 1 }], { delay: 10 * i, duration: 1360 - 10 * i, fill: "forwards" }, i));
+      run("scan", [{ opacity: 0.8, transform: "translateY(-42px)" }, { opacity: 0.8, transform: "translateY(44px)" }], { duration: 640, fill: "none" });
+      SLICES.forEach((s, i) => run("slice", s.frames, { delay: 120, duration: 790, easing: "steps(12, end)", fill: "none" }, i));
+      run("inner", TEAR, { delay: 120, duration: 790, easing: "steps(10, end)", fill: "none" });
+      heart([{ transform: "scale(1)" }, { transform: "scale(1.14)" }], { duration: 640, easing: "steps(6, end)" });
+      heart([{ transform: "scale(1.14)" }, { transform: "scale(1)" }], { delay: 940, duration: 420, easing: SETTLE });
+    }
+    return list;
+  };
+
+  // unliking plays the same run backward; flipping mid-run turns it around from where it is
+  const play = (next: boolean) => {
+    if (reduced) {
+      running.current.forEach((a) => a.cancel());
+      running.current = [];
+      return;
+    }
+    const fresh = !running.current.length;
+    const list = fresh ? build() : running.current;
+    list.forEach((a) => {
+      a.playbackRate = next ? 1 : -1;
+      a.play();
+    });
+    // a fresh backward run starts every part from the shared end, or the shorter ones would rewind early
+    if (fresh && !next) {
+      const end = Math.max(...list.map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0)));
+      list.forEach((a) => (a.currentTime = end));
     }
     running.current = list;
+    const id = ++runId.current;
     // the resting styles already show the end state, so drop the held frames once the run is over
     Promise.all(list.map((a) => a.finished)).then(
-      () => list.forEach((a) => a.cancel()),
+      () => {
+        if (id !== runId.current) return;
+        list.forEach((a) => a.cancel());
+        running.current = [];
+      },
       () => {},
     );
   };
@@ -123,6 +261,7 @@ export function HeartLike({ liked, onLikedChange, colors, className, onClick, "a
     <button
       type="button"
       data-slot="heart-like"
+      data-variant={variant}
       aria-pressed={on}
       aria-label={label}
       onClick={press}
@@ -132,57 +271,87 @@ export function HeartLike({ liked, onLikedChange, colors, className, onClick, "a
       )}
       {...props}
     >
-      <svg viewBox="-60 -60 120 120" className="size-full overflow-visible" aria-hidden>
+      <svg ref={svg} key={variant} viewBox="-60 -60 120 120" className="size-full overflow-visible" aria-hidden>
         <defs>
-          <clipPath id={clip}>
+          <clipPath id={id}>
             <path d={HEART} />
           </clipPath>
+          {variant === "glitch" &&
+            SLICES.map((s, i) => (
+              <clipPath key={i} id={`${id}-${i}`}>
+                <rect x={-60} y={s.band[0]} width={120} height={s.band[1] - s.band[0]} />
+              </clipPath>
+            ))}
         </defs>
-        <g ref={heart}>
-          <path ref={fill} d={HEART} fill={c.fill} opacity={on ? 1 : 0} />
-          <g clipPath={`url(#${clip})`}>
-            {WAVES.map((w, i) => (
-              <path
-                key={i}
-                ref={(el) => {
-                  waves.current[i] = el;
-                }}
-                d={w.d}
-                fill={c[w.color]}
-                opacity={w.opacity}
-                style={{ transform: "translateY(52px)" }}
-              />
-            ))}
-            {BUBBLES.map((b, i) => (
-              <circle
-                key={i}
-                ref={(el) => {
-                  bubbles.current[i] = el;
-                }}
-                r={b.r}
+        <g data-part="heart">
+          <g data-part="inner">
+            <path data-part="fill" d={HEART} fill={c.fill} opacity={on ? 1 : 0} />
+            <g clipPath={`url(#${id})`}>
+              {variant === "liquid" && (
+                <>
+                  {WAVES.map((w, i) => (
+                    <path key={i} data-part="wave" d={w.d} fill={c[w.color]} opacity={w.opacity} style={{ transform: "translateY(52px)" }} />
+                  ))}
+                  {BUBBLES.map((b, i) => (
+                    <circle key={i} data-part="bubble" r={b.r} fill={c.bubble} opacity={0} />
+                  ))}
+                </>
+              )}
+              {variant === "ember" && (
+                <>
+                  {FLAMES.map((f, i) => (
+                    <ellipse key={i} data-part="flame" rx={f.rx} ry={f.ry} fill={c[f.color]} opacity={0} />
+                  ))}
+                  <ellipse data-part="accent" rx={22} ry={12} cy={28} fill={c.glow} opacity={on ? accent : 0} />
+                </>
+              )}
+              {variant === "glitch" && (
+                <>
+                  {PIXELS.map((cell) => (
+                    <rect
+                      key={cell}
+                      data-part="pixel"
+                      x={(cell % 8) * 10 - 40}
+                      y={Math.floor(cell / 8) * 10 - 38}
+                      width={10}
+                      height={10}
+                      fill={DARK_PIXELS.has(cell) ? c.deep : c.fill}
+                      opacity={0}
+                    />
+                  ))}
+                  <rect data-part="scan" x={-45} y={-2} width={90} height={3} fill={c.bubble} opacity={0} />
+                </>
+              )}
+            </g>
+            <path
+              data-part="outline"
+              d={HEART}
+              fill="none"
+              stroke={on ? c.fill : c.ink}
+              strokeWidth={3.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {variant === "liquid" && (
+              <ellipse
+                data-part="accent"
+                rx={7}
+                ry={3.5}
                 fill={c.bubble}
-                opacity={0}
+                opacity={on ? accent : 0}
+                style={{ transform: "translate(-17px, -22px) rotate(-35deg)" }}
               />
-            ))}
+            )}
+            {variant === "glitch" &&
+              SLICES.map((s, i) => (
+                <g key={i} clipPath={`url(#${id}-${i})`}>
+                  <path data-part="slice" d={HEART} fill={c[s.color]} opacity={0} />
+                </g>
+              ))}
           </g>
-          <path
-            ref={outline}
-            d={HEART}
-            fill="none"
-            stroke={on ? c.fill : c.ink}
-            strokeWidth={3.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <ellipse
-            ref={shine}
-            rx={7}
-            ry={3.5}
-            fill={c.bubble}
-            opacity={on ? 0.5 : 0}
-            style={{ transform: "translate(-17px, -22px) rotate(-35deg)" }}
-          />
         </g>
+        {variant === "ember" &&
+          EMBERS.map((e, i) => <circle key={i} data-part="ember" r={e.r} fill={c[e.color]} opacity={0} />)}
       </svg>
     </button>
   );
