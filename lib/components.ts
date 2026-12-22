@@ -605,6 +605,12 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
         description: "Tints the newest two words and shows the caret. Set it to false when the reply is complete.",
       },
       {
+        name: "caret",
+        type: "boolean",
+        default: "true",
+        description: "Shows a pulsing caret after the last word while streaming.",
+      },
+      {
         name: "color",
         type: "string",
         default: '"#3b82f6"',
