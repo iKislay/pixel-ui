@@ -135,6 +135,19 @@
       ]
     },
     {
+      "name": "workflow-canvas",
+      "type": "registry:ui",
+      "title": "Workflow Canvas",
+      "description": "A canvas that lays out an automation as a tree of trigger, logic and action steps.",
+      "files": [
+        {
+          "path": "components/ui/workflow-canvas.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/workflow-canvas.tsx"
+        }
+      ]
+    },
+    {
       "name": "ascii-jellyfish",
       "type": "registry:ui",
       "title": "Ascii Jellyfish",
