@@ -89,7 +89,7 @@ import { Caption, CaptionLink } from "@/components/ui/caption";
 import { MailSent } from "@/components/ui/mail-sent";
 import { EmptyMailbox } from "@/components/ui/empty-mailbox";
 import { EmptyCalendar } from "@/components/ui/empty-calendar";
-import { HeartLike } from "@/components/ui/heart-like";
+import { HeartLike, type HeartLikeVariant } from "@/components/ui/heart-like";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo() {
@@ -1006,6 +1006,11 @@ function ShimmerTextDemo() {
   );
 }
 
+function HeartLikeDemo() {
+  const [variant] = usePreviewControl("variant", "liquid");
+  return <HeartLike key={variant} variant={variant as HeartLikeVariant} className="size-32" />;
+}
+
 export const DEMOS: Record<string, ComponentType> = {
   button: ButtonDemo,
   input: InputDemo,
@@ -1028,7 +1033,7 @@ export const DEMOS: Record<string, ComponentType> = {
   "skeleton": SkeletonDemo,
   "toolbar": ToolbarDemo,
   "provider-button": ProviderButtonDemo,
-  "heart-like": () => <HeartLike className="size-32" />,
+  "heart-like": HeartLikeDemo,
   "resend-timer": ResendTimerDemo,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
