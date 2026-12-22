@@ -684,7 +684,7 @@ export function WorkflowCanvas({
                 "focus-visible:shadow-[0_0_0_1px_var(--border),0_0_0_4px_color-mix(in_oklab,var(--ring)_35%,transparent)]",
                 isDragging ? "z-20 cursor-grabbing" : "cursor-pointer hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent),0_4px_12px_-4px_rgb(0_0_0/0.12)]",
                 isSelected && "shadow-[0_0_0_1.5px_var(--primary),0_0_0_5px_color-mix(in_oklab,var(--primary)_16%,transparent)] hover:shadow-[0_0_0_1.5px_var(--primary),0_0_0_5px_color-mix(in_oklab,var(--primary)_16%,transparent)]",
-                status === "running" && "shadow-[0_0_0_1.5px_var(--primary),0_0_24px_-4px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
+                status === "running" && "shadow-[0_0_0_1px_color-mix(in_oklab,var(--primary)_22%,transparent),0_0_28px_-6px_color-mix(in_oklab,var(--primary)_50%,transparent)]",
                 status === "skipped" && "opacity-45 grayscale",
               )}
               style={{
@@ -699,6 +699,20 @@ export function WorkflowCanvas({
                 boxShadow: isDragging ? "0 0 0 1px var(--border), 0 18px 40px -12px rgb(0 0 0 / 0.25)" : undefined,
               }}
             >
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute -inset-px rounded-[15px] p-[1.5px] transition-opacity duration-300",
+                  status === "running" ? "opacity-100" : "opacity-0",
+                )}
+                style={{
+                  background:
+                    "conic-gradient(from var(--workflow-angle), transparent 0deg, color-mix(in oklab, var(--primary) 18%, transparent) 150deg, var(--primary) 330deg, transparent 360deg)",
+                  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+                  animation: reduced ? undefined : "workflow-sweep 1.1s linear infinite",
+                  animationPlayState: status === "running" ? "running" : "paused",
+                }}
+              />
               <div className="flex h-6 shrink-0 items-center justify-between gap-2 px-2.5 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">
                 <span className="truncate">{node.type}</span>
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -724,12 +738,6 @@ export function WorkflowCanvas({
                     )}
                   >
                     {node.icon}
-                    {status === "running" && (
-                      <span
-                        aria-hidden
-                        className="absolute -inset-[3px] rounded-[8px] border-[1.5px] border-primary/25 border-t-primary motion-safe:animate-spin"
-                      />
-                    )}
                   </span>
                   <span className="truncate text-[13px] font-medium text-foreground">{node.title}</span>
                 </div>
@@ -804,7 +812,11 @@ export function WorkflowCanvas({
       <span aria-live="polite" className="sr-only">
         {announcement}
       </span>
-      <style>{"@keyframes workflow-pop{from{transform:scale(0);opacity:0}}"}</style>
+      <style>
+        {"@property --workflow-angle{syntax:'<angle>';inherits:false;initial-value:0deg}" +
+          "@keyframes workflow-sweep{to{--workflow-angle:360deg}}" +
+          "@keyframes workflow-pop{from{transform:scale(0);opacity:0}}"}
+      </style>
     </div>
   );
 }
