@@ -929,6 +929,29 @@
       }
     },
     {
+      "name": "print-button",
+      "type": "registry:ui",
+      "title": "Print Button",
+      "description": "A print button whose printer feeds out each page of the job.",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "files": [
+        {
+          "path": "components/ui/print-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/print-button.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
+    },
+    {
       "name": "caption",
       "type": "registry:ui",
       "title": "Caption",
