@@ -906,6 +906,29 @@
       }
     },
     {
+      "name": "archive-button",
+      "type": "registry:ui",
+      "title": "Archive Button",
+      "description": "An archive button that gives you a few seconds to undo.",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "files": [
+        {
+          "path": "components/ui/archive-button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/archive-button.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
+    },
+    {
       "name": "caption",
       "type": "registry:ui",
       "title": "Caption",
