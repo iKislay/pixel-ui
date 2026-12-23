@@ -104,14 +104,27 @@ export function VisibilityToggle({
   const target = useRef(indexOf(current));
   const [center, setCenter] = useState(() => indexOf(current));
   const [armed, setArmed] = useState(false);
-  const [widths, setWidths] = useState<number[]>();
+  const widths = useRef<number[]>([]);
+  const width = useMotionValue<number | "auto">("auto");
   const ref = useRef<HTMLButtonElement>(null);
   const measure = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ y: number; from: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
   const hovered = useRef(false);
 
-  useMotionValueEvent(pos, "change", (p) => setCenter(Math.round(p)));
+  // the pill widens for a label before it reaches the middle and narrows only once it has left
+  const fit = (p: number) => {
+    const w = widths.current;
+    if (!w.length) return;
+    const c = Math.round(p);
+    const reach = (k: number) => w[mod(k, n)] * Math.min(1, Math.max(0, (1 - Math.abs(k - p)) / 0.5));
+    width.set(Math.max(reach(c - 1), reach(c), reach(c + 1)));
+  };
+
+  useMotionValueEvent(pos, "change", (p) => {
+    setCenter(Math.round(p));
+    fit(p);
+  });
 
   const roll = (k: number) => {
     target.current = k;
@@ -147,11 +160,15 @@ export function VisibilityToggle({
   useLayoutEffect(() => {
     const el = measure.current;
     if (!el) return;
-    const read = () => setWidths(Array.from(el.children, (c) => (c as HTMLElement).offsetWidth));
+    const read = () => {
+      widths.current = Array.from(el.children, (c) => (c as HTMLElement).offsetWidth);
+      fit(pos.get());
+    };
     read();
     const observer = new ResizeObserver(read);
     observer.observe(el);
     return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size, n]);
 
   useEffect(() => {
@@ -230,9 +247,6 @@ export function VisibilityToggle({
       disabled={disabled}
       aria-label={`Visibility: ${selected.label}`}
       aria-description={selected.hint}
-      initial={false}
-      animate={{ width: widths?.[mod(center, n)] }}
-      transition={reduce ? { duration: 0 } : ROLL}
       whileTap={reduce || disabled ? undefined : { scale: 0.96 }}
       onClick={onClick}
       onKeyDown={onKeyDown}
@@ -254,7 +268,7 @@ export function VisibilityToggle({
         className,
       )}
       // motion mangles color-mix in style, so the tone goes through a variable
-      style={{ height: h, "--tone": shown.color, ...style } as VisibilityToggleProps["style"]}
+      style={{ height: h, width, "--tone": shown.color, ...style } as VisibilityToggleProps["style"]}
       {...props}
     >
       <span aria-hidden className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
