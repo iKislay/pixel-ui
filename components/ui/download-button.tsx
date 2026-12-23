@@ -106,6 +106,8 @@ export function DownloadButton({
 
   const press = () => {
     if (phase === "idle") {
+      // the pointer that just pressed is still on it, so cancel waits until it comes back
+      setHover(false);
       run.current?.stop();
       value.jump(0);
       setPhase("loading");
