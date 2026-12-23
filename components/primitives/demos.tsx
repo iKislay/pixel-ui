@@ -173,8 +173,8 @@ function TextareaDemo(p: P) {
       defaultValue="Ship the squircle cards on Friday, then"
       placeholder="What should we build next?"
       aria-label="Feedback"
-    />
       {...p}
+    />
   );
 }
 
@@ -368,8 +368,8 @@ function DropdownMenuDemo(p: P) {
         "separator",
         { label: "Delete", icon: <Trash2 />, destructive: true },
       ]}
-    />
       {...p}
+    />
   );
 }
 
@@ -1072,11 +1072,11 @@ const CARDS: Record<string, ComponentType<P>> = {
   toolbar: ToolbarCard,
 };
 
-export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {
-  const props = usePropValues(registryComponent(slug));
 
 
 // every demo gets the sidebar values someone touched, so its controls come from the docs entry alone
+export default function PrimitiveDemo({ slug, card = false }: { slug: string; card?: boolean }) {
+  const props = usePropValues(registryComponent(slug));
   const Demo = (card && CARDS[slug]) || DEMOS[slug];
   // default* props only apply on mount, so a change to one remounts the demo
   const key = Object.entries(props).filter(([name]) => name.startsWith("default")).join();
