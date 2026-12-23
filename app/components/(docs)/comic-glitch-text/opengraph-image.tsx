@@ -2,7 +2,7 @@ import { componentOgAlt, componentOgImage } from "@/lib/og";
 
 export { size, contentType } from "@/lib/og";
 
-const HREF = "/primitives/otp-input";
+const HREF = "/components/comic-glitch-text";
 
 export const alt = componentOgAlt(HREF);
 

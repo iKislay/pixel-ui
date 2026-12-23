@@ -104,6 +104,7 @@ export type ComponentItem = {
   registry?: string;
   source?: string;
   featured?: boolean;
+  primitive?: boolean;
   pro?: boolean;
   sound?: Record<string, string>;
   dependencies?: Dependency[];
@@ -933,7 +934,8 @@ export default function Demo() {
   },
   {
     name: "Passkey Button",
-    href: "/primitives/passkey-button",
+    href: "/components/passkey-button",
+    primitive: true,
     released: "2026-11-25",
     category: "buttons",
     registry: "passkey-button",
@@ -1027,7 +1029,8 @@ export default function Demo() {
   },
   {
     name: "Metal Button",
-    href: "/primitives/metal-button",
+    href: "/components/metal-button",
+    primitive: true,
     released: "2026-11-20",
     category: "buttons",
     registry: "metal-button",
@@ -1529,7 +1532,8 @@ export default function Demo() {
   },
   {
     name: "Theme Toggle",
-    href: "/primitives/theme-toggle",
+    href: "/components/theme-toggle",
+    primitive: true,
     released: "2026-11-05",
     category: "inputs",
     registry: "theme-toggle",
@@ -1568,7 +1572,8 @@ export default function Demo() {
   },
   {
     name: "OTP Input",
-    href: "/primitives/otp-input",
+    href: "/components/otp-input",
+    primitive: true,
     released: "2026-11-06",
     category: "inputs",
     registry: "otp-input",
@@ -1755,7 +1760,8 @@ export function Demo() {
   },
   {
     name: "Comic Glitch Text",
-    href: "/primitives/comic-glitch-text",
+    href: "/components/comic-glitch-text",
+    primitive: true,
     released: "2026-11-13",
     category: "text",
     registry: "comic-glitch-text",
@@ -2558,10 +2564,12 @@ const NEW_FOR_DAYS = 30;
 export const isNew = (item: ComponentItem) =>
   Number(process.env.BUILD_TIME) - Date.parse(item.released) < NEW_FOR_DAYS * 86_400_000;
 
-// what the /components gallery lists; primitives, backgrounds and the rest have their own sections
-export const galleryComponents = components.filter((c) => c.href.startsWith("/components/"));
+export const galleryComponents = components.filter((c) => c.href.startsWith("/components/") && !c.primitive);
 
-export const allPrimitives = [...primitives, ...components.filter((c) => c.href.startsWith("/primitives/"))];
+export const allPrimitives = [...primitives, ...components.filter((c) => c.primitive)];
+
+// everything the /components page lists
+export const listedComponents = [...galleryComponents, ...allPrimitives];
 
 // iso dates compare as strings, and the sort is stable so same day keeps list order
 export const latest = [...components].sort((a, b) =>
@@ -2581,6 +2589,13 @@ export const gallerySections: ComponentSection[] = [
     items: galleryComponents.filter((c) => c.category === id),
   })),
 ].filter((section) => section.items.length > 0);
+
+// ids are prefixed because both halves of /components have inputs, display and feedback
+export const primitiveSections: ComponentSection[] = CATEGORY_ORDER.map((id) => ({
+  id: `primitives-${id}`,
+  label: CATEGORY_LABELS[id],
+  items: allPrimitives.filter((c) => c.category === id),
+})).filter((section) => section.items.length > 0);
 
 // every page that renders in the docs shell: components, primitives, illustrations, backgrounds and charts
 export const docsItems = [...components, ...primitives, ...illustrations, ...backgrounds, ...charts];

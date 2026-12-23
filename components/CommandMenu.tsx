@@ -71,7 +71,7 @@ const categories = CATEGORY_ORDER.filter((c) =>
 const haystacks = new Map(
   docsItems.map((item) => [
     item,
-    `${item.name} ${CATEGORY_LABELS[item.category]} ${item.href.split("/")[1]} ${item.description ?? ""}`.toLowerCase(),
+    `${item.name} ${CATEGORY_LABELS[item.category]} ${item.href.split("/")[1]} ${item.primitive ? "primitives" : ""} ${item.description ?? ""}`.toLowerCase(),
   ]),
 );
 

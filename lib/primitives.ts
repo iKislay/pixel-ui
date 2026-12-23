@@ -17,9 +17,10 @@ const classNameProp: ComponentProp = {
 
 const primitive = (
   slug: string,
-  item: Omit<ComponentItem, "href" | "registry" | "source" | "released"> & { released?: string },
+  item: Omit<ComponentItem, "href" | "primitive" | "registry" | "source" | "released"> & { released?: string },
 ): ComponentItem => ({
-  href: `/primitives/${slug}`,
+  href: `/components/${slug}`,
+  primitive: true,
   registry: slug,
   source: source(slug),
   released: "2026-11-21",

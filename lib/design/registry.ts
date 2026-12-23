@@ -167,8 +167,8 @@ const primitive = (slug: string, family: string, category: string) => ({
   level: "primitive" as const,
   family,
   category,
-  ...about(`/primitives/${slug}`),
-  events: feedbackEvents(`/primitives/${slug}`),
+  ...about(`/components/${slug}`),
+  events: feedbackEvents(`/components/${slug}`),
 });
 
 const BACKGROUND: SlotDef = { name: "background", label: "Background", accepts: ["level:background"], max: 1, layout: "single" };
@@ -333,9 +333,9 @@ export const DEFINITIONS: Definition[] = [
     ...primitive("button", "button", "Buttons"),
     props: [
       text("label", "Label", "Get started"),
-      choice("/primitives/button", "variant", "Variant"),
-      choice("/primitives/button", "size", "Size"),
-      choice("/primitives/button", "status", "Status"),
+      choice("/components/button", "variant", "Variant"),
+      choice("/components/button", "size", "Size"),
+      choice("/components/button", "status", "Status"),
       icon(),
       fullWidth,
     ],
@@ -357,7 +357,7 @@ export const DEFINITIONS: Definition[] = [
   }),
   def({
     ...primitive("provider-button", "button", "Buttons"),
-    props: [choice("/primitives/provider-button", "provider", "Provider"), text("label", "Label", "")],
+    props: [choice("/components/provider-button", "provider", "Provider"), text("label", "Label", "")],
   }),
   def({
     ...primitive("resend-timer", "button", "Buttons"),
@@ -434,18 +434,18 @@ export const DEFINITIONS: Definition[] = [
     ...primitive("badge", "display", "Display"),
     props: [
       text("label", "Label", "New"),
-      choice("/primitives/badge", "tone", "Tone"),
-      choice("/primitives/badge", "variant", "Variant"),
-      choice("/primitives/badge", "size", "Size"),
+      choice("/components/badge", "tone", "Tone"),
+      choice("/components/badge", "variant", "Variant"),
+      choice("/components/badge", "size", "Size"),
     ],
   }),
   def({
     ...primitive("avatar", "display", "Display"),
     props: [
       text("name", "Name", "Ada Lovelace"),
-      choice("/primitives/avatar", "size", "Size"),
-      choice("/primitives/avatar", "shape", "Shape"),
-      pick("status", "Status", ["none", ...(docProp("/primitives/avatar", "status")?.options ?? [])]),
+      choice("/components/avatar", "size", "Size"),
+      choice("/components/avatar", "shape", "Shape"),
+      pick("status", "Status", ["none", ...(docProp("/components/avatar", "status")?.options ?? [])]),
       toggle("ring", "Ring", false),
     ],
   }),
@@ -460,7 +460,7 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("content", "Content", "Copied to clipboard"),
       text("label", "Trigger", "Hover me"),
-      choice("/primitives/tooltip", "side", "Side"),
+      choice("/components/tooltip", "side", "Side"),
     ],
   }),
   def({
@@ -468,8 +468,8 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("label", "Trigger", "Share"),
       text("content", "Content", "Anyone with the link can view this page."),
-      choice("/primitives/popover", "side", "Side"),
-      choice("/primitives/popover", "align", "Align"),
+      choice("/components/popover", "side", "Side"),
+      choice("/components/popover", "align", "Align"),
     ],
   }),
   def({
@@ -485,7 +485,7 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("label", "Trigger", "Options"),
       list("items", "Items", ["Edit", "Duplicate", "---", "!Delete"], "--- adds a divider, a leading ! marks it as dangerous"),
-      choice("/primitives/dropdown-menu", "align", "Align"),
+      choice("/components/dropdown-menu", "align", "Align"),
     ],
   }),
 
@@ -494,8 +494,8 @@ export const DEFINITIONS: Definition[] = [
     props: [
       text("label", "Label", "Mail"),
       icon("Mail"),
-      choice("/primitives/icon-tile", "tone", "Tone"),
-      choice("/primitives/icon-tile", "size", "Size"),
+      choice("/components/icon-tile", "tone", "Tone"),
+      choice("/components/icon-tile", "size", "Size"),
     ],
   }),
   def({
@@ -511,7 +511,7 @@ export const DEFINITIONS: Definition[] = [
       icon("Inbox"),
       text("trailing", "Note", ""),
       toggle("active", "Active", false),
-      choice("/primitives/nav-item", "tone", "Tone"),
+      choice("/components/nav-item", "tone", "Tone"),
     ],
   }),
   def({

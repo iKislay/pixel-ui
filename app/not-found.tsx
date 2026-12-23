@@ -6,7 +6,7 @@ import HeroIntro from "@/components/HeroIntro";
 import ComponentCard from "@/components/gallery/ComponentCard";
 import ViewAllCard from "@/components/gallery/ViewAllCard";
 import CtaLink from "@/components/not-found/CtaLink";
-import { galleryComponents, components } from "@/lib/components";
+import { listedComponents, components } from "@/lib/components";
 import { fetchStarCount } from "@/lib/github";
 
 export const metadata: Metadata = {
@@ -91,7 +91,7 @@ export default async function NotFound() {
           {components.slice(0, 2).map((item) => (
             <ComponentCard key={item.href} item={item} autoPlay />
           ))}
-          <ViewAllCard count={galleryComponents.length} className="sm:col-span-2 lg:col-span-1" />
+          <ViewAllCard count={listedComponents.length} className="sm:col-span-2 lg:col-span-1" />
         </div>
       </section>
 

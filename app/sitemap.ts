@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...liveSections.map((section) => ({
+    ...liveSections.filter((section) => !section.href.includes("#")).map((section) => ({
       url: `${SITE_URL}${section.href}`,
       lastModified: newestIn(section.href),
       changeFrequency: "weekly" as const,

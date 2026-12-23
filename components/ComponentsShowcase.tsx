@@ -1,4 +1,4 @@
-import { galleryComponents, latest } from "@/lib/components";
+import { listedComponents, latest } from "@/lib/components";
 import ComponentCard from "./gallery/ComponentCard";
 import ViewAllCard from "./gallery/ViewAllCard";
 
@@ -21,7 +21,7 @@ export default function ComponentsShowcase() {
         {newest.map((item) => (
           <ComponentCard key={item.href} item={item} autoPlay />
         ))}
-        <ViewAllCard count={galleryComponents.length} />
+        <ViewAllCard count={listedComponents.length} />
       </div>
     </section>
   );

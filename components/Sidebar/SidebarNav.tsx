@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
+  activeComponent,
   allPrimitives,
   galleryComponents,
   type ComponentCategory,
@@ -51,8 +52,8 @@ const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
 };
 
 // switching product lands on its first item, sections without items open their index
-export const firstHref = (section: { href: string }) => {
-  const groups = sectionGroups[section.href.slice(1)];
+export const firstHref = (section: { id: string; href: string }) => {
+  const groups = sectionGroups[section.id];
   return groups?.[0]?.items[0]?.href ?? section.href;
 };
 
@@ -91,7 +92,8 @@ const SidebarGroup = ({
     const below = itemBox.bottom - (scrollBox.bottom - SCROLL_FADE);
 
     if (above < 0) scroller.scrollTop += above;
-    else if (below > 0) scroller.scrollTop += below;
+    // a list still sliding open has no height yet, so never scroll past the row itself
+    else if (below > 0) scroller.scrollTop += Math.min(below, above);
   }, [activeIndex]);
 
   return (
@@ -206,7 +208,16 @@ const SidebarNav = ({
   className?: string;
 }) => {
   const pathname = usePathname();
-  const [openId, setOpenId] = useState<string | null>(sectionFor(pathname)?.id ?? "components");
+  const currentId = activeComponent(pathname)?.primitive
+    ? "primitives"
+    : (sectionFor(pathname)?.id ?? "components");
+  const [openId, setOpenId] = useState<string | null>(currentId);
+  const [lastId, setLastId] = useState(currentId);
+
+  if (currentId !== lastId) {
+    setLastId(currentId);
+    setOpenId(currentId);
+  }
 
   return (
     <nav

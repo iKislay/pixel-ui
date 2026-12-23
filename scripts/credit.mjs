@@ -8,7 +8,7 @@ const lib = ["components", "primitives", "illustrations", "backgrounds", "charts
 // pages by slug: literal hrefs plus the primitive("x") and chart("x") helpers
 const pages = new Map();
 for (const [, href, slug] of lib.matchAll(/href: "(\/[a-z-]+\/([a-z0-9-]+))"/g)) pages.set(slug, href);
-for (const [, kind, slug] of lib.matchAll(/\b(primitive|chart)\("([a-z0-9-]+)"/g)) pages.set(slug, `/${kind}s/${slug}`);
+for (const [, kind, slug] of lib.matchAll(/\b(primitive|chart)\("([a-z0-9-]+)"/g)) pages.set(slug, `/${kind === "chart" ? "charts" : "components"}/${slug}`);
 
 for (const file of readdirSync("public/r")) {
   if (!file.endsWith(".json") || file === "registry.json") continue;

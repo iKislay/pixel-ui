@@ -24,7 +24,7 @@ export const SECTIONS: Section[] = [
   {
     id: "primitives",
     label: "Primitives",
-    href: "/primitives",
+    href: "/components#primitives",
     group: "build",
     live: true,
     description: "Small, accessible building blocks: buttons, inputs, selects, dialogs and menus.",
@@ -95,7 +95,8 @@ export const sectionFor = (href: string) =>
 
 export const liveSections = SECTIONS.filter((section) => section.live);
 
-export const PRODUCTS = liveSections.map(({ label, href, description, preview }) => ({
+export const PRODUCTS = liveSections.map(({ id, label, href, description, preview }) => ({
+  id,
   name: label,
   href,
   description,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { sectionFor } from "@/lib/sections";
-import { type ComponentItem, activeComponent, galleryComponents } from "@/lib/components";
+import { type ComponentItem, activeComponent, listedComponents } from "@/lib/components";
 import {
   SITE_ALT_NAMES,
   SITE_DESCRIPTION,
@@ -46,7 +46,7 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Swims away from pointers and ripples on click.",
   "/backgrounds/ascii-butterflies":
     "Flits away on pointer proximity and scatters on click.",
-  "/primitives/metal-button":
+  "/components/metal-button":
     "Hover the metal ring to dent it and watch the halo drift around the edge.",
   "/components/voice-glow":
     "Talk and colored light climbs up from the bottom edge, then sweeps as a beam while processing.",
@@ -56,13 +56,13 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Scroll down a bending wireframe corridor and click a piece to peel it off the wall.",
   "/components/dimension-hero":
     "Scroll to turn the headline into 3D letters and swing around them.",
-  "/primitives/comic-glitch-text":
+  "/components/comic-glitch-text":
     "Watch each word flicker in through comic panels and torn color slices.",
   "/components/ai-image-reveal":
     "Watch glowing dots swirl, gather into the generated image and melt away as it comes into focus.",
   "/components/swarm-reveal":
     "Cursors fly in, draw selection boxes, and build each element.",
-  "/primitives/theme-toggle":
+  "/components/theme-toggle":
     "Click the button to switch themes with an expanding circular reveal.",
   "/components/pull-to-refresh":
     "Pull down to watch a masked pixel hero climb in and hold up the page.",
@@ -70,7 +70,7 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Move to pull the tracking target across a pixel butterfly, and click to send a ring over its wings.",
   "/components/spider-cursor":
     "Scroll to swing the page on a web line, click to throw webs, and drag items by a thread.",
-  "/primitives/otp-input":
+  "/components/otp-input":
     "Type a code into animated slots and watch it verify in place.",
   "/components/dot-globe":
     "Switch a dot sphere between ten agent states and tune each animation live.",
@@ -86,7 +86,7 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Pick a model from a pill that unfolds into a list, then type or talk to a wave of soft pixels.",
   "/components/voice-bar":
     "Type or talk and watch each spoken word form out of a wave of soft pixels.",
-  "/primitives/passkey-button":
+  "/components/passkey-button":
     "Press to capture the fingerprint ridge by ridge and watch it fold into a check.",
 };
 
@@ -253,8 +253,8 @@ export function componentsJsonLd() {
     isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: galleryComponents.length,
-      itemListElement: galleryComponents.map((item, index) => ({
+      numberOfItems: listedComponents.length,
+      itemListElement: listedComponents.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: item.name,

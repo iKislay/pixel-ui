@@ -47,7 +47,7 @@ const LIVE: Record<string, (read: Read) => Live> = {
       },
     };
   },
-  "/primitives/metal-button": () => ({ tag: "MetalButton", props: {} }),
+  "/components/metal-button": () => ({ tag: "MetalButton", props: {} }),
 };
 
 function format(name: string, value: Value) {

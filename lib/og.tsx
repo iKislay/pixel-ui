@@ -233,7 +233,7 @@ export function componentOgImage(href: string) {
   const words = item.name.split(" ");
 
   return ogImage({
-    eyebrow: `${(sectionFor(item.href)?.label ?? "Components").slice(0, -1)} · ${CATEGORY_LABELS[item.category]}`,
+    eyebrow: `${item.primitive ? "Primitive" : (sectionFor(item.href)?.label ?? "Components").slice(0, -1)} · ${CATEGORY_LABELS[item.category]}`,
     title: words.slice(0, -1).join(" "),
     italic: words.at(-1),
     description: item.description ?? "",
