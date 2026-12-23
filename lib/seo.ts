@@ -38,6 +38,8 @@ const COMPONENT_INTERACTION_SNIPPETS: Record<string, string> = {
     "Stack in a corner, fan out on hover, and morph in place.",
   "/components/workflow-canvas":
     "Pan, zoom and drag steps around, then press Test run to watch it flow down a branch.",
+  "/components/visibility-toggle":
+    "Tap, drag or scroll to roll who can see it, and watch each icon play as it lands.",
   "/components/member-selector":
     "Tap avatars to select, or search and filter members with keyboard navigation.",
   "/backgrounds/ascii-jellyfish":

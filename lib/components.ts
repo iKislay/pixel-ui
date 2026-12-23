@@ -2268,6 +2268,69 @@ export function Demo() {
 }`,
   },
   {
+    name: "Visibility Toggle",
+    href: "/components/visibility-toggle",
+    released: "2026-12-23",
+    category: "inputs",
+    registry: "visibility-toggle",
+    description: "A pill that shows who can see something, rolling between modes on a drum.",
+    source: `${REGISTRY_HOMEPAGE}/blob/main/components/ui/visibility-toggle.tsx`,
+    interaction:
+      "Tap the pill to roll to the next mode, or hold Shift to roll back. Drag it up or down, or scroll over it, to spin through the modes. Hover and the names above and below peek out. The pill stretches to fit each name and takes on its colour. Each icon tells a short story as it arrives: the lock snaps shut, a teammate steps in, the link halves click together, the globe spins. The arrow keys roll it too. Honors prefers-reduced-motion: modes swap without rolling and the icons stay still.",
+    props: [
+      {
+        name: "defaultValue",
+        type: '"private" | "team" | "link" | "public" | string',
+        default: '"private"',
+        options: ["private", "team", "link", "public"],
+        description: "The mode it starts on. Defaults to the first option.",
+      },
+      {
+        name: "value",
+        type: "string",
+        control: "none",
+        description: "Controls the mode yourself. Changes from outside roll the short way round.",
+      },
+      {
+        name: "onChange",
+        type: "(value: string) => void",
+        description: "Called with the new mode each time the pill lands on one.",
+      },
+      {
+        name: "options",
+        type: "(Visibility | { value: string; label?: string; color?: string; hint?: string; icon?: ReactNode })[]",
+        control: "none",
+        default: '["private", "team", "link", "public"]',
+        description: "The modes, in order. The four built-in ones bring their own label, colour, hint and animated icon; any other value needs an icon of yours. The hint is read to screen readers.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        default: '"md"',
+        options: ["sm", "md", "lg"],
+        description: "The pill is 28, 36 or 44 pixels tall.",
+      },
+      {
+        name: "wheel",
+        type: "boolean",
+        default: "true",
+        description: "Rolls through the modes with the mouse wheel or trackpad while the pointer is over the pill.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        default: "false",
+        description: "Locks the pill on its current mode.",
+      },
+      { name: "className", type: "string", description: "Merged onto the pill." },
+    ],
+    usage: `import { VisibilityToggle } from "@/components/ui/pixel/visibility-toggle"
+
+export function ShareRow() {
+  return <VisibilityToggle defaultValue="team" onChange={(value) => console.log(value)} />
+}`,
+  },
+  {
     name: "Member Selector",
     href: "/components/member-selector",
     released: "2026-11-05",
