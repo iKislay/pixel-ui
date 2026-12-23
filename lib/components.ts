@@ -582,7 +582,7 @@ export default function Demo() {
     registry: "streaming-text",
     description: "A paragraph for AI replies that shows text as it streams in, word by word.",
     interaction:
-      "New words fade in at the end of the text, the newest two tinted, then settle into the body color. A caret pulses after the last word while the reply is streaming and disappears once it is done. Honors prefers-reduced-motion: words appear without fading and the caret holds still.",
+      "New words fade in at the end of the text, the newest two tinted, then settle into the body color. Honors prefers-reduced-motion: words appear without fading.",
     controls: [{ name: "stream", type: "string", control: "action", options: ["Stream again"], description: "Streams the demo reply again." }],
     usage: `import { StreamingText } from "@/components/ui/pixel/streaming-text"
 
@@ -602,13 +602,7 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
         control: "none",
         type: "boolean",
         default: "false",
-        description: "Tints the newest two words and shows the caret. Set it to false when the reply is complete.",
-      },
-      {
-        name: "caret",
-        type: "boolean",
-        default: "true",
-        description: "Shows a pulsing caret after the last word while streaming.",
+        description: "Tints the newest two words. Set it to false when the reply is complete.",
       },
       {
         name: "color",
@@ -624,7 +618,7 @@ export function Reply({ text, done }: { text: string; done: boolean }) {
           "#f43f5e": "#f43f5e",
           none: "var(--foreground)",
         },
-        description: 'Any CSS color for the newest words and the caret. Pass "none" to dim the newest words instead of tinting them.',
+        description: 'Any CSS color for the newest words. Pass "none" to dim the newest words instead of tinting them.',
       },
     ],
   },
@@ -682,7 +676,7 @@ export function Answer({ done }: { done: boolean }) {
         control: "none",
         type: "boolean",
         default: "false",
-        description: "Treats the last sentence as still being written: it shows the caret and gets its chip once the next one starts. The sources row appears when this is false.",
+        description: "Treats the last sentence as still being written: it stays tinted and gets its chip once the next one starts. The sources row appears when this is false.",
       },
       {
         name: "accent",
@@ -697,7 +691,7 @@ export function Answer({ done }: { done: boolean }) {
           "#10b981": "#10b981",
           "#f43f5e": "#f43f5e",
         },
-        description: "Any CSS color for the newest words, the caret, the sweep across a cited sentence and the quote highlight.",
+        description: "Any CSS color for the newest words, the sweep across a cited sentence and the quote highlight.",
       },
     ],
   },
