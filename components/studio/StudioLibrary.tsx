@@ -480,7 +480,7 @@ export default function StudioLibrary({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="pt-1">
-        <SidebarHeader />
+        <SidebarHeader switcher />
       </div>
 
       <div className="mt-4">

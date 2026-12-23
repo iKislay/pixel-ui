@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -14,10 +15,10 @@ import {
 import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
 import { illustrations } from "@/lib/illustrations";
-import { sectionFor } from "@/lib/sections";
+import { liveSections, sectionFor } from "@/lib/sections";
 import Tag from "@/components/Tag";
 import { cn } from "@/lib/utils";
-import { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
+import SidebarScroll, { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
 
 const rank = (category: ComponentCategory) => {
   const index = CATEGORY_ORDER.indexOf(category);
@@ -41,8 +42,8 @@ const groupItems = (list: ComponentItem[]) => {
     }));
 };
 
-const componentGroups = groupItems(galleryComponents);
 const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
+  components: groupItems(galleryComponents),
   primitives: groupItems(allPrimitives),
   illustrations: groupItems(illustrations),
   backgrounds: groupItems(backgrounds),
@@ -51,10 +52,18 @@ const sectionGroups: Record<string, ReturnType<typeof groupItems>> = {
 
 // switching product lands on its first item, sections without items open their index
 export const firstHref = (section: { href: string }) => {
-  const id = section.href.slice(1);
-  const groups = id === "components" ? componentGroups : sectionGroups[id];
+  const groups = sectionGroups[section.href.slice(1)];
   return groups?.[0]?.items[0]?.href ?? section.href;
 };
+
+const listed = liveSections.filter((section) => section.id in sectionGroups);
+const linked = liveSections.filter((section) => !(section.id in sectionGroups));
+
+const ROW =
+  "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none transition-colors duration-150 select-none hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand/60";
+
+const ROW_HEIGHT = 42;
+const MIN_LIST_HEIGHT = 160;
 
 const SidebarGroup = ({
   label,
@@ -124,6 +133,71 @@ const SidebarGroup = ({
   );
 };
 
+const SidebarSection = ({
+  label,
+  groups,
+  open,
+  onToggle,
+  activeHref,
+  onNavigate,
+}: {
+  label: string;
+  groups: ReturnType<typeof groupItems>;
+  open: boolean;
+  onToggle: () => void;
+  activeHref: string;
+  onNavigate?: () => void;
+}) => {
+  const id = useId();
+  const count = groups.reduce((sum, group) => sum + group.items.length, 0);
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        className={cn(ROW, open ? "text-foreground" : "text-foreground/60")}
+      >
+        <span className="truncate">{label}</span>
+        <span className="ml-auto text-xs font-medium tabular-nums text-foreground/40">{count}</span>
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            "size-3.5 shrink-0 text-foreground/40 transition-transform duration-300 motion-reduce:transition-none",
+            !open && "-rotate-90",
+          )}
+        />
+      </button>
+      {/* shrinks to the space the pinned rows leave, down to a floor where the whole nav scrolls instead */}
+      <div
+        id={id}
+        inert={!open}
+        style={{ minHeight: open ? Math.min(count * ROW_HEIGHT, MIN_LIST_HEIGHT) : 0 }}
+        className={cn(
+          "flex flex-col overflow-hidden transition-[height,min-height] duration-300 ease-out [interpolate-size:allow-keywords] motion-reduce:transition-none",
+          open ? "h-auto" : "h-0",
+        )}
+      >
+        <SidebarScroll>
+          <div className="flex flex-col gap-6 px-0.5 pt-2 pb-4">
+            {groups.map((group) => (
+              <SidebarGroup
+                key={group.category}
+                label={group.label}
+                items={group.items}
+                activeHref={activeHref}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
+        </SidebarScroll>
+      </div>
+    </>
+  );
+};
+
 const SidebarNav = ({
   onNavigate,
   className,
@@ -132,23 +206,37 @@ const SidebarNav = ({
   className?: string;
 }) => {
   const pathname = usePathname();
-  const section = sectionFor(pathname);
-  const groups = (section && sectionGroups[section.id]) ?? componentGroups;
+  const [openId, setOpenId] = useState<string | null>(sectionFor(pathname)?.id ?? "components");
 
   return (
     <nav
-      aria-label={section?.label ?? "Components"}
+      aria-label="Sections"
       data-slot="sidebar-nav"
-      className={cn("flex flex-col gap-6 p-0.5", className)}
+      className={cn("no-scrollbar flex flex-col overflow-y-auto", className)}
     >
-      {groups.map((group) => (
-        <SidebarGroup
-          key={group.category}
-          label={group.label}
-          items={group.items}
+      {listed.map((section) => (
+        <SidebarSection
+          key={section.id}
+          label={section.label}
+          groups={sectionGroups[section.id]}
+          open={openId === section.id}
+          onToggle={() => setOpenId((id) => (id === section.id ? null : section.id))}
           activeHref={pathname}
           onNavigate={onNavigate}
         />
+      ))}
+      <div className="mx-3 my-2 h-px shrink-0 bg-foreground/[0.08]" />
+      {linked.map((section) => (
+        <Link
+          key={section.id}
+          href={section.href}
+          prefetch={false}
+          onClick={onNavigate}
+          className={cn(ROW, "text-foreground/60")}
+        >
+          <span className="truncate">{section.label}</span>
+          <ArrowUpRight aria-hidden className="ml-auto size-3.5 shrink-0 text-foreground/40" />
+        </Link>
       ))}
     </nav>
   );

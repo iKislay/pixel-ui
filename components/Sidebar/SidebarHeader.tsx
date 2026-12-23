@@ -12,9 +12,11 @@ import { firstHref } from "./SidebarNav";
 
 export default function SidebarHeader({
   onNavigate,
+  switcher = false,
   className,
 }: {
   onNavigate?: () => void;
+  switcher?: boolean;
   className?: string;
 }) {
   const pathname = usePathname();
@@ -58,7 +60,7 @@ export default function SidebarHeader({
       >
         <BrandLogo textClassName="truncate" />
       </Link>
-      {current && (
+      {switcher && current && (
         <div ref={ref} onMouseLeave={() => setOpen(false)} className="relative z-50 min-w-0">
           <button
             type="button"

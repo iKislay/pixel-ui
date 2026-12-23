@@ -93,12 +93,12 @@ const SidebarScroll = ({
   }px, #000 calc(100% - ${fadeBottom ? SCROLL_FADE : 0}px), transparent 100%)`;
 
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative flex min-h-0 flex-col", className)}>
       <div
         ref={scrollRef}
         data-sidebar-scroll=""
         style={{ maskImage: mask, WebkitMaskImage: mask }}
-        className="no-scrollbar h-full overflow-y-auto"
+        className="no-scrollbar min-h-0 overflow-y-auto"
       >
         <div ref={contentRef}>{children}</div>
       </div>

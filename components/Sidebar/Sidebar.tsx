@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
-import SidebarScroll from "./SidebarScroll";
 import { ClosedIcon, OpenIcon } from "./icons";
 import { Squircle } from "@squircle-js/react";
 import Tooltip from "../Tooltip";
@@ -164,9 +163,7 @@ const Sidebar = ({
               </Squircle>
             </Tooltip>
           </div>
-          <SidebarScroll className="mt-4 min-h-0 flex-1">
-            <SidebarNav />
-          </SidebarScroll>
+          <SidebarNav className="mt-4 min-h-0 flex-1" />
 
           <div className="mt-4 shrink-0">
             <NavbarActions />

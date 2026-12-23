@@ -6,7 +6,6 @@ import { useOpenSound } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
-import SidebarScroll from "./SidebarScroll";
 import { ClosedIcon, OpenIcon } from "./icons";
 import { NavbarActions } from "../NavbarActions";
 
@@ -73,9 +72,7 @@ export default function MobileSidebar({
                   <OpenIcon className="size-4" />
                 </button>
               </div>
-              <SidebarScroll className="mt-4 min-h-0 flex-1">
-                <SidebarNav onNavigate={() => setOpen(false)} />
-              </SidebarScroll>
+              <SidebarNav onNavigate={() => setOpen(false)} className="mt-4 min-h-0 flex-1" />
 
               <div className="mt-4 shrink-0">
                 <NavbarActions />
