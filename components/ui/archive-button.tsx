@@ -195,6 +195,8 @@ export function ArchiveButton({
       onArchive?.();
       onFeedback?.("archive");
       left.jump(1);
+      // the press itself does not hold the ring; pointing back at it or tabbing to it does
+      held.current = { hover: false, focus: false };
       timer.current = animate(left, 0, {
         duration: undoWindow,
         ease: "linear",
