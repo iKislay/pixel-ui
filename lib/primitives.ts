@@ -222,6 +222,131 @@ export function Demo() {
   return <ResendTimer seconds={30} onResend={() => sendLink(email)} />
 }`,
   }),
+  primitive("mute-toggle", {
+    name: "Mute Toggle",
+    category: "buttons",
+    released: "2026-12-23",
+    description: "A speaker button that mutes and unmutes sound.",
+    interaction:
+      "Press to mute: the sound waves fold back into the speaker, outer one first, and a cross draws in where they were while the speaker recoils. Press again and the waves come back out, the speaker thumps forward and a faint ring travels away from it. With a label, the words roll up or down to match. Honors prefers-reduced-motion: the icon swaps at once.",
+    props: [
+      { name: "defaultMuted", type: "boolean", default: "false", description: "Whether it starts muted when you leave muted out." },
+      { name: "muted", type: "boolean", control: "none", description: "Controls the state yourself." },
+      { name: "onMutedChange", type: "(muted: boolean) => void", description: "Called with the new state on each press." },
+      { name: "showLabel", type: "boolean", default: "false", description: "Shows a label beside the icon. Without it the button is a square." },
+      { name: "label", type: "string", default: '"Sound on"', control: "text", description: "The label while sound plays." },
+      { name: "mutedLabel", type: "string", default: '"Muted"', control: "text", description: "The label while muted." },
+      { name: "variant", type: '"secondary" | "ghost"', default: '"secondary"', options: ["secondary", "ghost"], description: "A tinted surface, or none until hovered." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"], description: "36, 44 or 52 pixels tall." },
+      { name: "mutedColor", type: "string", control: "swatch", description: "Tints the icon while muted. It dims instead by default." },
+      feedbackProp('"mute" | "unmute"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { MuteToggle } from "@/components/ui/pixel/mute-toggle"
+
+export function Demo() {
+  return <MuteToggle onMutedChange={(muted) => (video.muted = muted)} />
+}`,
+  }),
+  primitive("download-button", {
+    name: "Download Button",
+    category: "buttons",
+    released: "2026-12-23",
+    description: "A button that shows a download from start to finish and opens the file when it is done.",
+    interaction:
+      "Press and the arrow keeps dropping into the tray, which dips as each one lands, while a fill sweeps across the button and the percent rolls up digit by digit. Hover a download in flight and it offers to cancel: the arrow becomes a cross and the label says Cancel. At 100% the fill becomes the finished colour, a check draws in and the label turns to Open. Screen readers hear the percent and when it is done. Honors prefers-reduced-motion: no drops, and labels swap in place.",
+    props: [
+      { name: "label", type: "string", default: '"Download"', control: "text", description: "The label at rest." },
+      { name: "doneLabel", type: "string", default: '"Open"', control: "text", description: "The label once finished. Pressing it calls onOpen." },
+      { name: "progress", type: "number", control: "none", description: "Drives the fill yourself, from 0 to 1. Leave it out to simulate a download." },
+      { name: "duration", type: "number", default: "3", range: [1, 8, 0.5], description: "Seconds a simulated download takes." },
+      { name: "resetAfter", type: "number", default: "3", range: [0, 10, 1], description: "Seconds it stays finished before going back to the start. 0 keeps it finished." },
+      { name: "color", type: "string", default: '"#10b981"', control: "swatch", description: "The fill, the check and the finished button." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"], description: "36, 44 or 52 pixels tall." },
+      { name: "onDownload", type: "() => void", description: "Called when pressed at rest." },
+      { name: "onCancel", type: "() => void", description: "Called when a download in flight is pressed." },
+      { name: "onOpen", type: "() => void", description: "Called when the finished button is pressed." },
+      feedbackProp('"start" | "cancel" | "done" | "open"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { useState } from "react"
+import { DownloadButton } from "@/components/ui/pixel/download-button"
+
+export function Demo() {
+  const [progress, setProgress] = useState(0)
+
+  return (
+    <DownloadButton
+      progress={progress}
+      onDownload={() => download(file, setProgress)}
+      onOpen={() => open(file)}
+    />
+  )
+}`,
+  }),
+  primitive("archive-button", {
+    name: "Archive Button",
+    category: "buttons",
+    released: "2026-12-23",
+    description: "An archive button that gives you a few seconds to undo.",
+    interaction:
+      "Press and the lid flips open, a sheet tumbles in, the lid drops shut and bounces, and a ring around the box starts to drain. Until it empties the button reads Archived · Undo; press it to throw the sheet back out. Pointing at it or tabbing to it holds the ring. When the ring runs out the handle on the box snaps into a check. Honors prefers-reduced-motion: every state lands at once.",
+    props: [
+      { name: "label", type: "string", default: '"Archive"', control: "text", description: "The label at rest." },
+      { name: "archivedLabel", type: "string", default: '"Archived"', control: "text", description: "The label once archived." },
+      { name: "undoLabel", type: "string", default: '"Undo"', control: "text", description: "The action offered while the ring drains." },
+      { name: "undoWindow", type: "number", default: "5", range: [2, 15, 1], description: "Seconds you have to undo." },
+      { name: "pauseOnHover", type: "boolean", default: "true", description: "Holds the ring while the pointer is on the button or it has keyboard focus." },
+      { name: "resetAfter", type: "number", default: "2", range: [0, 10, 1], description: "Seconds it stays archived before going back to the start. 0 keeps it archived." },
+      { name: "color", type: "string", default: '"#f59e0b"', control: "swatch", description: "The ring and the archived button." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"], description: "36, 44 or 52 pixels tall." },
+      { name: "onArchive", type: "() => void", description: "Called when pressed at rest. Hide the item here." },
+      { name: "onUndo", type: "() => void", description: "Called when pressed before the ring runs out. Bring the item back here." },
+      { name: "onCommit", type: "() => void", description: "Called when the ring runs out without an undo. Archive for real here." },
+      feedbackProp('"archive" | "undo" | "commit"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { ArchiveButton } from "@/components/ui/pixel/archive-button"
+
+export function Demo() {
+  return (
+    <ArchiveButton
+      onArchive={() => hide(thread)}
+      onUndo={() => show(thread)}
+      onCommit={() => archive(thread)}
+    />
+  )
+}`,
+  }),
+  primitive("print-button", {
+    name: "Print Button",
+    category: "buttons",
+    released: "2026-12-23",
+    description: "A print button whose printer feeds out each page of the job.",
+    interaction:
+      "Press and the status light comes on, the blank page is drawn in and a page ticks out line by line, the printer jolting and the light flickering with each line. Each finished page tips off and drops out of the button, left then right, and the page count rolls on. After the last page the light goes out and a check lands on the printer. Press while printing to cancel and the page is pulled back in. Screen readers hear the page and when it is done. Honors prefers-reduced-motion: no feed, and the count swaps in place.",
+    props: [
+      { name: "label", type: "string", default: '"Print"', control: "text", description: "The label at rest." },
+      { name: "printingLabel", type: "string", default: '"Printing"', control: "text", description: "Shown before the page count. Empty shows only the count." },
+      { name: "doneLabel", type: "string", default: '"Printed"', control: "text", description: "The label once every page is out." },
+      { name: "pages", type: "number", default: "3", range: [1, 12, 1], description: "Pages in the job." },
+      { name: "printed", type: "number", control: "none", description: "Pages finished so far, to drive it yourself. Leave it out to simulate the job." },
+      { name: "pageDuration", type: "number", default: "1.2", range: [0.8, 3, 0.1], description: "Seconds each page takes to print." },
+      { name: "resetAfter", type: "number", default: "3", range: [0, 10, 1], description: "Seconds it stays finished before going back to the start. 0 keeps it finished." },
+      { name: "color", type: "string", default: '"#10b981"', control: "swatch", description: "The status light, the check and the finished button." },
+      { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', options: ["sm", "md", "lg"], description: "36, 44 or 52 pixels tall." },
+      { name: "onPrint", type: "() => void", description: "Called when pressed at rest." },
+      { name: "onCancel", type: "() => void", description: "Called when pressed while printing." },
+      { name: "onDone", type: "() => void", description: "Called when the last page is out." },
+      feedbackProp('"print" | "page" | "done" | "cancel"'),
+      { name: "className", type: "string", description: "Merged onto the button. Other props go to it too." },
+    ],
+    usage: `import { PrintButton } from "@/components/ui/pixel/print-button"
+
+export function Demo() {
+  return <PrintButton pages={4} onPrint={() => window.print()} />
+}`,
+  }),
   primitive("input", {
     name: "Input",
     category: "inputs",

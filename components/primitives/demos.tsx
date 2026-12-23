@@ -95,6 +95,10 @@ import { EmptyCalendar } from "@/components/ui/empty-calendar";
 import { Carrier } from "@/components/ui/carrier";
 import { LittleWorld } from "@/components/ui/little-world";
 import { HeartLike } from "@/components/ui/heart-like";
+import { MuteToggle } from "@/components/ui/mute-toggle";
+import { DownloadButton } from "@/components/ui/download-button";
+import { ArchiveButton } from "@/components/ui/archive-button";
+import { PrintButton } from "@/components/ui/print-button";
 import { AnimatePresence, motion } from "motion/react";
 
 function ButtonDemo(p: P) {
@@ -1031,6 +1035,10 @@ export const DEMOS: Record<string, ComponentType<P>> = {
   "provider-button": ProviderButtonDemo,
   "heart-like": HeartLikeDemo,
   "resend-timer": ResendTimerDemo,
+  "mute-toggle": (p) => <MuteToggle {...p} />,
+  "download-button": (p) => <DownloadButton {...p} />,
+  "archive-button": (p) => <ArchiveButton {...p} />,
+  "print-button": (p) => <PrintButton {...p} />,
   "caption": CaptionDemo,
   "mail-sent": MailSentDemo,
   "empty-mailbox": EmptyMailboxDemo,
