@@ -193,17 +193,20 @@ function installsByComponent(results: QueryResult[]): InstallCount[] {
 }
 
 function componentPages(results: QueryResult[]): PageCount[] {
-  return (
-    rows(results, "pages", TOP_PAGES)
-      .map((row) => ({
-        path: text(row.name) ?? "",
-        pageviews: num(row.pageviews) ?? 0,
-        visitors: num(row.visitors) ?? 0,
-      }))
-      .filter((page) => /^\/(components|blocks|primitives)\//.test(page.path))
-      // top_pages ranks by visitors, the list ranks by the pageviews it shows
-      .sort((a, b) => b.pageviews - a.pageviews)
-  );
+  const pages = new Map<string, PageCount>();
+  for (const row of rows(results, "pages", TOP_PAGES)) {
+    // views from before primitives moved count toward the page they moved to
+    const path = (text(row.name) ?? "").replace(/^\/primitives\//, "/components/");
+    if (!/^\/(components|blocks)\//.test(path)) continue;
+    const seen = pages.get(path);
+    pages.set(path, {
+      path,
+      pageviews: (seen?.pageviews ?? 0) + (num(row.pageviews) ?? 0),
+      visitors: (seen?.visitors ?? 0) + (num(row.visitors) ?? 0),
+    });
+  }
+  // top_pages ranks by visitors, the list ranks by the pageviews it shows
+  return [...pages.values()].sort((a, b) => b.pageviews - a.pageviews);
 }
 
 export async function fetchSiteStats(): Promise<SiteStats> {
