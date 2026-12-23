@@ -17,6 +17,7 @@ import { charts } from "@/lib/charts";
 import { backgrounds } from "@/lib/backgrounds";
 import { illustrations } from "@/lib/illustrations";
 import { liveSections, sectionFor } from "@/lib/sections";
+import { stepSection, type Forced } from "@/lib/sidebar-sections";
 import Tag from "@/components/Tag";
 import { cn } from "@/lib/utils";
 import SidebarScroll, { SCROLL_FADE, SCROLL_SELECTOR } from "./SidebarScroll";
@@ -65,6 +66,16 @@ const ROW =
 
 const ROW_HEIGHT = 42;
 const MIN_LIST_HEIGHT = 160;
+
+// how far past the end of a list to keep scrolling before the next one opens
+const PULL = 80;
+const GESTURE_GAP = 150;
+
+// kept outside the component because each section has its own layout, which remounts the sidebar
+let rememberedForced: Forced = {};
+
+const canScroll = (el: Element, delta: number) =>
+  delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
 
 const SidebarGroup = ({
   label,
@@ -136,6 +147,7 @@ const SidebarGroup = ({
 };
 
 const SidebarSection = ({
+  sectionId,
   label,
   groups,
   open,
@@ -143,6 +155,7 @@ const SidebarSection = ({
   activeHref,
   onNavigate,
 }: {
+  sectionId: string;
   label: string;
   groups: ReturnType<typeof groupItems>;
   open: boolean;
@@ -175,7 +188,11 @@ const SidebarSection = ({
       {/* shrinks to the space the pinned rows leave, down to a floor where the whole nav scrolls instead */}
       <div
         id={id}
+        data-section={sectionId}
         inert={!open}
+        onTransitionEnd={(e) => {
+          if (open && e.target === e.currentTarget) e.currentTarget.scrollIntoView({ block: "nearest" });
+        }}
         style={{ minHeight: open ? Math.min(count * ROW_HEIGHT, MIN_LIST_HEIGHT) : 0 }}
         className={cn(
           "flex flex-col overflow-hidden transition-[height,min-height] duration-300 ease-out [interpolate-size:allow-keywords] motion-reduce:transition-none",
@@ -211,16 +228,93 @@ const SidebarNav = ({
   const currentId = activeComponent(pathname)?.primitive
     ? "primitives"
     : (sectionFor(pathname)?.id ?? "components");
-  const [openId, setOpenId] = useState<string | null>(currentId);
+  const [autoId, setAutoId] = useState<string | null>(currentId);
   const [lastId, setLastId] = useState(currentId);
+  const [forced, setForced] = useState(rememberedForced);
+  const navRef = useRef<HTMLElement>(null);
+  const pull = useRef(0);
+  const switched = useRef(false);
+  const touchY = useRef(0);
+  const gestureEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   if (currentId !== lastId) {
     setLastId(currentId);
-    setOpenId(currentId);
+    setAutoId(currentId);
   }
+
+  useEffect(() => {
+    rememberedForced = forced;
+  }, [forced]);
+
+  useEffect(() => () => clearTimeout(gestureEnd.current), []);
+
+  const isOpen = (id: string) => forced[id] ?? autoId === id;
+
+  const toggle = (id: string) => {
+    const open = !isOpen(id);
+    setForced({ ...forced, [id]: open });
+    if (open) setAutoId(id);
+    else if (autoId === id) setAutoId(null);
+  };
+
+  const endGesture = () => {
+    pull.current = 0;
+    switched.current = false;
+  };
+
+  const listOf = (id: string) =>
+    navRef.current?.querySelector(`[data-section="${id}"] ${SCROLL_SELECTOR}`);
+
+  const scrollPast = (target: Element, delta: number) => {
+    const nav = navRef.current;
+    const hovered = target.closest(SCROLL_SELECTOR);
+    if (!nav || !delta) return;
+    if ((hovered && canScroll(hovered, delta)) || canScroll(nav, delta)) {
+      pull.current = 0;
+      return;
+    }
+
+    const from = autoId ?? hovered?.closest<HTMLElement>("[data-section]")?.dataset.section;
+    if (!from) return;
+    const list = listOf(from);
+    // the pointer can end up on a pinned row once the lists move, so keep the open one scrolling
+    if (list && list !== hovered && canScroll(list, delta)) {
+      list.scrollTop += delta;
+      return;
+    }
+
+    // one gesture opens one section, or trackpad momentum would run through them all
+    if (switched.current) return;
+    pull.current = Math.sign(pull.current) === Math.sign(delta) ? pull.current + delta : delta;
+    if (Math.abs(pull.current) < PULL) return;
+
+    const next = stepSection(listed.map((section) => section.id), from, delta > 0 ? 1 : -1, forced);
+    if (!next) return;
+    switched.current = true;
+    const nextList = listOf(next);
+    if (nextList) nextList.scrollTop = delta > 0 ? 0 : nextList.scrollHeight;
+    setAutoId(next);
+  };
 
   return (
     <nav
+      ref={navRef}
+      onWheel={(e) => {
+        if (e.ctrlKey) return;
+        clearTimeout(gestureEnd.current);
+        gestureEnd.current = setTimeout(endGesture, GESTURE_GAP);
+        // firefox reports mouse wheels in lines rather than pixels
+        scrollPast(e.target as Element, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY);
+      }}
+      onTouchStart={(e) => {
+        touchY.current = e.touches[0].clientY;
+        endGesture();
+      }}
+      onTouchMove={(e) => {
+        const y = e.touches[0].clientY;
+        scrollPast(e.target as Element, touchY.current - y);
+        touchY.current = y;
+      }}
       aria-label="Sections"
       data-slot="sidebar-nav"
       className={cn("no-scrollbar flex flex-col overflow-y-auto", className)}
@@ -228,10 +322,11 @@ const SidebarNav = ({
       {listed.map((section) => (
         <SidebarSection
           key={section.id}
+          sectionId={section.id}
           label={section.label}
           groups={sectionGroups[section.id]}
-          open={openId === section.id}
-          onToggle={() => setOpenId((id) => (id === section.id ? null : section.id))}
+          open={isOpen(section.id)}
+          onToggle={() => toggle(section.id)}
           activeHref={pathname}
           onNavigate={onNavigate}
         />
