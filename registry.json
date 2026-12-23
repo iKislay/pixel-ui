@@ -122,6 +122,22 @@
       ]
     },
     {
+      "name": "visibility-toggle",
+      "type": "registry:ui",
+      "title": "Visibility Toggle",
+      "description": "A pill that shows who can see something, rolling between modes on a drum.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/visibility-toggle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/visibility-toggle.tsx"
+        }
+      ]
+    },
+    {
       "name": "member-selector",
       "type": "registry:ui",
       "title": "Member Selector",
