@@ -460,7 +460,8 @@ export function Carrier({ theme = "blueprint", labels = true, className, style, 
 
     const down = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      root.setPointerCapture(e.pointerId);
+      // a scripted press has no live pointer to capture
+      if (e.isTrusted) root.setPointerCapture(e.pointerId);
       view.drag = { x: e.clientX, y: e.clientY, t: performance.now() };
       view.vel = 0;
     };
@@ -632,6 +633,7 @@ export function Carrier({ theme = "blueprint", labels = true, className, style, 
         if (reduce || t > 2.8) svg.style.opacity = "1";
         const w = root.clientWidth;
         const hh = root.clientHeight;
+        svg.style.display = w < 440 ? "none" : "";
         const px = (v: Vector3) => [(v.x + 1) * 0.5 * w, (1 - v.y) * 0.5 * hh];
         let top = hh;
         let bottom = 0;
@@ -704,11 +706,11 @@ export function Carrier({ theme = "blueprint", labels = true, className, style, 
       role="img"
       aria-label="An aircraft carrier at sea, launching jets while a helicopter circles"
       tabIndex={0}
-      className={cn("relative aspect-[16/9] w-full cursor-grab touch-pan-y select-none overflow-hidden rounded-xl outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white/40", className)}
+      className={cn("@container relative aspect-[16/9] w-full cursor-grab touch-pan-y select-none overflow-hidden rounded-xl outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-white/40", className)}
       style={{ background: palette.bg, color: palette.text, ...style }}
       {...props}
     >
-      <span className="pointer-events-none absolute bottom-3 left-4 font-mono text-[10px] uppercase tracking-[0.14em]">Drag to turn</span>
+      <span className="pointer-events-none absolute bottom-3 left-4 hidden font-mono @md:block text-[10px] uppercase tracking-[0.14em]">Drag to turn</span>
       <span ref={statRef} className="pointer-events-none absolute right-4 bottom-3 font-mono text-[10px] tracking-[0.08em] tabular-nums" />
       {labels && (
         <svg ref={calloutRef} aria-hidden className="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-700">
