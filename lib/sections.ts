@@ -13,15 +13,6 @@ export type Section = {
 // a section stays out of the nav and sitemap until it has something to show
 export const SECTIONS: Section[] = [
   {
-    id: "primitives",
-    label: "Primitives",
-    href: "/primitives",
-    group: "build",
-    live: true,
-    description: "Small, accessible building blocks: buttons, inputs, selects, dialogs and menus.",
-    preview: "primitives",
-  },
-  {
     id: "components",
     label: "Components",
     href: "/components",
@@ -29,6 +20,15 @@ export const SECTIONS: Section[] = [
     live: true,
     description: "Animated React components built with Tailwind CSS and Motion. Install any with the shadcn CLI.",
     preview: "dimension-hero",
+  },
+  {
+    id: "primitives",
+    label: "Primitives",
+    href: "/primitives",
+    group: "build",
+    live: true,
+    description: "Small, accessible building blocks: buttons, inputs, selects, dialogs and menus.",
+    preview: "primitives",
   },
   {
     id: "illustrations",
