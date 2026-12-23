@@ -860,6 +860,29 @@
       }
     },
     {
+      "name": "mute-toggle",
+      "type": "registry:ui",
+      "title": "Mute Toggle",
+      "description": "A speaker button that mutes and unmutes sound.",
+      "dependencies": [
+        "motion",
+        "react-use-measure"
+      ],
+      "files": [
+        {
+          "path": "components/ui/mute-toggle.tsx",
+          "type": "registry:ui",
+          "target": "@ui/pixel/mute-toggle.tsx"
+        }
+      ],
+      "cssVars": {
+        "light": {
+          "brand": "#4785FF",
+          "brand-foreground": "#ffffff"
+        }
+      }
+    },
+    {
       "name": "caption",
       "type": "registry:ui",
       "title": "Caption",
