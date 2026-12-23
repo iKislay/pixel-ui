@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -18,6 +19,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useTransform,
+  useVelocity,
   type MotionValue,
 } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -111,6 +113,14 @@ export function VisibilityToggle({
   const drag = useRef<{ y: number; from: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
   const hovered = useRef(false);
+  const smear = useRef<SVGFEGaussianBlurElement>(null);
+  const blurId = `vt-blur-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const speed = useVelocity(pos);
+
+  // vertical-only blur, so fast rolls streak along the direction of travel
+  useMotionValueEvent(speed, "change", (v) => {
+    smear.current?.setAttribute("stdDeviation", `0 ${Math.min(Math.abs(v) * h * 0.012, 4).toFixed(2)}`);
+  });
 
   // the pill widens for a label before it reaches the middle and narrows only once it has left
   const fit = (p: number) => {
@@ -264,20 +274,31 @@ export function VisibilityToggle({
         if (!drag.current?.moved) setPeek(false);
       }}
       className={cn(
-        "relative inline-flex shrink-0 cursor-pointer touch-pan-x select-none items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] font-medium text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_30%,transparent)] outline-none transition-[background-color,box-shadow] duration-300 [perspective:480px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "relative inline-flex shrink-0 cursor-pointer touch-pan-x select-none items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--tone)_14%,transparent)] font-medium text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tone)_30%,transparent)] outline-none transition-[background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       // motion mangles color-mix in style, so the tone goes through a variable
       style={{ height: h, width, "--tone": shown.color, ...style } as VisibilityToggleProps["style"]}
       {...props}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]">
+      <svg aria-hidden className="pointer-events-none absolute size-0">
+        <filter id={blurId} x="-10%" y="-60%" width="120%" height="220%">
+          <feGaussianBlur ref={smear} stdDeviation="0 0" />
+        </filter>
+      </svg>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 [transform-style:preserve-3d]"
+        style={{ perspective: radius * 2.6 }}
+      >
         {[-2, -1, 0, 1, 2].map((o) => (
           <Row
             key={center + o}
             k={center + o}
             pos={pos}
             peek={peek}
+            speed={reduce ? undefined : speed}
+            blurId={blurId}
             radius={radius}
             option={opts[mod(center + o, n)]}
             play={armed && o === 0 && !reduce}
@@ -286,6 +307,11 @@ export function VisibilityToggle({
           />
         ))}
       </span>
+      {/* shades the top and bottom of the pill so it reads as the face of a cylinder */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(to_bottom,rgb(0_0_0/0.16),transparent_38%,transparent_62%,rgb(0_0_0/0.16))]"
+      />
       <span aria-hidden ref={measure} className="pointer-events-none invisible absolute left-0 top-0 flex">
         {opts.map((o) => (
           <span key={o.value} className={cn("flex shrink-0 items-center whitespace-nowrap", cls)}>
@@ -305,6 +331,8 @@ function Row({
   k,
   pos,
   peek,
+  speed,
+  blurId,
   radius,
   option,
   play,
@@ -314,6 +342,8 @@ function Row({
   k: number;
   pos: MotionValue<number>;
   peek: MotionValue<number>;
+  speed?: MotionValue<number>;
+  blurId: string;
   radius: number;
   option: Resolved;
   play: boolean;
@@ -326,13 +356,20 @@ function Row({
   });
   const opacity = useTransform([pos, peek], ([p, s]: number[]) => {
     const d = Math.abs(k - p);
-    return d < 1 ? 1 - (1 - s) * d : s * Math.max(0, (1.8 - d) / 0.8);
+    return d < 1 ? 1 - (1 - s) * d : s * Math.max(0, 1 - (d - 1) / 1.3);
+  });
+  // rows soften as they turn away, and pick up the shared streak only while the drum moves
+  const filter = useTransform(speed ? [pos, speed] : [pos], ([p, v = 0]: number[]) => {
+    const depth = Math.min(Math.abs(k - p), 2) * 0.9;
+    const moving = Math.abs(v) > 0.05;
+    if (depth < 0.05 && !moving) return "none";
+    return `blur(${speed ? depth.toFixed(2) : 0}px)${moving ? ` url(#${blurId})` : ""}`;
   });
 
   return (
     <motion.span
       className={cn("absolute inset-0 flex items-center justify-center whitespace-nowrap [backface-visibility:hidden]", cls)}
-      style={{ transform, opacity }}
+      style={{ transform, opacity, filter }}
     >
       <span className="flex shrink-0 items-center justify-center" style={{ width: icon, height: icon, color: option.color }}>
         <Icon key={String(play)} option={option} play={play} size={icon} />
