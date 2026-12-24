@@ -4,10 +4,10 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
+import SidebarFooter from "./SidebarFooter";
 import { ClosedIcon, OpenIcon } from "./icons";
 import { Squircle } from "@squircle-js/react";
 import Tooltip from "../Tooltip";
-import { NavbarActions } from "../NavbarActions";
 import { cn } from "@/lib/utils";
 
 const PANEL_SHIFT = 320;
@@ -165,9 +165,7 @@ const Sidebar = ({
           </div>
           <SidebarNav className="mt-4 min-h-0 flex-1" />
 
-          <div className="mt-4 shrink-0">
-            <NavbarActions />
-          </div>
+          <SidebarFooter />
         </motion.div>
       </Squircle>
     </div>

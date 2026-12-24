@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   CATEGORY_LABELS,
   CATEGORY_ORDER,
@@ -59,7 +59,7 @@ export const firstHref = (section: { id: string; href: string }) => {
 };
 
 const listed = liveSections.filter((section) => section.id in sectionGroups);
-const linked = liveSections.filter((section) => !(section.id in sectionGroups));
+export const linkedSections = liveSections.filter((section) => !(section.id in sectionGroups));
 
 const ROW =
   "flex w-full shrink-0 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none transition-colors duration-150 select-none hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand/60";
@@ -330,19 +330,6 @@ const SidebarNav = ({
           activeHref={pathname}
           onNavigate={onNavigate}
         />
-      ))}
-      <div className="mx-3 my-2 h-px shrink-0 bg-foreground/[0.08]" />
-      {linked.map((section) => (
-        <Link
-          key={section.id}
-          href={section.href}
-          prefetch={false}
-          onClick={onNavigate}
-          className={cn(ROW, "text-foreground/60")}
-        >
-          <span className="truncate">{section.label}</span>
-          <ArrowUpRight aria-hidden className="ml-auto size-3.5 shrink-0 text-foreground/40" />
-        </Link>
       ))}
     </nav>
   );

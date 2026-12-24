@@ -6,8 +6,8 @@ import { useOpenSound } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 import SidebarNav from "./SidebarNav";
 import SidebarHeader from "./SidebarHeader";
+import SidebarFooter from "./SidebarFooter";
 import { ClosedIcon, OpenIcon } from "./icons";
-import { NavbarActions } from "../NavbarActions";
 
 export default function MobileSidebar({
   triggerClassName,
@@ -74,9 +74,7 @@ export default function MobileSidebar({
               </div>
               <SidebarNav onNavigate={() => setOpen(false)} className="mt-4 min-h-0 flex-1" />
 
-              <div className="mt-4 shrink-0">
-                <NavbarActions />
-              </div>
+              <SidebarFooter onNavigate={() => setOpen(false)} />
             </motion.div>
           </>
         )}
