@@ -119,10 +119,13 @@ export function MessageInput({
   const lid = useRef<SVGGElement>(null);
   const sendButton = useRef<HTMLButtonElement>(null);
   const leaving = useRef<"send" | "discard" | null>(null);
+  const anims = useRef<ReturnType<typeof animate>[]>([]);
   const [clearing, setClearing] = useState(false);
   const [ring, setRing] = useState(0);
   const level = live && live !== "denied" ? (live.levels.at(-1) ?? 0) : 0;
   const session = useRef<Session>(null);
+  const starting = useRef(false);
+  const mounted = useRef(true);
   const recording = !!live && live !== "denied";
   const voice = !ready && !recording && !!onVoice && !disabled;
   const armed = ready || recording;
@@ -132,23 +135,58 @@ export function MessageInput({
   }, [images]);
   useEffect(() => () => kept.current.forEach((image) => URL.revokeObjectURL(image.src)), []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       const s = session.current;
       if (!s) return;
+      session.current = null;
       clearInterval(s.timer);
-      s.recorder.stop();
+      if (s.recorder.state !== "inactive") {
+        try {
+          s.recorder.stop();
+        } catch {}
+      }
       s.stream.getTracks().forEach((t) => t.stop());
-      void s.ctx.close();
-    },
-    [],
-  );
+      void s.ctx.close().catch(() => {});
+    };
+  }, []);
+
+  const resetOverlay = () => {
+    for (const a of anims.current) a.cancel();
+    anims.current = [];
+    setClearing(false);
+    leaving.current = null;
+    if (strip.current) {
+      strip.current.style.transform = "";
+      strip.current.style.transformOrigin = "";
+    }
+    if (bin.current) {
+      bin.current.style.transform = "";
+      bin.current.style.color = "";
+      bin.current.parentElement?.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => {
+        el.style.opacity = "";
+      });
+    }
+    if (lid.current) lid.current.style.transform = "";
+    warp.current?.setAttribute("scale", "0");
+  };
 
   const record = async () => {
+    if (starting.current || session.current) return;
+    starting.current = true;
     onFeedback?.("voice");
+    let stream: MediaStream | undefined;
+    let ctx: AudioContext | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = new AudioContext();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mounted.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      ctx = new AudioContext();
+      if (ctx.state === "suspended") void ctx.resume();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
       ctx.createMediaStreamSource(stream).connect(analyser);
@@ -168,11 +206,18 @@ export function MessageInput({
         levels.push(Math.min(1, Math.sqrt(sum / sample.length) * 4));
         setLive({ levels: levels.slice(-LIVE), secs: elapsed() });
       }, 60);
+      resetOverlay();
       session.current = { stream, ctx, recorder, chunks, levels, timer, elapsed };
       setLive({ levels: [], secs: 0 });
     } catch {
-      setLive("denied");
-      setTimeout(() => setLive((l) => (l === "denied" ? null : l)), 2400);
+      stream?.getTracks().forEach((t) => t.stop());
+      if (ctx) void ctx.close().catch(() => {});
+      if (mounted.current) {
+        setLive("denied");
+        setTimeout(() => setLive((l) => (l === "denied" ? null : l)), 2400);
+      }
+    } finally {
+      starting.current = false;
     }
   };
 
@@ -182,30 +227,44 @@ export function MessageInput({
     session.current = null;
     clearInterval(s.timer);
     const duration = s.elapsed();
-    s.recorder.onstop = () => {
+    const finish = () => {
       s.stream.getTracks().forEach((t) => t.stop());
-      void s.ctx.close();
+      void s.ctx.close().catch(() => {});
       if (!keep) return;
       const blob = new Blob(s.chunks, { type: s.recorder.mimeType });
       onVoice?.({ blob, src: URL.createObjectURL(blob), duration, waveform: s.levels.length ? s.levels : [0] });
     };
-    s.recorder.stop();
+    if (s.recorder.state === "inactive") {
+      finish();
+    } else {
+      s.recorder.onstop = finish;
+      try {
+        s.recorder.stop();
+      } catch {
+        finish();
+      }
+    }
     leaving.current = keep ? "send" : "discard";
-    if (!reduce && keep) whoosh();
-    else if (!reduce) sweep();
-    setLive(null);
-    setTimeout(() => field.current?.focus({ preventScroll: true }));
+    try {
+      if (!reduce && keep) whoosh();
+      else if (!reduce) sweep();
+    } finally {
+      setLive(null);
+      setTimeout(() => field.current?.focus({ preventScroll: true }));
+    }
   };
 
   // the ribbon wobbles through a displacement wave while it is pulled taut into the send button
   const whoosh = () => {
     if (strip.current)
-      animate(strip.current, { scaleY: [1, 0.08, 0.08], scaleX: [1, 1, 0] }, { duration: 0.5, times: [0, 0.4, 1], ease: [0.6, 0, 0.4, 1] });
-    animate(0, 1, {
-      duration: 0.5,
-      ease: "easeOut",
-      onUpdate: (t) => warp.current?.setAttribute("scale", String(Math.sin(t * Math.PI) * 18)),
-    });
+      anims.current.push(animate(strip.current, { scaleY: [1, 0.08, 0.08], scaleX: [1, 1, 0] }, { duration: 0.5, times: [0, 0.4, 1], ease: [0.6, 0, 0.4, 1] }));
+    anims.current.push(
+      animate(0, 1, {
+        duration: 0.5,
+        ease: "easeOut",
+        onUpdate: (t) => warp.current?.setAttribute("scale", String(Math.sin(t * Math.PI) * 18)),
+      }),
+    );
     if (sendButton.current) animate(sendButton.current, { scale: [1, 0.8, 1.12, 1] }, { duration: 0.5, delay: 0.25, ease: "easeOut" });
     setRing((n) => n + 1);
   };
@@ -216,12 +275,12 @@ export function MessageInput({
     const can = bin.current?.getBoundingClientRect();
     if (!box || !can) return;
     setClearing(true);
-    bin.current!.parentElement!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => animate(el, { opacity: 0 }, { duration: 0.12 }));
+    bin.current!.parentElement!.querySelectorAll<HTMLElement>("[data-fade]").forEach((el) => anims.current.push(animate(el, { opacity: 0 }, { duration: 0.12 })));
     strip.current!.style.transformOrigin = "left center";
-    animate(strip.current!, { x: can.left + can.width / 2 - box.left, scaleX: 0, scaleY: 0.3 }, { duration: 0.32, ease: [0.55, 0, 0.8, 0.3] });
+    anims.current.push(animate(strip.current!, { x: can.left + can.width / 2 - box.left, scaleX: 0, scaleY: 0.3 }, { duration: 0.32, ease: [0.55, 0, 0.8, 0.3] }));
     const times = [0, 0.15, 0.6, 0.8, 1];
-    if (lid.current) animate(lid.current, { rotate: [0, 40, 40, -6, 0], y: [0, -2, -2, 0, 0] }, { duration: 0.55, times });
-    animate(bin.current!, { scale: [1, 1.1, 1.1, 0.9, 1], rotate: [0, 0, 0, -8, 0], color: "rgb(239 68 68)" }, { duration: 0.55, times });
+    if (lid.current) anims.current.push(animate(lid.current, { rotate: [0, 40, 40, -6, 0], y: [0, -2, -2, 0, 0] }, { duration: 0.55, times }));
+    anims.current.push(animate(bin.current!, { scale: [1, 1.1, 1.1, 0.9, 1], rotate: [0, 0, 0, -8, 0], color: "rgb(239 68 68)" }, { duration: 0.55, times }));
   };
 
   const change = (next: string) => {
@@ -387,7 +446,7 @@ export function MessageInput({
                       : { opacity: 0, x: -16, filter: "blur(4px)" },
             }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-1.5 right-12 left-1.5 z-10 flex items-center gap-2"
+            className={cn("absolute inset-y-1.5 right-12 left-1.5 z-10 flex items-center gap-2", !live && "pointer-events-none")}
           >
             {live === "denied" ? (
               <p role="alert" className="flex items-center gap-2 pl-2.5 text-[13px] text-foreground/55">
@@ -424,7 +483,7 @@ export function MessageInput({
                     <path d="M10 11v6M14 11v6" />
                   </svg>
                 </motion.button>
-                <motion.span
+                <span
                   data-fade
                   role="timer"
                   aria-label="Recording"
@@ -442,7 +501,7 @@ export function MessageInput({
                       {String(Math.floor(live.secs % 60)).padStart(2, "0")}
                     </motion.span>
                   </AnimatePresence>
-                </motion.span>
+                </span>
                 <motion.svg
                   ref={strip}
                   aria-hidden
@@ -478,7 +537,7 @@ export function MessageInput({
                 </motion.svg>
                 {/* the pen tip the ribbon flows out of, breathing with your voice */}
                 {wave === "ribbon" && (
-                  <motion.span
+                  <span
                     data-fade
                     aria-hidden
                     className="relative -ml-1.5 grid size-2.5 shrink-0 place-items-center"
@@ -488,7 +547,7 @@ export function MessageInput({
                       style={{ scale: 1 + level * 0.6 }}
                       className="size-2.5 rounded-full bg-red-500 shadow-[0_0_10px_2px_rgb(239_68_68/0.5)] transition-[scale] duration-100"
                     />
-                  </motion.span>
+                  </span>
                 )}
               </>
             )}
